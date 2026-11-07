@@ -72,7 +72,7 @@ Los nombres se asignan al empezar. Si alguno sabe hacer las dos cosas, se ayuda 
 | Tiles | **32×32** | Adoquín, acera, asfalto, pasto, piso de galpón. |
 | Personajes | **32×48** | Vista 3/4 top-down; Samuel y NPC de tamaño comparable. |
 | Perro | **32×32** | |
-| Minibús | **~128×64** | Vista desde arriba / 3/4. |
+| Minibús | **~128×64** | De lado con el techo visible (ver 3.6); otra versión de frente/espalda si sube o baja en pantalla. |
 | Retratos de diálogo | **96×96** | Con 1–3 expresiones. |
 | Ilustraciones de cinemática | **640×360** | Solo prólogo, revelación, clímax y finales. |
 | Íconos de UI | **16×16 o 32×32** | Ojo de sospecha, ítems, pistas. |
@@ -113,10 +113,12 @@ Las colisiones se ajustan a la parte que toca el suelo, no al cuadro completo: p
 ```
 res://
 ├── assets/
+│   ├── tilesets/           # recursos TileSet (.tres): calle_base.tres
 │   ├── sprites/
 │   │   ├── characters/     # samuel_voceador, samuel_ambulante, samuel_sereno, guardia, cebra, inspector, seguridad, perro, npcs
-│   │   ├── environments/   # tilesets y fondos: calle_dia, prado_tarde, deposito_noche, skyline_illimani
+│   │   ├── environments/   # hojas de tiles 32x32: tiles_base, calle_dia, prado_tarde, deposito_noche
 │   │   ├── props/          # minibus, puesto, tarima, quiosco, palmera, caja, reflector, caja_fuerte, botella_caiman
+│   │   │   └── base/       # props en vista 3/4 frontal: casas, quiosco, puesto de api, banco, poste, árbol, reja...
 │   │   ├── portraits/      # retratos 96x96 para diálogos
 │   │   └── cutscenes/      # ilustraciones 640x360
 │   ├── ui/                 # caja de diálogo (nine-patch), HUD, íconos
@@ -132,7 +134,8 @@ res://
 │   ├── core/               # Main.tscn
 │   ├── ui/                 # DialogueBox, HUD, PauseMenu, TitleScreen, ChoiceMenu
 │   ├── entities/           # Player, Guard, Cebra, Dog, NPC, Customer, Searchlight
-│   ├── levels/             # Prologo, Acto1_Voceador, Acto2_Prado, Acto3_Deposito, Climax
+│   ├── props/              # un .tscn por objeto reutilizable: CasaRoja, Quiosco, PuestoApi, Banco, Poste...
+│   ├── levels/             # Prologo, Acto1_Voceador, Acto2_Prado, Acto3_Deposito, Climax, EjemploPerspectiva
 │   └── cutscenes/          # Cutscene genérica (imagen + texto), FinalA, FinalB, Creditos
 └── scripts/
     ├── autoload/           # GameManager, SceneManager, DialogueManager, AudioManager
@@ -141,6 +144,105 @@ res://
     ├── levels/
     └── ui/
 ```
+
+### 3.6 Guía de perspectiva: vista 3/4 frontal (estilo Pokémon Rojo Fuego)
+
+**Todo el juego usa una sola perspectiva.** La cámara está fija, arriba y un poco adelante, mirando siempre hacia el norte, y **nunca gira**. Gracias a eso, cualquier objeto se ve igual en cualquier parte del mapa y se puede reutilizar.
+
+Referencias con esta misma vista: Pokémon Rojo Fuego / Esmeralda, Stardew Valley, Zelda: The Minish Cap, Golden Sun, Eastward.
+
+#### Las 6 reglas (cada asset tiene que cumplirlas todas)
+
+1. **Se ve la parte de arriba** del objeto: el techo, el asiento del banco, la tapa de la caja.
+2. **Se ve la cara de frente**, la que mira hacia abajo de la pantalla: la fachada, la puerta, el canto del asiento.
+3. **No se ven los lados.** Como mucho, una franja de 1–2 px.
+4. **Nada en diagonal.** Las líneas verticales son verticales y las horizontales son horizontales. No hay punto de fuga ni objetos girados 45° (eso es isométrico y **no sirve**).
+5. **Los objetos lejanos no se achican.** Una casa arriba de la pantalla mide lo mismo que una abajo.
+6. **La luz viene siempre de arriba a la izquierda**: brillos arriba e izquierda, sombras abajo y a la derecha.
+
+#### Estilo visual (además de la perspectiva)
+
+La perspectiva es la de Rojo Fuego, pero la **estética es detallada y realista**, como `calle_san_pedro.png` y los props de Alan, no caricaturesca:
+
+- **Colores apagados y terrosos**, sacados de la referencia: estuco rojo y beige, piedra, asfalto gris azulado, madera oscura. Nada de colores saturados de caricatura, salvo los objetos que lo son de verdad (aguayo, productos, revistas).
+- **Desgaste:** manchas, humedad que sube del zócalo, desconchados, óxido, grietas, bacheo, pintura vial gastada.
+- **Contorno oscuro pero no negro** (marrón o gris muy oscuro), integrado en el color del objeto.
+- **Detalle a escala de píxel:** puertas con tableros, montantes con rayos, balcones de hierro, adoquines de 4 px de alto con brillo arriba y sombra abajo.
+- **Escala de detalle de la referencia:** `calle_san_pedro.png` reducida al 25 % (688×384) tiene exactamente la densidad de píxeles del juego. Es la mejor guía para saber cuánto detalle cabe.
+
+**Consecuencia para el suelo:** solo se ven las caras que miran al sur. El cordón de la acera de arriba de una calle muestra su cara (tile `acera_cordon`); el de la acera de abajo no.
+
+#### Qué sirve y qué no
+
+| ✅ Sirve | ❌ No sirve |
+|---|---|
+| Banco visto de frente: respaldo arriba, asiento, patas | Banco en diagonal |
+| Quiosco: techo arriba + fachada con mostrador | Quiosco girado mostrando dos caras |
+| Minibús de lado con el techo visible (versión de frente/espalda aparte) | Minibús en 3/4 girado |
+| Calle armada con tiles de 32×32 | Ilustración de la calle con perspectiva y punto de fuga |
+
+> Los assets en alta resolución que se usan hoy en `TestMovimiento` (banco, minibús, quiosco, puesto de api, poste, `calle_san_pedro.png`) están en diagonal o con punto de fuga. **Hay que rehacerlos con esta vista.** No se pueden "girar" por código. `StreetProp` queda solo para esa escena de prueba; los niveles nuevos usan `Prop`.
+
+#### Tamaños (todo alineado a la cuadrícula de 32 px)
+
+| Objeto | Dibujo | Base (colisión) |
+|---|---|---|
+| Caja, basurero, tramo de reja | 32×44 a 32×48 | 1×1 tile |
+| Poste de luz (con transformador) | 32×128 | 1×1 |
+| Árbol | 64×112 | 1×1 (solo el tronco) |
+| Banco | 64×48 | 2×1 |
+| Jardinera | 64×40 | 2×1 |
+| Puesto de api (con sombrilla) | 64×96 | 2×1 |
+| Quiosco | 96×112 | 3×2 |
+| Minibús de lado | 128×64 a 128×80 | 4×2 |
+| Casa colonial de dos pisos | 256×192 | 8×2 |
+| Personaje | 32×48 | colisión 18×10 en los pies |
+
+El **ancho del dibujo** suele ser la base en tiles × 32. Excepción: los objetos con copa o sombrilla (árbol) pueden ser más anchos que su base. El **alto** puede ser cualquiera: lo que sobra por encima de la base es el techo o la parte alta, que el jugador puede tapar al pasar por detrás.
+
+#### Prompt base para generar arte con IA
+
+Añadirlo siempre, cambiando solo el objeto y el tamaño:
+
+> *"[OBJETO], detailed realistic pixel art, muted earthy colors, weathered and worn textures (stains, rust, chipped paint), La Paz Bolivia colonial street style, top-down 3/4 view like Pokémon FireRed, front-facing, orthographic, no perspective, no vanishing point, no rotation, not isometric, straight horizontal and vertical edges, top surface and front face visible, light from top-left, dark brown outline (not pure black), transparent background, fits a 32x32 pixel grid, [N] tiles wide"*
+
+Si la herramienta acepta imagen de referencia de estilo, adjuntar `calle_san_pedro.png` o un recorte de `EjemploPerspectiva`: así copia los colores y el nivel de detalle.
+
+Después de generar:
+
+1. **Revisar que ningún borde vaya en diagonal.** Es el error más común.
+2. Reducir al tamaño final con *nearest* (sin suavizado).
+3. Limpiar a mano los píxeles sueltos en Aseprite.
+
+#### Cómo se usa en Godot
+
+- **Suelo:** nodo `TileMapLayer` con el tileset `assets/tilesets/calle_base.tres` (tiles de 32×32). Se pinta con el pincel en la pestaña *TileMap*. Tiles disponibles (las variantes `_b` sirven para romper la repetición):
+
+  | Grupo | Tiles |
+  |---|---|
+  | Pasto y tierra | `pasto`, `pasto_b`, `tierra`, `tierra_b` |
+  | Aceras | `acera`, `acera_b`, `acera_cordon`, `podotactil` |
+  | Pisos de plaza | `adoquin`, `adoquin_b`, `plaza` |
+  | Calzada | `asfalto`, `asfalto_b` (con bacheo y grieta), `asfalto_linea`, `asfalto_cebra` |
+- **Objetos:** una escena por objeto en `scenes/props/` (`CasaRoja`, `CasaBeige`, `Quiosco`, `PuestoApi`, `Banco`, `Poste`, `Arbol`, `Jardinera`, `Reja`, `Basurero`, `Caja`), todas con el script `Prop.gd`:
+  - **Origen** en el centro del borde inferior de la base (donde toca el suelo).
+  - **Colisión** solo en la base (`footprint_tiles`), no en todo el dibujo.
+  - **Sprite** a tamaño nativo, sin escalar.
+  - **Alineación:** al arrastrarlo en el editor se alinea solo a la cuadrícula de 32 px.
+  - **Decoración atravesable:** `solid = false` (flores, charcos).
+- **Objeto nuevo:** duplicar una escena de `scenes/props/`, cambiar `texture` y `footprint_tiles`. Nada más.
+- **Orden de dibujo:** objetos y personajes van dentro de un nodo `Mundo` con **`y_sort_enabled = true`**. El que está más abajo en pantalla se dibuja delante.
+- **Ejemplo completo:** `scenes/levels/EjemploPerspectiva.tscn`. En el juego, **F2** muestra la cuadrícula de 32 px.
+
+#### Checklist antes de meter un asset al juego
+
+- [ ] ¿Se ve la parte de arriba y la cara de frente, y nada de los lados?
+- [ ] ¿Todos los bordes son horizontales o verticales?
+- [ ] ¿El ancho es múltiplo de 32 y está a tamaño nativo (sin escalar en Godot)?
+- [ ] ¿La luz viene de arriba a la izquierda?
+- [ ] ¿Tiene contorno oscuro (no negro puro), colores apagados como la referencia y algo de desgaste?
+- [ ] Puesto junto a los tiles y props de `EjemploPerspectiva`, ¿parece del mismo juego?
+- [ ] ¿Su escena en `scenes/props/` tiene la base (`footprint_tiles`) correcta?
 
 ---
 
@@ -701,5 +803,7 @@ Si un hito se atrasa más de medio día, se recorta **desde arriba**. Cada recor
 - [x] `GameManager` (sospecha, pistas, acto, final).
 - [x] `.gitignore` y `.gitattributes`.
 - [x] `docs/HISTORIA.md` y `docs/DESARROLLO.md`.
+- [x] `Player` con movimiento en 8 direcciones, animación y gesto 67 con globo de cómic (`SpeechBubble`).
+- [x] Base de la perspectiva 3/4 frontal (sección 3.6): tileset `calle_base.tres`, componente `Prop`, escenas en `scenes/props/` y `EjemploPerspectiva.tscn`.
 
 **Siguiente paso:** Día 1, empezando por el repo de git y la build web de prueba.

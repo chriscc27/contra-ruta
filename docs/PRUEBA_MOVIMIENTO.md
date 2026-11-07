@@ -26,3 +26,11 @@ Los objetos usan `scenes/entities/StreetProp.tscn`. Cada instancia permite edita
 Samuel y los objetos comparten el nodo `Calle`, con orden por coordenada Y: al rodearlos, el personaje pasa por delante o queda oculto detrás. `varios_calle.png` es la lámina que reúne los mismos objetos; se usan sus archivos individuales.
 
 Para ajustar la prueba, mover las instancias dentro de `Calle` y revisar sus huellas con F3. Las colisiones se editan en coordenadas del mundo, independientemente del tamaño original de las imágenes. Antes de convertir esta escena en el Acto 1, revisar visualmente los límites del callejón y las proporciones de los objetos con el equipo.
+
+## Rejas y árboles por delante del personaje
+
+Los nodos `RejaInferior…`, `RejaDerecha…`, `Arbol…` y `Basureros…`, dentro de `Calle`, son capas de profundidad que recuperan los píxeles del fondo original. `ForegroundCutout.gd` alinea sus coordenadas de textura y `foreground_cutout.gdshader` deja transparentes los huecos de la reja y los bordes del follaje. La imagen de Alan y los límites de colisión se conservan.
+
+Para ajustar una silueta en Godot, seleccionar el hijo **Recorte** (`Polygon2D`) y editar sus puntos en la vista 2D. La posición Y del nodo padre fija a partir de qué profundidad Samuel aparece por delante. El frente, la curva y el lateral de cada reja están divididos para poder ajustar sus profundidades por separado.
+
+Estas capas están alineadas con la ilustración completa: corrigen qué se dibuja delante de Samuel. No son objetos independientes para trasladar a otro mapa. Para retirar o mover una reja original habría que reconstruir también el suelo que está dibujado debajo de ella.
