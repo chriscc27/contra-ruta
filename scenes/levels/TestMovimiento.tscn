@@ -11,18 +11,21 @@
 [ext_resource type="Texture2D" uid="uid://mflldlrmwh5j" path="res://assets/sprites/props/poste_luz.png" id="9"]
 [ext_resource type="Script" uid="uid://cvcvj0safcbcj" path="res://scripts/levels/CollisionOverlay.gd" id="10"]
 [ext_resource type="PackedScene" uid="uid://dnpccholita01" path="res://scenes/entities/NPCCholita.tscn" id="11_cholita"]
-[ext_resource type="PackedScene" uid="uid://dnpcdog01mestizo" path="res://scenes/entities/NPCDog.tscn" id="12_dog"]
-[ext_resource type="PackedScene" uid="uid://dnpclustra01pace" path="res://scenes/entities/NPCLustrabotas.tscn" id="13_lustra"]
+[ext_resource type="PackedScene" uid="uid://dpy132emetl6w" path="res://scenes/entities/NPCDog.tscn" id="12_dog"]
+[ext_resource type="PackedScene" uid="uid://dx6ewr18mpdim" path="res://scenes/entities/NPCLustrabotas.tscn" id="13_lustra"]
 [ext_resource type="PackedScene" uid="uid://ce81khb6808uu" path="res://scenes/entities/NPCCebraVial.tscn" id="14_cebra"]
-[ext_resource type="PackedScene" uid="uid://dnpcyatiri01pace" path="res://scenes/entities/NPCYatiri.tscn" id="15_yatiri"]
-[ext_resource type="PackedScene" uid="uid://dnpcanticu01pace" path="res://scenes/entities/NPCAnticuchera.tscn" id="16_anticu"]
-[ext_resource type="PackedScene" uid="uid://dnpcsaltenera01" path="res://scenes/entities/NPCSaltenera.tscn" id="17_salte"]
-[ext_resource type="PackedScene" uid="uid://dnpcabuelitopalomas" path="res://scenes/entities/NPCAbuelitoPalomas.tscn" id="18_abuelo"]
-[ext_resource type="PackedScene" uid="uid://dnpcguardiamunicipal" path="res://scenes/entities/NPCGuardiaMunicipal.tscn" id="19_guardia"]
-[ext_resource type="PackedScene" uid="uid://dnpcpoliciatransito" path="res://scenes/entities/NPCPoliciaTransito.tscn" id="20_policia"]
-[ext_resource type="PackedScene" uid="uid://dvehicleminibus1" path="res://scenes/entities/vehicles/VehicleMinibus1.tscn" id="21_mini1"]
+[ext_resource type="PackedScene" uid="uid://g6j0qdy2ihqu" path="res://scenes/entities/NPCYatiri.tscn" id="15_yatiri"]
+[ext_resource type="PackedScene" uid="uid://dmyfldm8mpdim" path="res://scenes/entities/NPCAnticuchera.tscn" id="16_anticu"]
+[ext_resource type="PackedScene" uid="uid://cfpwujfx5iwuu" path="res://scenes/entities/NPCSaltenera.tscn" id="17_salte"]
+[ext_resource type="PackedScene" uid="uid://b23uala7dgays" path="res://scenes/entities/NPCAbuelitoPalomas.tscn" id="18_abuelo"]
+[ext_resource type="PackedScene" uid="uid://b11spewy3jwpj" path="res://scenes/entities/NPCGuardiaMunicipal.tscn" id="19_guardia"]
+[ext_resource type="PackedScene" uid="uid://codr42o1k0hs" path="res://scenes/entities/NPCPoliciaTransito.tscn" id="20_policia"]
+[ext_resource type="PackedScene" uid="uid://758vw0y8moly" path="res://scenes/entities/vehicles/VehicleMinibus1.tscn" id="21_mini1"]
 [ext_resource type="PackedScene" uid="uid://dvehicletaxi1" path="res://scenes/entities/vehicles/VehicleTaxi1.tscn" id="22_taxi1"]
-[ext_resource type="PackedScene" uid="uid://dvehiclemicro1" path="res://scenes/entities/vehicles/VehicleMicro1.tscn" id="23_micro1"]
+[ext_resource type="PackedScene" uid="uid://dkti1tvsy2m7c" path="res://scenes/entities/vehicles/VehicleMicro1.tscn" id="23_micro1"]
+[ext_resource type="PackedScene" uid="uid://dvehiclepumakatari" path="res://scenes/entities/vehicles/VehiclePumakatari.tscn" id="24_puma"]
+[ext_resource type="PackedScene" uid="uid://dvehicleminibus2" path="res://scenes/entities/vehicles/VehicleMinibus2.tscn" id="25_mini2"]
+[ext_resource type="PackedScene" uid="uid://dvehicletaxi2" path="res://scenes/entities/vehicles/VehicleTaxi2.tscn" id="26_taxi2"]
 
 [node name="TestMovimiento" type="Node2D" unique_id=1560416339]
 script = ExtResource("1")
@@ -76,7 +79,7 @@ display_width = 72.0
 footprint = PackedVector2Array(-32, -16, -8, -2, 26, -17, 26, -33, -32, -34)
 
 [node name="Banco" parent="Calle" unique_id=1688354685 instance=ExtResource("4")]
-position = Vector2(682, 470)
+position = Vector2(295, 577)
 texture = ExtResource("8")
 display_width = 56.0
 footprint = PackedVector2Array(-24, -14, -8, -3, 25, -18, 19, -29, -24, -23)
@@ -90,51 +93,68 @@ footprint = PackedVector2Array(-5, -7, 5, -7, 5, 0, -5, 0)
 [node name="Player" parent="Calle" unique_id=340868186 instance=ExtResource("2")]
 position = Vector2(365, 462)
 
-[node name="NPCCholita" parent="Calle" unique_id=358912440 instance=ExtResource("11_cholita")]
-position = Vector2(445, 465)
-
-[node name="NPCDog" parent="Calle" unique_id=789215431 instance=ExtResource("12_dog")]
-position = Vector2(315, 470)
-
-[node name="NPCLustrabotas" parent="Calle" instance=ExtResource("13_lustra")]
-position = Vector2(170, 520)
-
-[node name="NPCCebraVial" parent="Calle" instance=ExtResource("14_cebra")]
-position = Vector2(510, 480)
-
-[node name="NPCYatiri" parent="Calle" instance=ExtResource("15_yatiri")]
-position = Vector2(740, 460)
-
-[node name="NPCAnticuchera" parent="Calle" instance=ExtResource("16_anticu")]
-position = Vector2(610, 530)
-
-[node name="NPCSaltenera" parent="Calle" instance=ExtResource("17_salte")]
-position = Vector2(380, 510)
-
-[node name="NPCAbuelitoPalomas" parent="Calle" instance=ExtResource("18_abuelo")]
-position = Vector2(705, 475)
-
-[node name="NPCGuardiaMunicipal" parent="Calle" instance=ExtResource("19_guardia")]
-position = Vector2(230, 490)
-
-[node name="NPCPoliciaTransito" parent="Calle" instance=ExtResource("20_policia")]
-position = Vector2(820, 430)
-
-[node name="TrafficMinibus1" parent="Calle" instance=ExtResource("21_mini1")]
-position = Vector2(120, 395)
-
-[node name="TrafficTaxi1" parent="Calle" instance=ExtResource("22_taxi1")]
-position = Vector2(480, 400)
-
-[node name="TrafficMicro1" parent="Calle" instance=ExtResource("23_micro1")]
-position = Vector2(850, 405)
-
 [node name="Camera2D" type="Camera2D" parent="Calle/Player" unique_id=1727992014]
 position = Vector2(0, -45)
 limit_left = 0
 limit_top = 0
 limit_right = 1032
 limit_bottom = 576
+
+[node name="NPCCholita" parent="Calle" unique_id=358912440 instance=ExtResource("11_cholita")]
+position = Vector2(445, 465)
+
+[node name="NPCDog" parent="Calle" unique_id=789215431 instance=ExtResource("12_dog")]
+position = Vector2(315, 470)
+
+[node name="NPCLustrabotas" parent="Calle" unique_id=784132489 instance=ExtResource("13_lustra")]
+position = Vector2(170, 520)
+
+[node name="NPCCebraVial" parent="Calle" unique_id=1764721958 instance=ExtResource("14_cebra")]
+position = Vector2(510, 480)
+
+[node name="NPCYatiri" parent="Calle" unique_id=1894868145 instance=ExtResource("15_yatiri")]
+position = Vector2(732, 541)
+
+[node name="NPCAnticuchera" parent="Calle" unique_id=1929186631 instance=ExtResource("16_anticu")]
+position = Vector2(494, 562)
+
+[node name="NPCSaltenera" parent="Calle" unique_id=1098728617 instance=ExtResource("17_salte")]
+position = Vector2(380, 510)
+
+[node name="NPCAbuelitoPalomas" parent="Calle" unique_id=1144920453 instance=ExtResource("18_abuelo")]
+position = Vector2(322, 577)
+
+[node name="NPCGuardiaMunicipal" parent="Calle" unique_id=1881279830 instance=ExtResource("19_guardia")]
+position = Vector2(230, 490)
+
+[node name="NPCPoliciaTransito" parent="Calle" unique_id=2008029025 instance=ExtResource("20_policia")]
+position = Vector2(820, 430)
+
+# --- Carril Superior (Tráfico hacia la Izquierda) ---
+[node name="TrafficPumakatari" parent="Calle" instance=ExtResource("24_puma")]
+position = Vector2(920, 380)
+move_direction = Vector2(-1, 0)
+
+[node name="TrafficTaxi1" parent="Calle" unique_id=1107688588 instance=ExtResource("22_taxi1")]
+position = Vector2(560, 380)
+move_direction = Vector2(-1, 0)
+
+[node name="TrafficMinibus2" parent="Calle" instance=ExtResource("25_mini2")]
+position = Vector2(220, 380)
+move_direction = Vector2(-1, 0)
+
+# --- Carril Inferior (Tráfico hacia la Derecha) ---
+[node name="TrafficMinibus1" parent="Calle" unique_id=526186836 instance=ExtResource("21_mini1")]
+position = Vector2(160, 412)
+move_direction = Vector2(1, 0)
+
+[node name="TrafficMicro1" parent="Calle" unique_id=1464726835 instance=ExtResource("23_micro1")]
+position = Vector2(490, 412)
+move_direction = Vector2(1, 0)
+
+[node name="TrafficTaxi2" parent="Calle" instance=ExtResource("26_taxi2")]
+position = Vector2(810, 412)
+move_direction = Vector2(1, 0)
 
 [node name="CollisionOverlay" type="Node2D" parent="." unique_id=263329374]
 visible = false

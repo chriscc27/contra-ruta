@@ -1,14 +1,14 @@
-[gd_scene load_steps=6 format=3 uid="uid://dvehiclemicro1"]
+[gd_scene load_steps=6 format=3 uid="uid://dkti1tvsy2m7c"]
 
 [ext_resource type="Script" path="res://scripts/entities/VehicleMicro1.gd" id="1_micro"]
 [ext_resource type="Texture2D" path="res://assets/sprites/vehicles/micro_1.png" id="2_tex"]
 [ext_resource type="Script" path="res://scripts/ui/SpeechBubble.gd" id="3_bubble"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
-size = Vector2(130, 26)
+size = Vector2(84, 18)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_front"]
-size = Vector2(40, 26)
+size = Vector2(22, 18)
 
 [node name="VehicleMicro1" type="CharacterBody2D"]
 collision_layer = 2
@@ -21,7 +21,7 @@ hframes = 2
 frame = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, 18)
+position = Vector2(0, 10)
 shape = SubResource("RectangleShape2D_body")
 
 [node name="FrontDetector" type="Area2D" parent="."]
@@ -29,24 +29,24 @@ collision_layer = 0
 collision_mask = 3
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="FrontDetector"]
-position = Vector2(80, 18)
+position = Vector2(48, 10)
 shape = SubResource("RectangleShape2D_front")
 
 [node name="ExhaustParticles" type="CPUParticles2D" parent="."]
-position = Vector2(-75, -20)
+position = Vector2(-44, 4)
 emitting = false
-amount = 8
-lifetime = 0.6
-direction = Vector2(-1, -0.5)
-spread = 20.0
-gravity = Vector2(0, -10)
-initial_velocity_min = 25.0
-initial_velocity_max = 45.0
-scale_amount_min = 2.0
-scale_amount_max = 4.0
+amount = 6
+lifetime = 0.5
+direction = Vector2(-1, -0.4)
+spread = 15.0
+gravity = Vector2(0, -8)
+initial_velocity_min = 20.0
+initial_velocity_max = 35.0
+scale_amount_min = 1.5
+scale_amount_max = 3.0
 color = Color(0.35, 0.35, 0.38, 0.7)
 
 [node name="Globo" type="Node2D" parent="."]
 visible = false
-position = Vector2(0, -32)
+position = Vector2(0, -26)
 script = ExtResource("3_bubble")

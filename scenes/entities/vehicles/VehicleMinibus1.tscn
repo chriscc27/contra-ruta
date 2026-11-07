@@ -1,14 +1,14 @@
-[gd_scene load_steps=6 format=3 uid="uid://dvehicleminibus1"]
+[gd_scene load_steps=6 format=3 uid="uid://758vw0y8moly"]
 
 [ext_resource type="Script" path="res://scripts/entities/VehicleMinibus1.gd" id="1_bus"]
 [ext_resource type="Texture2D" path="res://assets/sprites/vehicles/minibus_1.png" id="2_tex"]
 [ext_resource type="Script" path="res://scripts/ui/SpeechBubble.gd" id="3_bubble"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
-size = Vector2(100, 24)
+size = Vector2(64, 16)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_front"]
-size = Vector2(35, 24)
+size = Vector2(20, 16)
 
 [node name="VehicleMinibus1" type="CharacterBody2D"]
 collision_layer = 2
@@ -21,7 +21,7 @@ hframes = 2
 frame = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, 16)
+position = Vector2(0, 8)
 shape = SubResource("RectangleShape2D_body")
 
 [node name="FrontDetector" type="Area2D" parent="."]
@@ -29,10 +29,10 @@ collision_layer = 0
 collision_mask = 3
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="FrontDetector"]
-position = Vector2(65, 16)
+position = Vector2(38, 8)
 shape = SubResource("RectangleShape2D_front")
 
 [node name="Globo" type="Node2D" parent="."]
 visible = false
-position = Vector2(0, -28)
+position = Vector2(0, -22)
 script = ExtResource("3_bubble")

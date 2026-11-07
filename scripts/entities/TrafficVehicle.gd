@@ -57,10 +57,14 @@ func _ready() -> void:
 		obstacle_detector.body_exited.connect(_on_obstacle_cleared)
 	
 	# Ajustar dirección visual del sprite según move_direction
-	if sprite and move_direction.x < 0:
-		sprite.flip_h = true
+	if move_direction.x < 0:
+		if sprite:
+			sprite.flip_h = true
 		if obstacle_detector:
 			obstacle_detector.scale.x = -1.0
+		if exhaust_particles:
+			exhaust_particles.position.x = abs(exhaust_particles.position.x)
+			exhaust_particles.direction.x = 1.0
 
 
 func _physics_process(delta: float) -> void:

@@ -5,10 +5,10 @@
 [ext_resource type="Script" path="res://scripts/ui/SpeechBubble.gd" id="3_bubble"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
-size = Vector2(76, 20)
+size = Vector2(48, 12)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_front"]
-size = Vector2(30, 20)
+size = Vector2(16, 12)
 
 [node name="VehicleTaxi2" type="CharacterBody2D"]
 collision_layer = 2
@@ -21,7 +21,7 @@ hframes = 2
 frame = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, 10)
+position = Vector2(0, 6)
 shape = SubResource("RectangleShape2D_body")
 
 [node name="FrontDetector" type="Area2D" parent="."]
@@ -29,10 +29,10 @@ collision_layer = 0
 collision_mask = 3
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="FrontDetector"]
-position = Vector2(50, 10)
+position = Vector2(28, 6)
 shape = SubResource("RectangleShape2D_front")
 
 [node name="Globo" type="Node2D" parent="."]
 visible = false
-position = Vector2(0, -22)
+position = Vector2(0, -18)
 script = ExtResource("3_bubble")
