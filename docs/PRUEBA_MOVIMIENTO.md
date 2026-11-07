@@ -3,6 +3,7 @@
 Ejecutar el proyecto con **F5**. La escena principal es `scenes/levels/TestMovimiento.tscn`.
 
 - **WASD / flechas:** mover a Samuel.
+- **E / Z:** interactuar / hablar con los personajes (ej. Cholita).
 - **6 y después 7:** gesto 67.
 - **F3:** mostrar u ocultar las colisiones del escenario y de los objetos.
 - **Esc:** reiniciar la prueba y volver al punto de aparición.
@@ -26,3 +27,15 @@ Los objetos usan `scenes/entities/StreetProp.tscn`. Cada instancia permite edita
 Samuel y los objetos comparten el nodo `Calle`, con orden por coordenada Y: al rodearlos, el personaje pasa por delante o queda oculto detrás. `varios_calle.png` es la lámina que reúne los mismos objetos; se usan sus archivos individuales.
 
 Para ajustar la prueba, mover las instancias dentro de `Calle` y revisar sus huellas con F3. Las colisiones se editan en coordenadas del mundo, independientemente del tamaño original de las imágenes. Antes de convertir esta escena en el Acto 1, revisar visualmente los límites del callejón y las proporciones de los objetos con el equipo.
+
+## Personajes no jugadores (NPC)
+
+Se ha integrado la escena `scenes/entities/NPCCholita.tscn` (script `scripts/entities/NPCCholita.gd`). Sigue la misma estructura y convención técnica que Samuel:
+- **Vista y escala:** 32×48 px (hoja 4×8 de caminar y quieto).
+- **Origen en los pies y colisión (18×10 px):** compatible con el ordenamiento `y_sort_enabled` de cualquier nivel.
+- **Movimiento autónomo (`mode`):**
+  - `WANDER`: deambula libremente dentro de un radio configurable (`wander_radius`), frenando y rebotando naturalmente al colisionar con paredes, fachadas o props.
+  - `PATROL`: recorre una lista de puntos de paso (`patrol_points`).
+  - `IDLE`: permanece en el lugar con animación de respiración.
+- **Interacción y diálogo:** al acercarse con Samuel y pulsar **E** (o **Z**), la cholita se detiene, se voltea hacia él y muestra un globo con frases paceñas típicas. Puede instanciarse en cualquier nivel o escena arrastrándola al contenedor Y-Sort (`Calle`).
+

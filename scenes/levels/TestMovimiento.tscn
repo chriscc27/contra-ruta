@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://bidi2umbj3ql7" path="res://assets/sprites/props/banco.png" id="8"]
 [ext_resource type="Texture2D" uid="uid://mflldlrmwh5j" path="res://assets/sprites/props/poste_luz.png" id="9"]
 [ext_resource type="Script" uid="uid://cvcvj0safcbcj" path="res://scripts/levels/CollisionOverlay.gd" id="10"]
+[ext_resource type="PackedScene" uid="uid://dnpccholita01" path="res://scenes/entities/NPCCholita.tscn" id="11_cholita"]
 
 [node name="TestMovimiento" type="Node2D" unique_id=1560416339]
 script = ExtResource("1")
@@ -77,6 +78,9 @@ footprint = PackedVector2Array(-5, -7, 5, -7, 5, 0, -5, 0)
 [node name="Player" parent="Calle" unique_id=340868186 instance=ExtResource("2")]
 position = Vector2(365, 462)
 
+[node name="NPCCholita" parent="Calle" unique_id=358912440 instance=ExtResource("11_cholita")]
+position = Vector2(445, 465)
+
 [node name="Camera2D" type="Camera2D" parent="Calle/Player" unique_id=1727992014]
 position = Vector2(0, -45)
 limit_left = 0
@@ -108,4 +112,4 @@ text = "SAN PEDRO  /  Prueba de movimiento"
 offset_left = 10.0
 offset_top = 21.0
 theme_override_font_sizes/font_size = 11
-text = "WASD / flechas: mover    6 → 7: gesto    F3: colisiones    Esc: reiniciar"
+text = "WASD / flechas: mover    E: hablar con NPC    6 → 7: gesto    F3: colisiones    Esc: reiniciar"
