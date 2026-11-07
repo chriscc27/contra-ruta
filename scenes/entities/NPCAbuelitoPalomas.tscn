@@ -1,0 +1,64 @@
+[gd_scene load_steps=7 format=3 uid="uid://dnpcabuelitopalomas"]
+
+[ext_resource type="Script" path="res://scripts/entities/NPCAbuelitoPalomas.gd" id="1_abuelo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/abuelito_palomas_32x48.png" id="2_sheet"]
+[ext_resource type="Script" path="res://scripts/ui/SpeechBubble.gd" id="3_bubble"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
+size = Vector2(18, 10)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_interact"]
+radius = 28.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_scare"]
+radius = 55.0
+
+[node name="NPCAbuelitoPalomas" type="CharacterBody2D"]
+motion_mode = 1
+script = ExtResource("1_abuelo")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_sheet")
+offset = Vector2(0, -22)
+hframes = 4
+vframes = 4
+frame = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_feet")
+
+[node name="InteractionArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionArea"]
+position = Vector2(0, -10)
+shape = SubResource("CircleShape2D_interact")
+
+[node name="PigeonScareArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PigeonScareArea"]
+position = Vector2(0, -10)
+shape = SubResource("CircleShape2D_scare")
+
+[node name="PalomasGroup" type="Node2D" parent="."]
+
+[node name="Paloma1" type="Sprite2D" parent="PalomasGroup"]
+position = Vector2(16, 4)
+metadata/origin_pos = Vector2(16, 4)
+
+[node name="Paloma2" type="Sprite2D" parent="PalomasGroup"]
+position = Vector2(-14, 2)
+metadata/origin_pos = Vector2(-14, 2)
+
+[node name="Paloma3" type="Sprite2D" parent="PalomasGroup"]
+position = Vector2(8, 8)
+metadata/origin_pos = Vector2(8, 8)
+
+[node name="Globo" type="Node2D" parent="."]
+visible = false
+position = Vector2(0, -48)
+script = ExtResource("3_bubble")
