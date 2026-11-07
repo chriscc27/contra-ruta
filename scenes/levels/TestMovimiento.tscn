@@ -13,7 +13,7 @@
 [ext_resource type="PackedScene" uid="uid://dnpccholita01" path="res://scenes/entities/NPCCholita.tscn" id="11_cholita"]
 [ext_resource type="PackedScene" uid="uid://dnpcdog01mestizo" path="res://scenes/entities/NPCDog.tscn" id="12_dog"]
 [ext_resource type="PackedScene" uid="uid://dnpclustra01pace" path="res://scenes/entities/NPCLustrabotas.tscn" id="13_lustra"]
-[ext_resource type="PackedScene" uid="uid://dnpccebra01pace" path="res://scenes/entities/NPCCebraVial.tscn" id="14_cebra"]
+[ext_resource type="PackedScene" uid="uid://ce81khb6808uu" path="res://scenes/entities/NPCCebraVial.tscn" id="14_cebra"]
 [ext_resource type="PackedScene" uid="uid://dnpcyatiri01pace" path="res://scenes/entities/NPCYatiri.tscn" id="15_yatiri"]
 [ext_resource type="PackedScene" uid="uid://dnpcanticu01pace" path="res://scenes/entities/NPCAnticuchera.tscn" id="16_anticu"]
 [ext_resource type="PackedScene" uid="uid://dnpcsaltenera01" path="res://scenes/entities/NPCSaltenera.tscn" id="17_salte"]
