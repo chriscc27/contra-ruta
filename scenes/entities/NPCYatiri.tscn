@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://g6j0qdy2ihqu"]
+
+[ext_resource type="Script" path="res://scripts/entities/NPCYatiri.gd" id="1_yatiri"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/yatiri_32x48.png" id="2_sheet"]
+[ext_resource type="Script" path="res://scripts/ui/SpeechBubble.gd" id="3_bubble"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
+size = Vector2(18, 10)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_interact"]
+radius = 28.0
+
+[node name="NPCYatiri" type="CharacterBody2D"]
+motion_mode = 1
+script = ExtResource("1_yatiri")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_sheet")
+offset = Vector2(0, -22)
+hframes = 4
+vframes = 4
+frame = 8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_feet")
+
+[node name="InteractionArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionArea"]
+position = Vector2(0, -10)
+shape = SubResource("CircleShape2D_interact")
+
+[node name="Globo" type="Node2D" parent="."]
+visible = false
+position = Vector2(0, -48)
+script = ExtResource("3_bubble")
