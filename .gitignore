@@ -12,3 +12,7 @@ export/*
 Thumbs.db
 *.tmp
 *.aseprite~
+
+# Carpeta de trabajo para imágenes generadas (no subir a git)
+imagenes generadas/
+
