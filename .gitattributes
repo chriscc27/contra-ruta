@@ -1,0 +1,8 @@
+# Normaliza finales de linea (evita conflictos falsos entre los dos PCs)
+* text=auto eol=lf
+*.png binary
+*.aseprite binary
+*.ase binary
+*.wav binary
+*.ogg binary
+*.ttf binary
