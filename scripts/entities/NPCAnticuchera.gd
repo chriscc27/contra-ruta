@@ -134,7 +134,8 @@ func _enter_pregonar(duration: float) -> void:
 	_state_timer = duration
 	velocity = Vector2.ZERO
 	if speech_bubble and randf() < 0.7:
-		speech_bubble.show_text("¡Anticuchitos calientes, casero!")
+		speech_bubble.text = "¡Anticuchitos calientes, casero!"
+		speech_bubble.show()
 
 
 func _enter_walking(duration: float) -> void:
@@ -191,7 +192,8 @@ func interact_with_player(player: CharacterBody2D) -> void:
 		
 	if speech_bubble and dialogue_lines.size() > 0:
 		var line = dialogue_lines[randi() % dialogue_lines.size()]
-		speech_bubble.show_text(line)
+		speech_bubble.text = line
+		speech_bubble.show()
 
 
 func _finish_interaction() -> void:
