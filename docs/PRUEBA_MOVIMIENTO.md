@@ -39,3 +39,16 @@ Se ha integrado la escena `scenes/entities/NPCCholita.tscn` (script `scripts/ent
   - `IDLE`: permanece en el lugar con animación de respiración.
 - **Interacción y diálogo:** al acercarse con Samuel y pulsar **E** (o **Z**), la cholita se detiene, se voltea hacia él y muestra un globo con frases paceñas típicas. Puede instanciarse en cualquier nivel o escena arrastrándola al contenedor Y-Sort (`Calle`).
 
+### Perrito mestizo callejero (`NPCDog.tscn`)
+
+Se ha integrado el NPC canino `scenes/entities/NPCDog.tscn` (script `scripts/entities/NPCDog.gd`):
+- **Arte:** Hoja de sprites generada con modelo de IA y adaptada a 32×32 px en cuadrícula de 4×4 (`assets/sprites/characters/perro_32x32.png`). Fiel a la referencia del perro mestizo boliviano (pelaje negro y canela, hocico y orejas caídas café, lomo oscuro).
+- **Mecánicas caninas realistas:**
+  - `SLEEPING` / `LAYING_DOWN`: se echa a dormir plácidamente en la acera o esquinas con respiración sutil.
+  - `GETTING_UP`: se despierta, bosteza y se estira con la cola alzada si pasa el tiempo o si Samuel camina cerca (`wake_on_player_near`).
+  - `IDLE` / `SITTING` / `SNIFFING`: se sienta a observar la calle, jadea o baja la cabeza para olfatear el suelo.
+  - `WALKING`: trote relajado (45 px/s) explorando el escenario.
+  - `RUNNING`: carreras rápidas y dinámicas (95 px/s) a galope tendido.
+- **Interacción:** al pulsar **E** (o **Z**), reacciona al jugador moviendo la cola, ladrando alegremente ("¡Guau!"), olfateando los zapatos o desperezándose.
+
+

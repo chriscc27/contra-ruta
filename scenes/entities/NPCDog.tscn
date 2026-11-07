@@ -1,0 +1,50 @@
+[gd_scene load_steps=7 format=3 uid="uid://dnpcdog01mestizo"]
+
+[ext_resource type="Script" path="res://scripts/entities/NPCDog.gd" id="1_dog"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/perro_32x32.png" id="2_sheet"]
+[ext_resource type="Script" path="res://scripts/ui/SpeechBubble.gd" id="3_bubble"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_paws"]
+size = Vector2(16, 8)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_interact"]
+radius = 24.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_wake"]
+radius = 34.0
+
+[node name="NPCDog" type="CharacterBody2D"]
+motion_mode = 1
+script = ExtResource("1_dog")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_sheet")
+offset = Vector2(0, -14)
+hframes = 4
+vframes = 4
+frame = 8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_paws")
+
+[node name="InteractionArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionArea"]
+position = Vector2(0, -8)
+shape = SubResource("CircleShape2D_interact")
+
+[node name="WakeArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WakeArea"]
+position = Vector2(0, -8)
+shape = SubResource("CircleShape2D_wake")
+
+[node name="Globo" type="Node2D" parent="."]
+visible = false
+position = Vector2(0, -32)
+script = ExtResource("3_bubble")
