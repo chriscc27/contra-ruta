@@ -51,7 +51,7 @@ Los nombres se asignan al empezar. Si alguno sabe hacer las dos cosas, se ayuda 
 
 ### 3.1 Configuración del proyecto (ya está en `project.godot`)
 
-- Resolución base **320×180**, ventana de 1280×720, stretch `viewport` con escala **entera**.
+- Resolución base **640×360**, ventana de 1280×720, stretch `viewport` con escala **entera** (2×).
 - Filtro de texturas **nearest** (pixel nítido).
 - Snap 2D a píxel activado.
 - Renderer **Compatibility** (obligatorio para web).
@@ -69,13 +69,22 @@ Los nombres se asignan al empezar. Si alguno sabe hacer las dos cosas, se ayuda 
 
 | Elemento | Tamaño | Notas |
 |---|---|---|
-| Tiles | **16×16** | Adoquín, acera, asfalto, pasto, piso de galpón. |
-| Personajes | **16×24** | Vista 3/4 top-down. |
-| Perro | 16×16 | |
-| Minibús | ~64×32 | Vista desde arriba / 3/4. |
-| Retratos de diálogo | **48×48** | Con 1–3 expresiones. |
-| Ilustraciones de cinemática | **320×180** | Solo prólogo, revelación, clímax y finales. |
-| Íconos de UI | 8×8 o 16×16 | Ojo de sospecha, ítems, pistas. |
+| Tiles | **32×32** | Adoquín, acera, asfalto, pasto, piso de galpón. |
+| Personajes | **32×48** | Vista 3/4 top-down; Samuel y NPC de tamaño comparable. |
+| Perro | **32×32** | |
+| Minibús | **~128×64** | Vista desde arriba / 3/4. |
+| Retratos de diálogo | **96×96** | Con 1–3 expresiones. |
+| Ilustraciones de cinemática | **640×360** | Solo prólogo, revelación, clímax y finales. |
+| Íconos de UI | **16×16 o 32×32** | Ojo de sospecha, ítems, pistas. |
+| Props pequeños | **32×32** | Caja, producto, señal; botella ~16×32 dentro de un cuadro. |
+| Props medianos | **64×32 a 64×64** | Tarima ~64×32, puesto ~64×64, caja fuerte ~64×64. |
+| Props grandes | **64×96 a 128×64** | Palmera ~64×96, quiosco ~96×96, camioneta ~128×64. |
+| Fuente y UI | **12–16 px** de alto para texto; márgenes de **8–16 px** | Revisar legibilidad en la ventana 1280×720 y todos los caracteres del español. |
+| Fondos de nivel | Múltiplos de **32×32** | Crear por tiles; si es una ilustración completa, diseñarla para 640×360 o más. |
+
+Todas estas medidas duplican la escala original del plan: **32×48 en 640×360 ocupa la misma proporción de pantalla que 16×24 en 320×180**. Mantener el filtro nearest y exportar PNG a tamaño nativo; evitar escalar cada sprite al 50 % dentro del juego.
+
+Las colisiones se ajustan a la parte que toca el suelo, no al cuadro completo: para Samuel, empezar con una cápsula de aproximadamente **16×10 px** bajo los pies; para interactuar, probar un alcance de **32–48 px** delante de él. Duplicar también las distancias espaciales que se copien de prototipos hechos a 320×180 (patrullas, visión y posiciones); los tiempos, probabilidades y valores de sospecha se mantienen.
 
 **Animaciones de personaje:** 3 direcciones (abajo, arriba, lado; el otro lado se voltea con `flip_h`).
 
@@ -108,8 +117,8 @@ res://
 │   │   ├── characters/     # samuel_voceador, samuel_ambulante, samuel_sereno, guardia, cebra, inspector, seguridad, perro, npcs
 │   │   ├── environments/   # tilesets y fondos: calle_dia, prado_tarde, deposito_noche, skyline_illimani
 │   │   ├── props/          # minibus, puesto, tarima, quiosco, palmera, caja, reflector, caja_fuerte, botella_caiman
-│   │   ├── portraits/      # retratos 48x48 para diálogos
-│   │   └── cutscenes/      # ilustraciones 320x180
+│   │   ├── portraits/      # retratos 96x96 para diálogos
+│   │   └── cutscenes/      # ilustraciones 640x360
 │   ├── ui/                 # caja de diálogo (nine-patch), HUD, íconos
 │   ├── fonts/
 │   └── audio/
@@ -177,11 +186,11 @@ res://
 
 ### 4.4 `Player`
 
-- `CharacterBody2D`, movimiento en 8 direcciones, **velocidad 60 px/s**.
+- `CharacterBody2D`, movimiento en 8 direcciones, **velocidad 120 px/s**.
 - `AnimatedSprite2D` con idle/walk en 3 direcciones.
 - Una `Area2D` de interacción delante del jugador; muestra un ícono "E" sobre el objeto interactuable más cercano.
 - Variable `costume` (voceador / ambulante / sereno) que cambia el `SpriteFrames`.
-- Variable `carrying` (Acto 2): si carga la tarima, **velocidad 35 px/s**.
+- Variable `carrying` (Acto 2): si carga la tarima, **velocidad 70 px/s**.
 
 ### 4.5 Componente `VisionCone` (el corazón del juego)
 
@@ -210,7 +219,7 @@ Se usa en guardias, cebras, inspectores, reflectores y seguridad privada.
 - `HUD`: ojo de sospecha, objetivo actual (texto corto arriba a la izquierda), contador de pistas (0/3).
 - `PauseMenu`: Continuar, Volumen música/SFX, Glosario, Salir al título.
 - `ChoiceMenu`: dos opciones grandes para el Clímax.
-- `Cutscene`: muestra una secuencia de imágenes 320×180 con texto debajo, avanzando con `interact`.
+- `Cutscene`: muestra una secuencia de imágenes 640×360 con texto debajo, avanzando con `interact`.
 
 ---
 
@@ -278,7 +287,7 @@ Se usa en guardias, cebras, inspectores, reflectores y seguridad privada.
 **Fase de batida:**
 
 1. Suena el **silbato** + la camioneta aparece en la esquina. Cuenta regresiva visible.
-2. Samuel debe **cargar la tarima (X)** y llevarla detrás de las palmeras. Cargando se mueve a 35 px/s.
+2. Samuel debe **cargar la tarima (X)** y llevarla detrás de las palmeras. Cargando se mueve a 70 px/s.
 3. Los inspectores entran y su **cono barre la acera** de derecha a izquierda.
 4. Si el cono toca la tarima o a Samuel con la tarima → **decomiso** → reinicio de la batida (checkpoint).
 5. Si todo está escondido cuando pasa el cono → se van, **+15 de confianza**.
@@ -300,7 +309,7 @@ Se usa en guardias, cebras, inspectores, reflectores y seguridad privada.
 **Reglas del acto:**
 
 - **Cualquier** cono que te vea sube la sospecha (no hay tapadera). Sube a 40/s; baja a 4/s.
-- **Perro:** detecta con un **círculo** (radio 40 px) si Samuel **se mueve** dentro. Si te quedas quieto, no te detecta. Al detectarte, ladra: +35 instantáneo y los guardias cercanos van al punto.
+- **Perro:** detecta con un **círculo** (radio 80 px) si Samuel **se mueve** dentro. Si te quedas quieto, no te detecta. Al detectarte, ladra: +35 instantáneo y los guardias cercanos van al punto.
 - **Linterna (X):** encenderla deja ver objetos y pistas en zonas oscuras, pero **duplica el rango** en que los guardias te ven. Decisión de riesgo.
 
 **Salas (cada una es checkpoint):**
@@ -356,7 +365,7 @@ Se usa en guardias, cebras, inspectores, reflectores y seguridad privada.
 
 ### 7.1 Arte
 
-**Personajes (16×24, idle 2f + walk 4f, 3 direcciones salvo indicación):**
+**Personajes (32×48, idle 2f + walk 4f, 3 direcciones salvo indicación):**
 
 | Asset | Prioridad | Nota |
 |---|---|---|
@@ -367,14 +376,14 @@ Se usa en guardias, cebras, inspectores, reflectores y seguridad privada.
 | Cebra | P1 | ¡Icónico! Vale la pena. Sin él, usar otro guardia. |
 | Inspector de la Intendencia | P0 | Acto 2 |
 | Seguridad privada | P0 | Acto 3 |
-| Perro | P1 | 16×16 |
+| Perro | P1 | 32×32 |
 | Pasajero/cliente genérico ×4 | P0 | **Mismos sprites con cambio de paleta** (ropa, pelo, sombrero, pollera). |
 | El Choco | P0 | Variante con diente de oro y bolsa de yute. |
 | Sospechosos con gorra ×3 | P0 | Variantes del genérico con gorra. |
 | Doña Julia | P0 | Puede ser solo idle (no camina mucho). |
 | Don Torrico | P2 | Basta con su retrato. |
 
-**Retratos (48×48):**
+**Retratos (96×96):**
 
 | Retrato | Prioridad |
 |---|---|
@@ -403,7 +412,7 @@ Se usa en guardias, cebras, inspectores, reflectores y seguridad privada.
 | Íconos: ojo de sospecha, producto (dulce, periódico, refresco), pista, tecla E | P0 |
 | Caja de diálogo (nine-patch) | P0 |
 
-**Ilustraciones 320×180 (cinemáticas):**
+**Ilustraciones 640×360 (cinemáticas):**
 
 | Ilustración | Prioridad | Si no hay tiempo… |
 |---|---|---|
@@ -453,7 +462,7 @@ Se usa en guardias, cebras, inspectores, reflectores y seguridad privada.
 
 - [ ] Elegir **paleta** (24–32 colores) y **fuente** (verificar tildes, ñ, ¿¡).
 - [ ] Juntar fotos de referencia: minibuses, San Pedro, Obelisco, Pérez Velasco, El Prado, galpones y maestranza ferroviaria de noche.
-- [ ] Boceto rápido de Samuel 16×24 para fijar el estilo.
+- [ ] Revisar a Samuel 32×48 dentro de una escena para fijar el estilo.
 
 **Terminado cuando:** los dos abren el mismo proyecto desde git y hay una build web funcionando en itch (aunque sea un cuadrado).
 
@@ -688,7 +697,7 @@ Si un hito se atrasa más de medio día, se recorta **desde arriba**. Cada recor
 ## 12. Qué está hecho
 
 - [x] Estructura de carpetas.
-- [x] `project.godot` configurado (320×180, pixel perfect, Compatibility, inputs).
+- [x] `project.godot` configurado (640×360, escala entera, Compatibility, inputs).
 - [x] `GameManager` (sospecha, pistas, acto, final).
 - [x] `.gitignore` y `.gitattributes`.
 - [x] `docs/HISTORIA.md` y `docs/DESARROLLO.md`.
