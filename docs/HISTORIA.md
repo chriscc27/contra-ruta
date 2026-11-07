@@ -37,7 +37,7 @@ Esto es lo que realmente pasa. El jugador lo descubre por partes.
 1. La Intendencia cobra a diario a las comerciantes de El Prado (sentaje, "multas" sin registro, devolución de mercadería decomisada). Lleva un **libro matriz** con el registro real de los cobros.
 2. Valdivia, como fiscal, **archiva cada denuncia** contra la Intendencia a cambio de una parte.
 3. Las gremiales lograron sacar **copias carbonadas** de los recibos y las hacen circular escondidas en botellas de "Caimán 96°" para armar una denuncia pública. Pero sin el **libro matriz original** la denuncia no prospera.
-4. El libro matriz está en el **depósito de decomisos de la Intendencia**, junto a una estación del Teleférico.
+4. El libro matriz está en los **galpones de la antigua maestranza ferroviaria** (depósito de decomisos de la Intendencia), junto a las vías de Pura Pura.
 5. Valdivia necesita el libro y destruir la red de las gremiales, pero **no puede mandar a la policía**: sería un escándalo. Entonces busca a alguien desechable: un expolicía expulsado, sin respaldo, desesperado por limpiar su nombre. Si algo sale mal, **Samuel es el ladrón**.
 6. La "red de contrabando de Caimán" **nunca existió**. Es la red de las gremiales, presentada como contrabando.
 
@@ -133,7 +133,7 @@ Y baja del minibús en marcha.
 3. Julia explica:
    - Son **recibos de los cobros** que los inspectores de la Intendencia exigen a diario para dejarlas vender.
    - Los hacen circular en botellas porque nadie revisa una botella de Caimán.
-   - El **libro matriz** con el registro completo está en el **depósito de decomisos** junto a la estación del Teleférico.
+   - El **libro matriz** con el registro completo está en los **galpones de la antigua maestranza ferroviaria**, junto a las vías de Pura Pura.
    - **Esta noche lo van a trasladar** (o quemar). Si no lo sacan hoy, la denuncia muere.
 4. **Julia NO sabe quién protege a la Intendencia.** Solo dice: *"Alguien de arriba los cuida. Cada denuncia que hacemos desaparece en algún escritorio."*
 5. Samuel ata cabos a medias: *"Me contrataron para seguir esta botella. Me dijeron que era contrabando."* Julia: *"¿Quién?"* Samuel: *"Un fiscal."* Julia lo mira largo: *"Los fiscales también cobran, joven."* Samuel: *"Este no."*
@@ -150,7 +150,7 @@ Julia acepta a regañadientes y le da lo necesario:
 - El **horario de rondas** del depósito.
 - La **combinación de la caja** del archivo (se la pasó un sobrino que trabaja de sereno ahí).
 
-**Objetivo siguiente:** *"Entra al depósito del Teleférico y saca el libro matriz."*
+**Objetivo siguiente:** *"Entra a la maestranza ferroviaria de Pura Pura y saca el libro matriz."*
 
 ---
 
@@ -158,7 +158,7 @@ Julia acepta a regañadientes y le da lo necesario:
 
 **Disfraz:** Overol de sereno/barrendero nocturno y linterna de mano.
 
-**Situación:** Neblina nocturna. Al fondo, las cabinas del Teleférico pasan iluminadas y el Illimani se recorta contra el cielo.
+**Situación:** Neblina nocturna y frío andino. Vagones y rieles en desuso; al fondo, las luces de las laderas de Pura Pura y el Illimani se recortan contra el cielo.
 
 **Por qué hay guardias si es una trampa:** La seguridad privada y los perros son reales y **no saben nada**. Valdivia **quiere** que el robo parezca auténtico: si Samuel se niega a entregar el libro, tendrá a un expolicía expulsado que "robó documentación pública".
 
@@ -279,6 +279,6 @@ Se puede mostrar en el menú de pausa o como notas al pie de los diálogos.
 
 ## 14. Notas de verosimilitud
 
-- Los lugares (San Pedro, Obelisco, Pérez Velasco, El Prado, Teleférico) son reales. Antes de cerrar el arte, **revisar fotos de referencia** para que un paceño los reconozca.
+- Los lugares (San Pedro, Obelisco, Pérez Velasco, El Prado, maestranza de Pura Pura) son reales o de inspiración paceña directa. Antes de cerrar el arte, **revisar fotos de referencia** para que un paceño los reconozca.
 - **No usar marcas reales** (equipos de fútbol, marcas de alcohol reales, logos del municipio). "Caimán 96°" es ficticio; la gorra es "amarilla y negra", sin escudo.
 - **No nombrar instituciones reales con cargos reales.** "La Intendencia" y "la Fiscalía" son genéricas; ningún personaje se basa en una persona real.

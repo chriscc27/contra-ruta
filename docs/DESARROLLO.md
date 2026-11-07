@@ -295,7 +295,7 @@ Se usa en guardias, cebras, inspectores, reflectores y seguridad privada.
 
 ### 5.3 Acto 3 — Turno Clandestino (~8 min)
 
-**Ambientación:** oscuridad con `CanvasModulate` azul oscuro, `PointLight2D` en reflectores y en la linterna de Samuel, partículas de **neblina**, skyline con el Illimani y cabinas del Teleférico pasando al fondo (parallax).
+**Ambientación:** oscuridad con `CanvasModulate` azul oscuro, `PointLight2D` en reflectores y en la linterna de Samuel, partículas de **neblina**, vagones y rieles en desuso, skyline con el Illimani y las luces de las laderas de Pura Pura al fondo (parallax).
 
 **Reglas del acto:**
 
@@ -397,7 +397,7 @@ Se usa en guardias, cebras, inspectores, reflectores y seguridad privada.
 | Tileset depósito de noche (piso, muros, rejas, cajas) | P0 |
 | Reflector | P0 |
 | Caja fuerte + escritorio | P0 |
-| Skyline del Illimani + cabinas del Teleférico (parallax) | P1 |
+| Skyline del Illimani + laderas y vías de Pura Pura (parallax) | P1 |
 | Cuarto de Samuel (prólogo) | P0 |
 | Botella "Caimán 96°" (ítem e ícono) | P0 |
 | Íconos: ojo de sospecha, producto (dulce, periódico, refresco), pista, tecla E | P0 |
@@ -452,7 +452,7 @@ Se usa en guardias, cebras, inspectores, reflectores y seguridad privada.
 **Dev B:**
 
 - [ ] Elegir **paleta** (24–32 colores) y **fuente** (verificar tildes, ñ, ¿¡).
-- [ ] Juntar fotos de referencia: minibuses, San Pedro, Obelisco, Pérez Velasco, El Prado, estaciones del Teleférico de noche.
+- [ ] Juntar fotos de referencia: minibuses, San Pedro, Obelisco, Pérez Velasco, El Prado, galpones y maestranza ferroviaria de noche.
 - [ ] Boceto rápido de Samuel 16×24 para fijar el estilo.
 
 **Terminado cuando:** los dos abren el mismo proyecto desde git y hay una build web funcionando en itch (aunque sea un cuadrado).
@@ -593,7 +593,7 @@ Se usa en guardias, cebras, inspectores, reflectores y seguridad privada.
 **Dev B:**
 
 - [ ] Ilustraciones de los finales (al menos 2 por final).
-- [ ] Skyline del Illimani y Teleférico.
+- [ ] Skyline del Illimani y laderas de Pura Pura.
 - [ ] SFX restantes.
 - [ ] Música de finales.
 
