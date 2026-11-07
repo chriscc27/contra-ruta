@@ -1,772 +1,893 @@
-import numpy as np
+import os
 from PIL import Image
 
 W, H = 32, 48
 
-# Color Palette matching Contra-Ruta art style and the reference image
-C = {
+# Rich, defined color palette matching Contra-Ruta and the reference image
+P = {
     'trans': (0, 0, 0, 0),
-    'out': (20, 18, 24, 255),
-    'out_red': (78, 8, 14, 255),
-    'out_blue': (10, 24, 70, 255),
+    'out_dark': (20, 16, 22, 255),
+    'out_skirt': (64, 8, 12, 255),
+    'out_blue': (8, 20, 56, 255),
+    'black': (14, 12, 16, 255),
     
-    # Bowler Hat (Bombín Gris)
-    'hat_hl': (206, 212, 220, 255),
-    'hat_base': (168, 174, 184, 255),
-    'hat_mid': (126, 132, 142, 255),
-    'hat_shadow': (90, 96, 106, 255),
-    'hat_dark': (54, 58, 66, 255),
-    'hat_band': (34, 36, 42, 255),
-    'hat_band_hl': (52, 56, 66, 255),
+    # Bowler Hat (Bombín gris)
+    'hat_hl': (220, 226, 234, 255),
+    'hat_light': (184, 190, 200, 255),
+    'hat_base': (148, 154, 164, 255),
+    'hat_shadow': (104, 110, 120, 255),
+    'hat_dark': (66, 70, 80, 255),
+    'hat_band': (30, 32, 38, 255),
+    'hat_band_hl': (56, 60, 70, 255),
     
-    # Hair & Tullma (Braids and wool tassels)
-    'hair_hl': (56, 48, 52, 255),
-    'hair_base': (28, 22, 24, 255),
-    'hair_shadow': (14, 10, 12, 255),
-    'tul_hl': (216, 180, 128, 255),
-    'tul_base': (178, 140, 90, 255),
-    'tul_shadow': (122, 92, 54, 255),
+    # Hair & Tullma
+    'hair_hl': (68, 56, 62, 255),
+    'hair_base': (34, 26, 30, 255),
+    'hair_shadow': (18, 14, 16, 255),
+    'tul_hl': (236, 202, 148, 255),
+    'tul_base': (194, 154, 102, 255),
+    'tul_shadow': (136, 100, 60, 255),
+    'gold': (250, 216, 108, 255),       # Earring
+    'gold_sh': (184, 148, 60, 255),
     
-    # Skin & Face
-    'skin_hl': (248, 208, 174, 255),
-    'skin_base': (228, 174, 136, 255),
-    'skin_mid': (202, 148, 112, 255),
-    'skin_shadow': (174, 120, 88, 255),
-    'skin_dark': (136, 86, 60, 255),
-    'blush': (216, 130, 116, 255),
-    'eye': (22, 16, 18, 255),
-    'eye_white': (240, 236, 232, 255),
+    # Skin & Face (Warm, detailed Andean skin tones)
+    'skin_hl': (254, 222, 194, 255),    # Forehead, nose bridge, cheek highlights
+    'skin_base': (236, 184, 148, 255),  # Base skin
+    'skin_mid': (210, 156, 120, 255),   # Soft cheek / jaw contour
+    'skin_shadow': (180, 126, 94, 255), # Jawline, under-nose, eye sockets
+    'skin_dark': (142, 90, 64, 255),    # Nostril, lip contour, ear cavity
+    'blush': (232, 136, 124, 255),      # Rosy cheek blush
+    'lip_top': (200, 76, 74, 255),      # Defined upper lip
+    'lip_bot': (234, 108, 106, 255),    # Full lower lip
+    'lip_shine': (252, 164, 160, 255),  # Lip highlight
+    'eye_pupil': (22, 16, 20, 255),     # Dark iris/pupil
+    'eye_white': (250, 246, 242, 255),  # Eye sclera
+    'eyebrow': (38, 24, 28, 255),       # Eyebrow
     
-    # Blouse (Azul Eléctrico / Azul Rey con hombros descubiertos)
-    'blu_hl': (92, 158, 255, 255),
-    'blu_bright': (48, 120, 238, 255),
-    'blu_base': (28, 82, 192, 255),
-    'blu_mid': (22, 64, 156, 255),
-    'blu_shadow': (16, 46, 120, 255),
-    'blu_dark': (10, 28, 78, 255),
+    # Hands
+    'hand_hl': (254, 222, 196, 255),    # Knuckle & finger highlights
+    'hand_base': (234, 184, 150, 255),
+    'hand_shadow': (182, 128, 96, 255),
+    'hand_crease': (144, 92, 66, 255),  # Finger separation lines
     
-    # Pollera Roja (Vibrant tiered Bolivian pollera)
-    'red_hl': (250, 86, 86, 255),
-    'red_bright': (228, 40, 46, 255),
-    'red_base': (190, 24, 34, 255),
-    'red_mid': (154, 16, 26, 255),
-    'red_shadow': (116, 12, 20, 255),
-    'red_dark': (74, 8, 14, 255),
-    'lace_hl': (255, 128, 128, 255),
-    'lace_base': (210, 32, 40, 255),
-    'lace_shadow': (96, 10, 18, 255),
+    # Blouse (Azul eléctrico / Azul rey con textura)
+    'blu_hl': (102, 170, 255, 255),
+    'blu_bright': (52, 126, 246, 255),
+    'blu_base': (28, 82, 200, 255),
+    'blu_mid': (20, 62, 160, 255),
+    'blu_shadow': (14, 46, 124, 255),
+    'blu_dark': (10, 28, 80, 255),
     
-    # Legs & Shoes (Zapatos azules de cholita)
-    'leg_base': (226, 176, 142, 255),
-    'leg_shadow': (180, 130, 102, 255),
-    'shoe_hl': (56, 128, 244, 255),
-    'shoe_base': (26, 76, 180, 255),
-    'shoe_shadow': (16, 42, 112, 255),
-    'shoe_sole': (16, 18, 24, 255)
+    # Pollera Roja (Tiered Bolivian skirt)
+    'red_hl': (254, 92, 92, 255),
+    'red_bright': (232, 44, 50, 255),
+    'red_base': (194, 26, 36, 255),
+    'red_mid': (156, 18, 28, 255),
+    'red_shadow': (118, 14, 22, 255),
+    'red_dark': (76, 8, 16, 255),
+    'lace_hl': (255, 136, 136, 255),
+    'lace_base': (216, 34, 44, 255),
+    'lace_shadow': (98, 12, 20, 255),
+    
+    # Legs & Shoes (Zapatos de cholita: ballerinas azul rey con tiras finas)
+    'leg_base': (234, 186, 154, 255),   # Ankle skin/stockings
+    'leg_shadow': (188, 138, 110, 255),
+    'shoe_hl': (68, 140, 255, 255),     # Shoe strap & shine
+    'shoe_bright': (38, 100, 224, 255),
+    'shoe_base': (24, 72, 178, 255),
+    'shoe_shadow': (16, 42, 114, 255),
+    'shoe_sole': (16, 18, 26, 255)      # Sole resting on ground
 }
 
-def create_canvas():
-    return [[C['trans'] for _ in range(W)] for _ in range(H)]
+def make_canvas():
+    return [[P['trans'] for _ in range(W)] for _ in range(H)]
 
-def set_p(canvas, x, y, col):
+def p(c, x, y, col):
     if 0 <= x < W and 0 <= y < H:
-        canvas[y][x] = col
+        c[y][x] = col
 
-def hline(canvas, x1, x2, y, col):
+def hl(c, x1, x2, y, col):
     for x in range(x1, x2 + 1):
-        set_p(canvas, x, y, col)
+        p(c, x, y, col)
 
-def vline(canvas, x, y1, y2, col):
+def vl(c, x, y1, y2, col):
     for y in range(y1, y2 + 1):
-        set_p(canvas, x, y, col)
+        p(c, x, y, col)
 
-def fill_rect(canvas, x1, y1, x2, y2, col):
+def rect(c, x1, y1, x2, y2, col):
     for y in range(y1, y2 + 1):
         for x in range(x1, x2 + 1):
-            set_p(canvas, x, y, col)
+            p(c, x, y, col)
 
-# --- DOWN (FRONT) VIEW BUILDER ---
-def draw_cholita_down(walk_phase=0, is_idle=False, idle_phase=0):
-    # walk_phase: 0=step left, 1=neutral, 2=step right, 3=neutral
-    # idle_phase: 0=normal, 1=breathe up
-    c = create_canvas()
+# ==============================================================================
+# VISTA FRONTAL (DOWN)
+# ==============================================================================
+def draw_down(walk_phase=0, is_idle=False, idle_phase=0):
+    c = make_canvas()
     
-    # Vertical bounce/bob
     bob = 0
-    if not is_idle:
-        if walk_phase in (0, 2):
-            bob = 1 # drops 1px during step
-    else:
+    sway = 0
+    if is_idle:
         if idle_phase == 1:
-            bob = -1 # raises 1px during breath
-            
-    # Sway of skirt
-    sway = 0
-    if not is_idle:
-        if walk_phase == 0: sway = -1
-        elif walk_phase == 2: sway = 1
-        
-    y_hat = 3 + bob
-    y_face = 9 + bob
-    y_body = 18 + bob
-    y_skirt = 28 + bob
-    
-    # --- 1. Bombín (Bowler Hat) ---
-    # Hat Crown (rounded)
-    hline(c, 12, 19, y_hat, C['out'])
-    hline(c, 11, 20, y_hat + 1, C['hat_mid'])
-    set_p(c, 11, y_hat + 1, C['out']); set_p(c, 20, y_hat + 1, C['out'])
-    set_p(c, 13, y_hat + 1, C['hat_hl']); set_p(c, 14, y_hat + 1, C['hat_hl'])
-    
-    hline(c, 11, 20, y_hat + 2, C['hat_base'])
-    set_p(c, 10, y_hat + 2, C['out']); set_p(c, 21, y_hat + 2, C['out'])
-    set_p(c, 12, y_hat + 2, C['hat_hl']); set_p(c, 13, y_hat + 2, C['hat_hl'])
-    set_p(c, 18, y_hat + 2, C['hat_mid']); set_p(c, 19, y_hat + 2, C['hat_shadow'])
-    
-    hline(c, 10, 21, y_hat + 3, C['hat_base'])
-    set_p(c, 10, y_hat + 3, C['out']); set_p(c, 21, y_hat + 3, C['out'])
-    set_p(c, 19, y_hat + 3, C['hat_mid']); set_p(c, 20, y_hat + 3, C['hat_shadow'])
-    
-    # Dark Ribbon Band
-    hline(c, 10, 21, y_hat + 4, C['hat_band'])
-    set_p(c, 10, y_hat + 4, C['out']); set_p(c, 21, y_hat + 4, C['out'])
-    set_p(c, 12, y_hat + 4, C['hat_band_hl']); set_p(c, 13, y_hat + 4, C['hat_band_hl'])
-    
-    # Brim (curved up at edges)
-    hline(c, 9, 22, y_hat + 5, C['hat_mid'])
-    set_p(c, 8, y_hat + 4, C['out'])
-    set_p(c, 8, y_hat + 5, C['hat_base'])
-    set_p(c, 23, y_hat + 4, C['out'])
-    set_p(c, 23, y_hat + 5, C['hat_shadow'])
-    hline(c, 9, 22, y_hat + 6, C['hat_dark'])
-    
-    # --- 2. Hair & Face ---
-    # Hair top under brim
-    hline(c, 10, 21, y_face - 2, C['hair_shadow'])
-    hline(c, 10, 21, y_face - 1, C['hair_base'])
-    set_p(c, 15, y_face - 1, C['skin_mid']) # part
-    
-    # Forehead & sides of hair
-    fill_rect(c, 12, y_face, 19, y_face + 4, C['skin_base'])
-    set_p(c, 13, y_face, C['skin_hl']); set_p(c, 14, y_face, C['skin_hl'])
-    
-    # Hair framing cheeks
-    vline(c, 10, y_face, y_face + 5, C['hair_base'])
-    vline(c, 11, y_face, y_face + 4, C['hair_base'])
-    vline(c, 20, y_face, y_face + 4, C['hair_base'])
-    vline(c, 21, y_face, y_face + 5, C['hair_shadow'])
-    vline(c, 9, y_face, y_face + 4, C['out'])
-    vline(c, 22, y_face, y_face + 4, C['out'])
-    
-    # Eyes & Brows
-    set_p(c, 13, y_face + 1, C['skin_shadow']) # brow L
-    set_p(c, 18, y_face + 1, C['skin_shadow']) # brow R
-    set_p(c, 13, y_face + 2, C['eye']) # eye L
-    set_p(c, 14, y_face + 2, C['eye_white'])
-    set_p(c, 17, y_face + 2, C['eye_white'])
-    set_p(c, 18, y_face + 2, C['eye']) # eye R
-    
-    # Cheeks / blush & nose & lips
-    set_p(c, 12, y_face + 3, C['blush'])
-    set_p(c, 19, y_face + 3, C['blush'])
-    set_p(c, 15, y_face + 3, C['skin_mid']) # nose
-    set_p(c, 16, y_face + 3, C['skin_hl'])
-    set_p(c, 15, y_face + 4, C['blush']) # mouth
-    set_p(c, 16, y_face + 4, C['skin_dark'])
-    
-    # Chin & Neck
-    hline(c, 13, 18, y_face + 5, C['skin_mid'])
-    hline(c, 14, 17, y_face + 6, C['skin_shadow'])
-    set_p(c, 12, y_face + 5, C['out']); set_p(c, 19, y_face + 5, C['out'])
-    
-    # Long Braid hanging on viewer's Left (as in photo)
-    # y_face + 4 down to y_skirt
-    vline(c, 9, y_face + 5, y_face + 11, C['hair_shadow'])
-    vline(c, 10, y_face + 5, y_face + 11, C['hair_base'])
-    set_p(c, 10, y_face + 6, C['hair_hl'])
-    set_p(c, 10, y_face + 8, C['hair_hl'])
-    set_p(c, 10, y_face + 10, C['hair_hl'])
-    # Tullma (tan/golden wool tassels on braid tip)
-    fill_rect(c, 9, y_face + 12, 10, y_face + 14, C['tul_base'])
-    set_p(c, 9, y_face + 12, C['tul_hl'])
-    set_p(c, 10, y_face + 14, C['tul_shadow'])
-    vline(c, 9, y_face + 15, y_face + 16, C['tul_base'])
-    vline(c, 10, y_face + 15, y_face + 16, C['tul_shadow'])
-    set_p(c, 8, y_face + 13, C['out']); set_p(c, 11, y_face + 13, C['out'])
-    
-    # --- 3. Blouse (Azul Eléctrico con hombros descubiertos) ---
-    # Collar / straps & bare cold-shoulders
-    # Shoulders showing skin on outer tops (x=8..9 and x=22..23)
-    fill_rect(c, 8, y_body - 1, 9, y_body, C['skin_base'])
-    fill_rect(c, 22, y_body - 1, 23, y_body, C['skin_base'])
-    set_p(c, 8, y_body - 1, C['skin_hl']); set_p(c, 23, y_body, C['skin_shadow'])
-    set_p(c, 7, y_body - 1, C['out']); set_p(c, 7, y_body, C['out'])
-    set_p(c, 24, y_body - 1, C['out']); set_p(c, 24, y_body, C['out'])
-    
-    # Blouse straps and chest
-    hline(c, 10, 21, y_body - 1, C['blu_base'])
-    set_p(c, 13, y_body - 1, C['skin_mid']) # criss-cross neck cutout
-    set_p(c, 18, y_body - 1, C['skin_mid'])
-    
-    # Torso (Crinkled / ribbed royal blue texture)
-    fill_rect(c, 10, y_body, 21, y_body + 8, C['blu_base'])
-    # Vertical ribbing highlights and shadows
-    for yb in range(y_body, y_body + 8):
-        set_p(c, 11, yb, C['blu_bright'])
-        set_p(c, 12, yb, C['blu_shadow'])
-        set_p(c, 14, yb, C['blu_hl'])
-        set_p(c, 15, yb, C['blu_bright'])
-        set_p(c, 17, yb, C['blu_bright'])
-        set_p(c, 18, yb, C['blu_shadow'])
-        set_p(c, 20, yb, C['blu_shadow'])
-    
-    # Sleeves (long blue ruffled sleeves)
-    fill_rect(c, 7, y_body + 1, 9, y_body + 6, C['blu_base'])
-    set_p(c, 8, y_body + 2, C['blu_hl']); set_p(c, 8, y_body + 4, C['blu_hl'])
-    vline(c, 6, y_body + 1, y_body + 7, C['out'])
-    
-    fill_rect(c, 22, y_body + 1, 24, y_body + 6, C['blu_mid'])
-    set_p(c, 23, y_body + 2, C['blu_shadow']); set_p(c, 23, y_body + 4, C['blu_shadow'])
-    vline(c, 25, y_body + 1, y_body + 7, C['out'])
-    
-    # Hands clasped in front at waist
-    fill_rect(c, 14, y_body + 6, 17, y_body + 7, C['skin_base'])
-    set_p(c, 14, y_body + 6, C['skin_hl'])
-    set_p(c, 17, y_body + 7, C['skin_shadow'])
-    
-    # Lower edge of blouse (peplum ruffled over waist)
-    hline(c, 9, 22, y_body + 8, C['blu_shadow'])
-    set_p(c, 12, y_body + 8, C['blu_hl'])
-    set_p(c, 16, y_body + 8, C['blu_bright'])
-    set_p(c, 9, y_body + 8, C['out_blue'])
-    set_p(c, 22, y_body + 8, C['out_blue'])
-    
-    # --- 4. Pollera Roja (Tiered Paceña) ---
-    # Tier 1 (Waist to upper hip): y_skirt to y_skirt + 3
-    # Width expands from 10..21 to 8..23
-    t1_y = y_skirt
-    for i in range(4):
-        yy = t1_y + i
-        x1 = 10 - i + sway
-        x2 = 21 + i + sway
-        hline(c, x1, x2, yy, C['red_base'])
-        set_p(c, x1, yy, C['out_red'])
-        set_p(c, x2, yy, C['out_red'])
-        # Pleat shading
-        for px in range(x1 + 2, x2 - 1, 3):
-            set_p(c, px, yy, C['red_bright'])
-            set_p(c, px + 1, yy, C['red_shadow'])
-    # Tier 1 horizontal fold
-    hline(c, 7 + sway, 24 + sway, t1_y + 3, C['red_shadow'])
-    
-    # Tier 2 (Middle flounce): y_skirt + 4 to y_skirt + 8
-    # Width expands from 7..24 to 5..26
-    t2_y = y_skirt + 4
-    for i in range(5):
-        yy = t2_y + i
-        x1 = 7 - (i // 2) + sway
-        x2 = 24 + (i // 2) + sway
-        hline(c, x1, x2, yy, C['red_bright'])
-        set_p(c, x1, yy, C['out_red'])
-        set_p(c, x2, yy, C['out_red'])
-        for px in range(x1 + 2, x2 - 1, 4):
-            set_p(c, px, yy, C['red_hl'])
-            set_p(c, px + 1, yy, C['red_base'])
-            set_p(c, px + 2, yy, C['red_shadow'])
-    # Tier 2 horizontal fold
-    hline(c, 5 + sway, 26 + sway, t2_y + 4, C['red_dark'])
-    
-    # Tier 3 (Lower ruffles / embroidered hem): y_skirt + 9 to y_skirt + 13
-    # Width expands from 5..26 to 4..27
-    t3_y = y_skirt + 9
-    for i in range(5):
-        yy = t3_y + i
-        x1 = 5 - (i // 2) + sway
-        x2 = 26 + (i // 2) + sway
-        hline(c, x1, x2, yy, C['lace_base'])
-        set_p(c, x1, yy, C['out_red'])
-        set_p(c, x2, yy, C['out_red'])
-        # Intricate embroidery / ruffles texture
-        for px in range(x1 + 1, x2, 2):
-            if (px + yy) % 2 == 0:
-                set_p(c, px, yy, C['lace_hl'])
-            else:
-                set_p(c, px, yy, C['lace_shadow'])
-    # Bottom scalloped hem
-    for px in range(4 + sway, 28 + sway):
-        if px % 2 == 0:
-            set_p(c, px, t3_y + 4, C['red_dark'])
-        else:
-            set_p(c, px, t3_y + 4, C['lace_hl'])
-            
-    # --- 5. Legs & Shoes (Zapatos azules de cholita) ---
-    # Left foot: x=10..13, Right foot: x=18..21
-    # Feet contact at y=44..45
-    if not is_idle:
-        if walk_phase == 0: # Left foot forward, right foot back
-            # Left foot (forward)
-            hline(c, 10, 13, 43, C['leg_base'])
-            hline(c, 10, 14, 44, C['shoe_base'])
-            set_p(c, 11, 44, C['shoe_hl'])
-            hline(c, 9, 14, 45, C['shoe_shadow'])
-            set_p(c, 12, 45, C['shoe_base'])
-            hline(c, 9, 14, 46, C['shoe_sole'])
-            # Right foot (back / slightly higher)
-            hline(c, 18, 20, 42, C['leg_base'])
-            hline(c, 18, 21, 43, C['shoe_base'])
-            hline(c, 18, 21, 44, C['shoe_sole'])
-        elif walk_phase == 2: # Right foot forward, left foot back
-            # Left foot (back)
-            hline(c, 11, 13, 42, C['leg_base'])
-            hline(c, 10, 13, 43, C['shoe_base'])
-            hline(c, 10, 13, 44, C['shoe_sole'])
-            # Right foot (forward)
-            hline(c, 18, 21, 43, C['leg_base'])
-            hline(c, 17, 21, 44, C['shoe_base'])
-            set_p(c, 19, 44, C['shoe_hl'])
-            hline(c, 17, 22, 45, C['shoe_shadow'])
-            set_p(c, 19, 45, C['shoe_base'])
-            hline(c, 17, 22, 46, C['shoe_sole'])
-        else: # Neutral passing
-            # Both feet planted
-            hline(c, 10, 13, 43, C['leg_base'])
-            hline(c, 18, 21, 43, C['leg_base'])
-            hline(c, 9, 13, 44, C['shoe_base'])
-            set_p(c, 11, 44, C['shoe_hl'])
-            hline(c, 18, 22, 44, C['shoe_base'])
-            set_p(c, 20, 44, C['shoe_hl'])
-            hline(c, 9, 13, 45, C['shoe_shadow'])
-            hline(c, 18, 22, 45, C['shoe_shadow'])
-            hline(c, 10, 13, 46, C['shoe_sole'])
-            hline(c, 18, 21, 46, C['shoe_sole'])
-    else: # Idle pose
-        hline(c, 11, 13, 43, C['leg_base'])
-        hline(c, 18, 20, 43, C['leg_base'])
-        hline(c, 10, 14, 44, C['shoe_base'])
-        set_p(c, 12, 44, C['shoe_hl'])
-        hline(c, 17, 21, 44, C['shoe_base'])
-        set_p(c, 19, 44, C['shoe_hl'])
-        hline(c, 10, 14, 45, C['shoe_shadow'])
-        hline(c, 17, 21, 45, C['shoe_shadow'])
-        hline(c, 11, 13, 46, C['shoe_sole'])
-        hline(c, 18, 20, 46, C['shoe_sole'])
-
-    return c
-
-# --- UP (BACK) VIEW BUILDER ---
-def draw_cholita_up(walk_phase=0, is_idle=False, idle_phase=0):
-    c = create_canvas()
-    bob = 0
-    if not is_idle:
-        if walk_phase in (0, 2): bob = 1
+            bob = -1 # Elevación sutil por respiración
     else:
-        if idle_phase == 1: bob = -1
-        
-    sway = 0
-    braid_sway = 0
-    if not is_idle:
+        if walk_phase in (0, 2):
+            bob = 1 # Descenso por zancada
         if walk_phase == 0:
             sway = -1
-            braid_sway = 1
         elif walk_phase == 2:
             sway = 1
-            braid_sway = -1
             
-    y_hat = 3 + bob
-    y_head = 9 + bob
-    y_body = 18 + bob
-    y_skirt = 28 + bob
+    yh = 2 + bob   # Sombrero (y=2..7)
+    yf = 8 + bob   # Cabeza/Rostro (y=8..16)
+    yb = 17 + bob  # Blusa/Torso/Manos (y=17..26)
+    ys = 27 + bob  # Pollera (y=27..40)
     
-    # 1. Hat from back
-    hline(c, 12, 19, y_hat, C['out'])
-    hline(c, 11, 20, y_hat + 1, C['hat_mid'])
-    set_p(c, 11, y_hat + 1, C['out']); set_p(c, 20, y_hat + 1, C['out'])
-    set_p(c, 13, y_hat + 1, C['hat_hl'])
+    # --- 1. SOMBRERO BOMBÍN GRIS ---
+    hl(c, 12, 19, yh, P['out_dark'])
+    hl(c, 11, 20, yh + 1, P['hat_light'])
+    p(c, 11, yh + 1, P['out_dark']); p(c, 20, yh + 1, P['out_dark'])
+    p(c, 13, yh + 1, P['hat_hl']); p(c, 14, yh + 1, P['hat_hl'])
     
-    fill_rect(c, 11, y_hat + 2, 20, y_hat + 3, C['hat_base'])
-    set_p(c, 10, y_hat + 2, C['out']); set_p(c, 21, y_hat + 2, C['out'])
-    set_p(c, 10, y_hat + 3, C['out']); set_p(c, 21, y_hat + 3, C['out'])
+    hl(c, 10, 21, yh + 2, P['hat_base'])
+    p(c, 10, yh + 2, P['out_dark']); p(c, 21, yh + 2, P['out_dark'])
+    p(c, 12, yh + 2, P['hat_hl']); p(c, 13, yh + 2, P['hat_hl'])
+    p(c, 18, yh + 2, P['hat_shadow']); p(c, 19, yh + 2, P['hat_dark'])
     
-    # Band
-    hline(c, 10, 21, y_hat + 4, C['hat_band'])
-    set_p(c, 10, y_hat + 4, C['out']); set_p(c, 21, y_hat + 4, C['out'])
-    # Brim back
-    hline(c, 9, 22, y_hat + 5, C['hat_base'])
-    hline(c, 9, 22, y_hat + 6, C['hat_mid'])
-    set_p(c, 8, y_hat + 5, C['out']); set_p(c, 23, y_hat + 5, C['out'])
+    hl(c, 10, 21, yh + 3, P['hat_base'])
+    p(c, 10, yh + 3, P['out_dark']); p(c, 21, yh + 3, P['out_dark'])
+    p(c, 12, yh + 3, P['hat_light'])
+    p(c, 19, yh + 3, P['hat_shadow']); p(c, 20, yh + 3, P['hat_dark'])
     
-    # 2. Hair back (Dark lustrous hair dividing into two long braids)
-    fill_rect(c, 10, y_head, 21, y_head + 6, C['hair_base'])
-    vline(c, 9, y_head, y_head + 5, C['out'])
-    vline(c, 22, y_head, y_head + 5, C['out'])
-    # Hair sheen
-    hline(c, 12, 15, y_head + 2, C['hair_hl'])
-    hline(c, 17, 19, y_head + 2, C['hair_hl'])
-    # Parting down the center
-    vline(c, 15, y_head + 3, y_head + 6, C['hair_shadow'])
-    vline(c, 16, y_head + 3, y_head + 6, C['hair_shadow'])
+    # Cinta oscura con broche dorado
+    hl(c, 10, 21, yh + 4, P['hat_band'])
+    p(c, 10, yh + 4, P['out_dark']); p(c, 21, yh + 4, P['out_dark'])
+    p(c, 12, yh + 4, P['hat_band_hl'])
+    p(c, 11, yh + 4, P['gold'])
     
-    # Two long braids down the back
-    # Left braid
-    bx1 = 12 + braid_sway
-    vline(c, bx1, y_head + 7, y_head + 13, C['hair_base'])
-    vline(c, bx1 - 1, y_head + 7, y_head + 13, C['hair_shadow'])
-    set_p(c, bx1, y_head + 8, C['hair_hl'])
-    set_p(c, bx1, y_head + 10, C['hair_hl'])
-    set_p(c, bx1, y_head + 12, C['hair_hl'])
-    # Left tullma
-    fill_rect(c, bx1 - 1, y_head + 14, bx1, y_head + 16, C['tul_base'])
-    set_p(c, bx1 - 1, y_head + 14, C['tul_hl'])
-    set_p(c, bx1, y_head + 16, C['tul_shadow'])
+    # Ala curvada hacia arriba
+    p(c, 8, yh + 4, P['out_dark'])
+    p(c, 8, yh + 5, P['hat_light'])
+    hl(c, 9, 22, yh + 5, P['hat_base'])
+    p(c, 23, yh + 4, P['out_dark'])
+    p(c, 23, yh + 5, P['hat_shadow'])
+    hl(c, 9, 22, yh + 6, P['hat_dark'])
     
-    # Right braid
-    bx2 = 19 + braid_sway
-    vline(c, bx2, y_head + 7, y_head + 13, C['hair_base'])
-    vline(c, bx2 + 1, y_head + 7, y_head + 13, C['hair_shadow'])
-    set_p(c, bx2, y_head + 8, C['hair_hl'])
-    set_p(c, bx2, y_head + 10, C['hair_hl'])
-    set_p(c, bx2, y_head + 12, C['hair_hl'])
-    # Right tullma
-    fill_rect(c, bx2, y_head + 14, bx2 + 1, y_head + 16, C['tul_base'])
-    set_p(c, bx2, y_head + 14, C['tul_hl'])
-    set_p(c, bx2 + 1, y_head + 16, C['tul_shadow'])
+    # --- 2. CABELLO Y ROSTRO MUY DEFINIDO (y=8..16) ---
+    # Cabello superior bajo ala
+    hl(c, 10, 21, yf, P['hair_base'])
+    p(c, 15, yf, P['skin_mid']) # Raya del peinado
+    p(c, 16, yf, P['hair_shadow'])
     
-    # 3. Blouse back
-    # Shoulders
-    fill_rect(c, 8, y_body - 1, 9, y_body, C['skin_base'])
-    fill_rect(c, 22, y_body - 1, 23, y_body, C['skin_base'])
-    set_p(c, 7, y_body - 1, C['out']); set_p(c, 24, y_body - 1, C['out'])
+    # Mechones laterales y contornos (ambos lados hasta yf+8)
+    vl(c, 9, yf + 1, yf + 7, P['out_dark'])
+    vl(c, 10, yf + 1, yf + 6, P['hair_base'])
+    p(c, 10, yf + 2, P['hair_hl']); p(c, 10, yf + 4, P['hair_hl'])
     
-    fill_rect(c, 10, y_body - 1, 21, y_body + 8, C['blu_mid'])
-    # Ribbed texture back
-    for yb in range(y_body, y_body + 8):
-        set_p(c, 11, yb, C['blu_base'])
-        set_p(c, 14, yb, C['blu_bright'])
-        set_p(c, 17, yb, C['blu_bright'])
-        set_p(c, 20, yb, C['blu_shadow'])
+    vl(c, 22, yf + 1, yf + 7, P['out_dark'])
+    vl(c, 21, yf + 1, yf + 6, P['hair_base'])
+    p(c, 21, yf + 2, P['hair_shadow']); p(c, 21, yf + 4, P['hair_shadow'])
+    
+    # Orejas con aretes dorados
+    p(c, 9, yf + 3, P['skin_mid'])
+    p(c, 9, yf + 4, P['gold']); p(c, 9, yf + 5, P['gold_sh']) # Arete izq
+    p(c, 22, yf + 3, P['skin_mid'])
+    p(c, 22, yf + 4, P['gold']); p(c, 22, yf + 5, P['gold_sh']) # Arete der
+    
+    # Frente iluminada
+    rect(c, 11, yf + 1, 20, yf + 2, P['skin_base'])
+    hl(c, 13, 18, yf + 1, P['skin_hl'])
+    hl(c, 14, 17, yf + 2, P['skin_hl'])
+    
+    # Cejas arqueadas definidas (yf+3 = 11)
+    p(c, 12, yf + 3, P['eyebrow']); p(c, 13, yf + 3, P['eyebrow'])
+    p(c, 14, yf + 3, P['skin_shadow'])
+    p(c, 15, yf + 3, P['skin_hl']); p(c, 16, yf + 3, P['skin_hl'])
+    p(c, 17, yf + 3, P['skin_shadow'])
+    p(c, 18, yf + 3, P['eyebrow']); p(c, 19, yf + 3, P['eyebrow'])
+    
+    # Ojos expresivos (yf+4 = 12)
+    p(c, 11, yf + 4, P['skin_base'])
+    p(c, 12, yf + 4, P['eye_white']) # Esclera
+    p(c, 13, yf + 4, P['eye_pupil']) # Pupila oscura
+    p(c, 14, yf + 4, P['skin_hl'])    # Puente nariz
+    p(c, 15, yf + 4, P['skin_hl'])
+    p(c, 16, yf + 4, P['skin_mid'])
+    p(c, 17, yf + 4, P['eye_pupil']) # Pupila oscura
+    p(c, 18, yf + 4, P['eye_white']) # Esclera
+    p(c, 19, yf + 4, P['skin_base'])
+    p(c, 20, yf + 4, P['hair_shadow'])
+    
+    # Párpado inferior, mejillas y nariz (yf+5 = 13)
+    p(c, 11, yf + 5, P['blush']); p(c, 12, yf + 5, P['blush']) # Rubor
+    p(c, 13, yf + 5, P['skin_shadow']) # Párpado
+    p(c, 14, yf + 5, P['skin_hl'])
+    p(c, 15, yf + 5, P['skin_hl'])    # Nariz luz
+    p(c, 16, yf + 5, P['skin_shadow'])
+    p(c, 17, yf + 5, P['skin_shadow']) # Párpado
+    p(c, 18, yf + 5, P['blush']); p(c, 19, yf + 5, P['blush']) # Rubor
+    p(c, 20, yf + 5, P['skin_shadow'])
+    
+    # Fosas nasales, mejillas y filtro (yf+6 = 14)
+    p(c, 11, yf + 6, P['skin_mid'])
+    p(c, 12, yf + 6, P['blush'])
+    p(c, 13, yf + 6, P['skin_base'])
+    p(c, 14, yf + 6, P['skin_hl'])    # Brillo punta nariz
+    p(c, 15, yf + 6, P['skin_shadow'])# Fosa nasal
+    p(c, 16, yf + 6, P['skin_base'])
+    p(c, 17, yf + 6, P['skin_base'])
+    p(c, 18, yf + 6, P['blush'])
+    p(c, 19, yf + 6, P['skin_mid'])
+    p(c, 20, yf + 6, P['hair_shadow'])
+    
+    # Labios superior e inferior (yf+7 = 15)
+    p(c, 11, yf + 7, P['out_dark'])
+    p(c, 12, yf + 7, P['skin_mid'])
+    p(c, 13, yf + 7, P['skin_shadow'])
+    p(c, 14, yf + 7, P['lip_top'])    # Labio superior
+    p(c, 15, yf + 7, P['lip_bot'])    # Labio inferior
+    p(c, 16, yf + 7, P['lip_shine'])  # Brillo de labios
+    p(c, 17, yf + 7, P['skin_shadow'])
+    p(c, 18, yf + 7, P['skin_mid'])
+    p(c, 19, yf + 7, P['skin_shadow'])
+    p(c, 20, yf + 7, P['out_dark'])
+    
+    # Mentón y mandíbula definida (yf+8 = 16)
+    p(c, 11, yf + 8, P['out_dark'])
+    p(c, 12, yf + 8, P['skin_shadow'])
+    hl(c, 13, 16, yf + 8, P['skin_hl']) # Mentón iluminado
+    p(c, 17, yf + 8, P['skin_shadow'])
+    p(c, 18, yf + 8, P['skin_shadow'])
+    p(c, 19, yf + 8, P['out_dark'])
+    p(c, 20, yf + 8, P['hair_base'])
+    p(c, 21, yf + 8, P['out_dark'])
+    
+    # Trenza larga frontal izquierda con tullmas
+    vl(c, 8, yf + 5, yb + 5, P['out_dark'])
+    vl(c, 9, yf + 5, yb + 5, P['hair_base'])
+    vl(c, 10, yf + 6, yb + 5, P['hair_shadow'])
+    for yt in range(yf + 6, yb + 5, 2):
+        p(c, 9, yt, P['hair_hl'])
+    # Tullmas (pompones de lana dorados)
+    rect(c, 8, yb + 6, 10, yb + 8, P['tul_base'])
+    p(c, 8, yb + 6, P['tul_hl']); p(c, 9, yb + 6, P['tul_hl'])
+    p(c, 10, yb + 8, P['tul_shadow'])
+    vl(c, 8, yb + 9, yb + 10, P['tul_base'])
+    vl(c, 9, yb + 9, yb + 10, P['tul_shadow'])
+    p(c, 7, yb + 7, P['out_dark']); p(c, 11, yb + 7, P['out_dark'])
+    
+    # --- 3. BLUSA AZUL REY CON HOMBROS DESCUBIERTOS (yb = 17..26) ---
+    # Cuello y garganta (y=17)
+    hl(c, 13, 17, yb, P['skin_shadow'])
+    p(c, 14, yb, P['skin_base']); p(c, 15, yb, P['skin_base'])
+    p(c, 12, yb, P['out_dark']); p(c, 18, yb, P['out_dark'])
+    
+    # Hombros descubiertos (piel visible entre mangas y cuello)
+    p(c, 7, yb, P['out_dark']); p(c, 8, yb, P['skin_hl']); p(c, 9, yb, P['skin_base'])
+    p(c, 21, yb, P['skin_base']); p(c, 22, yb, P['skin_hl']); p(c, 23, yb, P['out_dark'])
+    
+    p(c, 7, yb + 1, P['out_dark']); p(c, 8, yb + 1, P['skin_base']); p(c, 9, yb + 1, P['skin_shadow'])
+    p(c, 21, yb + 1, P['skin_shadow']); p(c, 22, yb + 1, P['skin_base']); p(c, 23, yb + 1, P['out_dark'])
+    
+    # Escote cruzado
+    hl(c, 10, 20, yb + 1, P['blu_base'])
+    p(c, 13, yb + 1, P['skin_mid']); p(c, 17, yb + 1, P['skin_mid'])
+    
+    # Cuerpo completo de la blusa sin huecos (y=yb+2 a yb+9 = 19..26)
+    for yline in range(yb + 2, ys):
+        # Fondo completo del torso
+        hl(c, 10, 20, yline, P['blu_base'])
+        p(c, 10, yline, P['blu_dark'])
+        p(c, 11, yline, P['blu_bright'])
+        p(c, 13, yline, P['blu_hl'])
+        p(c, 14, yline, P['blu_bright'])
+        p(c, 16, yline, P['blu_hl'])
+        p(c, 17, yline, P['blu_bright'])
+        p(c, 19, yline, P['blu_shadow'])
+        p(c, 20, yline, P['blu_dark'])
         
-    # Sleeves back
-    fill_rect(c, 7, y_body + 1, 9, y_body + 6, C['blu_mid'])
-    vline(c, 6, y_body + 1, y_body + 7, C['out'])
-    fill_rect(c, 22, y_body + 1, 24, y_body + 6, C['blu_shadow'])
-    vline(c, 25, y_body + 1, y_body + 7, C['out'])
+        # Mangas largas
+        p(c, 6, yline, P['out_dark']); hl(c, 7, 9, yline, P['blu_base'])
+        p(c, 8, yline, P['blu_hl'] if yline % 2 == 0 else P['blu_bright'])
+        hl(c, 21, 23, yline, P['blu_mid']); p(c, 24, yline, P['out_dark'])
+        p(c, 22, yline, P['blu_shadow'])
+        
+    # --- 4. MANOS Y DEDOS MUY DEFINIDOS (y=yb+7..yb+9 = 24..26) ---
+    if is_idle or walk_phase in (1, 3):
+        # Manos entrelazadas al frente con dedos y nudillos
+        # Muñecas saliendo de puños
+        p(c, 10, yb + 7, P['skin_shadow']); p(c, 11, yb + 7, P['skin_base'])
+        p(c, 19, yb + 7, P['skin_shadow']); p(c, 20, yb + 7, P['skin_base'])
+        
+        # Nudillos y pulgares
+        p(c, 12, yb + 7, P['out_dark'])
+        p(c, 13, yb + 7, P['hand_hl'])    # Nudillo izq
+        p(c, 14, yb + 7, P['hand_base'])
+        p(c, 15, yb + 7, P['hand_crease'])# Unión de manos
+        p(c, 16, yb + 7, P['hand_hl'])    # Nudillo der
+        p(c, 17, yb + 7, P['hand_base'])
+        p(c, 18, yb + 7, P['out_dark'])
+        
+        # Falanges y líneas de separación de dedos
+        p(c, 12, yb + 8, P['out_dark'])
+        p(c, 13, yb + 8, P['hand_base'])
+        p(c, 14, yb + 8, P['hand_crease'])# Separación índice
+        p(c, 15, yb + 8, P['hand_hl'])    # Brillo dedo medio
+        p(c, 16, yb + 8, P['hand_crease'])# Separación anular
+        p(c, 17, yb + 8, P['hand_base'])
+        p(c, 18, yb + 8, P['out_dark'])
+        
+        # Puntas de los dedos
+        p(c, 13, yb + 9, P['hand_shadow'])
+        p(c, 14, yb + 9, P['hand_base'])
+        p(c, 15, yb + 9, P['hand_base'])
+        p(c, 16, yb + 9, P['hand_shadow'])
+        hl(c, 13, 16, yb + 10, P['out_dark'])
+    elif walk_phase == 0:
+        # Mano izquierda adelante, derecha atrás
+        p(c, 8, yb + 7, P['skin_shadow']); p(c, 9, yb + 7, P['hand_hl'])
+        p(c, 8, yb + 8, P['hand_base']); p(c, 9, yb + 8, P['hand_hl']); p(c, 10, yb + 8, P['hand_crease'])
+        p(c, 8, yb + 9, P['hand_shadow']); p(c, 9, yb + 9, P['hand_base'])
+        vl(c, 7, yb + 7, yb + 9, P['out_dark']); p(c, 10, yb + 9, P['out_dark'])
+        
+        p(c, 21, yb + 7, P['hand_shadow']); p(c, 22, yb + 7, P['hand_base'])
+        p(c, 21, yb + 8, P['out_dark']); p(c, 22, yb + 8, P['hand_shadow'])
+    elif walk_phase == 2:
+        # Mano derecha adelante, izquierda atrás
+        p(c, 21, yb + 7, P['hand_hl']); p(c, 22, yb + 7, P['skin_shadow'])
+        p(c, 20, yb + 8, P['hand_crease']); p(c, 21, yb + 8, P['hand_hl']); p(c, 22, yb + 8, P['hand_base'])
+        p(c, 21, yb + 9, P['hand_base']); p(c, 22, yb + 9, P['hand_shadow'])
+        vl(c, 23, yb + 7, yb + 9, P['out_dark']); p(c, 20, yb + 9, P['out_dark'])
+        
+        p(c, 8, yb + 7, P['hand_base']); p(c, 9, yb + 7, P['hand_shadow'])
+        p(c, 8, yb + 8, P['hand_shadow']); p(c, 9, yb + 8, P['out_dark'])
+        
+    # --- 5. POLLERA ROJA PACEÑA EN 3 NIVELES (ys = 27..40) ---
+    # Pretina
+    hl(c, 9, 21, ys, P['red_dark'])
+    p(c, 14, ys, P['red_bright']); p(c, 16, ys, P['red_bright'])
     
-    # Lower blouse hem
-    hline(c, 9, 22, y_body + 8, C['blu_dark'])
-    
-    # 4. Pollera back
-    # Tier 1
-    t1_y = y_skirt
-    for i in range(4):
-        yy = t1_y + i
-        x1 = 10 - i + sway
-        x2 = 21 + i + sway
-        hline(c, x1, x2, yy, C['red_mid'])
-        set_p(c, x1, yy, C['out_red'])
-        set_p(c, x2, yy, C['out_red'])
+    # Nivel 1 (ys+1..ys+4 = 28..31)
+    for i in range(1, 5):
+        yy = ys + i
+        x1 = 9 - (i * 2 // 3) + sway
+        x2 = 21 + (i * 2 // 3) + sway
+        hl(c, x1, x2, yy, P['red_base'])
+        p(c, x1, yy, P['out_skirt']); p(c, x2, yy, P['out_skirt'])
         for px in range(x1 + 2, x2 - 1, 3):
-            set_p(c, px, yy, C['red_bright'])
-            set_p(c, px + 1, yy, C['red_shadow'])
-    hline(c, 7 + sway, 24 + sway, t1_y + 3, C['red_shadow'])
+            p(c, px, yy, P['red_bright'])
+            p(c, px + 1, yy, P['red_shadow'])
+    hl(c, 7 + sway, 24 + sway, ys + 4, P['red_shadow'])
     
-    # Tier 2
-    t2_y = y_skirt + 4
-    for i in range(5):
-        yy = t2_y + i
-        x1 = 7 - (i // 2) + sway
-        x2 = 24 + (i // 2) + sway
-        hline(c, x1, x2, yy, C['red_base'])
-        set_p(c, x1, yy, C['out_red'])
-        set_p(c, x2, yy, C['out_red'])
+    # Nivel 2 (ys+5..ys+8 = 32..35)
+    for i in range(5, 9):
+        yy = ys + i
+        x1 = 7 - ((i - 4) // 2) + sway
+        x2 = 24 + ((i - 4) // 2) + sway
+        hl(c, x1, x2, yy, P['red_bright'])
+        p(c, x1, yy, P['out_skirt']); p(c, x2, yy, P['out_skirt'])
         for px in range(x1 + 2, x2 - 1, 4):
-            set_p(c, px, yy, C['red_bright'])
-            set_p(c, px + 1, yy, C['red_shadow'])
-    hline(c, 5 + sway, 26 + sway, t2_y + 4, C['red_dark'])
+            p(c, px, yy, P['red_hl'])
+            p(c, px + 1, yy, P['red_base'])
+            p(c, px + 2, yy, P['red_shadow'])
+    hl(c, 6 + sway, 25 + sway, ys + 8, P['red_dark'])
     
-    # Tier 3
-    t3_y = y_skirt + 9
-    for i in range(5):
-        yy = t3_y + i
-        x1 = 5 - (i // 2) + sway
-        x2 = 26 + (i // 2) + sway
-        hline(c, x1, x2, yy, C['lace_base'])
-        set_p(c, x1, yy, C['out_red'])
-        set_p(c, x2, yy, C['out_red'])
+    # Nivel 3 (ys+9..ys+13 = 36..40)
+    for i in range(9, 14):
+        yy = ys + i
+        x1 = 5 - ((i - 8) // 3) + sway
+        x2 = 26 + ((i - 8) // 3) + sway
+        hl(c, x1, x2, yy, P['lace_base'])
+        p(c, x1, yy, P['out_skirt']); p(c, x2, yy, P['out_skirt'])
         for px in range(x1 + 1, x2, 2):
             if (px + yy) % 2 == 0:
-                set_p(c, px, yy, C['lace_hl'])
+                p(c, px, yy, P['lace_hl'])
             else:
-                set_p(c, px, yy, C['lace_shadow'])
+                p(c, px, yy, P['lace_shadow'])
     for px in range(4 + sway, 28 + sway):
         if px % 2 == 0:
-            set_p(c, px, t3_y + 4, C['red_dark'])
+            p(c, px, ys + 13, P['red_dark'])
         else:
-            set_p(c, px, t3_y + 4, C['lace_hl'])
+            p(c, px, ys + 13, P['lace_hl'])
             
-    # 5. Shoes from back
-    if not is_idle:
-        if walk_phase == 0: # Left foot forward (higher), right foot down
-            hline(c, 10, 13, 42, C['shoe_base'])
-            hline(c, 10, 13, 43, C['shoe_sole'])
-            hline(c, 18, 21, 44, C['shoe_base'])
-            hline(c, 18, 21, 45, C['shoe_sole'])
-        elif walk_phase == 2: # Right foot forward (higher), left foot down
-            hline(c, 10, 13, 44, C['shoe_base'])
-            hline(c, 10, 13, 45, C['shoe_sole'])
-            hline(c, 18, 21, 42, C['shoe_base'])
-            hline(c, 18, 21, 43, C['shoe_sole'])
-        else:
-            hline(c, 10, 13, 44, C['shoe_base'])
-            hline(c, 10, 13, 45, C['shoe_sole'])
-            hline(c, 18, 21, 44, C['shoe_base'])
-            hline(c, 18, 21, 45, C['shoe_sole'])
-    else:
-        hline(c, 10, 13, 44, C['shoe_base'])
-        hline(c, 10, 13, 45, C['shoe_sole'])
-        hline(c, 18, 21, 44, C['shoe_base'])
-        hline(c, 18, 21, 45, C['shoe_sole'])
-
+    # --- 6. TOBILLOS, PIES Y ZAPATOS AZULES DE CHOLITA (y=41..46) ---
+    # Sin espacios vacíos
+    if is_idle or walk_phase in (1, 3):
+        # Ambos pies plantados elegantemente
+        hl(c, 10, 13, 41, P['leg_base']); p(c, 10, 41, P['leg_shadow'])
+        hl(c, 18, 21, 41, P['leg_base']); p(c, 21, 41, P['leg_shadow'])
+        
+        hl(c, 10, 13, 42, P['leg_base']); p(c, 10, 42, P['leg_shadow'])
+        hl(c, 18, 21, 42, P['leg_base']); p(c, 21, 42, P['leg_shadow'])
+        
+        # Tira fina azul
+        hl(c, 9, 14, 43, P['shoe_base']); p(c, 11, 43, P['shoe_hl'])
+        hl(c, 17, 22, 43, P['shoe_base']); p(c, 19, 43, P['shoe_hl'])
+        
+        # Empeine y puntera
+        p(c, 9, 44, P['shoe_shadow']); p(c, 10, 44, P['shoe_base']); p(c, 11, 44, P['skin_hl'])
+        p(c, 12, 44, P['shoe_bright']); p(c, 13, 44, P['shoe_hl']); p(c, 14, 44, P['shoe_shadow'])
+        
+        p(c, 17, 44, P['shoe_shadow']); p(c, 18, 44, P['shoe_bright']); p(c, 19, 44, P['skin_hl'])
+        p(c, 20, 44, P['shoe_base']); p(c, 21, 44, P['shoe_hl']); p(c, 22, 44, P['shoe_shadow'])
+        
+        # Cuerpo zapato
+        hl(c, 9, 14, 45, P['shoe_base'])
+        p(c, 9, 45, P['shoe_shadow']); p(c, 12, 45, P['shoe_hl'])
+        hl(c, 17, 22, 45, P['shoe_base'])
+        p(c, 19, 45, P['shoe_hl']); p(c, 22, 45, P['shoe_shadow'])
+        
+        # Suela firme
+        hl(c, 9, 14, 46, P['shoe_sole'])
+        hl(c, 17, 22, 46, P['shoe_sole'])
+        
+    elif walk_phase == 0:
+        # Pie izquierdo adelante (firme, y=44..46), pie derecho atrás (alzado, y=42..44)
+        hl(c, 10, 13, 41, P['leg_base']); hl(c, 10, 13, 42, P['leg_base'])
+        hl(c, 9, 14, 43, P['shoe_base']); p(c, 11, 43, P['shoe_hl'])
+        p(c, 9, 44, P['shoe_shadow']); p(c, 10, 44, P['shoe_base']); p(c, 11, 44, P['skin_hl'])
+        p(c, 12, 44, P['shoe_bright']); p(c, 13, 44, P['shoe_hl']); p(c, 14, 44, P['shoe_shadow'])
+        hl(c, 9, 14, 45, P['shoe_base']); p(c, 12, 45, P['shoe_hl'])
+        hl(c, 9, 14, 46, P['shoe_sole'])
+        
+        # Pie derecho atrás
+        hl(c, 18, 21, 41, P['leg_base'])
+        hl(c, 18, 21, 42, P['shoe_base']); p(c, 19, 42, P['shoe_hl'])
+        hl(c, 18, 21, 43, P['shoe_shadow'])
+        hl(c, 19, 21, 44, P['shoe_sole'])
+        
+    elif walk_phase == 2:
+        # Pie derecho adelante, izquierdo atrás
+        hl(c, 10, 13, 41, P['leg_base'])
+        hl(c, 10, 13, 42, P['shoe_base']); p(c, 11, 42, P['shoe_hl'])
+        hl(c, 10, 13, 43, P['shoe_shadow'])
+        hl(c, 10, 12, 44, P['shoe_sole'])
+        
+        hl(c, 18, 21, 41, P['leg_base']); hl(c, 18, 21, 42, P['leg_base'])
+        hl(c, 17, 22, 43, P['shoe_base']); p(c, 19, 43, P['shoe_hl'])
+        p(c, 17, 44, P['shoe_shadow']); p(c, 18, 44, P['shoe_bright']); p(c, 19, 44, P['skin_hl'])
+        p(c, 20, 44, P['shoe_base']); p(c, 21, 44, P['shoe_hl']); p(c, 22, 44, P['shoe_shadow'])
+        hl(c, 17, 22, 45, P['shoe_base']); p(c, 19, 45, P['shoe_hl'])
+        hl(c, 17, 22, 46, P['shoe_sole'])
+        
     return c
 
-# --- SIDE (RIGHT PROFILE) VIEW BUILDER ---
-def draw_cholita_side(walk_phase=0, is_idle=False, idle_phase=0):
-    c = create_canvas()
+# ==============================================================================
+# VISTA TRASERA (UP)
+# ==============================================================================
+def draw_up(walk_phase=0, is_idle=False, idle_phase=0):
+    c = make_canvas()
+    
     bob = 0
-    if not is_idle:
-        if walk_phase in (0, 2): bob = 1
+    sway = 0
+    b_sway = 0
+    if is_idle:
+        if idle_phase == 1:
+            bob = -1
     else:
-        if idle_phase == 1: bob = -1
+        if walk_phase in (0, 2):
+            bob = 1
+        if walk_phase == 0:
+            sway = -1
+            b_sway = 1
+        elif walk_phase == 2:
+            sway = 1
+            b_sway = -1
+            
+    yh = 2 + bob
+    yf = 8 + bob
+    yb = 17 + bob
+    ys = 27 + bob
+    
+    # Sombrero por detrás
+    hl(c, 12, 19, yh, P['out_dark'])
+    hl(c, 11, 20, yh + 1, P['hat_light'])
+    p(c, 11, yh + 1, P['out_dark']); p(c, 20, yh + 1, P['out_dark'])
+    p(c, 13, yh + 1, P['hat_hl'])
+    
+    rect(c, 11, yh + 2, 20, yh + 3, P['hat_base'])
+    p(c, 10, yh + 2, P['out_dark']); p(c, 21, yh + 2, P['out_dark'])
+    p(c, 10, yh + 3, P['out_dark']); p(c, 21, yh + 3, P['out_dark'])
+    
+    hl(c, 10, 21, yh + 4, P['hat_band'])
+    p(c, 10, yh + 4, P['out_dark']); p(c, 21, yh + 4, P['out_dark'])
+    
+    hl(c, 9, 22, yh + 5, P['hat_base'])
+    hl(c, 9, 22, yh + 6, P['hat_shadow'])
+    p(c, 8, yh + 5, P['out_dark']); p(c, 23, yh + 5, P['out_dark'])
+    
+    # Cabello posterior
+    rect(c, 10, yf, 21, yf + 8, P['hair_base'])
+    vl(c, 9, yf, yf + 8, P['out_dark'])
+    vl(c, 22, yf, yf + 8, P['out_dark'])
+    hl(c, 12, 14, yf + 2, P['hair_hl'])
+    hl(c, 17, 19, yf + 2, P['hair_hl'])
+    vl(c, 15, yf + 2, yf + 8, P['hair_shadow'])
+    vl(c, 16, yf + 2, yf + 8, P['hair_shadow'])
+    
+    # Aretes visibles de lado
+    p(c, 9, yf + 4, P['gold']); p(c, 22, yf + 4, P['gold'])
+    
+    # Trenzas largas posteriores
+    bx1 = 12 + b_sway
+    vl(c, bx1, yf + 7, yb + 5, P['hair_base'])
+    vl(c, bx1 - 1, yf + 7, yb + 5, P['hair_shadow'])
+    for yt in range(yf + 7, yb + 5, 2):
+        p(c, bx1, yt, P['hair_hl'])
+    rect(c, bx1 - 1, yb + 6, bx1, yb + 8, P['tul_base'])
+    p(c, bx1 - 1, yb + 6, P['tul_hl'])
+    p(c, bx1, yb + 8, P['tul_shadow'])
+    
+    bx2 = 19 + b_sway
+    vl(c, bx2, yf + 7, yb + 5, P['hair_base'])
+    vl(c, bx2 + 1, yf + 7, yb + 5, P['hair_shadow'])
+    for yt in range(yf + 7, yb + 5, 2):
+        p(c, bx2, yt, P['hair_hl'])
+    rect(c, bx2, yb + 6, bx2 + 1, yb + 8, P['tul_base'])
+    p(c, bx2, yb + 6, P['tul_hl'])
+    p(c, bx2 + 1, yb + 8, P['tul_shadow'])
+    
+    # Hombros descubiertos
+    p(c, 7, yb, P['out_dark']); p(c, 8, yb, P['skin_hl']); p(c, 9, yb, P['skin_base'])
+    p(c, 21, yb, P['skin_base']); p(c, 22, yb, P['skin_hl']); p(c, 23, yb, P['out_dark'])
+    p(c, 7, yb + 1, P['out_dark']); p(c, 8, yb + 1, P['skin_base']); p(c, 9, yb + 1, P['skin_shadow'])
+    p(c, 21, yb + 1, P['skin_shadow']); p(c, 22, yb + 1, P['skin_base']); p(c, 23, yb + 1, P['out_dark'])
+    
+    # Espalda de la blusa sin huecos
+    for yline in range(yb, ys):
+        hl(c, 10, 20, yline, P['blu_mid'])
+        p(c, 11, yline, P['blu_base'])
+        p(c, 14, yline, P['blu_bright'])
+        p(c, 17, yline, P['blu_bright'])
+        p(c, 20, yline, P['blu_shadow'])
         
-    y_hat = 3 + bob
-    y_head = 9 + bob
-    y_body = 18 + bob
-    y_skirt = 28 + bob
+        p(c, 6, yline, P['out_dark']); hl(c, 7, 9, yline, P['blu_mid'])
+        hl(c, 21, 23, yline, P['blu_shadow']); p(c, 24, yline, P['out_dark'])
+        
+    # Manos visibles desde atrás
+    if is_idle or walk_phase in (1, 3):
+        p(c, 9, yb + 7, P['hand_shadow']); p(c, 21, yb + 7, P['hand_shadow'])
+    elif walk_phase == 0:
+        p(c, 8, yb + 8, P['hand_base']); p(c, 22, yb + 7, P['hand_shadow'])
+    elif walk_phase == 2:
+        p(c, 8, yb + 7, P['hand_shadow']); p(c, 22, yb + 8, P['hand_base'])
+        
+    # Pollera trasera
+    hl(c, 9, 21, ys, P['red_dark'])
+    for i in range(1, 5):
+        yy = ys + i
+        x1 = 9 - (i * 2 // 3) + sway
+        x2 = 21 + (i * 2 // 3) + sway
+        hl(c, x1, x2, yy, P['red_mid'])
+        p(c, x1, yy, P['out_skirt']); p(c, x2, yy, P['out_skirt'])
+        for px in range(x1 + 2, x2 - 1, 3):
+            p(c, px, yy, P['red_bright'])
+            p(c, px + 1, yy, P['red_shadow'])
+    hl(c, 7 + sway, 24 + sway, ys + 4, P['red_shadow'])
     
-    # 1. Hat profile (tilted slightly back/jaunty)
-    hline(c, 13, 19, y_hat, C['out'])
-    hline(c, 12, 20, y_hat + 1, C['hat_mid'])
-    set_p(c, 14, y_hat + 1, C['hat_hl'])
-    set_p(c, 12, y_hat + 1, C['out']); set_p(c, 20, y_hat + 1, C['out'])
+    for i in range(5, 9):
+        yy = ys + i
+        x1 = 7 - ((i - 4) // 2) + sway
+        x2 = 24 + ((i - 4) // 2) + sway
+        hl(c, x1, x2, yy, P['red_base'])
+        p(c, x1, yy, P['out_skirt']); p(c, x2, yy, P['out_skirt'])
+        for px in range(x1 + 2, x2 - 1, 4):
+            p(c, px, yy, P['red_bright'])
+            p(c, px + 1, yy, P['red_shadow'])
+    hl(c, 6 + sway, 25 + sway, ys + 8, P['red_dark'])
     
-    fill_rect(c, 11, y_hat + 2, 21, y_hat + 3, C['hat_base'])
-    set_p(c, 13, y_hat + 2, C['hat_hl'])
-    set_p(c, 10, y_hat + 2, C['out']); set_p(c, 21, y_hat + 2, C['out'])
-    set_p(c, 10, y_hat + 3, C['out']); set_p(c, 21, y_hat + 3, C['out'])
-    
-    # Band
-    hline(c, 10, 21, y_hat + 4, C['hat_band'])
-    set_p(c, 10, y_hat + 4, C['out']); set_p(c, 21, y_hat + 4, C['out'])
-    # Brim (turned up at front and back)
-    hline(c, 9, 22, y_hat + 5, C['hat_mid'])
-    set_p(c, 9, y_hat + 4, C['out'])
-    set_p(c, 23, y_hat + 4, C['out'])
-    hline(c, 10, 22, y_hat + 6, C['hat_dark'])
-    
-    # 2. Face & Hair profile
-    # Hair back
-    fill_rect(c, 9, y_head, 14, y_head + 6, C['hair_base'])
-    vline(c, 8, y_head, y_head + 5, C['out'])
-    # Face front profile (looking right: x=15..20)
-    fill_rect(c, 15, y_head, 18, y_head + 5, C['skin_base'])
-    set_p(c, 17, y_head + 1, C['skin_hl'])
-    # Profile nose & lips
-    set_p(c, 19, y_head + 2, C['skin_mid']) # eye
-    set_p(c, 19, y_head + 1, C['eye'])
-    set_p(c, 20, y_head + 3, C['skin_hl']) # nose tip
-    set_p(c, 21, y_head + 3, C['out'])
-    set_p(c, 19, y_head + 4, C['blush']) # lips
-    set_p(c, 18, y_head + 5, C['skin_shadow']) # chin
-    set_p(c, 15, y_head + 6, C['skin_shadow']) # neck
-    
-    # Braid trailing down behind
-    vline(c, 11, y_head + 7, y_head + 12, C['hair_base'])
-    vline(c, 10, y_head + 7, y_head + 12, C['hair_shadow'])
-    # Tullma
-    fill_rect(c, 10, y_head + 13, 11, y_head + 15, C['tul_base'])
-    set_p(c, 10, y_head + 13, C['tul_hl'])
-    set_p(c, 11, y_head + 15, C['tul_shadow'])
-    
-    # 3. Blouse profile
-    # Bare cold-shoulder
-    fill_rect(c, 14, y_body - 1, 17, y_body, C['skin_base'])
-    set_p(c, 15, y_body - 1, C['skin_hl'])
-    set_p(c, 13, y_body - 1, C['out']); set_p(c, 18, y_body - 1, C['out'])
-    
-    # Torso & sleeve
-    fill_rect(c, 12, y_body + 1, 19, y_body + 7, C['blu_base'])
-    vline(c, 11, y_body + 1, y_body + 7, C['out'])
-    vline(c, 20, y_body + 1, y_body + 7, C['out'])
-    # Sleeve highlight
-    vline(c, 15, y_body + 1, y_body + 6, C['blu_hl'])
-    vline(c, 16, y_body + 1, y_body + 6, C['blu_bright'])
-    # Hand
-    set_p(c, 16, y_body + 7, C['skin_base'])
-    set_p(c, 17, y_body + 7, C['skin_hl'])
-    
-    # 4. Pollera profile (Bell shape puffing out front and back)
-    # Tier 1: y_skirt to y_skirt + 3 (x: 10..22)
-    t1_y = y_skirt
-    for i in range(4):
-        yy = t1_y + i
-        x1 = 11 - i
-        x2 = 20 + i
-        hline(c, x1, x2, yy, C['red_base'])
-        set_p(c, x1, yy, C['out_red'])
-        set_p(c, x2, yy, C['out_red'])
-        set_p(c, x1 + 2, yy, C['red_shadow'])
-        set_p(c, x2 - 2, yy, C['red_bright'])
-    hline(c, 8, 23, t1_y + 3, C['red_shadow'])
-    
-    # Tier 2: y_skirt + 4 to y_skirt + 8 (x: 8..24)
-    t2_y = y_skirt + 4
-    for i in range(5):
-        yy = t2_y + i
-        x1 = 8 - (i // 2)
-        x2 = 23 + (i // 2)
-        hline(c, x1, x2, yy, C['red_bright'])
-        set_p(c, x1, yy, C['out_red'])
-        set_p(c, x2, yy, C['out_red'])
-        set_p(c, x1 + 3, yy, C['red_shadow'])
-        set_p(c, x2 - 3, yy, C['red_hl'])
-    hline(c, 6, 25, t2_y + 4, C['red_dark'])
-    
-    # Tier 3: y_skirt + 9 to y_skirt + 13 (x: 6..26)
-    t3_y = y_skirt + 9
-    for i in range(5):
-        yy = t3_y + i
-        x1 = 6 - (i // 2)
-        x2 = 25 + (i // 2)
-        hline(c, x1, x2, yy, C['lace_base'])
-        set_p(c, x1, yy, C['out_red'])
-        set_p(c, x2, yy, C['out_red'])
+    for i in range(9, 14):
+        yy = ys + i
+        x1 = 5 - ((i - 8) // 3) + sway
+        x2 = 26 + ((i - 8) // 3) + sway
+        hl(c, x1, x2, yy, P['lace_base'])
+        p(c, x1, yy, P['out_skirt']); p(c, x2, yy, P['out_skirt'])
         for px in range(x1 + 1, x2, 2):
-            if (px + yy) % 2 == 0: set_p(c, px, yy, C['lace_hl'])
-            else: set_p(c, px, yy, C['lace_shadow'])
-    for px in range(5, 27):
-        if px % 2 == 0: set_p(c, px, t3_y + 4, C['red_dark'])
-        else: set_p(c, px, t3_y + 4, C['lace_hl'])
+            if (px + yy) % 2 == 0:
+                p(c, px, yy, P['lace_hl'])
+            else:
+                p(c, px, yy, P['lace_shadow'])
+    for px in range(4 + sway, 28 + sway):
+        if px % 2 == 0:
+            p(c, px, ys + 13, P['red_dark'])
+        else:
+            p(c, px, ys + 13, P['lace_hl'])
+            
+    # Zapatos por detrás
+    if is_idle or walk_phase in (1, 3):
+        hl(c, 10, 13, 41, P['leg_base']); hl(c, 18, 21, 41, P['leg_base'])
+        hl(c, 10, 13, 42, P['leg_base']); hl(c, 18, 21, 42, P['leg_base'])
+        hl(c, 10, 13, 43, P['shoe_base']); p(c, 11, 43, P['shoe_hl'])
+        hl(c, 18, 21, 43, P['shoe_base']); p(c, 20, 43, P['shoe_hl'])
+        hl(c, 10, 13, 44, P['shoe_base']); hl(c, 18, 21, 44, P['shoe_base'])
+        hl(c, 10, 13, 45, P['shoe_shadow']); hl(c, 18, 21, 45, P['shoe_shadow'])
+        hl(c, 10, 13, 46, P['shoe_sole']); hl(c, 18, 21, 46, P['shoe_sole'])
+    elif walk_phase == 0:
+        hl(c, 10, 13, 41, P['leg_base']); hl(c, 10, 13, 42, P['shoe_base'])
+        hl(c, 10, 13, 43, P['shoe_shadow']); hl(c, 10, 13, 44, P['shoe_sole'])
         
-    # 5. Feet / Shoes in profile
-    if not is_idle:
-        if walk_phase == 0: # Right foot forward, left trailing back
-            # Back foot
-            hline(c, 9, 12, 43, C['shoe_shadow'])
-            hline(c, 8, 12, 44, C['shoe_sole'])
-            # Forward foot
-            hline(c, 18, 22, 44, C['shoe_base'])
-            set_p(c, 20, 44, C['shoe_hl'])
-            hline(c, 17, 23, 45, C['shoe_shadow'])
-            hline(c, 17, 23, 46, C['shoe_sole'])
-        elif walk_phase == 2: # Left foot forward, right trailing back
-            # Back foot
-            hline(c, 8, 11, 43, C['shoe_shadow'])
-            hline(c, 8, 11, 44, C['shoe_sole'])
-            # Forward foot
-            hline(c, 17, 21, 44, C['shoe_base'])
-            set_p(c, 19, 44, C['shoe_hl'])
-            hline(c, 16, 22, 45, C['shoe_shadow'])
-            hline(c, 16, 22, 46, C['shoe_sole'])
-        else: # Passing
-            hline(c, 13, 17, 44, C['shoe_base'])
-            set_p(c, 15, 44, C['shoe_hl'])
-            hline(c, 13, 18, 45, C['shoe_shadow'])
-            hline(c, 13, 18, 46, C['shoe_sole'])
-    else: # Idle
-        hline(c, 12, 16, 44, C['shoe_base'])
-        set_p(c, 14, 44, C['shoe_hl'])
-        hline(c, 12, 17, 45, C['shoe_shadow'])
-        hline(c, 12, 17, 46, C['shoe_sole'])
+        hl(c, 18, 21, 41, P['leg_base']); hl(c, 18, 21, 42, P['leg_base'])
+        hl(c, 18, 21, 43, P['shoe_base']); hl(c, 18, 21, 44, P['shoe_base'])
+        hl(c, 18, 21, 45, P['shoe_shadow']); hl(c, 18, 21, 46, P['shoe_sole'])
+    elif walk_phase == 2:
+        hl(c, 10, 13, 41, P['leg_base']); hl(c, 10, 13, 42, P['leg_base'])
+        hl(c, 10, 13, 43, P['shoe_base']); hl(c, 10, 13, 44, P['shoe_base'])
+        hl(c, 10, 13, 45, P['shoe_shadow']); hl(c, 10, 13, 46, P['shoe_sole'])
+        
+        hl(c, 18, 21, 41, P['leg_base']); hl(c, 18, 21, 42, P['shoe_base'])
+        hl(c, 18, 21, 43, P['shoe_shadow']); hl(c, 18, 21, 44, P['shoe_sole'])
 
     return c
 
-def canvas_to_image(canvas):
+# ==============================================================================
+# VISTA LATERAL (SIDE)
+# ==============================================================================
+def draw_side(walk_phase=0, is_idle=False, idle_phase=0):
+    c = make_canvas()
+    
+    bob = 0
+    if is_idle:
+        if idle_phase == 1:
+            bob = -1
+    else:
+        if walk_phase in (0, 2):
+            bob = 1
+            
+    yh = 2 + bob
+    yf = 8 + bob
+    yb = 17 + bob
+    ys = 27 + bob
+    
+    # 1. Sombrero de perfil
+    hl(c, 13, 19, yh, P['out_dark'])
+    hl(c, 12, 20, yh + 1, P['hat_light'])
+    p(c, 12, yh + 1, P['out_dark']); p(c, 20, yh + 1, P['out_dark'])
+    p(c, 14, yh + 1, P['hat_hl'])
+    
+    rect(c, 11, yh + 2, 21, yh + 3, P['hat_base'])
+    p(c, 10, yh + 2, P['out_dark']); p(c, 21, yh + 2, P['out_dark'])
+    p(c, 10, yh + 3, P['out_dark']); p(c, 21, yh + 3, P['out_dark'])
+    p(c, 13, yh + 2, P['hat_hl'])
+    
+    hl(c, 10, 21, yh + 4, P['hat_band'])
+    p(c, 10, yh + 4, P['out_dark']); p(c, 21, yh + 4, P['out_dark'])
+    p(c, 13, yh + 4, P['gold'])
+    
+    p(c, 9, yh + 4, P['out_dark'])
+    hl(c, 9, 22, yh + 5, P['hat_base'])
+    p(c, 23, yh + 4, P['out_dark'])
+    hl(c, 10, 22, yh + 6, P['hat_dark'])
+    
+    # 2. Rostro de perfil fino (mirando a la derecha)
+    # Cabello posterior
+    rect(c, 9, yf, 14, yf + 8, P['hair_base'])
+    vl(c, 8, yf, yf + 8, P['out_dark'])
+    p(c, 11, yf + 2, P['hair_hl']); p(c, 11, yf + 4, P['hair_hl'])
+    
+    # Trenza que cae hacia atrás
+    vl(c, 10, yf + 7, yb + 5, P['hair_shadow'])
+    vl(c, 11, yf + 7, yb + 5, P['hair_base'])
+    p(c, 11, yf + 8, P['hair_hl']); p(c, 11, yf + 10, P['hair_hl'])
+    rect(c, 10, yb + 6, 11, yb + 8, P['tul_base'])
+    p(c, 10, yb + 6, P['tul_hl'])
+    
+    # Oreja y arete
+    p(c, 14, yf + 3, P['skin_shadow'])
+    p(c, 14, yf + 4, P['gold']); p(c, 14, yf + 5, P['gold_sh'])
+    
+    # Frente y ceja
+    hl(c, 15, 18, yf + 1, P['skin_base'])
+    p(c, 17, yf + 1, P['skin_hl'])
+    hl(c, 15, 19, yf + 2, P['skin_base'])
+    p(c, 19, yf + 2, P['eyebrow'])
+    
+    # Ojo y mejilla
+    hl(c, 15, 17, yf + 3, P['blush'])
+    p(c, 18, yf + 3, P['eye_white'])
+    p(c, 19, yf + 3, P['eye_pupil'])
+    p(c, 20, yf + 3, P['skin_base'])
+    
+    # Nariz esculpida y mejilla
+    hl(c, 15, 18, yf + 4, P['skin_base'])
+    p(c, 17, yf + 4, P['blush'])
+    p(c, 19, yf + 4, P['skin_hl'])
+    p(c, 20, yf + 4, P['skin_hl'])     # Puente nariz
+    p(c, 21, yf + 4, P['skin_shadow']) # Punta nariz
+    p(c, 22, yf + 4, P['out_dark'])
+    
+    # Labios superior e inferior
+    hl(c, 15, 18, yf + 5, P['skin_base'])
+    p(c, 19, yf + 5, P['skin_shadow'])
+    p(c, 20, yf + 5, P['lip_top'])    # Labio superior
+    p(c, 21, yf + 5, P['out_dark'])
+    
+    p(c, 19, yf + 6, P['skin_shadow'])
+    p(c, 20, yf + 6, P['lip_bot'])    # Labio inferior
+    p(c, 21, yf + 6, P['out_dark'])
+    
+    # Mentón y mandíbula
+    p(c, 18, yf + 7, P['skin_hl'])     # Mentón
+    p(c, 19, yf + 7, P['skin_shadow'])
+    p(c, 20, yf + 7, P['out_dark'])
+    hl(c, 14, 17, yf + 7, P['skin_shadow'])
+    
+    # Cuello
+    hl(c, 14, 17, yf + 8, P['skin_shadow'])
+    p(c, 13, yf + 8, P['out_dark']); p(c, 18, yf + 8, P['out_dark'])
+    
+    # 3. Blusa de perfil con hombro descubierto
+    p(c, 14, yb, P['skin_hl']); p(c, 15, yb, P['skin_base']); p(c, 16, yb, P['skin_shadow'])
+    p(c, 13, yb, P['out_dark']); p(c, 17, yb, P['out_dark'])
+    p(c, 14, yb + 1, P['skin_base']); p(c, 15, yb + 1, P['skin_shadow'])
+    p(c, 13, yb + 1, P['out_dark']); p(c, 16, yb + 1, P['out_dark'])
+    
+    # Cuerpo completo de la blusa sin huecos (y=yb+2 a ys-1)
+    for yline in range(yb + 2, ys):
+        hl(c, 12, 19, yline, P['blu_base'])
+        p(c, 11, yline, P['out_dark']); p(c, 20, yline, P['out_dark'])
+        p(c, 15, yline, P['blu_bright'])
+        p(c, 16, yline, P['blu_hl'])
+        
+    # Manga y puño
+    hl(c, 14, 17, yb + 6, P['blu_mid'])
+    
+    # 4. Mano de perfil definida (muñeca, nudillos, pulgar y dedos)
+    p(c, 15, yb + 7, P['skin_shadow']); p(c, 16, yb + 7, P['skin_base'])
+    p(c, 15, yb + 8, P['hand_base']); p(c, 16, yb + 8, P['hand_hl']); p(c, 17, yb + 8, P['hand_crease'])
+    p(c, 18, yb + 8, P['hand_base']); p(c, 19, yb + 8, P['out_dark']) # Pulgar
+    p(c, 16, yb + 9, P['hand_shadow']); p(c, 17, yb + 9, P['hand_base']); p(c, 18, yb + 9, P['hand_crease'])
+    p(c, 17, yb + 10, P['out_dark']); p(c, 18, yb + 10, P['out_dark'])
+    
+    # Cinturón de la pollera
+    hl(c, 10, 21, ys, P['red_dark'])
+    
+    # 5. Pollera de perfil acampanada
+    for i in range(1, 5):
+        yy = ys + i
+        x1 = 11 - (i * 3 // 4)
+        x2 = 20 + i
+        hl(c, x1, x2, yy, P['red_base'])
+        p(c, x1, yy, P['out_skirt']); p(c, x2, yy, P['out_skirt'])
+        p(c, x1 + 2, yy, P['red_shadow'])
+        p(c, x2 - 2, yy, P['red_bright'])
+    hl(c, 8, 23, ys + 4, P['red_shadow'])
+    
+    for i in range(5, 9):
+        yy = ys + i
+        x1 = 8 - ((i - 4) // 2)
+        x2 = 23 + ((i - 4) // 2)
+        hl(c, x1, x2, yy, P['red_bright'])
+        p(c, x1, yy, P['out_skirt']); p(c, x2, yy, P['out_skirt'])
+        p(c, x1 + 2, yy, P['red_shadow'])
+        p(c, x2 - 2, yy, P['red_hl'])
+    hl(c, 6, 25, ys + 8, P['red_dark'])
+    
+    for i in range(9, 14):
+        yy = ys + i
+        x1 = 6 - ((i - 8) // 3)
+        x2 = 25 + ((i - 8) // 3)
+        hl(c, x1, x2, yy, P['lace_base'])
+        p(c, x1, yy, P['out_skirt']); p(c, x2, yy, P['out_skirt'])
+        for px in range(x1 + 1, x2, 2):
+            if (px + yy) % 2 == 0:
+                p(c, px, yy, P['lace_hl'])
+            else:
+                p(c, px, yy, P['lace_shadow'])
+    for px in range(5, 27):
+        if px % 2 == 0:
+            p(c, px, ys + 13, P['red_dark'])
+        else:
+            p(c, px, ys + 13, P['lace_hl'])
+            
+    # 6. Zapatos de perfil con arco, empeine visible y tiras finas
+    if is_idle or walk_phase in (1, 3):
+        hl(c, 13, 16, 41, P['leg_base']); p(c, 13, 41, P['leg_shadow'])
+        hl(c, 13, 16, 42, P['leg_base']); p(c, 13, 42, P['leg_shadow'])
+        
+        hl(c, 12, 17, 43, P['shoe_base']); p(c, 14, 43, P['shoe_hl'])
+        
+        p(c, 12, 44, P['shoe_shadow'])
+        p(c, 13, 44, P['shoe_base'])
+        p(c, 14, 44, P['skin_hl'])    # Empeine visible
+        p(c, 15, 44, P['skin_base'])
+        p(c, 16, 44, P['shoe_bright'])
+        p(c, 17, 44, P['shoe_hl'])
+        p(c, 18, 44, P['shoe_base'])
+        p(c, 19, 44, P['shoe_shadow'])
+        
+        hl(c, 12, 19, 45, P['shoe_base'])
+        p(c, 12, 45, P['shoe_shadow'])
+        p(c, 17, 45, P['shoe_hl'])
+        hl(c, 12, 19, 46, P['shoe_sole'])
+        
+    elif walk_phase == 0:
+        # Pie derecho adelante, izquierdo atrás
+        hl(c, 9, 12, 41, P['leg_base'])
+        hl(c, 9, 13, 42, P['shoe_base']); p(c, 10, 42, P['shoe_hl'])
+        hl(c, 8, 12, 43, P['shoe_shadow'])
+        hl(c, 8, 12, 44, P['shoe_sole'])
+        
+        hl(c, 15, 18, 42, P['leg_base'])
+        hl(c, 15, 19, 43, P['shoe_base']); p(c, 17, 43, P['shoe_hl'])
+        p(c, 15, 44, P['shoe_shadow']); p(c, 16, 44, P['shoe_base']); p(c, 17, 44, P['skin_hl'])
+        p(c, 18, 44, P['shoe_bright']); p(c, 19, 44, P['shoe_hl']); p(c, 20, 44, P['shoe_base']); p(c, 21, 44, P['shoe_shadow'])
+        hl(c, 15, 21, 45, P['shoe_base']); p(c, 19, 45, P['shoe_hl'])
+        hl(c, 15, 21, 46, P['shoe_sole'])
+        
+    elif walk_phase == 2:
+        # Pie izquierdo adelante, derecho atrás
+        hl(c, 8, 11, 41, P['leg_base'])
+        hl(c, 8, 12, 42, P['shoe_base']); p(c, 9, 42, P['shoe_hl'])
+        hl(c, 7, 11, 43, P['shoe_shadow'])
+        hl(c, 7, 11, 44, P['shoe_sole'])
+        
+        hl(c, 14, 17, 42, P['leg_base'])
+        hl(c, 14, 18, 43, P['shoe_base']); p(c, 16, 43, P['shoe_hl'])
+        p(c, 14, 44, P['shoe_shadow']); p(c, 15, 44, P['shoe_base']); p(c, 16, 44, P['skin_hl'])
+        p(c, 17, 44, P['shoe_bright']); p(c, 18, 44, P['shoe_hl']); p(c, 19, 44, P['shoe_base']); p(c, 20, 44, P['shoe_shadow'])
+        hl(c, 14, 20, 45, P['shoe_base']); p(c, 18, 45, P['shoe_hl'])
+        hl(c, 14, 20, 46, P['shoe_sole'])
+
+    return c
+
+def canvas_to_img(canvas):
     img = Image.new('RGBA', (W, H))
     for y in range(H):
         for x in range(W):
             img.putpixel((x, y), canvas[y][x])
     return img
 
-def generate_sheet():
+def build_full_sheet():
     sheet = Image.new('RGBA', (128, 384), (0, 0, 0, 0))
     
-    # Row 0: Walk Down (4 frames: stepL, neutral, stepR, neutral)
-    walk_down_frames = [
-        draw_cholita_down(0, False),
-        draw_cholita_down(1, False),
-        draw_cholita_down(2, False),
-        draw_cholita_down(3, False)
-    ]
-    for col, f in enumerate(walk_down_frames):
-        sheet.paste(canvas_to_image(f), (col * W, 0 * H))
+    # Fila 0: Caminar abajo (4 frames)
+    frames_walk_down = [draw_down(0, False), draw_down(1, False), draw_down(2, False), draw_down(3, False)]
+    for col, f in enumerate(frames_walk_down):
+        sheet.paste(canvas_to_img(f), (col * W, 0 * H))
         
-    # Row 1: Walk Up (4 frames)
-    walk_up_frames = [
-        draw_cholita_up(0, False),
-        draw_cholita_up(1, False),
-        draw_cholita_up(2, False),
-        draw_cholita_up(3, False)
-    ]
-    for col, f in enumerate(walk_up_frames):
-        sheet.paste(canvas_to_image(f), (col * W, 1 * H))
+    # Fila 1: Caminar arriba (4 frames)
+    frames_walk_up = [draw_up(0, False), draw_up(1, False), draw_up(2, False), draw_up(3, False)]
+    for col, f in enumerate(frames_walk_up):
+        sheet.paste(canvas_to_img(f), (col * W, 1 * H))
         
-    # Row 2: Walk Side (4 frames)
-    walk_side_frames = [
-        draw_cholita_side(0, False),
-        draw_cholita_side(1, False),
-        draw_cholita_side(2, False),
-        draw_cholita_side(3, False)
-    ]
-    for col, f in enumerate(walk_side_frames):
-        sheet.paste(canvas_to_image(f), (col * W, 2 * H))
+    # Fila 2: Caminar al lado (4 frames)
+    frames_walk_side = [draw_side(0, False), draw_side(1, False), draw_side(2, False), draw_side(3, False)]
+    for col, f in enumerate(frames_walk_side):
+        sheet.paste(canvas_to_img(f), (col * W, 2 * H))
         
-    # Row 3: Duplicate of Row 2 (Walk Side)
-    for col, f in enumerate(walk_side_frames):
-        sheet.paste(canvas_to_image(f), (col * W, 3 * H))
+    # Fila 3: Copia de Fila 2 (Caminar al lado)
+    for col, f in enumerate(frames_walk_side):
+        sheet.paste(canvas_to_img(f), (col * W, 3 * H))
         
-    # Row 4: Idle Down (4 frames: 0=A, 1=A, 2=B, 3=B)
-    idle_down_frames = [
-        draw_cholita_down(1, True, 0),
-        draw_cholita_down(1, True, 0),
-        draw_cholita_down(1, True, 1),
-        draw_cholita_down(1, True, 1)
-    ]
-    for col, f in enumerate(idle_down_frames):
-        sheet.paste(canvas_to_image(f), (col * W, 4 * H))
+    # Fila 4: Quieto abajo (4 frames: 0=A, 1=A, 2=B, 3=B respiración)
+    frames_idle_down = [draw_down(1, True, 0), draw_down(1, True, 0), draw_down(1, True, 1), draw_down(1, True, 1)]
+    for col, f in enumerate(frames_idle_down):
+        sheet.paste(canvas_to_img(f), (col * W, 4 * H))
         
-    # Row 5: Idle Up (4 frames)
-    idle_up_frames = [
-        draw_cholita_up(1, True, 0),
-        draw_cholita_up(1, True, 0),
-        draw_cholita_up(1, True, 1),
-        draw_cholita_up(1, True, 1)
-    ]
-    for col, f in enumerate(idle_up_frames):
-        sheet.paste(canvas_to_image(f), (col * W, 5 * H))
+    # Fila 5: Quieto arriba (4 frames)
+    frames_idle_up = [draw_up(1, True, 0), draw_up(1, True, 0), draw_up(1, True, 1), draw_up(1, True, 1)]
+    for col, f in enumerate(frames_idle_up):
+        sheet.paste(canvas_to_img(f), (col * W, 5 * H))
         
-    # Row 6: Idle Side (4 frames)
-    idle_side_frames = [
-        draw_cholita_side(1, True, 0),
-        draw_cholita_side(1, True, 0),
-        draw_cholita_side(1, True, 1),
-        draw_cholita_side(1, True, 1)
-    ]
-    for col, f in enumerate(idle_side_frames):
-        sheet.paste(canvas_to_image(f), (col * W, 6 * H))
+    # Fila 6: Quieto al lado (4 frames)
+    frames_idle_side = [draw_side(1, True, 0), draw_side(1, True, 0), draw_side(1, True, 1), draw_side(1, True, 1)]
+    for col, f in enumerate(frames_idle_side):
+        sheet.paste(canvas_to_img(f), (col * W, 6 * H))
         
-    # Row 7: Duplicate of Row 6 (Idle Side)
-    for col, f in enumerate(idle_side_frames):
-        sheet.paste(canvas_to_image(f), (col * W, 7 * H))
+    # Fila 7: Copia de Fila 6 (Quieto al lado)
+    for col, f in enumerate(frames_idle_side):
+        sheet.paste(canvas_to_img(f), (col * W, 7 * H))
 
-    # Save sprite sheet
-    out_sheet_path = 'assets/sprites/characters/cholita_32x48.png'
-    sheet.save(out_sheet_path)
-    print(f'Saved sheet: {out_sheet_path} ({sheet.size})')
+    # Guardar la hoja de sprites
+    sheet_path = 'assets/sprites/characters/cholita_32x48.png'
+    sheet.save(sheet_path)
+    print(f'Guardada hoja: {sheet_path} {sheet.size}')
     
-    # Save 4x preview (512x1536) nearest neighbor, just like samuel_villca_32x48_preview.png
+    # Guardar preview nítido 4x (512x1536)
     preview = sheet.resize((sheet.width * 4, sheet.height * 4), Image.NEAREST)
-    out_preview_path = 'assets/sprites/characters/cholita_32x48_preview.png'
-    preview.save(out_preview_path)
-    print(f'Saved preview: {out_preview_path} ({preview.size})')
+    preview_path = 'assets/sprites/characters/cholita_32x48_preview.png'
+    preview.save(preview_path)
+    print(f'Guardado preview: {preview_path} {preview.size}')
 
 if __name__ == '__main__':
-    generate_sheet()
+    build_full_sheet()
