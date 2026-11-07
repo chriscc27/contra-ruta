@@ -1,0 +1,125 @@
+class_name Player
+extends CharacterBody2D
+## Samuel Villca. Movimiento libre en 8 direcciones con animación desde una hoja de sprites.
+##
+## Hoja esperada (4 columnas x 8 filas de 32x48):
+##   filas 0-3: caminar (abajo, arriba, lado, lado)
+##   filas 4-7: quieto  (abajo, arriba, lado, lado)
+## El lado se dibuja mirando a la derecha; a la izquierda se voltea con flip_h.
+## Los pies están en la fila 45 de cada celda (el nodo se coloca en los pies).
+
+enum Facing { DOWN, UP, SIDE }
+
+const COLUMNS := 4
+const ROW_WALK := { Facing.DOWN: 0, Facing.UP: 1, Facing.SIDE: 2 }
+const ROW_IDLE := { Facing.DOWN: 4, Facing.UP: 5, Facing.SIDE: 6 }
+
+@export var speed := 110.0
+## Velocidad al cargar la tarima (Acto 2).
+@export var carry_speed := 65.0
+@export var walk_fps := 8.0
+@export var idle_fps := 3.0
+## true si la fila "lado" de la hoja mira a la izquierda.
+@export var side_sprite_faces_left := false
+
+## Los niveles lo ponen en false durante diálogos y cinemáticas.
+var can_move := true
+var carrying := false
+var facing: Facing = Facing.DOWN
+
+var _anim_time := 0.0
+var _was_moving := false
+const SIX_SEVEN_WINDOW := 0.8
+const SIX_SEVEN_DURATION := 1.4
+var _six_window := 0.0
+var _six_seven_remaining := 0.0
+
+@onready var sprite: Sprite2D = $Sprite2D
+@onready var six_seven: Node2D = $SixSeven
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not can_move or carrying or _six_seven_remaining > 0.0:
+		_six_window = 0.0
+		return
+	if event.is_action_pressed("meme_six"):
+		_six_window = SIX_SEVEN_WINDOW
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("meme_seven"):
+		if _six_window > 0.0:
+			_six_seven_remaining = SIX_SEVEN_DURATION
+			velocity = Vector2.ZERO
+			sprite.hide()
+			six_seven.show()
+			six_seven.set_progress(0.0)
+			get_viewport().set_input_as_handled()
+		_six_window = 0.0
+
+
+func _physics_process(delta: float) -> void:
+	_six_window = maxf(0.0, _six_window - delta)
+	if not can_move or carrying:
+		_six_window = 0.0
+		if _six_seven_remaining > 0.0:
+			_finish_six_seven()
+	if _six_seven_remaining > 0.0:
+		_six_seven_remaining = maxf(0.0, _six_seven_remaining - delta)
+		velocity = Vector2.ZERO
+		if _six_seven_remaining > 0.0:
+			var progress := 1.0 - _six_seven_remaining / SIX_SEVEN_DURATION
+			six_seven.set_progress(progress)
+			return
+		_finish_six_seven()
+	var input := Vector2.ZERO
+	if can_move:
+		input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+
+	velocity = input * (carry_speed if carrying else speed)
+	move_and_slide()
+
+	var moving := input != Vector2.ZERO
+	if moving:
+		_update_facing(input)
+	_update_animation(delta, moving)
+
+
+func _finish_six_seven() -> void:
+	_six_seven_remaining = 0.0
+	_anim_time = 0.0
+	six_seven.hide()
+	sprite.show()
+
+
+func _update_facing(input: Vector2) -> void:
+	var use_side := absf(input.x) > absf(input.y)
+	if is_equal_approx(absf(input.x), absf(input.y)):
+		# Diagonal: si ya mira arriba/abajo en el mismo sentido, se queda así (evita parpadeo).
+		var same_vertical := (facing == Facing.UP and input.y < 0) or (facing == Facing.DOWN and input.y > 0)
+		if same_vertical:
+			return
+		use_side = true
+
+	if use_side:
+		facing = Facing.SIDE
+		sprite.flip_h = (input.x > 0) == side_sprite_faces_left
+	else:
+		facing = Facing.DOWN if input.y > 0 else Facing.UP
+		sprite.flip_h = false
+
+
+func _update_animation(delta: float, moving: bool) -> void:
+	if moving != _was_moving:
+		_anim_time = 0.0
+		_was_moving = moving
+	_anim_time += delta
+
+	var row: int = ROW_WALK[facing] if moving else ROW_IDLE[facing]
+	var fps := walk_fps if moving else idle_fps
+	var column := int(_anim_time * fps) % COLUMNS
+	sprite.frame = row * COLUMNS + column
+
+
+## Para cinemáticas: mira en una dirección sin moverse.
+func face(direction: Vector2) -> void:
+	if direction != Vector2.ZERO:
+		_update_facing(direction)
