@@ -1,6 +1,6 @@
 # Prueba de movimiento en San Pedro
 
-Ejecutar el proyecto con **F5**. La escena principal es `scenes/levels/TestMovimiento.tscn`.
+Para esta prueba aislada, abrir `scenes/levels/TestMovimiento.tscn` y pulsar **F6**. **F5** ejecuta ahora el inicio del juego; ver [INICIO_JUGABLE.md](INICIO_JUGABLE.md).
 
 - **WASD / flechas:** mover a Samuel.
 - **6 y después 7:** gesto 67.

@@ -1,0 +1,234 @@
+{
+  "prologo": [
+    {
+      "speaker": "SAN PEDRO · 05:47",
+      "text": "La tetera lleva un rato hirviendo. Los periódicos son de ayer. La baja deshonrosa, de hace seis meses."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Tres golpes. A esta hora nadie viene a traer buenas noticias."
+    },
+    {
+      "speaker": "FISCAL VALDIVIA",
+      "text": "Subteniente Villca."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Ya no. Pase, doctor. Si quiere té, le toca esperar a que aparezca el azúcar."
+    },
+    {
+      "speaker": "FISCAL VALDIVIA",
+      "text": "Vengo por algo más serio. Hay una red que mueve mercancía ilícita en botellas de Caimán 96°. Por todo el centro."
+    },
+    {
+      "speaker": "FISCAL VALDIVIA",
+      "text": "Su mensajero se hace llamar El Choco. Gorra amarilla y negra, bolsa de yute. Entrega a los voceadores de la línea 131."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "¿Y desde cuándo necesita un fiscal a un investigador sin placa?"
+    },
+    {
+      "speaker": "FISCAL VALDIVIA",
+      "text": "Desde que la policía tiene orejas, Villca. Tú no tienes a nadie. Eso te hace confiable."
+    },
+    {
+      "speaker": "FISCAL VALDIVIA",
+      "text": "Intercepta la entrega. Recupera las pruebas. Yo borro la baja deshonrosa y vuelves al escalafón."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Seis meses tocando puertas. Y ahora mi apellido cabe en un sobre."
+    },
+    {
+      "speaker": "FISCAL VALDIVIA",
+      "text": "Piénsalo como una segunda oportunidad."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Está bien. Voy a encontrar a su mensajero."
+    },
+    {
+      "speaker": "FISCAL VALDIVIA",
+      "text": "Cuídese de las cebras, que esos no perdonan."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Da vuelta la placa enmarcada. Por primera vez en seis meses, puede mirarla de frente."
+    }
+  ],
+  "torrico": [
+    {
+      "speaker": "DON TORRICO · LÍNEA 131",
+      "text": "¡Villca! ¿Ahora sí vas a trabajar de verdad? Sube, me falta voceador."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Un día nomás, don Torrico. Estoy buscando a uno de gorra amarilla y negra."
+    },
+    {
+      "speaker": "DON TORRICO",
+      "text": "Con esa descripción te llevas media Pérez Velasco. Pregunta en la parada. Aquí la señora del api ve pasar a todos."
+    },
+    {
+      "speaker": "DON TORRICO",
+      "text": "Primero hazte escuchar: ¡Centro, Obelisco, Pérez! Pero cerca del minibús, pues. No me hagas vocear a mí también."
+    }
+  ],
+  "api": [
+    {
+      "speaker": "SEÑORA DEL API",
+      "text": "¿El de la gorra amarilla? Siempre baja al centro. Tempranito, antes de que se llene."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "¿Lleva una bolsa de yute?"
+    },
+    {
+      "speaker": "SEÑORA DEL API",
+      "text": "De yute, s?. Y siempre sale con su vaso de api y un pastel antes de subir. En el Obelisco esperan los que van a la P?rez. Pregunte ah?."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "A la vuelta. Primero tengo que ganarme el pasaje."
+    }
+  ],
+  "subir": [
+    {
+      "speaker": "DON TORRICO",
+      "text": "Ya, voceador. Agárrate bien de la pisadera. ¡Nos vamos al Obelisco!"
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Una gorra, una botella y una promesa de volver a ser alguien. Por algún lado se empieza."
+    }
+  ],
+  "torrico_ruta": [
+    {
+      "speaker": "DON TORRICO",
+      "text": "La puerta est? ah?, Villca. Cuando termines de preguntar, sube. Y no te olvides de vocear: el guardia ya nos est? mirando."
+    }
+  ],
+  "guardia": [
+    {
+      "speaker": "GUARDIA MUNICIPAL",
+      "text": "Circule, joven. La parada no es para hacer oficina. Si trabaja en la 131, haga su trabajo."
+    }
+  ],
+  "cebra": [
+    {
+      "speaker": "CEBRA",
+      "text": "Por el paso peatonal, vecino. La pintura est? gastada, pero todav?a se ve."
+    }
+  ],
+  "radio": [
+    {
+      "speaker": "RADIO DEL GUARDIA",
+      "text": "Orden del doctor Valdivia: a la 131 hoy no la paren. Repito, a la 131 no la paren."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "?Valdivia? Esa parte del encargo no estaba en el sobre. Mejor lo anoto."
+    }
+  ],
+  "equivocado": [
+    {
+      "speaker": "HOMBRE DE GORRA",
+      "text": "?Qu? Choco, joven? No me meta en sus l?os."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Me apur?. Una gorra no alcanza para se?alar a nadie."
+    }
+  ],
+  "choco": [
+    {
+      "speaker": "EL CHOCO",
+      "text": "T? eres el voceador nuevo, ?no? Esta botella tiene el sello de las jardineras del Prado."
+    },
+    {
+      "speaker": "EL CHOCO",
+      "text": "Ll?vasela a do?a Julia; ella sabe qu? se mueve hoy. Y no la abras aqu?."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "El Choco deja la caja en la pisadera y baja antes de que pueda preguntarle otra cosa."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Contrabando en una botella de Caim?n. O Valdivia me dijo la verdad, o esto pesa demasiado poco para ser alcohol."
+    }
+  ],
+  "pasajeros_0": [
+    {
+      "speaker": "PASAJERO ? SAN PEDRO",
+      "text": "?El de la gorra amarilla? Siempre baja al centro. Temprano, antes de que se llene.",
+      "trait": "Baja al centro temprano"
+    },
+    {
+      "speaker": "PASAJERA ? SAN PEDRO",
+      "text": "Lo vi pasar con su bolsa de yute. No parec?a pesada. Y uno cargando las compras como mula, pues.",
+      "trait": "Bolsa de yute"
+    },
+    {
+      "speaker": "ESTUDIANTE ? SAN PEDRO",
+      "text": "?La 131 llega al Obelisco? Entonces subo. Si pregunto en clase me dicen que deb? salir m?s temprano."
+    },
+    {
+      "speaker": "PASAJERA ? SAN PEDRO",
+      "text": "No te quedes parado, voceador. La gente sube cuando escucha la ruta, no cuando adivina."
+    }
+  ],
+  "pasajeros_1": [
+    {
+      "speaker": "PASAJERO ? OBELISCO",
+      "text": "Ahora hasta para esperar el minib?s te cobran sentaje. Despu?s dicen que es por el orden."
+    },
+    {
+      "speaker": "PASAJERA ? OBELISCO",
+      "text": "Al Choco lo reconoces cuando se r?e: tiene un diente de oro. Uno solo, como premio de consuelo.",
+      "trait": "Tiene un diente de oro"
+    },
+    {
+      "speaker": "ESTUDIANTE ? OBELISCO",
+      "text": "Siempre sale con un vaso de api. Le pone harto az?car, aunque dice que anda apurado.",
+      "trait": "Siempre toma api antes de subir"
+    },
+    {
+      "speaker": "PASAJERA ? OBELISCO",
+      "text": "Pregunta r?pido, joven. El guardia ve a uno conversando y ya quiere saber de qu? vive."
+    },
+    {
+      "speaker": "PASAJERO ? OBELISCO",
+      "text": "De la P?rez salen varios de gorra. F?jate en lo que llevan y en c?mo hablan."
+    }
+  ],
+  "pasajeros_2": [
+    {
+      "speaker": "PASAJERO ? P?REZ VELASCO",
+      "text": "Aqu? hay cuatro gorras iguales. ?La bolsa? ?El vaso? Mira bien antes de llamar a cualquiera."
+    },
+    {
+      "speaker": "PASAJERA ? P?REZ VELASCO",
+      "text": "El Choco tiene un diente de oro. No es un secreto, ?l se r?e hasta cuando pierde el minib?s.",
+      "trait": "Tiene un diente de oro"
+    },
+    {
+      "speaker": "ESTUDIANTE ? P?REZ VELASCO",
+      "text": "La cebra no perdona al que cruza donde quiere. Usa el paso pintado, est? junto a la plaza."
+    },
+    {
+      "speaker": "PASAJERA ? P?REZ VELASCO",
+      "text": "?Buscas al del api? No al del puesto: al que siempre anda con su vasito.",
+      "trait": "Siempre toma api antes de subir"
+    },
+    {
+      "speaker": "PASAJERO ? P?REZ VELASCO",
+      "text": "Yo solo llevo cuadernos, joven. Y deudas, pero esas no se ven en la bolsa."
+    },
+    {
+      "speaker": "PASAJERA ? P?REZ VELASCO",
+      "text": "Guarda los datos en esa libretita. La memoria se enfr?a m?s r?pido que el api."
+    }
+  ]
+}

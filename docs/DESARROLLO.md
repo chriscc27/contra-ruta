@@ -806,4 +806,18 @@ Si un hito se atrasa más de medio día, se recorta **desde arriba**. Cada recor
 - [x] `Player` con movimiento en 8 direcciones, animación y gesto 67 con globo de cómic (`SpeechBubble`).
 - [x] Base de la perspectiva 3/4 frontal (sección 3.6): tileset `calle_base.tres`, componente `Prop`, escenas en `scenes/props/` y `EjemploPerspectiva.tscn`.
 
-**Siguiente paso:** Día 1, empezando por el repo de git y la build web de prueba.
+### Avance del 7 de noviembre: inicio jugable
+
+- [x] Menú inicial y controles.
+- [x] Prólogo en el cuarto de Samuel, con entrada de Valdivia, golpes y placa.
+- [x] Diálogos en JSON y caja reutilizable con revelado progresivo.
+- [x] Plantilla `Parada.tscn`, derivada del montaje ortográfico de `EjemploPerspectiva.tscn`.
+- [x] San Pedro, Obelisco y Pérez Velasco con minibús lateral, NPC y pasajeros.
+- [x] Voceo, tapadera, sospecha, conos con oclusión, cebras y pista de radio.
+- [x] Libreta, cuatro sospechosos, elección de El Choco y entrega de la botella.
+- [x] Temporizador, fundidos y checkpoint por parada.
+- [x] Once assets nuevos a tamaño nativo, fuente pixel con español y SFX originales.
+- [x] Objetivos, pausa y reinicio de partida.
+- [x] Recorrido automático y revisión visual con Compatibility.
+
+**Siguiente paso:** playtest del Acto 1 (duración, dificultad y legibilidad), preparar la build web al disponer de las plantillas y desarrollar El Prado. Los NPC nuevos usan por ahora un cuadro frontal; quedan pendientes sus animaciones direccionales y los retratos. Alcance y validación en [INICIO_JUGABLE.md](INICIO_JUGABLE.md).
