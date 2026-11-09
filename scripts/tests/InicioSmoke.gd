@@ -64,7 +64,7 @@ func _run() -> void:
 	root.add_child(game)
 	await process_frame
 	game.audio.enabled = false
-	for cue in ["blip", "knock", "bus", "voice", "whistle"]:
+	for cue in ["blip", "knock", "bus", "voice", "whistle", "alarm"]:
 		var sound: AudioStreamWAV = game.audio._make(cue)
 		check(sound.format == AudioStreamWAV.FORMAT_16_BITS and sound.data.size() > 0, "SFX PCM válido: " + cue)
 	check(game.stage == game.Stage.TITLE, "Debe abrir el menú")

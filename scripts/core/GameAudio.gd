@@ -23,6 +23,9 @@ func _make(cue: String) -> AudioStreamWAV:
 		"knock":
 			duration = 0.65
 			frequency = 110.0
+		"alarm":
+			duration = 1.3
+			frequency = 880.0
 		"bus":
 			duration = 1.4
 			frequency = 62.0
@@ -39,6 +42,11 @@ func _make(cue: String) -> AudioStreamWAV:
 		if cue == "knock":
 			envelope = exp(-fmod(t, 0.21) * 50.0)
 		var sample := sin(TAU * frequency * t) * envelope * 0.6
+		if cue == "alarm":
+			var cycle := fmod(t, 0.32)
+			var beep_on := (cycle < 0.1) or (cycle >= 0.14 and cycle < 0.24)
+			var env_alarm := 0.35 if beep_on else 0.0
+			sample = (sin(TAU * frequency * t) * 0.7 + sin(TAU * frequency * 1.5 * t) * 0.3) * env_alarm
 		if cue == "bus":
 			sample = (sin(TAU * (frequency + t * 22.0) * t) + sin(TAU * 91 * t) * 0.3) * envelope * 0.4
 		var pcm := clampi(int(sample * 32767.0), -32768, 32767) & 0xffff

@@ -2,6 +2,12 @@ class_name CharacterNPC
 extends CharacterBody2D
 ## Personaje de 32×48: origen en los pies y colisión solo en la base.
 
+enum Facing { DOWN, UP, SIDE }
+
+const COLUMNS := 4
+const ROW_WALK := { Facing.DOWN: 0, Facing.UP: 1, Facing.SIDE: 2 }
+const ROW_IDLE := { Facing.DOWN: 4, Facing.UP: 5, Facing.SIDE: 6 }
+
 @export var character_id := ""
 @export var display_name := ""
 @export_file("*.png") var texture_path := ""
@@ -10,10 +16,25 @@ var gold_tooth := false
 var sprite: Sprite2D
 var indicator: Label
 
+var is_animated := false
+var facing: Facing = Facing.SIDE
+var is_moving := false
+var anim_time := 0.0
+var walk_fps := 8.0
+var idle_fps := 3.0
+
 func _ready() -> void:
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	sprite = Sprite2D.new()
-	sprite.texture = load(texture_path)
+	if texture_path != "":
+		sprite.texture = load(texture_path)
+		if sprite.texture:
+			var tex_size := sprite.texture.get_size()
+			if tex_size.x == 128 and tex_size.y == 384:
+				is_animated = true
+				sprite.hframes = COLUMNS
+				sprite.vframes = 8
+				sprite.frame = ROW_IDLE[facing] * COLUMNS
 	sprite.position = Vector2(0, -24)
 	add_child(sprite)
 	var collision := CollisionShape2D.new()
@@ -34,6 +55,24 @@ func _ready() -> void:
 	indicator.hide()
 	add_child(indicator)
 	queue_redraw()
+
+func _process(delta: float) -> void:
+	if is_animated and is_instance_valid(sprite):
+		anim_time += delta
+		var row: int = ROW_WALK[facing] if is_moving else ROW_IDLE[facing]
+		var fps := walk_fps if is_moving else idle_fps
+		var col := int(anim_time * fps) % COLUMNS
+		sprite.frame = row * COLUMNS + col
+
+func set_facing(f: Facing, flip_h: bool = false) -> void:
+	facing = f
+	if sprite:
+		sprite.flip_h = flip_h
+
+func set_moving(moving: bool) -> void:
+	if is_moving != moving:
+		anim_time = 0.0
+		is_moving = moving
 
 func _draw() -> void:
 	draw_rect(Rect2(-7, -3, 14, 3), Color(0.1, 0.09, 0.08, 0.28))

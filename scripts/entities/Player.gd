@@ -25,6 +25,7 @@ const ROW_IDLE := { Facing.DOWN: 4, Facing.UP: 5, Facing.SIDE: 6 }
 ## Los niveles lo ponen en false durante diálogos y cinemáticas.
 var can_move := true
 var carrying := false
+var scripted_moving := false
 var facing: Facing = Facing.DOWN
 
 var _anim_time := 0.0
@@ -77,8 +78,8 @@ func _physics_process(delta: float) -> void:
 	velocity = input * (carry_speed if carrying else speed)
 	move_and_slide()
 
-	var moving := input != Vector2.ZERO
-	if moving:
+	var moving := input != Vector2.ZERO or scripted_moving
+	if input != Vector2.ZERO:
 		_update_facing(input)
 	_update_animation(delta, moving)
 

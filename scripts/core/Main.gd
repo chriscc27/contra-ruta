@@ -148,6 +148,7 @@ func _start_game() -> void:
 	_label("PRÓLOGO  /  EL PACTO EN SAN PEDRO", Vector2(16, 7), Vector2(600, 22), 16, Color("dfba78"))
 	_add_dialogue()
 	_build_pause()
+	audio.play("alarm")
 	_start_conversation("prologo")
 
 func _add_dialogue() -> void:
@@ -163,10 +164,12 @@ func _dialogue_blip() -> void:
 func _line_changed(index: int) -> void:
 	audio.play("blip")
 	if stage == Stage.PROLOGUE:
-		if index == 1:
-			audio.play("knock")
+		if index == 0:
+			audio.play("alarm")
 		elif index == 2:
-			world.enter_valdivia()
+			audio.play("knock")
+		elif index == 6:
+			world.transition_to_room_and_enter_valdivia()
 		elif index == data.prologo.size() - 1:
 			world.reveal_badge()
 
