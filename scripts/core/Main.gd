@@ -170,8 +170,6 @@ func _line_changed(index: int) -> void:
 			audio.play("knock")
 		elif index == 6:
 			world.transition_to_room_and_enter_valdivia()
-		elif index == data.prologo.size() - 1:
-			world.reveal_badge()
 
 func _start_conversation(key: String, content: Array = []) -> void:
 	conversation = key
@@ -187,7 +185,10 @@ func _conversation_finished() -> void:
 	chat_exposed = false
 	match conversation:
 		"prologo":
-			_travel(0)
+			_after_fiscal_talk()
+			return
+		"prologo_salida":
+			_after_samuel_departure()
 			return
 		"torrico":
 			met_torrico = true
@@ -209,6 +210,33 @@ func _conversation_finished() -> void:
 		player.can_move = true
 		world.process_mode = Node.PROCESS_MODE_INHERIT
 		_update_objective()
+
+func _after_fiscal_talk() -> void:
+	stage = Stage.TRANSITION
+	# 1. Aparece pantalla en negro mientras suena la puerta abrirse
+	var black := _rect(Vector2.ZERO, Vector2(640, 360), Color(0.04, 0.05, 0.07, 1.0))
+	audio.play("door")
+	if is_instance_valid(world):
+		world.dismiss_valdivia()
+		world.reveal_badge()
+	await get_tree().create_timer(1.0).timeout
+	var fade := create_tween()
+	fade.tween_property(black, "color:a", 0.0, 0.4)
+	await fade.finished
+	black.queue_free()
+	stage = Stage.PROLOGUE
+	# 2. Samuel dice algo
+	_start_conversation("prologo_salida")
+
+func _after_samuel_departure() -> void:
+	stage = Stage.TRANSITION
+	# 3. Samuel se dirige a la puerta y sale
+	if is_instance_valid(world):
+		await world.samuel_exit()
+	audio.play("door")
+	stage = Stage.PROLOGUE
+	# 4. Aparece en San Pedro
+	_travel(0)
 
 func _add_trait(value: String) -> void:
 	if not traits.has(value):

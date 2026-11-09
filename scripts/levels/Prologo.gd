@@ -164,6 +164,21 @@ func enter_valdivia() -> void:
 	valdivia.set_moving(false)
 	valdivia.set_facing(CharacterNPC.Facing.SIDE, true)
 
+func dismiss_valdivia() -> void:
+	if is_instance_valid(valdivia):
+		valdivia.hide()
+
+func samuel_exit() -> void:
+	if not is_instance_valid(samuel):
+		return
+	samuel.face(Vector2.RIGHT)
+	samuel.scripted_moving = true
+	var walk_tween := create_tween()
+	walk_tween.tween_property(samuel, "position:x", 540.0, 1.6).set_trans(Tween.TRANS_LINEAR)
+	await walk_tween.finished
+	samuel.scripted_moving = false
+	samuel.hide()
+
 func reveal_badge() -> void:
 	badge.show()
 	badge.queue_redraw()

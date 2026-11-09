@@ -67,10 +67,12 @@
     {
       "speaker": "FISCAL VALDIVIA",
       "text": "Cuídese de las cebras, que esos no perdonan."
-    },
+    }
+  ],
+  "prologo_salida": [
     {
       "speaker": "SAMUEL VILLCA",
-      "text": "Da vuelta la placa enmarcada. Por primera vez en seis meses, puede mirarla de frente."
+      "text": "Seis meses esperando... Es hora de moverse. Torrico y la 131 deben estar en la plaza San Pedro."
     }
   ],
   "torrico": [
