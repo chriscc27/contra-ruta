@@ -1,6 +1,6 @@
 # Prueba de movimiento en San Pedro
 
-Ejecutar el proyecto con **F5**. La escena principal es `scenes/levels/TestMovimiento.tscn`.
+Para esta prueba aislada, abrir `scenes/levels/TestMovimiento.tscn` y pulsar **F6**. **F5** ejecuta ahora el inicio del juego; ver [INICIO_JUGABLE.md](INICIO_JUGABLE.md).
 
 - **WASD / flechas:** mover a Samuel.
 - **E / Z:** interactuar / hablar con los personajes (ej. Cholita).
@@ -51,4 +51,10 @@ Se ha integrado el NPC canino `scenes/entities/NPCDog.tscn` (script `scripts/ent
   - `RUNNING`: carreras rápidas y dinámicas (95 px/s) a galope tendido.
 - **Interacción:** al pulsar **E** (o **Z**), reacciona al jugador moviendo la cola, ladrando alegremente ("¡Guau!"), olfateando los zapatos o desperezándose.
 
+## Rejas y árboles por delante del personaje
 
+Los nodos `RejaInferior…`, `RejaDerecha…`, `Arbol…` y `Basureros…`, dentro de `Calle`, son capas de profundidad que recuperan los píxeles del fondo original. `ForegroundCutout.gd` alinea sus coordenadas de textura y `foreground_cutout.gdshader` deja transparentes los huecos de la reja y los bordes del follaje. La imagen de Alan y los límites de colisión se conservan.
+
+Para ajustar una silueta en Godot, seleccionar el hijo **Recorte** (`Polygon2D`) y editar sus puntos en la vista 2D. La posición Y del nodo padre fija a partir de qué profundidad Samuel aparece por delante. El frente, la curva y el lateral de cada reja están divididos para poder ajustar sus profundidades por separado.
+
+Estas capas están alineadas con la ilustración completa: corrigen qué se dibuja delante de Samuel. No son objetos independientes para trasladar a otro mapa. Para retirar o mover una reja original habría que reconstruir también el suelo que está dibujado debajo de ella.

@@ -1,0 +1,44 @@
+class_name CharacterNPC
+extends CharacterBody2D
+## Personaje de 32×48: origen en los pies y colisión solo en la base.
+
+@export var character_id := ""
+@export var display_name := ""
+@export_file("*.png") var texture_path := ""
+var cup := false
+var gold_tooth := false
+var sprite: Sprite2D
+var indicator: Label
+
+func _ready() -> void:
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+	sprite = Sprite2D.new()
+	sprite.texture = load(texture_path)
+	sprite.position = Vector2(0, -24)
+	add_child(sprite)
+	var collision := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = Vector2(12, 8)
+	collision.shape = shape
+	collision.position = Vector2(0, -4)
+	add_child(collision)
+	indicator = Label.new()
+	indicator.text = "E"
+	indicator.position = Vector2(-8, -65)
+	indicator.size = Vector2(16, 16)
+	indicator.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	indicator.add_theme_font_size_override("font_size", 16)
+	indicator.add_theme_color_override("font_color", Color("ffe0a0"))
+	indicator.add_theme_color_override("font_outline_color", Color("182029"))
+	indicator.add_theme_constant_override("outline_size", 4)
+	indicator.hide()
+	add_child(indicator)
+	queue_redraw()
+
+func _draw() -> void:
+	draw_rect(Rect2(-7, -3, 14, 3), Color(0.1, 0.09, 0.08, 0.28))
+	if cup:
+		draw_rect(Rect2(7, -20, 5, 6), Color("e7d4ac"))
+		draw_rect(Rect2(7, -21, 5, 2), Color("773d39"))
+	if gold_tooth:
+		draw_rect(Rect2(1, -32, 2, 1), Color("f0c566"))

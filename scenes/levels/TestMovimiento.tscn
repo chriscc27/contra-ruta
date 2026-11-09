@@ -27,6 +27,26 @@
 [ext_resource type="PackedScene" uid="uid://dvehicleminibus2" path="res://scenes/entities/vehicles/VehicleMinibus2.tscn" id="25_mini2"]
 [ext_resource type="PackedScene" uid="uid://dvehicletaxi2" path="res://scenes/entities/vehicles/VehicleTaxi2.tscn" id="26_taxi2"]
 
+
+[ext_resource type="Script" path="res://scripts/levels/ForegroundCutout.gd" id="11_cutout"]
+[ext_resource type="Shader" path="res://assets/shaders/foreground_cutout.gdshader" id="12_cutout_shader"]
+
+[sub_resource type="ShaderMaterial" id="ForegroundMaterial_0"]
+shader = ExtResource("12_cutout_shader")
+shader_parameter/cutout_mode = 0
+
+[sub_resource type="ShaderMaterial" id="ForegroundMaterial_1"]
+shader = ExtResource("12_cutout_shader")
+shader_parameter/cutout_mode = 1
+
+[sub_resource type="ShaderMaterial" id="ForegroundMaterial_2"]
+shader = ExtResource("12_cutout_shader")
+shader_parameter/cutout_mode = 2
+
+[sub_resource type="ShaderMaterial" id="ForegroundMaterial_3"]
+shader = ExtResource("12_cutout_shader")
+shader_parameter/cutout_mode = 3
+
 [node name="TestMovimiento" type="Node2D" unique_id=1560416339]
 script = ExtResource("1")
 
@@ -89,6 +109,147 @@ position = Vector2(540, 557)
 texture = ExtResource("9")
 display_width = 80.0
 footprint = PackedVector2Array(-5, -7, 5, -7, 5, 0, -5, 0)
+
+
+[node name="RejaInferiorFrente" type="Node2D" parent="Calle"]
+position = Vector2(0, 508)
+
+[node name="Recorte" type="Polygon2D" parent="Calle/RejaInferiorFrente" node_paths=PackedStringArray("background")]
+texture_filter = 1
+material = SubResource("ForegroundMaterial_1")
+polygon = PackedVector2Array(790, -30, 985, -30, 987, 4, 791, 1)
+script = ExtResource("11_cutout")
+background = NodePath("../../../SanPedro")
+
+[node name="RejaInferiorCurva" type="Node2D" parent="Calle"]
+position = Vector2(0, 525)
+
+[node name="Recorte" type="Polygon2D" parent="Calle/RejaInferiorCurva" node_paths=PackedStringArray("background")]
+texture_filter = 1
+material = SubResource("ForegroundMaterial_1")
+polygon = PackedVector2Array(765, -28, 778, -40, 791, -47, 801, -46, 801, -16, 786, -10, 778, 0, 767, 7)
+script = ExtResource("11_cutout")
+background = NodePath("../../../SanPedro")
+
+[node name="RejaInferiorDiagonal" type="Node2D" parent="Calle"]
+position = Vector2(0, 577)
+
+[node name="Recorte" type="Polygon2D" parent="Calle/RejaInferiorDiagonal" node_paths=PackedStringArray("background")]
+texture_filter = 1
+material = SubResource("ForegroundMaterial_1")
+polygon = PackedVector2Array(766, -80, 778, -58, 752, 0, 729, 0, 740, -28, 752, -55)
+script = ExtResource("11_cutout")
+background = NodePath("../../../SanPedro")
+
+[node name="BasurerosInferiores" type="Node2D" parent="Calle"]
+position = Vector2(0, 482)
+
+[node name="Recorte" type="Polygon2D" parent="Calle/BasurerosInferiores" node_paths=PackedStringArray("background")]
+texture_filter = 1
+material = SubResource("ForegroundMaterial_0")
+polygon = PackedVector2Array(837, -18, 856, -18, 856, -4, 872, -4, 872, -15, 890, -15, 891, -3, 894, -1, 837, -1)
+script = ExtResource("11_cutout")
+background = NodePath("../../../SanPedro")
+
+[node name="ArbolInferiorCopa" type="Node2D" parent="Calle"]
+position = Vector2(0, 548)
+
+[node name="Recorte" type="Polygon2D" parent="Calle/ArbolInferiorCopa" node_paths=PackedStringArray("background")]
+texture_filter = 1
+material = SubResource("ForegroundMaterial_2")
+polygon = PackedVector2Array(966, -159, 974, -154, 985, -153, 992, -141, 1009, -136, 1027, -120, 1032, -115, 1032, -20, 1018, -19, 1007, -24, 992, -20, 982, -34, 971, -38, 961, -54, 961, -64, 953, -75, 958, -87, 953, -99, 958, -111, 951, -124, 955, -140)
+script = ExtResource("11_cutout")
+background = NodePath("../../../SanPedro")
+
+[node name="ArbolInferiorTronco" type="Node2D" parent="Calle"]
+position = Vector2(0, 548)
+
+[node name="Recorte" type="Polygon2D" parent="Calle/ArbolInferiorTronco" node_paths=PackedStringArray("background")]
+texture_filter = 1
+material = SubResource("ForegroundMaterial_3")
+polygon = PackedVector2Array(1009, -39, 1018, -36, 1022, -20, 1021, -6, 1025, -2, 1023, 2, 1014, 0, 1010, -2)
+script = ExtResource("11_cutout")
+background = NodePath("../../../SanPedro")
+
+[node name="RejaDerechaFrente" type="Node2D" parent="Calle"]
+position = Vector2(0, 384)
+
+[node name="Recorte" type="Polygon2D" parent="Calle/RejaDerechaFrente" node_paths=PackedStringArray("background")]
+texture_filter = 1
+material = SubResource("ForegroundMaterial_1")
+polygon = PackedVector2Array(839, -26, 1032, -26, 1032, 0, 838, 0)
+script = ExtResource("11_cutout")
+background = NodePath("../../../SanPedro")
+
+[node name="RejaDerechaCurva" type="Node2D" parent="Calle"]
+position = Vector2(0, 385)
+
+[node name="Recorte" type="Polygon2D" parent="Calle/RejaDerechaCurva" node_paths=PackedStringArray("background")]
+texture_filter = 1
+material = SubResource("ForegroundMaterial_1")
+polygon = PackedVector2Array(826, -35, 838, -32, 844, -27, 844, -1, 832, -1, 824, -8)
+script = ExtResource("11_cutout")
+background = NodePath("../../../SanPedro")
+
+[node name="RejaDerechaDiagonal" type="Node2D" parent="Calle"]
+position = Vector2(0, 359)
+
+[node name="Recorte" type="Polygon2D" parent="Calle/RejaDerechaDiagonal" node_paths=PackedStringArray("background")]
+texture_filter = 1
+material = SubResource("ForegroundMaterial_1")
+polygon = PackedVector2Array(826, -10, 842, -3, 857, -39, 863, -63, 855, -64, 849, -45)
+script = ExtResource("11_cutout")
+background = NodePath("../../../SanPedro")
+
+[node name="BasurerosDerechos" type="Node2D" parent="Calle"]
+position = Vector2(0, 391)
+
+[node name="Recorte" type="Polygon2D" parent="Calle/BasurerosDerechos" node_paths=PackedStringArray("background")]
+texture_filter = 1
+material = SubResource("ForegroundMaterial_0")
+polygon = PackedVector2Array(871, -32, 912, -32, 912, 0, 871, 0)
+script = ExtResource("11_cutout")
+background = NodePath("../../../SanPedro")
+
+[node name="ArbolDerechoCopa" type="Node2D" parent="Calle"]
+position = Vector2(0, 331)
+
+[node name="Recorte" type="Polygon2D" parent="Calle/ArbolDerechoCopa" node_paths=PackedStringArray("background")]
+texture_filter = 1
+material = SubResource("ForegroundMaterial_2")
+polygon = PackedVector2Array(861, -115, 873, -119, 889, -114, 906, -106, 921, -92, 925, -80, 920, -67, 909, -60, 904, -51, 891, -50, 881, -54, 870, -55, 860, -67, 849, -68, 847, -83, 851, -96, 847, -105)
+script = ExtResource("11_cutout")
+background = NodePath("../../../SanPedro")
+
+[node name="ArbolDerechoTronco" type="Node2D" parent="Calle"]
+position = Vector2(0, 331)
+
+[node name="Recorte" type="Polygon2D" parent="Calle/ArbolDerechoTronco" node_paths=PackedStringArray("background")]
+texture_filter = 1
+material = SubResource("ForegroundMaterial_3")
+polygon = PackedVector2Array(881, -63, 886, -59, 887, -37, 889, -12, 894, -6, 891, 0, 882, -2, 881, -8)
+script = ExtResource("11_cutout")
+background = NodePath("../../../SanPedro")
+
+[node name="ArbolExtremoCopa" type="Node2D" parent="Calle"]
+position = Vector2(0, 331)
+
+[node name="Recorte" type="Polygon2D" parent="Calle/ArbolExtremoCopa" node_paths=PackedStringArray("background")]
+texture_filter = 1
+material = SubResource("ForegroundMaterial_2")
+polygon = PackedVector2Array(987, -120, 1005, -121, 1011, -113, 1025, -117, 1032, -115, 1032, -38, 1021, -41, 1008, -48, 995, -53, 987, -64, 977, -69, 979, -86, 970, -90, 977, -107)
+script = ExtResource("11_cutout")
+background = NodePath("../../../SanPedro")
+
+[node name="ArbolExtremoTronco" type="Node2D" parent="Calle"]
+position = Vector2(0, 331)
+
+[node name="Recorte" type="Polygon2D" parent="Calle/ArbolExtremoTronco" node_paths=PackedStringArray("background")]
+texture_filter = 1
+material = SubResource("ForegroundMaterial_3")
+polygon = PackedVector2Array(1013, -49, 1019, -46, 1019, -16, 1022, -7, 1028, -2, 1023, 1, 1013, -2, 1011, -12)
+script = ExtResource("11_cutout")
+background = NodePath("../../../SanPedro")
 
 [node name="Player" parent="Calle" unique_id=340868186 instance=ExtResource("2")]
 position = Vector2(365, 462)

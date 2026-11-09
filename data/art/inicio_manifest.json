@@ -1,0 +1,90 @@
+[
+  {
+    "id": "cuarto",
+    "file": "assets/sprites/cutscenes/cuarto_samuel_ortografico.png",
+    "width": 640,
+    "height": 360,
+    "generator": "image_gen (herramienta integrada)",
+    "prompt": "Use case: illustration-story. Single 16:9 pixel art ROOM TILEMAP background at logical 640x360. Strict Pokemon FireRed interior room camera, elevated orthographic, NEVER eye-level interior or isometric dollhouse. ALL architecture and furniture edges perfectly screen-horizontal or vertical, parallel, no diagonal depth lines, no vanishing point. A modest rented room in La Paz Bolivia at dawn: top wall occupies upper 80 pixels, worn beige-red plaster with damp stains, one flat blue-gray window at x220-350 showing only flat colonial facades, closed door upper-right x540. Floor below is top-down constant-size rectangular horizontal dark wood boards. Bed against left at x70-140 y100-200, flat top visible with muted aguayo blanket and pillow. Horizontal wooden desk at x230-390 y95-160, TOP visible with SOUTH face below, no sides, a small silver kettle, enamel mug, yellowed newspapers, sealed cream envelope and small framed police badge lying FACE DOWN. Small rug x260-420 y180-230. Everything important stays above y235, bottom 120 pixels simple empty wood floor for game dialogue overlay. NO characters. Dusty terracotta, beige plaster, dark brown wood, slate blue shadows, worn realistic detail but crisp coarse pixel clusters matching 32x32 tiles and 32x48 sprites. Morning light from top-left. Flat floor plan like an actual Pokemon interior game screenshot, no perspective room painting, no cinematic eye level, no text, no UI, no black bars."
+  },
+  {
+    "id": "valdivia",
+    "file": "assets/sprites/characters/valdivia_idle.png",
+    "width": 32,
+    "height": 48,
+    "generator": "image_gen (herramienta integrada)",
+    "prompt": "Use case: stylized-concept. One SINGLE standing idle game sprite at logical 32x48 pixels: Fiscal Valdivia, Bolivian man age 55 with neatly combed gray hair, medium brown skin, charcoal tailored suit, beige shirt, muted burgundy tie, polished brown shoes, restrained paternal expression. Full body head to feet, facing DOWN/SOUTH, shoulders horizontal, top of head visible because elevated camera, front of body visible, symmetrical frontal stance, not three-quarter rotated portrait. NOT a portrait. No shadow outside feet. Detailed realistic pixel art matching a Godot 640x360 game with 32x32 tiles and 32x48 characters. Muted earthy colors, worn textures, dark brown outlines not pure black, light from top-left. EXACT Pokemon FireRed elevated top-down 3/4 FRONT-FACING ORTHOGRAPHIC projection. Top and SOUTH front face visible, NO east or west side face. ZERO isometric, ZERO rotation, ZERO vanishing point. Sharp pixel clusters, no antialiasing, no smooth painting. Transparent background, full sprite tightly framed, nothing else, no lettering, no logos."
+  },
+  {
+    "id": "torrico",
+    "file": "assets/sprites/characters/torrico_idle.png",
+    "width": 32,
+    "height": 48,
+    "generator": "image_gen (herramienta integrada)",
+    "prompt": "Use case: stylized-concept. One SINGLE standing idle game sprite at logical 32x48 pixels: Don Torrico, older Bolivian minibus driver, brown skin, gray mustache, worn brown cap, faded olive padded vest over beige shirt, dark work trousers, weathered shoes, friendly sturdy build. Full body head to feet, facing DOWN/SOUTH, shoulders horizontal, top of head visible, front of body visible, symmetrical frontal stance. NOT a portrait, no vehicle, no shadow outside feet. Detailed realistic pixel art matching a Godot 640x360 game with 32x32 tiles and 32x48 characters. Muted earthy colors, worn textures, dark brown outlines not pure black, light from top-left. EXACT Pokemon FireRed elevated top-down 3/4 FRONT-FACING ORTHOGRAPHIC projection. Top and SOUTH front face visible, NO east or west side face. ZERO isometric, ZERO rotation, ZERO vanishing point. Sharp pixel clusters, no antialiasing, no smooth painting. Transparent background, full sprite tightly framed, nothing else, no lettering, no logos."
+  },
+  {
+    "id": "vendedora",
+    "file": "assets/sprites/characters/vendedora_idle.png",
+    "width": 32,
+    "height": 48,
+    "generator": "image_gen (herramienta integrada)",
+    "prompt": "Use case: stylized-concept. One SINGLE standing idle game sprite at logical 32x48 pixels: middle-aged Bolivian Aymara api vendor, brown skin, long dark braids, brown bowler hat, muted burgundy cardigan, beige apron over dark earthy pollera skirt, warm wool shawl. Full body head to feet, facing DOWN/SOUTH, shoulders horizontal, top of hat visible, front of body visible, symmetrical frontal stance. NOT portrait, no stall, no objects outside body, no shadow outside feet. Detailed realistic pixel art matching a Godot 640x360 game with 32x32 tiles and 32x48 characters. Muted earthy colors, worn textures, dark brown outlines not pure black, light from top-left. EXACT Pokemon FireRed elevated top-down 3/4 FRONT-FACING ORTHOGRAPHIC projection. Top and SOUTH front face visible, NO east or west side face. ZERO isometric, ZERO rotation, ZERO vanishing point. Sharp pixel clusters, no antialiasing, no smooth painting. Transparent background, full sprite tightly framed, nothing else, no lettering, no logos."
+  },
+  {
+    "id": "guardia",
+    "file": "assets/sprites/characters/guardia_idle.png",
+    "width": 32,
+    "height": 48,
+    "generator": "image_gen (herramienta integrada)",
+    "prompt": "Use case: stylized-concept. One SINGLE standing idle game sprite at logical 32x48 pixels: Bolivian municipal transport guard, adult man brown skin, navy peaked cap, muted navy uniform, faded yellow-green reflective vest, dark trousers and shoes, small radio at belt. Full body head to feet, facing DOWN/SOUTH, shoulders horizontal, top of cap visible, front of body visible, symmetrical frontal stance. NOT portrait, no weapon, no shadow outside feet. Detailed realistic pixel art matching a Godot 640x360 game with 32x32 tiles and 32x48 characters. Muted earthy colors, worn textures, dark brown outlines not pure black, light from top-left. EXACT Pokemon FireRed elevated top-down 3/4 FRONT-FACING ORTHOGRAPHIC projection. Top and SOUTH front face visible, NO east or west side face. ZERO isometric, ZERO rotation, ZERO vanishing point. Sharp pixel clusters, no antialiasing, no smooth painting. Transparent background, full sprite tightly framed, nothing else, no lettering, no logos."
+  },
+  {
+    "id": "choco",
+    "file": "assets/sprites/characters/choco_idle.png",
+    "width": 32,
+    "height": 48,
+    "generator": "image_gen (herramienta integrada)",
+    "prompt": "Use case: stylized-concept. One SINGLE standing idle game sprite at logical 32x48 pixels: El Choco, young Bolivian courier brown skin, distinctive yellow and black baseball cap, muted brown zip jacket, faded gray trousers, worn shoes, small tan JUTE shoulder bag carried close to hip. Full body head to feet, facing DOWN/SOUTH, shoulders horizontal, top of cap visible, front of body visible, symmetrical frontal stance. NOT portrait, no bottles, no shadow outside feet. Detailed realistic pixel art matching a Godot 640x360 game with 32x32 tiles and 32x48 characters. Muted earthy colors, worn textures, dark brown outlines not pure black, light from top-left. EXACT Pokemon FireRed elevated top-down 3/4 FRONT-FACING ORTHOGRAPHIC projection. Top and SOUTH front face visible, NO east or west side face. ZERO isometric, ZERO rotation, ZERO vanishing point. Sharp pixel clusters, no antialiasing, no smooth painting. Transparent background, full sprite tightly framed, nothing else, no lettering, no logos."
+  },
+  {
+    "id": "pasajero",
+    "file": "assets/sprites/characters/pasajero_idle.png",
+    "width": 32,
+    "height": 48,
+    "generator": "image_gen (herramienta integrada)",
+    "prompt": "Young Bolivian university student with medium brown skin, short dark hair, muted teal sweater, charcoal trousers, small backpack straps, worn brown shoes. Use case: stylized-concept. Single native logical32x48 full body pixel art game sprite, facing DOWN/SOUTH orthographic elevated Pokemon FireRed view, top of head and front of body visible, no visible side face, no rotation, no isometric. Detailed realistic pixel clusters, muted earthy palette, dark brown outlines, light upper left. Full character tightly centered head to feet. Transparent background, no ground, no text, no extra objects, no painted scenery. Fits same visual density as Godot 32x32 tile game."
+  },
+  {
+    "id": "cebra",
+    "file": "assets/sprites/characters/cebra_idle.png",
+    "width": 32,
+    "height": 48,
+    "generator": "image_gen (herramienta integrada)",
+    "prompt": "La Paz Bolivia traffic educator wearing a plush zebra costume: white and charcoal horizontal stripes, large zebra head hood with ears and short muzzle, round white chest, dark hooves and hands. Full upright human body inside costume, gentle street educator, muted off-white, navy gray, not bright cartoon, crisp small pixels. Use case: stylized-concept. Single native logical32x48 full body pixel art game sprite, facing DOWN/SOUTH orthographic elevated Pokemon FireRed view, top of head and front of body visible, no visible side face, no rotation, no isometric. Detailed realistic pixel clusters, muted earthy palette, dark brown outlines, light upper left. Full character tightly centered head to feet. Transparent background, no ground, no text, no extra objects, no painted scenery. Fits same visual density as Godot 32x32 tile game."
+  },
+  {
+    "id": "minibus_side",
+    "file": "assets/sprites/props/base/minibus_131.png",
+    "width": 128,
+    "height": 64,
+    "generator": "image_gen (herramienta integrada)",
+    "prompt": "Create the SIDE-VIEW VERSION of this minibus game sprite. Reference image is style/color reference only; CHANGE vehicle orientation. REQUIRED: the broad LONG PASSENGER SIDE faces the camera, NOT THE WINDSHIELD. The body should be twice as wide as tall, logical 128x64 pixels. Four passenger windows in a horizontal row along the long side, sliding door under the second window, two round wheels aligned horizontally at the bottom. Narrow roof visible as a 12-pixel deep horizontal strip along entire top. Front of bus is LEFT and has ZERO front end face visible. Do not show radiator grille or two headlights facing camera. Exact orthographic SIDE ELEVATION with TOP roof visible, as a 2D side profile sprite in Pokemon FireRed, all body edges horizontal/vertical, no diagonal corners, no rotation, no vanishing point, no isometric. Weathered cream body with brick red stripe, dark blue-gray passenger windows, roof rack. Detailed realistic muted pixel art, crisp coarse 128x64 logical pixels, dark brown outline, top-left lighting, transparent background. Single vehicle, no text, no scenery."
+  },
+  {
+    "id": "obelisco",
+    "file": "assets/sprites/props/base/obelisco.png",
+    "width": 64,
+    "height": 128,
+    "generator": "image_gen (herramienta integrada)",
+    "prompt": "Use case: stylized-concept. Single game prop for La Paz Bolivia Obelisco: a weathered light gray stone obelisk on a rectangular stepped stone plinth. Native logical64x128 pixels, 2 tiles wide. EXACT elevated orthographic front-facing Pokemon FireRed top-down 3/4 view. Front face and a thin top horizontal surface of base visible, NO side faces. Plinth sides screen-horizontal and vertical, zero vanishing point, no isometric, no rotation. Tall slender stone shaft, pyramid pointed tip allowed as actual shape, muted beige-gray chipped stone, darker foot stains, restrained dark brown outline, realistic detailed crisp pixel art matching32x32 tiles, light top-left. Transparent background. No plaques text, people, scenery, shadow outside object."
+  },
+  {
+    "id": "botella",
+    "file": "assets/sprites/props/botella_caiman.png",
+    "width": 16,
+    "height": 32,
+    "generator": "image_gen (herramienta integrada)",
+    "prompt": "Use case: stylized-concept. Single inventory pixel art game icon at logical16x32 pixels: sealed green glass Bolivian cane alcohol bottle, short neck, dusty brass screw cap, cream paper label with tiny dark caiman silhouette and red circular wax seal with a simple flower motif. Bottle front centered, top visible slightly, orthographic frontal like Pokemon FireRed item icon, no perspective, no rotation. Muted olive glass, worn cream label, dark brown outline, crisp simple pixels, top-left light. Transparent background. No text, no lettering, no scenery, no shadow outside item."
+  }
+]

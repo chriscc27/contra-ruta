@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/entities/Prop.gd" id="1_prop"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/base/casa_roja.png" id="2_tex"]
+
+[node name="CasaRoja" type="StaticBody2D"]
+script = ExtResource("1_prop")
+texture = ExtResource("2_tex")
+footprint_tiles = Vector2i(8, 2)

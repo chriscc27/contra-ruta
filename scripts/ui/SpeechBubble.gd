@@ -10,7 +10,7 @@ const TAIL_H := 4
 	set(value):
 		text = value
 		_layout()
-@export var font_size := 14:
+@export var font_size := 16:
 	set(value):
 		font_size = value
 		_layout()
