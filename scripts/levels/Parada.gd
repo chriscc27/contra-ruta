@@ -74,7 +74,7 @@ func configure(index: int) -> void:
 	var district := Label.new()
 	district.text = STOP_NAMES[index]
 	district.position = Vector2(203, 173)
-	district.add_theme_font_size_override("font_size", 10)
+	district.add_theme_font_size_override("font_size", 16)
 	district.add_theme_color_override("font_color", Color("e2cfa6"))
 	district.add_theme_color_override("font_outline_color", Color("3a3029"))
 	district.add_theme_constant_override("outline_size", 3)

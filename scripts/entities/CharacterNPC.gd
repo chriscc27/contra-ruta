@@ -27,7 +27,7 @@ func _ready() -> void:
 	indicator.position = Vector2(-8, -65)
 	indicator.size = Vector2(16, 16)
 	indicator.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	indicator.add_theme_font_size_override("font_size", 12)
+	indicator.add_theme_font_size_override("font_size", 16)
 	indicator.add_theme_color_override("font_color", Color("ffe0a0"))
 	indicator.add_theme_color_override("font_outline_color", Color("182029"))
 	indicator.add_theme_constant_override("outline_size", 4)

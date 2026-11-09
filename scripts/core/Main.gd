@@ -71,7 +71,7 @@ func _clear() -> void:
 	dialogue = null
 	choice_nodes.clear()
 
-func _label(text: String, at: Vector2, bounds: Vector2, font_size: int = 14, color: Color = Color("eee4d1")) -> Label:
+func _label(text: String, at: Vector2, bounds: Vector2, font_size: int = 16, color: Color = Color("eee4d1")) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.position = at
@@ -96,7 +96,7 @@ func _button(text: String, at: Vector2, bounds: Vector2, callback: Callable) -> 
 	button.text = text
 	button.position = at
 	button.size = bounds
-	button.add_theme_font_size_override("font_size", 13)
+	button.add_theme_font_size_override("font_size", 16)
 	for state in ["normal", "hover", "pressed", "focus"]:
 		var style := StyleBoxFlat.new()
 		style.bg_color = Color("39434a") if state in ["hover", "focus"] else Color("1c242c")
@@ -113,13 +113,13 @@ func _show_title() -> void:
 	_mount_street(0, true)
 	_rect(Vector2.ZERO, Vector2(640, 360), Color(0.04, 0.06, 0.09, 0.72))
 	_rect(Vector2(30, 36), Vector2(3, 235), Color("c7a368"))
-	_label("LA PAZ, BOLIVIA  /  UN NOIR ANDINO", Vector2(48, 43), Vector2(530, 22), 12, Color("d2ba8e"))
+	_label("LA PAZ, BOLIVIA  /  UN NOIR ANDINO", Vector2(48, 43), Vector2(530, 22), 16, Color("d2ba8e"))
 	_label("CONTRA-RUTA", Vector2(45, 69), Vector2(570, 62), 48)
-	_label("Al otro lado de la ley", Vector2(49, 135), Vector2(500, 28), 19, Color("c6bca9"))
-	_label("Una botella. Una promesa. Tu apellido en juego.", Vector2(49, 178), Vector2(550, 25))
+	_label("Al otro lado de la ley", Vector2(49, 135), Vector2(500, 28), 16, Color("c6bca9"))
+	_label("Una botella. Una promesa. Tu apellido en juego.", Vector2(49, 178), Vector2(550, 25), 16)
 	_button("Comenzar", Vector2(49, 224), Vector2(174, 36), _start_game).grab_focus()
 	_button("Controles", Vector2(235, 224), Vector2(144, 36), _show_controls)
-	_label("PRÓLOGO + ACTO 1 · TRES PARADAS", Vector2(49, 302), Vector2(530, 20), 11, Color("b6b2a7"))
+	_label("PRÓLOGO + ACTO 1 · TRES PARADAS", Vector2(49, 302), Vector2(530, 20), 16, Color("b6b2a7"))
 
 func _show_controls() -> void:
 	var existing := ui.get_node_or_null("ControlsHelp")
@@ -128,7 +128,7 @@ func _show_controls() -> void:
 		return
 	var help := _rect(Vector2(40, 275), Vector2(560, 72), Color("182029"))
 	help.name = "ControlsHelp"
-	var text := _label("WASD / flechas: mover     E / Z: hablar o subir\nX / Espacio: vocear y mantener la tapadera\nEsc / P: pausa y libreta     Diálogos: E / Z / Enter / clic", Vector2(50, 279), Vector2(545, 64), 12)
+	var text := _label("WASD / flechas: mover     E / Z: hablar o subir\nX / Espacio: vocear y mantener la tapadera\nEsc / P: pausa y libreta     Diálogos: E / Z / Enter / clic", Vector2(50, 279), Vector2(545, 64), 16)
 	text.reparent(help)
 
 func _start_game() -> void:
@@ -145,7 +145,7 @@ func _start_game() -> void:
 	add_child(world)
 	player = world.samuel
 	_rect(Vector2.ZERO, Vector2(640, 35), Color(0.04, 0.06, 0.08, 0.9))
-	_label("PRÓLOGO  /  EL PACTO EN SAN PEDRO", Vector2(16, 7), Vector2(600, 22), 13, Color("dfba78"))
+	_label("PRÓLOGO  /  EL PACTO EN SAN PEDRO", Vector2(16, 7), Vector2(600, 22), 16, Color("dfba78"))
 	_add_dialogue()
 	_build_pause()
 	_start_conversation("prologo")
@@ -238,10 +238,10 @@ func _enter_street(index: int = 0) -> void:
 	cover_time = 0.0
 	voice_cooldown = 0.0
 	_rect(Vector2.ZERO, Vector2(640, 57), Color(0.04, 0.06, 0.08, 0.93))
-	_label("ACTO 1  /  " + STOP_NAMES[index], Vector2(12, 4), Vector2(440, 20), 12, Color("dfba78"))
-	objective = _label("", Vector2(12, 27), Vector2(620, 23), 13)
+	_label("ACTO 1  /  " + STOP_NAMES[index], Vector2(12, 4), Vector2(440, 20), 16, Color("dfba78"))
+	objective = _label("", Vector2(12, 27), Vector2(620, 23), 16)
 	_rect(Vector2(8, 62), Vector2(320, 37), Color(0.06, 0.09, 0.12, 0.86))
-	notes = _label("", Vector2(16, 66), Vector2(310, 30), 11)
+	notes = _label("", Vector2(16, 66), Vector2(310, 30), 16)
 	suspicion_bar = ProgressBar.new()
 	suspicion_bar.position = Vector2(530, 10)
 	suspicion_bar.size = Vector2(98, 12)
@@ -255,16 +255,16 @@ func _enter_street(index: int = 0) -> void:
 	suspicion_bar.add_theme_stylebox_override("background", track)
 	suspicion_bar.add_theme_stylebox_override("fill", fill)
 	ui.add_child(suspicion_bar)
-	_label("SOSPECHA", Vector2(463, 7), Vector2(70, 18), 10, Color("c9bda7"))
+	_label("SOSPECHA", Vector2(463, 7), Vector2(70, 18), 16, Color("c9bda7"))
 	_rect(Vector2(0, 332), Vector2(640, 28), Color(0.04, 0.06, 0.08, 0.93))
-	status = _label("", Vector2(12, 337), Vector2(620, 20), 11)
+	status = _label("", Vector2(12, 337), Vector2(620, 20), 16)
 	var prompt_bg := _rect(Vector2(62, 301), Vector2(516, 25), Color(0.06, 0.09, 0.12, 0.94))
 	prompt_bg.name = "PromptBackground"
-	prompt = _label("", Vector2(66, 303), Vector2(508, 23), 12, Color("ffe1a1"))
+	prompt = _label("", Vector2(66, 303), Vector2(508, 23), 16, Color("ffe1a1"))
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	route_bubble = SpeechBubble.new()
 	route_bubble.text = "¡Centro, Obelisco, Pérez!"
-	route_bubble.font_size = 12
+	route_bubble.font_size = 16
 	route_bubble.position = Vector2(0, -50)
 	route_bubble.hide()
 	player.add_child(route_bubble)
@@ -386,8 +386,8 @@ func _interact(npc: CharacterNPC) -> void:
 func _show_identification() -> void:
 	stage = Stage.CHOICE
 	var shade := _rect(Vector2.ZERO, Vector2(640, 360), Color(0.03, 0.04, 0.06, 0.85))
-	var title := _label("¿ES EL CHOCO?", Vector2(100, 100), Vector2(440, 30), 24, Color("dfba78"))
-	var detail := _label("Revisa los rasgos. Acusar al equivocado sube la sospecha.", Vector2(55, 151), Vector2(540, 25), 13)
+	var title := _label("¿ES EL CHOCO?", Vector2(100, 100), Vector2(440, 30), 32, Color("dfba78"))
+	var detail := _label("Revisa los rasgos. Acusar al equivocado sube la sospecha.", Vector2(55, 151), Vector2(540, 25), 16)
 	var yes := _button("Es él · acercarse", Vector2(100, 208), Vector2(210, 40), _identify)
 	var no := _button("Seguir buscando", Vector2(328, 208), Vector2(210, 40), _close_choice)
 	choice_nodes.assign([shade, title, detail, yes, no])
@@ -446,9 +446,9 @@ func _meet_choco() -> void:
 func _build_pause() -> void:
 	pause_panel = _rect(Vector2.ZERO, Vector2(640, 360), Color(0.03, 0.04, 0.06, 0.95))
 	pause_panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	var title := _label("LIBRETA DE VILLCA", Vector2(50, 28), Vector2(540, 40), 27, Color("dfba78"))
+	var title := _label("LIBRETA DE VILLCA", Vector2(50, 28), Vector2(540, 40), 32, Color("dfba78"))
 	title.reparent(pause_panel)
-	pause_notes = _label("", Vector2(52, 84), Vector2(540, 166), 14)
+	pause_notes = _label("", Vector2(52, 84), Vector2(540, 166), 16)
 	pause_notes.reparent(pause_panel)
 	_button("Continuar", Vector2(50, 286), Vector2(170, 38), _toggle_pause).reparent(pause_panel)
 	_button("Menú", Vector2(232, 286), Vector2(120, 38), _show_title).reparent(pause_panel)
@@ -489,7 +489,7 @@ func _travel(index: int) -> void:
 	stage = Stage.TRANSITION
 	player.can_move = false
 	fade = _rect(Vector2.ZERO, Vector2(640, 360), Color(0.03, 0.04, 0.06, 1))
-	var caption := _label("LÍNEA 131  /  " + STOP_NAMES[index], Vector2(110, 164), Vector2(510, 35), 22, Color("dfba78"))
+	var caption := _label("LÍNEA 131  /  " + STOP_NAMES[index], Vector2(110, 164), Vector2(510, 35), 32, Color("dfba78"))
 	await get_tree().create_timer(0.7).timeout
 	caption.queue_free()
 	tween = create_tween()
@@ -508,9 +508,9 @@ func _caught(reason: String = "El guardia reconoció que no eras un voceador má
 	player.can_move = false
 	dialogue.hide()
 	_rect(Vector2.ZERO, Vector2(640, 360), Color(0.04, 0.05, 0.07, 0.94))
-	_label("TAPADERA DESCUBIERTA", Vector2(62, 85), Vector2(550, 45), 28, Color("d7a582"))
-	_label(reason, Vector2(62, 150), Vector2(550, 55), 13)
-	_label("Reintenta esta parada. Tu libreta conserva lo que averiguaste.", Vector2(62, 208), Vector2(550, 30), 12)
+	_label("TAPADERA DESCUBIERTA", Vector2(62, 85), Vector2(550, 45), 32, Color("d7a582"))
+	_label(reason, Vector2(62, 150), Vector2(550, 55), 16)
+	_label("Reintenta esta parada. Tu libreta conserva lo que averiguaste.", Vector2(62, 208), Vector2(550, 30), 16)
 	_button("Reintentar parada", Vector2(62, 265), Vector2(230, 40), _retry).grab_focus()
 	audio.play("whistle")
 
@@ -528,9 +528,9 @@ func _depart() -> void:
 	# Icono 16×32 mostrado al doble entero; conserva el píxel nearest.
 	bottle.scale = Vector2(2, 2)
 	ui.add_child(bottle)
-	_label("ACTO 1 COMPLETADO  /  LA BOTELLA", Vector2(66, 57), Vector2(550, 24), 12, Color("dfba78"))
-	_label("El sello de\nlas jardineras", Vector2(63, 94), Vector2(550, 105), 34)
-	_label("«Busca a doña Julia en El Prado.»\nLa botella ya está contigo. ¿Contrabando… o algo más?", Vector2(66, 211), Vector2(540, 55), 14)
-	_label("El Acto 2 todavía está en desarrollo.", Vector2(66, 270), Vector2(540, 20), 11, Color("bcb7a8"))
+	_label("ACTO 1 COMPLETADO  /  LA BOTELLA", Vector2(66, 57), Vector2(550, 24), 16, Color("dfba78"))
+	_label("El sello de\nlas jardineras", Vector2(63, 94), Vector2(550, 105), 32)
+	_label("«Busca a doña Julia en El Prado.»\nLa botella ya está contigo. ¿Contrabando… o algo más?", Vector2(66, 211), Vector2(540, 55), 16)
+	_label("El Acto 2 todavía está en desarrollo.", Vector2(66, 270), Vector2(540, 20), 16, Color("bcb7a8"))
 	_button("Volver al inicio", Vector2(66, 306), Vector2(210, 36), _show_title).grab_focus()
 

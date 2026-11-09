@@ -33,18 +33,18 @@ func _ready() -> void:
 	add_child(column)
 	speaker = Label.new()
 	speaker.add_theme_color_override("font_color", Color("dfba78"))
-	speaker.add_theme_font_size_override("font_size", 13)
+	speaker.add_theme_font_size_override("font_size", 16)
 	column.add_child(speaker)
 	body = RichTextLabel.new()
 	body.bbcode_enabled = false
-	body.custom_minimum_size = Vector2(576, 48)
-	body.add_theme_font_size_override("normal_font_size", 14)
+	body.custom_minimum_size = Vector2(576, 50)
+	body.add_theme_font_size_override("normal_font_size", 16)
 	body.add_theme_color_override("default_color", Color("eee4d1"))
 	body.scroll_active = false
 	column.add_child(body)
 	hint = Label.new()
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	hint.add_theme_font_size_override("font_size", 11)
+	hint.add_theme_font_size_override("font_size", 16)
 	hint.add_theme_color_override("font_color", Color("b7b7ad"))
 	column.add_child(hint)
 	hide()
