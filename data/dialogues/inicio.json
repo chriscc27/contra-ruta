@@ -1,12 +1,28 @@
 {
   "prologo": [
     {
-      "speaker": "SAN PEDRO · 05:47",
-      "text": "La tetera lleva un rato hirviendo. Los periódicos son de ayer. La baja deshonrosa, de hace seis meses."
+      "speaker": "SAN PEDRO · 05:30",
+      "text": "El zumbido del despertador corta el silencio. La luz fría de la mañana entra por la ventana."
     },
     {
       "speaker": "SAMUEL VILLCA",
-      "text": "Tres golpes. A esta hora nadie viene a traer buenas noticias."
+      "text": "Mmmh... Otra noche en vela. Seis meses de baja y sigo despertando a la misma hora."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Tres golpes secos en la puerta. ¿Quién es a esta hora? No estoy esperando a nadie."
+    },
+    {
+      "speaker": "VOZ DESDE AFUERA",
+      "text": "Abre la puerta y lo sabrás."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "No moleste. No compro nada y no tengo dinero. Váyase o llamo a la ronda de vecinos."
+    },
+    {
+      "speaker": "VOZ DESDE AFUERA",
+      "text": "Soy un viejo conocido, Villca. Abre antes de que se enfríe el té."
     },
     {
       "speaker": "FISCAL VALDIVIA",
@@ -51,10 +67,12 @@
     {
       "speaker": "FISCAL VALDIVIA",
       "text": "Cuídese de las cebras, que esos no perdonan."
-    },
+    }
+  ],
+  "prologo_salida": [
     {
       "speaker": "SAMUEL VILLCA",
-      "text": "Da vuelta la placa enmarcada. Por primera vez en seis meses, puede mirarla de frente."
+      "text": "Seis meses esperando... Es hora de moverse. Torrico y la 131 deben estar en la plaza San Pedro."
     }
   ],
   "torrico": [

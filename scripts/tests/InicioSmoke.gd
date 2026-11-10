@@ -64,7 +64,7 @@ func _run() -> void:
 	root.add_child(game)
 	await process_frame
 	game.audio.enabled = false
-	for cue in ["blip", "knock", "bus", "voice", "whistle"]:
+	for cue in ["blip", "knock", "bus", "voice", "whistle", "alarm", "door"]:
 		var sound: AudioStreamWAV = game.audio._make(cue)
 		check(sound.format == AudioStreamWAV.FORMAT_16_BITS and sound.data.size() > 0, "SFX PCM válido: " + cue)
 	check(game.stage == game.Stage.TITLE, "Debe abrir el menú")
@@ -84,7 +84,12 @@ func _run() -> void:
 	await create_timer(1.3).timeout
 	await screenshot("inicio_prologo")
 	await complete_dialogue()
-	await create_timer(1.7).timeout
+	# Espera la secuencia: pantalla en negro con sonido de puerta, diálogo de salida de Samuel, caminata y viaje
+	while not (is_instance_valid(game.dialogue) and game.dialogue.active and game.conversation == "prologo_salida"):
+		await process_frame
+	await complete_dialogue()
+	while game.stage != game.Stage.STREET:
+		await process_frame
 	check(game.stage == game.Stage.STREET and game.stop_index == 0, "Debe llegar a San Pedro")
 	check(game.world.get_node("Suelo") is TileMapLayer, "Debe conservar tiles de 32")
 	check(game.world.bus.scale == Vector2.ONE, "El minibús debe usar escala nativa")
