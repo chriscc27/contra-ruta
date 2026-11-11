@@ -25,6 +25,15 @@ func _ready() -> void:
 	var costume := ShaderMaterial.new()
 	costume.shader = load("res://assets/shaders/voceador.gdshader")
 	player.sprite.material = costume
+	if not get_parent() or get_parent().name != "Main":
+		var stop_id := 0
+		if name == "SanPedro":
+			stop_id = 0
+		elif name == "Obelisco":
+			stop_id = 1
+		elif name in ["PerezVelasco", "SanFrancisco"]:
+			stop_id = 2
+		configure(stop_id)
 
 func configure(index: int) -> void:
 	stop_index = index
@@ -60,31 +69,96 @@ func configure(index: int) -> void:
 			crossing_cone.show_behind_parent = true
 			zebra.add_child(crossing_cone)
 			zebra_cones.append(crossing_cone)
-	# Reutiliza la fachada, sin escalarla; cada parada tiene acentos de color discretos.
-	$Mundo/CasaBeige.modulate = [Color.WHITE, Color("c4c7c8"), Color("d4bdaa")][index]
-	if index == 1:
-		var monument: Node2D = load("res://scenes/props/Obelisco.tscn").instantiate()
-		monument.position = Vector2(720, 224)
-		$Mundo.add_child(monument)
+	
+	if index == 0:
+		_setup_san_pedro()
 	elif index == 2:
-		for x in [256, 352]:
-			var stall: Node2D = load("res://scenes/props/PuestoApi.tscn").instantiate()
-			stall.position = Vector2(x, 224)
-			$Mundo.add_child(stall)
-	var district := Label.new()
-	district.text = STOP_NAMES[index]
-	district.position = Vector2(203, 173)
-	district.add_theme_font_size_override("font_size", 16)
-	district.add_theme_color_override("font_color", Color("e2cfa6"))
-	district.add_theme_color_override("font_outline_color", Color("3a3029"))
-	district.add_theme_constant_override("outline_size", 3)
-	add_child(district)
+		_setup_san_francisco_perez()
+	else:
+		if $Mundo.has_node("CasaBeige"):
+			$Mundo/CasaBeige.modulate = [Color.WHITE, Color("c4c7c8"), Color("d4bdaa")][index]
+		if index == 1:
+			var monument: Node2D = load("res://scenes/props/Obelisco.tscn").instantiate()
+			monument.position = Vector2(720, 224)
+			$Mundo.add_child(monument)
+		var district := Label.new()
+		district.text = STOP_NAMES[index]
+		district.position = Vector2(203, 173)
+		district.add_theme_font_size_override("font_size", 16)
+		district.add_theme_color_override("font_color", Color("e2cfa6"))
+		district.add_theme_color_override("font_outline_color", Color("3a3029"))
+		district.add_theme_constant_override("outline_size", 3)
+		add_child(district)
+	
 	var route := Label.new()
 	route.text = "131   SAN PEDRO · OBELISCO · PÉREZ"
 	route.position = Vector2(-62, -49)
 	route.add_theme_font_size_override("font_size", 7)
 	route.add_theme_color_override("font_color", Color("ecd6a3"))
 	bus.add_child(route)
+
+func _setup_san_pedro() -> void:
+	# Quitar los edificios genéricos de la acera norte para colocar los hitos reales de San Pedro
+	for node_name in ["CasaRoja", "CasaBeige", "Quiosco", "Arbol1", "Jardinera1"]:
+		if $Mundo.has_node(node_name):
+			var node := $Mundo.get_node(node_name)
+			$Mundo.remove_child(node)
+			node.queue_free()
+
+	# 1. Penal de San Pedro (arriba a la izquierda, con letrero SAN PEDRO y PENAL DE SAN PEDRO)
+	var penal: Node2D = load("res://scenes/props/PenalSanPedro.tscn").instantiate()
+	penal.position = Vector2(128, 192)
+	$Mundo.add_child(penal)
+
+	# 2. Comercios coloniales paceños (Pensión San Pedro, Fotocopias y Llamadas)
+	var comercio: Node2D = load("res://scenes/props/ComercioColonial.tscn").instantiate()
+	comercio.position = Vector2(384, 192)
+	$Mundo.add_child(comercio)
+
+	# 3. Iglesia de San Pedro (campanario con campanas y cúpula, arco colonial y portada barroco mestiza)
+	var iglesia: Node2D = load("res://scenes/props/IglesiaSanPedro.tscn").instantiate()
+	iglesia.position = Vector2(672, 192)
+	$Mundo.add_child(iglesia)
+
+	# 4. Don de las Palomas de San Pedro en la plaza inferior
+	if ResourceLoader.exists("res://scenes/entities/NPCAbuelitoPalomas.tscn"):
+		var abuelo: Node2D = load("res://scenes/entities/NPCAbuelitoPalomas.tscn").instantiate()
+		abuelo.position = Vector2(448, 470)
+		$Mundo.add_child(abuelo)
+
+func _setup_san_francisco_perez() -> void:
+	# Quitar los edificios genéricos de la acera norte
+	for node_name in ["CasaRoja", "CasaBeige", "Quiosco", "Arbol1", "Jardinera1"]:
+		if $Mundo.has_node(node_name):
+			var node := $Mundo.get_node(node_name)
+			$Mundo.remove_child(node)
+			node.queue_free()
+
+	# 1. Puestos de la Pérez Velasco (quiosco paceño, toldos y abarrotes populares)
+	var puestos: Node2D = load("res://scenes/props/PuestosPerez.tscn").instantiate()
+	puestos.position = Vector2(128, 192)
+	$Mundo.add_child(puestos)
+
+	# 2. Basílica Menor de San Francisco (piedra labrada andina, portada barroco mestiza y campanario)
+	var basilica: Node2D = load("res://scenes/props/BasilicaSanFrancisco.tscn").instantiate()
+	basilica.position = Vector2(416, 192)
+	$Mundo.add_child(basilica)
+
+	# 3. Casona Sagárnaga (tienda de artesanías tradicionales, balcones con aguayos andinos)
+	var casona: Node2D = load("res://scenes/props/CasonaSagarnaga.tscn").instantiate()
+	casona.position = Vector2(704, 192)
+	$Mundo.add_child(casona)
+
+	# 4. Puestos adicionales de calle en la Pérez Velasco
+	var stall: Node2D = load("res://scenes/props/PuestoApi.tscn").instantiate()
+	stall.position = Vector2(850, 224)
+	$Mundo.add_child(stall)
+
+	# 5. Yatiri tradicional de San Francisco / Sagárnaga en la plaza
+	if ResourceLoader.exists("res://scenes/entities/NPCYatiri.tscn"):
+		var yatiri: Node2D = load("res://scenes/entities/NPCYatiri.tscn").instantiate()
+		yatiri.position = Vector2(210, 510)
+		$Mundo.add_child(yatiri)
 
 func add_npc(id: String, title: String, asset: String, at: Vector2) -> CharacterNPC:
 	var npc := NPC_SCRIPT.new()

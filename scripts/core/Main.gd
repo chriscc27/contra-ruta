@@ -344,7 +344,25 @@ func _process(delta: float) -> void:
 		prompt.text = "E · Subir a la 131" if _can_board() else "Completa el tutorial antes de subir."
 	elif target:
 		prompt.text = "E · " + ("Observar al hombre de gorra" if target.character_id.begins_with("sospechoso") else "Hablar con " + target.display_name)
+	elif player.position.x >= 890.0:
+		var dest := "Plaza San Francisco / Pérez Velasco" if stop_index == 0 else ("Pérez Velasco" if stop_index == 1 else "")
+		if not dest.is_empty():
+			prompt.text = "→ Continúa a la derecha hacia " + dest
+	elif player.position.x <= 70.0 and stop_index > 0:
+		prompt.text = "← Continúa a la izquierda hacia Plaza San Pedro"
 	ui.get_node("PromptBackground").visible = not prompt.text.is_empty()
+	
+	# Transición al caminar hacia los extremos del escenario
+	if player.position.x >= 940.0:
+		if stop_index == 0:
+			_travel_walk(2, true, player.position.y)
+		elif stop_index == 1:
+			_travel_walk(2, true, player.position.y)
+		return
+	elif player.position.x <= 20.0 and stop_index > 0:
+		_travel_walk(0, false, player.position.y)
+		return
+	
 	if GameManager.clues.has(&"radio_131") and not radio_announced:
 		radio_announced = true
 		_start_conversation("radio")
@@ -368,6 +386,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if stage != Stage.STREET or paused or dialogue.active:
 		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_1 and stop_index != 0:
+			_travel_walk(0, true, player.position.y)
+			get_viewport().set_input_as_handled()
+			return
+		elif event.keycode == KEY_2 and stop_index != 1:
+			_travel_walk(1, true, player.position.y)
+			get_viewport().set_input_as_handled()
+			return
+		elif event.keycode == KEY_3 and stop_index != 2:
+			_travel_walk(2, true, player.position.y)
+			get_viewport().set_input_as_handled()
+			return
 	if event.is_action_pressed("interact"):
 		get_viewport().set_input_as_handled()
 		if player.position.distance_to(world.bus_door) < 42.0 and _can_board():
@@ -525,6 +556,40 @@ func _travel(index: int) -> void:
 	caption.queue_free()
 	tween = create_tween()
 	tween.tween_property(fade, "color:a", 0.0, 0.4)
+	await tween.finished
+	fade.queue_free()
+	stage = Stage.STREET
+	world.process_mode = Node.PROCESS_MODE_INHERIT
+	player.can_move = true
+
+func _travel_walk(target_index: int, enter_from_left: bool, y_pos: float = 380.0) -> void:
+	if stage == Stage.TRANSITION:
+		return
+	stage = Stage.TRANSITION
+	world.process_mode = Node.PROCESS_MODE_DISABLED
+	player.can_move = false
+	player.velocity = Vector2.ZERO
+	var fade := _rect(Vector2.ZERO, Vector2(640, 360), Color(0.03, 0.04, 0.06, 0.0))
+	var tween := create_tween()
+	tween.tween_property(fade, "color:a", 1.0, 0.3)
+	await tween.finished
+	_enter_street(target_index)
+	stage = Stage.TRANSITION
+	player.can_move = false
+	player.position = Vector2(40.0 if enter_from_left else 915.0, clampf(y_pos, 224.0, 520.0))
+	var cam: Camera2D = player.get_node_or_null("Camera2D")
+	if cam:
+		cam.reset_smoothing()
+	fade = _rect(Vector2.ZERO, Vector2(640, 360), Color(0.03, 0.04, 0.06, 1.0))
+	var dest_name: String = STOP_NAMES[target_index]
+	if target_index == 2:
+		dest_name = "PÉREZ VELASCO · SAN FRANCISCO"
+	var caption := _label(dest_name, Vector2(60, 164), Vector2(520, 35), 28, Color("dfba78"))
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	await get_tree().create_timer(0.4).timeout
+	caption.queue_free()
+	tween = create_tween()
+	tween.tween_property(fade, "color:a", 0.0, 0.3)
 	await tween.finished
 	fade.queue_free()
 	stage = Stage.STREET
