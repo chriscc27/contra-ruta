@@ -1,0 +1,68 @@
+{
+	"fuga_intro": [
+		{"speaker": "TORRICO", "text": "¡Agárrate, Sam!"},
+		{"speaker": "SAMUEL", "text": "¡Dale, padrino, dale!"}
+	],
+	"fuga_hints": [
+		{"speaker": "", "text": "W / S  o  Flechas  ·  cambiar de carril"},
+		{"speaker": "", "text": "¡Todo viene de frente! Busca el carril libre."},
+		{"speaker": "", "text": "¡Las vagonetas de Valdivia! Que no te emparejen."},
+		{"speaker": "", "text": "X / Espacio · ¡Bocina! Pide ayuda al minibús amigo."}
+	],
+	"fuga_barks_torrico": [
+		{"speaker": "TORRICO", "text": "¡Permiso, permiso!"},
+		{"speaker": "TORRICO", "text": "¡Treinta años de chofer, joven!"},
+		{"speaker": "TORRICO", "text": "¡La 131 no se remata!"},
+		{"speaker": "TORRICO", "text": "¡Ni el Prado en hora pico!"}
+	],
+	"fuga_barks_samuel": [
+		{"speaker": "SAMUEL", "text": "¡Contra-ruta, contra-ruta!"},
+		{"speaker": "SAMUEL", "text": "¡Abran cancha, caseritos!"},
+		{"speaker": "SAMUEL", "text": "¡Ya casi, padrino!"}
+	],
+	"fuga_hits": [
+		{"speaker": "TORRICO", "text": "¡Uy, mi pintura!"},
+		{"speaker": "SAMUEL", "text": "¡Casi, casi!"},
+		{"speaker": "TORRICO", "text": "¡Agárrate fuerte!"}
+	],
+	"fuga_rams": [
+		{"speaker": "TORRICO", "text": "¡Nos están cerrando!"},
+		{"speaker": "SAMUEL", "text": "¡Bocina, padrino, bocina!"}
+	],
+	"fuga_aliados": [
+		{"speaker": "CHOFER", "text": "¡Dale, Torrico, yo los tapo!"},
+		{"speaker": "CHOFER", "text": "¡Pasa nomás, compadre!"},
+		{"speaker": "CHOFER", "text": "¡A esos no los dejo pasar!"},
+		{"speaker": "CHOFER", "text": "¡Por la 131, carajo!"}
+	],
+	"fuga_bocina_sola": [
+		{"speaker": "SAMUEL", "text": "¡Contra-ruta, contra-ruta!"},
+		{"speaker": "SAMUEL", "text": "¡Sube, sube!"}
+	],
+	"fuga_puma": [
+		{"speaker": "", "text": "¡PUMAKATARI EN CAMINO!"}
+	],
+	"fuga_pinchazo": [
+		{"speaker": "¡PINCHAMOS!", "text": "Torrico cambia la llanta en un dos por tres. ¡Otra vez, que todavía llegamos!"},
+		{"speaker": "¡PINCHAMOS!", "text": "Calma, joven: llanta de auxilio y de vuelta a la bajada. ¡Esta vez sí!"},
+		{"speaker": "¡PINCHAMOS!", "text": "Las vagonetas ni se enteraron. ¡Una más y llegamos a la radio!"}
+	],
+	"fuga_llegada": [
+		{"speaker": "TORRICO", "text": "¡Llegamos! ¡06:52 en punto!"},
+		{"speaker": "SAMUEL", "text": "¡Al aire, al aire!"}
+	],
+	"epilogo_radio": [
+		{"speaker": "LOCUTOR · RADIO SAN PEDRO 98.5", "text": "Buenos días, La Paz. Son las 06:52 y en cabina tenemos unos papeles que Inversiones Valdivia no quiere que escuchen."},
+		{"speaker": "TORRICO", "text": "Léalos nomás, maestro, en voz alta. Que se entere toda la ladera."},
+		{"speaker": "LOCUTOR · RADIO SAN PEDRO 98.5", "text": "Contrato de la familia Mamani: la firma es de un año, la cláusula 14-B la pegaron después. Está a la vista: es trucha."},
+		{"speaker": "DOÑA JULIA · POR TELÉFONO", "text": "¡Ese es mi contrato! ¡Yo nunca firmé esa mora técnica! ¡Vecinos, bajen a la plaza!"}
+	],
+	"epilogo_remate": [
+		{"speaker": "LOCUTOR · ÚLTIMA HORA", "text": "El juzgado suspende el remate de las siete por denuncias de fraude documentario. Hay fila de vecinos con sus escrituras."},
+		{"speaker": "TORRICO", "text": "Y la vagoneta negra salió rumbo a la carretera... ni el polvo le vimos a Valdivia."},
+		{"speaker": "LOCUTOR · ÚLTIMA HORA", "text": "De quién llevó los papeles a la radio, nadie sabe nada. Ni nombre, ni cara. Solo una voz de voceador."}
+	],
+	"epilogo_pisadera": [
+		{"speaker": "SAMUEL", "text": "¡Contra-ruta, contra-ruta, sube, sube!"}
+	]
+}

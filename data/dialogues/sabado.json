@@ -1,0 +1,22 @@
+{
+  "patio_intro": [
+    {"speaker": "SAMUEL", "text": "Pura Pura. Entré por los rieles viejos. Torrico espera afuera hasta el amanecer."},
+    {"speaker": "SAMUEL", "text": "Dos reflectores y un guardia privado. Los vagones me cubren. Con X prendo la linterna y con Q uso un señuelo."},
+    {"speaker": "SAMUEL", "text": "El despacho está al fondo. Puedo cortar los fusibles con el alicate o pasar cuando el reflector mire al otro lado."}
+  ],
+  "patio_salida": [{"speaker": "SAMUEL", "text": "La oficina de Valdivia. Primero los contratos y la combinación. Después, la bóveda."}],
+  "despacho_intro": [
+    {"speaker": "SAMUEL", "text": "Hay otro guardia en el pasillo. La puerta del despacho está al centro. Tengo que abrirla y revisar el escritorio."}
+  ],
+  "despacho_carpeta": [
+    {"speaker": "SAMUEL", "text": "Aquí están los contratos alterados y la lista de vecinos. La casa de Julia, la 131, todo... La Carpeta Roja viene conmigo."}
+  ],
+  "despacho_salida": [{"speaker": "SAMUEL", "text": "La clave quedó anotada. Tengo las pruebas del fraude. Ahora faltan los pagarés originales del galpón."}],
+  "galpon_intro": [
+    {"speaker": "SAMUEL", "text": "La bóveda está al fondo a la derecha. Dos guardias se cruzan entre los estantes."},
+    {"speaker": "SAMUEL", "text": "Ese perro escucha todo. Cuando levante la cabeza, me quedo quieto hasta que deje de olfatear. Con Q puedo darle carne si me queda."},
+    {"speaker": "SAMUEL", "text": "La llave de El Choco y los cuatro números de la libreta abren la bóveda. Tengo que sacar ambas cosas: los pagarés y las pruebas."}
+  ],
+  "galpon_botin": [{"speaker": "SAMUEL", "text": "Todas las escrituras y pagarés. Están los nombres de todo el barrio. Ahora, la pasarela. Ya casi amanece."}],
+  "galpon_alarma": [{"speaker": "SAMUEL", "text": "¿Esa luz roja? La pasarela activó una alarma silenciosa... Hay motores en el portón. Tengo que salir con los documentos."}]
+}
