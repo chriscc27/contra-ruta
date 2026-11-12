@@ -106,6 +106,10 @@ func _run() -> void:
 	check(sp.walkers.size() >= 6, "San Pedro: transeúntes caminando (%d)" % sp.walkers.size())
 	check(sp.benches.size() >= 4, "San Pedro: bancas para sentarse")
 	check(sp.bus.position.y > DayLevel.ROAD_BOTTOM, "La 131 está en la bahía, fuera de los carriles")
+	for spot in sp.passenger_spots:
+		check(absf(spot.x - sp.torrico.position.x) >= 40.0, "La espera de pasajeros deja espacio a Torrico")
+	for lane_y in sp.walker_lanes:
+		check(absf(lane_y - sp.torrico.position.y) >= 54.0, "Los peatones pasan separados de Torrico")
 	check(sp.dialogue.active, "San Pedro abre con la intro")
 	await finish_dialogue()
 	await screenshot("02_san_pedro")
@@ -126,17 +130,17 @@ func _run() -> void:
 	await finish_dialogue()
 	check(sp.step == sp.Step.VOICE, "Tras Torrico empieza el voceo")
 	# Voceo junto a la puerta: los pasajeros cercanos caminan a la 131
-	var money_before: int = gm.money_bs
-	for i in 30:
-		sp.player.position = sp.bus_door + Vector2(60, 12)
+	var money_before: float = gm.money_bs
+	for i in 60:
+		sp.player.position = sp.bus_door + Vector2(20, 12)
 		sp.voice_cooldown = 0.0
 		await key("action_secondary")
-		await wait(1.3)
-		if sp.boarded >= 6:
+		await wait(1.1)
+		if sp.boarded >= sp.GOAL:
 			break
 	await finish_dialogue()
-	check(sp.boarded >= 6, "Suben al menos 6 pasajeros (%d)" % sp.boarded)
-	check(gm.money_bs - money_before >= 30, "Cada pasajero paga 5 Bs. (%d)" % gm.money_bs)
+	check(sp.boarded >= sp.GOAL, "Suben los %d pasajeros (%d)" % [sp.GOAL, sp.boarded])
+	check(gm.money_bs - money_before >= sp.GOAL * MartesBase.SAMUEL_CUT, "Samuel recibe 50 centavos por pasajero (%0.2f)" % gm.money_bs)
 	check(sp.step == sp.Step.BOARD, "Torrico da la cuota y pide subir")
 	await screenshot("03_voceo")
 	# El carril de la acera no queda trancado detrás de la 131: alguien la rebasa
@@ -270,7 +274,7 @@ func _run() -> void:
 		menu.pick(0)
 	await get_tree().process_frame
 	await finish_dialogue()
-	check(gm.has_note(&"choco_sena") and gm.has_note(&"choco_diente"), "Libreta: rasgos reales y seña de El Choco")
+	check(gm.has_note(&"choco_sena") and gm.has_note(&"choco_contacto"), "Libreta: contacto y seña de El Choco")
 	check(ob.step == ob.Step.BOARD, "Volver a la 131")
 	await screenshot("05_lustrabotas")
 	# Fallo por tolerancia y reintento con checkpoint
@@ -298,15 +302,27 @@ func _run() -> void:
 	await finish_dialogue()
 	await screenshot("07_perez")
 	check(mi.suspects.size() == 4, "Cuatro hombres de gorra")
-	check(mi.cebras.size() == 2 and mi.crosswalks.size() == 2, "Dos cebras y dos pasos")
-	# Testimonios: uno es falso
+	check(mi.cebras.size() >= 4 and mi.crosswalks.size() >= 2, "Cebras (ambos lados) y pasos de cebra (%d cebras, %d pasos)" % [mi.cebras.size(), mi.crosswalks.size()])
+	# Testimonios: uno es falso y los caseros dan los rasgos verdaderos
 	var apurado := npc_by_id("transeunte")
 	await interact_with(apurado, Vector2(0, 14))
 	await finish_dialogue()
 	check(gm.has_note(&"t_rumor"), "El rumor falso queda anotado como testimonio")
+	await interact_with(mi.yatiri_npc, Vector2(0, -14))
+	await finish_dialogue()
+	await interact_with(mi.cholita_npc, Vector2(0, -14))
+	await finish_dialogue()
+	check(gm.has_note(&"t_yatiri") and gm.has_note(&"t_cholita"), "Testimonios reales del Yatiri y la Cholita")
+	check(gm.has_note(&"choco_diente") and gm.has_note(&"choco_manos"), "Libreta: rasgos descubiertos en San Francisco")
 	# Cebra: el tráfico frena antes del paso
-	var cebra: NPCCebraVial = mi.cebras[1]
 	var cw: Crosswalk = mi.crosswalks[1]
+	var cebra: NPCCebraVial = null
+	for c in mi.cebras:
+		if c.crosswalk == cw:
+			cebra = c
+			break
+	if cebra == null:
+		cebra = mi.cebras[0]
 	await interact_with(cebra, Vector2(0, 12))
 	check(cebra.is_holding_traffic() and cw.is_active(), "La Cebra levanta el PARE")
 	# Vehículos que todavía no pisaban el paso al levantar el PARE: ninguno debe cruzarlo.

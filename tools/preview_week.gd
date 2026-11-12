@@ -1,5 +1,5 @@
 extends SceneTree
-## Panorámicas completas (1600×576) de los escenarios de la semana para revisión de arte.
+## Panorámicas completas de los escenarios de la semana para revisión de arte.
 ## Uso: godot --path . --script res://tools/preview_week.gd  → export/semana/panorama_*.png
 
 func _initialize() -> void:
@@ -12,6 +12,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute("res://export/semana")
 	for stage in ["MartesSanPedro", "MartesObelisco", "MiercolesPerez"]:
 		var level: Node2D = load("res://scenes/levels/%s.tscn" % stage).instantiate()
+		root.size = Vector2i(level.world_width, level.world_height)
 		root.add_child(level)
 		await create_timer(0.1).timeout
 		level.dialogue.advance()
@@ -21,7 +22,7 @@ func _run() -> void:
 		level.world.process_mode = Node.PROCESS_MODE_INHERIT
 		level.camera.enabled = false
 		var camera := Camera2D.new()
-		camera.position = Vector2(800, 288)
+		camera.position = Vector2(level.world_width, level.world_height) / 2.0
 		level.add_child(camera)
 		camera.make_current()
 		await create_timer(2.5).timeout

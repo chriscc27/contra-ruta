@@ -990,62 +990,8 @@ def draw_poncho(f: Image.Image, row: int, bob: int) -> None:
 
 def build_yatiri(sam: Image.Image) -> Image.Image:
     """4x8 sheet: 0=WalkDown, 1=WalkUp, 2=WalkSide, 3=CHALLA, 4=IdleDown, 5=IdleUp, 6=IdleSide, 7=COCA."""
-    sheet = Image.new("RGBA", (SHEET_W, SHEET_H), (0, 0, 0, 0))
-    for r, c, src, bob in iter_cells(sam):
-        f = recolor_from_samuel(
-            src, r, c,
-            skin_ramp=SKIN_ELDER,
-            hair_ramp=RAMP_HAIR_GRAY,
-            torso_ramp=RAMP_PONCHO_RED,
-            pants_ramp=RAMP_DARK_PANTS,
-            shoe_ramp=RAMP_SHOES_BROWN,
-        )
-        draw_poncho(f, r, bob)
-        if r in (0, 4):
-            vline(f, 27, 19 + bob, 45, RAMP_WOOD.base)
-        apply_elder_face(f, r, bob, RAMP_HAIR_GRAY, SKIN_ELDER, mustache=True, brows=True)
-        draw_yatiri_headgear(f, r, bob)
-        enforce_outline(f)
-        sheet.paste(f, (c * W, r * H))
-
-    idle_down = sheet.crop((0, 4 * H, W, 5 * H))
-    # Row 3: CHALLA (raising small vessel outward sprinkling soft droplets)
-    for c in range(4):
-        f = idle_down.copy()
-        rect(f, 2, 18, 5, 22, RAMP_WOOD.base)
-        put_px(f, 3, 21, SKIN_ELDER[1])
-        enforce_outline(f)
-        # Soft water droplets drawn AFTER outline
-        put_px(f, 2, 24 + c, RAMP_REFLECTIVE.hl)
-        put_px(f, 3, 27 + c, RAMP_REFLECTIVE.base)
-        sheet.paste(f, (c * W, 3 * H))
-
-    # Row 7: COCA (cross-legged seated pose on woven aguayo reading coca leaves + sahumerio)
-    head_down = idle_down.crop((0, 0, W, 17))
-    for c in range(4):
-        f = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        rect(f, 3, 39, 28, 45, RAMP_PONCHO_RED.base)
-        hline(f, 3, 28, 41, RAMP_OCHRE_TRIM.hl)
-        hline(f, 3, 28, 43, RAMP_TEAL_SWEATER.base)
-        f.paste(head_down, (-2, 8), head_down)
-        rect(f, 6, 25, 21, 37, RAMP_PONCHO_RED.base)
-        hline(f, 6, 21, 29, RAMP_OCHRE_TRIM.hl)
-        hline(f, 6, 21, 30, RAMP_CHARCOAL.base)
-        hline(f, 5, 22, 36, RAMP_OCHRE_TRIM.base)
-        rect(f, 5, 36, 11, 39, RAMP_DARK_PANTS.base)
-        rect(f, 16, 36, 22, 39, RAMP_DARK_PANTS.base)
-        vline(f, 13, 36, 39, OUTLINE)
-        put_px(f, 12, 35, SKIN_ELDER[1]); put_px(f, 15, 35, SKIN_ELDER[1])
-        put_px(f, 13, 41, RAMP_OLIVE_UNIFORM.hl)
-        put_px(f, 15, 42, RAMP_OLIVE_UNIFORM.base)
-        put_px(f, 17, 41, RAMP_OLIVE_UNIFORM.hl)
-        rect(f, 23, 38, 26, 40, RAMP_WOOD.shadow)
-        enforce_outline(f)
-        # Soft incense smoke wisps drawn AFTER outline
-        put_px(f, 24 + (c % 2), 34 - c, RAMP_REFLECTIVE.hl)
-        put_px(f, 25 - (c % 2), 31 - c, RAMP_REFLECTIVE.base)
-        sheet.paste(f, (c * W, 7 * H))
-    return sheet
+    from craft_yatiri_masterpiece import render_masterpiece_sheet
+    return render_masterpiece_sheet(sam)
 
 
 # ==============================================================================
