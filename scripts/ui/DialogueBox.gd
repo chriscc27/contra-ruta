@@ -5,6 +5,7 @@ extends PanelContainer
 signal finished
 signal line_changed(index: int)
 signal letters_revealed
+signal character_revealed
 
 var lines: Array = []
 var line_index := 0
@@ -17,6 +18,12 @@ var _last_sound_count := 0
 
 
 func _ready() -> void:
+	_setup()
+
+
+func _setup() -> void:
+	if speaker != null:
+		return
 	position = Vector2(16, 238)
 	size = Vector2(608, 108)
 	var style := StyleBoxFlat.new()
@@ -51,6 +58,7 @@ func _ready() -> void:
 
 
 func start(content: Array) -> void:
+	_setup()
 	lines = content
 	line_index = 0
 	active = not lines.is_empty()
@@ -69,6 +77,7 @@ func _process(delta: float) -> void:
 	if body.visible_characters >= _last_sound_count + 3 and body.visible_characters < body.get_total_character_count():
 		_last_sound_count = body.visible_characters
 		letters_revealed.emit()
+		character_revealed.emit()
 	hint.text = "E / Z / clic · continuar" if body.visible_characters >= body.get_total_character_count() else "E / Z / clic · mostrar texto"
 
 

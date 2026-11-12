@@ -10,6 +10,8 @@ signal clue_collected(clue_id: StringName)
 signal money_changed(value: int)
 signal note_added(entry: Dictionary)
 signal day_changed(day: Day)
+signal inventory_changed(item_id: String, owned: bool)
+signal notebook_updated
 
 const MAX_SUSPICION := 100.0
 
@@ -37,7 +39,7 @@ const PLAN_PIECES := [
 ]
 
 enum Act { PROLOGO, ACTO_1, ACTO_2, ACTO_3, CLIMAX, FINAL }
-enum Ending { NONE, A_PONER_LA_CARA, B_CONTRARUTA }
+enum Ending { NONE, A_PONER_LA_CARA, B_CONTRARUTA, A_SISTEMA = A_PONER_LA_CARA }
 
 var current_act: Act = Act.PROLOGO
 var current_day: Day = Day.LUNES
@@ -59,6 +61,8 @@ func _init() -> void:
 
 func _reset_inventory() -> void:
 	inventory = {
+		"chamarra": false,
+		"aviso_embargo": false,
 		"has_mm_template": false,
 		"has_photo_key": false,
 		"has_master_key": false,
@@ -70,6 +74,19 @@ func _reset_inventory() -> void:
 		"has_fraud_folder": false,
 		"has_deeds_box": false,
 	}
+
+
+# --- Inventario e ítems -----------------------------------------------------
+
+func set_item(item_id: String, owned: bool = true) -> void:
+	if inventory.get(item_id, false) == owned:
+		return
+	inventory[item_id] = owned
+	inventory_changed.emit(item_id, owned)
+
+
+func has_item(item_id: String) -> bool:
+	return bool(inventory.get(item_id, false))
 
 
 # --- Sospecha ---------------------------------------------------------------
@@ -110,6 +127,21 @@ func add_note(id: StringName, text: String, category := "pista", source := "", r
 	var entry := {"id": id, "category": category, "text": text, "source": source, "reliable": reliable}
 	notebook_entries.append(entry)
 	note_added.emit(entry)
+	notebook_updated.emit()
+
+
+func add_notebook_entry(entry_id: String, title: String, detail: String) -> void:
+	for entry in notebook_entries:
+		if entry.get("id", "") == entry_id:
+			return
+	notebook_entries.append({
+		"id": entry_id,
+		"title": title,
+		"detail": detail,
+		"category": "lunes",
+		"text": "%s: %s" % [title, detail],
+	})
+	notebook_updated.emit()
 
 
 func has_note(id: StringName) -> bool:
@@ -122,7 +154,7 @@ func has_note(id: StringName) -> bool:
 func notes_in(category: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for entry in notebook_entries:
-		if entry["category"] == category:
+		if entry.get("category", "") == category:
 			result.append(entry)
 	return result
 
@@ -138,6 +170,8 @@ func has_plan(id: StringName) -> bool:
 # --- Calendario -------------------------------------------------------------
 
 func set_day(day: Day) -> void:
+	if current_day == day:
+		return
 	current_day = day
 	day_changed.emit(day)
 
@@ -218,6 +252,7 @@ func restore(snap: Dictionary) -> void:
 	clues = snap["clues"].duplicate()
 	reset_suspicion()
 	money_changed.emit(money_bs)
+	notebook_updated.emit()
 
 
 func new_game() -> void:
@@ -231,3 +266,5 @@ func new_game() -> void:
 	ending = Ending.NONE
 	reset_suspicion()
 	money_changed.emit(money_bs)
+	day_changed.emit(current_day)
+	notebook_updated.emit()

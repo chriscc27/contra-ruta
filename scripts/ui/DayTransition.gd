@@ -1,19 +1,30 @@
 class_name DayTransition
 extends Control
-## Pantalla entre días: calendario LUNES → DOMINGO con el día actual marcado,
-## "FALTAN X DÍAS PARA EL REMATE", dinero acumulado y tablero del plan.
-## Se cierra con E / Z / Enter / clic (o tras unos segundos) y emite finished.
+## Pantalla de transición entre días:
+## 1) Modo calendario semanal (open): muestra el calendario LUNES → DOMINGO, tablero y dinero.
+## 2) Modo tarjeta (show_day): pantalla negra con título, cuenta regresiva y ubicación.
 
 signal finished
 
 const CELL := Vector2(78, 64)
 
-var day: int = 0
+var day: int = -1
 var _ready_to_close := false
 var _closing := false
 var _stamp: Label
 var _elapsed := 0.0
 var auto_close_after := 9.0
+
+# Componentes del modo tarjeta (show_day)
+var _bg: ColorRect
+var _content: VBoxContainer
+var _title_lbl: Label
+var _countdown_lbl: Label
+var _location_lbl: Label
+var _hint_lbl: Label
+var _can_skip := false
+var _waiting := false
+var _is_show_day_mode := false
 
 
 static func open(parent: Control, new_day: int) -> DayTransition:
@@ -25,7 +36,16 @@ static func open(parent: Control, new_day: int) -> DayTransition:
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	size = Vector2(640, 360)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+
+	if day >= 0:
+		_setup_calendar_ui()
+	else:
+		_setup_card_ui()
+
+
+func _setup_calendar_ui() -> void:
 	UIKit.rect(self, Vector2.ZERO, Vector2(640, 360), Color("12171d"))
 	# Pared del cuarto con el aviso de remate clavado
 	UIKit.rect(self, Vector2(0, 0), Vector2(640, 6), Color("2a2118"))
@@ -96,17 +116,17 @@ func _ready() -> void:
 		var tpl := TextureRect.new()
 		tpl.texture = load("res://assets/sprites/items/plantilla_milimetrada.png")
 		tpl.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		tpl.position = Vector2(560, 268)
+		tpl.position = Vector2(478, 272)
 		tpl.size = Vector2(32, 32)
+		tpl.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		add_child(tpl)
-		UIKit.label(self, "plantilla", Vector2(484, 276), Vector2(76, 20), 16, UIKit.MUTED).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	var hint := UIKit.label(self, "E / Z · continuar", Vector2(400, 330), Vector2(220, 20), 16, UIKit.MUTED)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		UIKit.label(self, "Plantilla milimetrada", Vector2(516, 280), Vector2(90, 20), 16, UIKit.INK)
 
-	# Sello del día con un golpe
-	_stamp = UIKit.label(self, "HOY", Vector2(x0 + day * (CELL.x + 6), 150), Vector2(CELL.x, 20), 16, Color("b4483a"))
+	# Instrucción para continuar
+	_stamp = UIKit.label(self, "Pulsa E o Espacio para comenzar la jornada", Vector2(32, 326), Vector2(576, 20), 16, UIKit.GOLD_BRIGHT)
 	_stamp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stamp.modulate.a = 0.0
+
 	var intro := create_tween()
 	intro.tween_property(heading, "modulate:a", 1.0, 0.35)
 	intro.parallel().tween_property(subtitle, "modulate:a", 1.0, 0.5)
@@ -127,13 +147,108 @@ func _cross(at: Vector2) -> void:
 	add_child(line2)
 
 
+func _setup_card_ui() -> void:
+	_bg = ColorRect.new()
+	_bg.position = Vector2.ZERO
+	_bg.size = Vector2(640, 360)
+	_bg.color = Color(0.0, 0.0, 0.0, 0.0)
+	_bg.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_bg)
+
+	var center := CenterContainer.new()
+	center.position = Vector2.ZERO
+	center.size = Vector2(640, 360)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(center)
+
+	_content = VBoxContainer.new()
+	_content.add_theme_constant_override("separation", 8)
+	_content.modulate.a = 0.0
+	center.add_child(_content)
+
+	_title_lbl = _make_label(32, Color("dfba78"))
+	_countdown_lbl = _make_label(16, Color("d7a582"))
+	_location_lbl = _make_label(16, Color("eee4d1"))
+	_hint_lbl = _make_label(16, Color("9d9688"))
+	_hint_lbl.text = "E / Espacio · continuar"
+	_hint_lbl.modulate.a = 0.0
+
+
+func _make_label(font_size: int, color: Color) -> Label:
+	var lbl := Label.new()
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_size_override("font_size", font_size)
+	lbl.add_theme_color_override("font_color", color)
+	_content.add_child(lbl)
+	return lbl
+
+
+func show_day(day_title: String, countdown_text: String, location_text: String, fade_to_black: bool = true) -> void:
+	_is_show_day_mode = true
+	if _content == null:
+		_setup_card_ui()
+	_title_lbl.text = day_title
+	_countdown_lbl.text = countdown_text
+	_location_lbl.text = location_text
+	_can_skip = false
+	_waiting = false
+	_hint_lbl.modulate.a = 0.0
+	_content.modulate.a = 0.0
+
+	if fade_to_black:
+		_bg.color = Color(0.0, 0.0, 0.0, 0.0)
+		var fade := create_tween()
+		fade.tween_property(_bg, "color:a", 1.0, 0.55)
+		await fade.finished
+	else:
+		_bg.color = Color.BLACK
+
+	if not is_inside_tree():
+		return
+
+	var text_in := create_tween()
+	text_in.tween_property(_content, "modulate:a", 1.0, 0.45)
+	await text_in.finished
+	if not is_inside_tree():
+		return
+
+	await get_tree().create_timer(0.85).timeout
+	if not is_inside_tree():
+		return
+
+	_can_skip = true
+	_waiting = true
+	_ready_to_close = true
+	var hint_tween := create_tween()
+	hint_tween.tween_property(_hint_lbl, "modulate:a", 1.0, 0.35)
+
+	var elapsed := 0.0
+	while _waiting and elapsed < 2.4 and is_inside_tree():
+		await get_tree().process_frame
+		elapsed += get_process_delta_time()
+
+	_waiting = false
+	finished.emit()
+
+
 func _process(delta: float) -> void:
+	if _is_show_day_mode:
+		return
 	_elapsed += delta
 	if _elapsed >= auto_close_after:
 		close()
 
 
 func _input(event: InputEvent) -> void:
+	if _is_show_day_mode:
+		if not _can_skip or not _waiting:
+			return
+		var clicked: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
+		if event.is_action_pressed("interact") or event.is_action_pressed("action_secondary") or event.is_action_pressed("ui_accept") or clicked:
+			get_viewport().set_input_as_handled()
+			_waiting = false
+		return
+
 	if not _ready_to_close:
 		return
 	var clicked: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
@@ -146,6 +261,7 @@ func close() -> void:
 	if _closing:
 		return
 	_closing = true
+	_waiting = false
 	var fade := create_tween()
 	fade.tween_property(self, "modulate:a", 0.0, 0.3)
 	fade.tween_callback(func():

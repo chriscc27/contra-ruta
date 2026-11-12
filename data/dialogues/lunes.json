@@ -1,0 +1,140 @@
+{
+  "intro_tarde": [
+    {
+      "speaker": "SAN PEDRO · LUNES 18:00",
+      "text": "Seis de la tarde. Por fin en casa tras el turno... Un té caliente antes de revisar las cuentas."
+    },
+    {
+      "speaker": "PUERTA",
+      "text": "Tres golpes apurados sacuden la madera. Alguien llama como si hubiera pasado algo grave."
+    },
+    {
+      "speaker": "DON TORRICO (AFUERA)",
+      "text": "¡Sam! ¿Ya volviste, muchacho? Abre rápido, estamos aquí afuera con doña Julia."
+    },
+    {
+      "speaker": "SAMUEL",
+      "text": "¿Padrino? Sí, recién llegué y puse la caldera. ¡Un segundo, ya les abro!"
+    }
+  ],
+  "visita_ultimatum": [
+    {
+      "speaker": "DON TORRICO",
+      "text": "Perdona que vengamos así, Sam. Recién salimos del juzgado y no sabíamos a quién más acudir."
+    },
+    {
+      "speaker": "DOÑA JULIA",
+      "text": "Mira este papel que nos notificaron esta tarde... Valdivia S.A. ejecutó la letra chica de las deudas."
+    },
+    {
+      "speaker": "DON TORRICO",
+      "text": "Dice que el domingo a las 07:00 AM nos rematan las casas del pasaje... y mi minibús 131."
+    },
+    {
+      "speaker": "DOÑA JULIA",
+      "text": "Consultamos todo el día con un abogado. Dice que impugnar ese contrato toma años en juicios."
+    },
+    {
+      "speaker": "SAMUEL",
+      "text": "¿Años? ¡El domingo está a la vuelta! Si ellos juegan sucio con sellos y contratos..."
+    },
+    {
+      "speaker": "DON TORRICO",
+      "text": "Ni se te ocurra meterte en líos, Sam. Tú nos ayudaste bastante ya. No quiero arruinarte la vida."
+    },
+    {
+      "speaker": "SAMUEL",
+      "text": "Padrino, usted me dio techo y ruta cuando nadie más lo hizo. No me voy a quedar mirando."
+    },
+    {
+      "speaker": "SAMUEL",
+      "text": "Tenemos hasta el domingo. Vamos a recuperar los pagarés originales antes de ese remate."
+    },
+    {
+      "speaker": "DOÑA JULIA",
+      "text": "Sam tiene razón, compadre. Solo necesitábamos a alguien con cabeza fría..."
+    },
+    {
+      "speaker": "DON TORRICO",
+      "text": "Está bien... Pero primero nos falta plata y saber dónde guarda sus archivos ese Valdivia."
+    },
+    {
+      "speaker": "DON TORRICO",
+      "text": "Mañana martes a las 06:00 AM te espero en la Plaza San Pedro con la 131. Descansa bien hoy, Sam."
+    },
+    {
+      "speaker": "DOÑA JULIA",
+      "text": "Lee con calma la notificación que dejamos en tu mesa, Sam. Nos vemos mañana temprano."
+    }
+  ],
+  "despedida_lunes": [
+    {
+      "speaker": "SAMUEL",
+      "text": "Seis días... Primero reviso el aviso de embargo en el escritorio, agarro mi chamarra y a dormir temprano."
+    }
+  ],
+  "chamarra_recogida": [
+    {
+      "speaker": "SAMUEL",
+      "text": "Listo. Chamarra puesta y lista para el frío de las seis de la mañana."
+    }
+  ],
+  "caldera_lore": [
+    {
+      "speaker": "SAMUEL",
+      "text": "Recién herví el agua al volver. Con el frío de las seis de la tarde cae perfecto antes de dormir."
+    }
+  ],
+  "foto_lore": [
+    {
+      "speaker": "SAMUEL",
+      "text": "Mi padrino don Torrico el día que estrenó la 131. Yo apenas llegaba al retrovisor."
+    }
+  ],
+  "periodicos_lore": [
+    {
+      "speaker": "SAMUEL",
+      "text": "Puros avisos de cobranza y remates judiciales... Valdivia viene comprando medio barrio."
+    }
+  ],
+  "puerta_bloqueada_falta": [
+    {
+      "speaker": "SAMUEL",
+      "text": "Todavía no salgo. Quedé con don Torrico mañana martes a las 06:00 AM; antes debo alistar mis cosas."
+    }
+  ],
+  "puerta_bloqueada_lista": [
+    {
+      "speaker": "SAMUEL",
+      "text": "Ya tengo todo listo para el martes. Toca acostarme en la cama para madrugar mañana."
+    }
+  ],
+  "cama_incompleta_chamarra": [
+    {
+      "speaker": "SAMUEL",
+      "text": "Antes de dormir voy a recoger mi chamarra para dejarla lista para mañana."
+    }
+  ],
+  "cama_incompleta_embargo": [
+    {
+      "speaker": "SAMUEL",
+      "text": "Antes de dormir tengo que leer el aviso de embargo que dejaron sobre el escritorio."
+    }
+  ],
+  "cama_incompleta_ambos": [
+    {
+      "speaker": "SAMUEL",
+      "text": "Todavía no puedo acostarme: falta recoger mi chamarra y leer el aviso de embargo en la mesa."
+    }
+  ],
+  "cama_dormir": [
+    {
+      "speaker": "SAMUEL",
+      "text": "Chamarra lista, datos guardados. Mañana a las 06:00 AM empieza todo en San Pedro..."
+    },
+    {
+      "speaker": "SAMUEL",
+      "text": "Aguantaremos este remate, padrino. Buenas noches."
+    }
+  ]
+}
