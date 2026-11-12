@@ -8,6 +8,9 @@ extends MartesBase
 ## - Torrico recuerda a El Choco → el Lustrabotas vende el dato (10 Bs.) y la seña.
 
 const TOLERANCE_START := 75.0
+const GROUND_SCRIPT := preload("res://scripts/levels/ObeliscoGround.gd")
+const LOWER_ROAD_TOP := 512.0
+const LOWER_ROAD_BOTTOM := 608.0
 const TOLERANCE_PER_PASSENGER := 8.0
 const TOLERANCE_MAX := 99.0
 const POLICE_RATE := 22.0
@@ -32,6 +35,7 @@ var intel := 0.0
 var snippet_index := 0
 var police: StreetNPC
 var cobradores: Array[StreetNPC] = []
+var cebras: Array[NPCCebraVial] = []
 var back_check_timer := 7.0
 var back_warning := 0.0
 var listen_ring: Node2D
@@ -43,13 +47,35 @@ var _close_warned := false
 
 
 func _init() -> void:
-	world_width = 1600
+	world_width = GROUND_SCRIPT.WIDTH
+	world_height = GROUND_SCRIPT.HEIGHT
 	stage_title = "MARTES  ·  OBELISCO  ·  11:40"
 	dialogue_file = "res://data/dialogues/martes.json"
 
 
 func crossing_columns() -> Array[int]:
-	return [19, 36]
+	return [19, 46]
+
+
+func _build_floor() -> void:
+	super._build_floor()
+	for y in range(16, 19):
+		for x in range(world_width / TILE):
+			var tile := Vector2i(0, 2)
+			if y == 17 and x % 2 == 0:
+				tile = Vector2i(2, 2)
+			for column in crossing_columns():
+				if x == column or x == column + 1:
+					tile = Vector2i(3, 2)
+			floor_layer.set_cell(Vector2i(x, y), 0, tile)
+
+
+func _build_backdrop() -> void:
+	var sky := Polygon2D.new()
+	sky.polygon = PackedVector2Array([Vector2.ZERO, Vector2(world_width, 0),
+		Vector2(world_width, 192), Vector2(0, 192)])
+	sky.color = Color("aab7b5")
+	add_child(sky)
 
 
 func plaza_tile(x: int, y: int, rng: RandomNumberGenerator) -> Vector2i:
@@ -64,43 +90,49 @@ func plaza_tile(x: int, y: int, rng: RandomNumberGenerator) -> Vector2i:
 
 
 func build_level() -> void:
-	# --- Acera norte: el centro moderno de la 16 de Julio ---
-	add_facade("edificio_oficinas", 128)
-	add_facade("casa_cambio", 336)
-	add_facade("banco", 544)
-	add_facade("hotel", 768)
-	add_prop("res://scenes/props/CineObelisco.tscn", Vector2(1024, 192))
-	var torre := add_facade("edificio_oficinas", 1312)
-	torre.modulate = Color("d8d2c8")
-	add_facade("casa_cambio", 1520)
-	for x in [64, 448, 912, 1184, 1424]:
-		add_prop("res://scenes/props/Poste.tscn", Vector2(x, 226))
-	add_city_prop("telefono", Vector2(240, 230), Vector2(18, 6))
-	add_city_prop("puesto_periodicos", Vector2(640, 236), Vector2(40, 8))
+	var ground := GROUND_SCRIPT.new()
+	add_child(ground)
+	move_child(ground, world.get_index())
+	# Fachadas de las referencias, separadas por las bocacalles de la avenida.
+	add_facade("comunicaciones_camacho", 224)
+	add_facade("esquina_telecom_obelisco", 704)
+	add_facade("torre_azul_obelisco", 960)
+	add_facade("comercios_obelisco", 1120)
+	add_facade("correos_obelisco", 1376)
+	add_facade("ministerio_obelisco", 1792)
+	for x in [64, 576, 1056, 1312, 1872]:
+		add_city_prop("farol", Vector2(x, 240), Vector2(4, 4))
+	add_city_prop("telefono", Vector2(1832, 236), Vector2(18, 6))
+	add_city_prop("puesto_periodicos", Vector2(1488, 236), Vector2(40, 8))
 	# Cambistas con su calculadora en la vereda
-	for at in [Vector2(300, 240), Vector2(1392, 238)]:
+	for at in [Vector2(300, 240), Vector2(1808, 238)]:
 		var cambista := add_street_npc("cambista_%d" % int(at.x), "Cambista", "cambista", at)
 		cambista.hold(0.0, StreetNPC.ROW_TALK, 3.0)
 		register(cambista, "Hablar con el cambista", func(): say([{"speaker": "CAMBISTA", "text": "¡Cambio, dólar, cambio! ¿Compra o vende, joven? Aquí el billete se cuenta delante de usted."}]))
-	# --- Plaza sur: el Obelisco al centro, losetas, bancas y puestos del centro ---
-	add_city_prop("obelisco_grande", Vector2(800, 568), Vector2(80, 14))
-	for at in [Vector2(720, 572), Vector2(880, 572)]:
+	# Correos queda a la izquierda del cruce y el ministerio a su derecha.
+	# El monumento remata la isla del extremo derecho, frente a esa esquina.
+	add_city_prop("monumento_obelisco", Vector2(1792, 496), Vector2(80, 14))
+	for at in [Vector2(1712, 488), Vector2(1872, 488)]:
 		add_city_prop("jardinera_flores", at, Vector2(56, 10))
-	for at in [Vector2(640, 472), Vector2(1056, 456), Vector2(1472, 456), Vector2(1280, 568)]:
+	for at in [Vector2(368, 488), Vector2(688, 488), Vector2(1328, 488), Vector2(1696, 688)]:
 		add_bench(at)
-	for at in [Vector2(1408, 552), Vector2(1568, 560), Vector2(64, 560), Vector2(560, 572)]:
-		add_prop("res://scenes/props/Arbol.tscn", at)
-	add_city_prop("jardinera_flores", Vector2(1376, 504), Vector2(56, 10))
-	add_prop("res://scenes/props/PuestoApi.tscn", Vector2(1216, 420))
-	add_prop("res://scenes/props/Basurero.tscn", Vector2(640, 416))
-	add_city_prop("carrito_salchipapas", Vector2(480, 496), Vector2(44, 6))
-	add_city_prop("puesto_periodicos", Vector2(1136, 472), Vector2(40, 8))
+	for at in [Vector2(128, 488), Vector2(256, 488), Vector2(384, 488),
+		Vector2(768, 488), Vector2(896, 488), Vector2(1024, 488), Vector2(1152, 488), Vector2(1408, 488)]:
+		add_city_prop("jardinera_paseo_obelisco", at, Vector2(88, 8))
+	for x in [128, 288, 784, 928, 1056, 1440]:
+		add_city_prop("arbusto_paseo_obelisco", Vector2(x, 488), Vector2(24, 8))
+	for at in [Vector2(64, 704), Vector2(416, 704), Vector2(736, 704), Vector2(1456, 704), Vector2(1856, 704)]:
+		add_city_prop("arbol_sucre", at, Vector2(10, 6))
+	add_prop("res://scenes/props/PuestoApi.tscn", Vector2(1520, 420))
+	add_prop("res://scenes/props/Basurero.tscn", Vector2(1072, 416))
+	add_city_prop("carrito_salchipapas", Vector2(1520, 488), Vector2(44, 6))
+	add_city_prop("puesto_periodicos", Vector2(1760, 420), Vector2(40, 8))
 	add_city_prop("senal_parada", Vector2(432, 404), Vector2(4, 4))
-	for x in [176, 864, 1328]:
+	for x in [176, 864, 1312, 1824]:
 		add_city_prop("farol", Vector2(x, 412), Vector2(4, 4))
-	for at in [Vector2(160, 456), Vector2(192, 456)]:
+	for at in [Vector2(1376, 664), Vector2(1408, 664)]:
 		add_prop("res://scenes/props/Caja.tscn", at)
-	var salchi := add_street_npc("salchipapera", "Salchipapera", "senora", Vector2(480, 508))
+	var salchi := add_street_npc("salchipapera", "Salchipapera", "senora", Vector2(1552, 468))
 	salchi.set_facing(CharacterNPC.Facing.DOWN)
 	register(salchi, "Hablar con la salchipapera", func(): say([{"speaker": "SALCHIPAPERA", "text": "¡Salchipapa con harta mayonesa! Los de las oficinas bajan a las doce y se acaba todo."}]))
 
@@ -112,18 +144,21 @@ func build_level() -> void:
 
 	# Vagoneta negra de Valdivia estacionada frente a la parada: los cobradores
 	# bajaron a buscar la 131 y la ven desde ahí (a la vista de Torrico).
-	_add_parked_van(Vector2(580, 252))
+	_add_parked_van(Vector2(832, 252))
 
-	# Cebras en los dos pasos
+	# Cada calzada tiene su paso y una pareja de cebras en las dos aceras.
 	for col in crossing_columns():
 		var cw := add_crosswalk(col)
-		var z := add_scene_npc("res://scenes/entities/NPCCebraVial.tscn", Vector2(cw.position.x - 44, SOUTH_WALK_Y + 4)) as NPCCebraVial
-		z.wander_radius = 16.0
-		z.calm_amount = 4.0
-		z.crosswalk = cw
-		register(z, "Pedir paso a la Cebra", func():
-			z.call_for_crossing()
-			audio.play("whistle"))
+		_add_crossing_cebra(cw, Vector2(cw.position.x - 44, 236))
+		_add_crossing_cebra(cw, Vector2(cw.position.x - 44, 400))
+		var lower := Crosswalk.new()
+		lower.position = Vector2(cw.position.x, 560)
+		lower.half_width = TILE
+		lower.half_height = 54
+		add_ground_overlay(lower)
+		crosswalks.append(lower)
+		_add_crossing_cebra(lower, Vector2(lower.position.x - 44, 496))
+		_add_crossing_cebra(lower, Vector2(lower.position.x - 44, 636))
 
 	# Anticuchera con su brasero y humo (escondite)
 	var brasero := Brasero.new()
@@ -138,19 +173,11 @@ func build_level() -> void:
 	register(anticuchera, "Hablar con la anticuchera", func(): say("ob_anticuchera"))
 
 	# Lustrabotas del Obelisco (Cajón Tres)
-	# Camina buscando clientes alrededor del Obelisco, con su cajón.
-	lustrabotas = add_scene_npc("res://scenes/entities/NPCLustrabotas.tscn", Vector2(700, 500))
-	lustrabotas.set("speed", 26.0)
-	lustrabotas.set("wander_radius", 64.0)
+	# Atiende en la isla del monumento, con su cajón apartado de la calzada.
+	lustrabotas = add_scene_npc("res://scenes/entities/NPCLustrabotas.tscn", Vector2(1888, 448))
+	lustrabotas.set("speed", 0.0)
+	lustrabotas.set("wander_radius", 0.0)
 	lustrabotas.set("dialogue_lines", ["¿Lustre, jefe?", "¡Lustre, lustre!", "Pomada negra y café."] as Array[String])
-	var cajon := Label.new()
-	cajon.text = "3"
-	cajon.position = Vector2(-20, -18)
-	cajon.add_theme_font_size_override("font_size", 16)
-	cajon.add_theme_color_override("font_color", Color("f0d9a0"))
-	cajon.add_theme_color_override("font_outline_color", Color("2a1c12"))
-	cajon.add_theme_constant_override("outline_size", 3)
-	lustrabotas.add_child(cajon)
 	register(lustrabotas, "Hablar con el Lustrabotas", _talk_lustrabotas)
 
 	# 131 en la zona roja
@@ -172,10 +199,10 @@ func build_level() -> void:
 	register(police, "Hablar con el policía", func(): say("ob_policia"))
 
 	# Cobradores de Valdivia: empiezan junto a su vagoneta (frente a Torrico) y hacen la ronda
-	# de cobranza: vagoneta → cruzan → pie del Obelisco → anticuchera → diarios → cruzan → cine.
+	# de cobranza: vagoneta → cruce → paseo central → anticuchera → cruce → oficinas.
 	var route: Array[Vector2] = [
-		Vector2(500, 236), Vector2(640, 238), Vector2(640, 400), Vector2(700, 448),
-		Vector2(930, 436), Vector2(1100, 444), Vector2(1184, 400), Vector2(1184, 238),
+		Vector2(720, 236), Vector2(640, 238), Vector2(640, 400), Vector2(700, 432),
+		Vector2(930, 432), Vector2(1100, 432), Vector2(1504, 400), Vector2(1504, 238),
 		Vector2(920, 236),
 	]
 	var waits: Array[float] = [5.0, 0.0, 0.0, 4.0, 4.0, 4.0, 0.0, 0.0, 3.0]
@@ -204,9 +231,11 @@ func build_level() -> void:
 	world.add_child(listen_ring)
 
 	# Tráfico continuo del centro, con PumaKatari y micros que tapan la vista al pasar
-	add_traffic_lane(LANE_EAST_Y, 1, ["pumakatari", "taxi_blanco", "taxi_radio", "auto_gris", "vagoneta_plata", "minibus_celeste", "micro_azul", "taxi_blanco", "auto_beige"], Vector2(1.1, 2.0))
+	add_traffic_lane(LANE_EAST_Y, -1, ["pumakatari", "taxi_blanco", "taxi_radio", "auto_gris", "vagoneta_plata", "minibus_celeste", "micro_azul", "taxi_blanco", "auto_beige"], Vector2(1.1, 2.0))
 	add_traffic_lane(LANE_WEST_Y, -1, ["taxi_blanco", "auto_rojo", "minibus_verde", "pumakatari", "vagoneta_plata", "taxi_radio", "micro_rojo"], Vector2(1.2, 2.2))
-	setup_walkers([NORTH_WALK_Y + 4.0, SOUTH_WALK_Y + 28.0, SOUTH_WALK_Y + 42.0] as Array[float], 12, 8)
+	add_traffic_lane(556.0, 1, ["minibus_verde", "taxi_radio", "micro_azul", "auto_gris", "pumakatari"], Vector2(1.2, 2.2))
+	add_traffic_lane(600.0, 1, ["minibus_celeste", "taxi_blanco", "auto_rojo", "micro_rojo"], Vector2(1.3, 2.3))
+	setup_walkers([236.0, 414.0, 652.0] as Array[float], 16, 10)
 
 	passenger_spots.assign([Vector2(220, 402), Vector2(262, 412), Vector2(330, 404), Vector2(382, 412), Vector2(430, 402), Vector2(180, 410), Vector2(470, 408)])
 	for i in 3:
@@ -218,6 +247,48 @@ func build_level() -> void:
 	player.face(Vector2.RIGHT)
 	_update_objective()
 	say("ob_intro", func(): clock_running = true)
+
+
+func _add_crossing_cebra(crossing: Crosswalk, at: Vector2) -> void:
+	var zebra := add_scene_npc("res://scenes/entities/NPCCebraVial.tscn", at) as NPCCebraVial
+	zebra.speed = 0.0
+	zebra.wander_radius = 0.0
+	zebra.calm_amount = 4.0
+	zebra.crosswalk = crossing
+	cebras.append(zebra)
+	register(zebra, "Pedir paso a la Cebra", func():
+		zebra.call_for_crossing()
+		audio.play("whistle"))
+
+
+func spawn_passenger(spot: Vector2, from_edge := true) -> StreetNPC:
+	var passenger := super.spawn_passenger(spot, false)
+	if from_edge:
+		passenger.position = Vector2(-24, 414)
+		passenger.set_meta("waiting", false)
+		passenger.set_meta("walking_in", true)
+		passenger.go_to(spot)
+	return passenger
+
+
+func is_on_road(point: Vector2) -> bool:
+	return super.is_on_road(point) or (point.y > LOWER_ROAD_TOP + 4 and point.y < LOWER_ROAD_BOTTOM + 6)
+
+
+func _on_vehicle_hit(vehicle: TrafficVehicle) -> void:
+	if vehicle.position.y < LOWER_ROAD_TOP:
+		super._on_vehicle_hit(vehicle)
+		return
+	if finished or not is_instance_valid(player) or is_busy():
+		return
+	var safe_y := 496.0 if player.position.y < 560.0 else 632.0
+	player.stumble(0.8)
+	var push := create_tween()
+	push.tween_property(player, "position:y", safe_y, 0.22)
+	audio.play("horn")
+	hud.toast("¡Cuidado! Pide paso a la Cebra.", UIKit.RED)
+	if not on_any_crosswalk(player.position):
+		on_reckless_crossing()
 
 
 func _add_parked_van(at: Vector2) -> void:
@@ -271,7 +342,7 @@ func _talk_lustrabotas() -> void:
 		else:
 			say("ob_lustrabotas_saludo")
 		return
-	choose("Lustrabotas · Cajón Tres", ["Pagarle 10 Bs. por el dato de El Choco", "Ahora no"] as Array[String], func(i: int):
+	choose("Lustrabotas", ["Pagarle 10 Bs. por el dato de El Choco", "Ahora no"] as Array[String], func(i: int):
 		if i != 0:
 			return
 		if not GameManager.spend_money(10):
@@ -281,7 +352,7 @@ func _talk_lustrabotas() -> void:
 		paid_lustrabotas = true
 		say("ob_lustrabotas_dato", func():
 			GameManager.grant_choco_profile()
-			hud.toast("Libreta: rasgos de El Choco + seña", UIKit.GREEN)
+			hud.toast("Libreta: contacto + seña de El Choco", UIKit.GREEN)
 			audio.play("stamp")
 			step = Step.BOARD
 			_update_objective()))
@@ -310,7 +381,7 @@ func _update_objective() -> void:
 		Step.TALK_TORRICO:
 			set_objective("Vuelve a la 131 y cuéntale a Don Torrico lo que escuchaste.")
 		Step.FIND_LUSTRABOTAS:
-			set_objective("Busca al Lustrabotas del Cajón Tres: anda en la plaza, al pie del Obelisco.")
+			set_objective("Busca al Lustrabotas: anda en la plaza, al pie del Obelisco.")
 		Step.BOARD:
 			set_objective("Sube a la 131 antes de que el tránsito pierda la paciencia.")
 
@@ -322,6 +393,7 @@ func level_process(delta: float) -> void:
 	_tick_clock(delta)
 	_tick_police(delta)
 	_tick_cobradores(delta)
+	_tick_cobrador_crossings(delta)
 	var listening := step == Step.LISTEN
 	listen_ring.visible = listening
 	if listening:
@@ -438,6 +510,82 @@ func caught_reason() -> String:
 	if step == Step.LISTEN:
 		return "Los cobradores de Valdivia se dieron cuenta de que los seguías. Uno ya marcaba a la oficina."
 	return "El policía de tránsito te vio rondando la parada sin trabajar y te pidió documentos."
+
+
+## Los cobradores esperan en el bordillo hasta que la Cebra detenga el tráfico.
+func _tick_cobrador_crossings(delta: float) -> void:
+	for c in cobradores:
+		if not is_instance_valid(c) or not c.visible:
+			continue
+
+		var cw := _find_nearest_crosswalk(c.position.x)
+
+		# Si ya está sobre la calzada, sigue avanzando y mantiene la cebra activa
+		if is_on_road(c.position):
+			c.paused_for_crosswalk = false
+			if cw != null and cw.covers(c.position):
+				cw.activate(1.5)
+			continue
+
+		var wants_cross := false
+		var at_curb := false
+		var heading_south := false
+
+		if c.position.y < ROAD_TOP and c.target.y > ROAD_BOTTOM:
+			wants_cross = true
+			heading_south = true
+			if c.position.y >= ROAD_TOP - 18.0:
+				at_curb = true
+		elif c.position.y > ROAD_BOTTOM and c.target.y < ROAD_TOP:
+			wants_cross = true
+			heading_south = false
+			if c.position.y <= ROAD_BOTTOM + 18.0:
+				at_curb = true
+
+		if not wants_cross:
+			c.paused_for_crosswalk = false
+			continue
+
+		if at_curb:
+			if cw != null and cw.is_active():
+				c.paused_for_crosswalk = false
+				c.set_meta("curb_wait", 0.0)
+			else:
+				c.paused_for_crosswalk = true
+				if heading_south:
+					c.position.y = minf(c.position.y, ROAD_TOP - 16.0)
+					c.set_facing(CharacterNPC.Facing.DOWN)
+				else:
+					c.position.y = maxf(c.position.y, ROAD_BOTTOM + 16.0)
+					c.set_facing(CharacterNPC.Facing.UP)
+				var wait: float = c.get_meta("curb_wait", 0.0) + delta
+				c.set_meta("curb_wait", wait)
+				if wait >= 0.8:
+					_request_cebra_cross(cw)
+		else:
+			c.paused_for_crosswalk = false
+
+
+func _find_nearest_crosswalk(x: float) -> Crosswalk:
+	var best: Crosswalk = null
+	var best_d := 99999.0
+	for cw in crosswalks:
+		var d := absf(x - cw.position.x)
+		if d < best_d:
+			best_d = d
+			best = cw
+	return best
+
+
+func _request_cebra_cross(cw: Crosswalk) -> void:
+	if cw == null or cw.is_active():
+		return
+	for z in cebras:
+		if z.crosswalk == cw:
+			z.call_for_crossing()
+			audio.play("whistle")
+			hud.toast("¡La Cebra da paso!", UIKit.GREEN)
+			break
 
 
 # --- Dibujos auxiliares -------------------------------------------------------------

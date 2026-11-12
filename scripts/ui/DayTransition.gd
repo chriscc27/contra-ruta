@@ -110,7 +110,7 @@ func _setup_calendar_ui() -> void:
 	coin.size = Vector2(32, 32)
 	coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	add_child(coin)
-	UIKit.label(self, "%d Bs." % GameManager.money_bs, Vector2(514, 214), Vector2(90, 40), 32, UIKit.GOLD_BRIGHT)
+	UIKit.label(self, GameManager.format_money(GameManager.money_bs), Vector2(514, 214), Vector2(90, 40), 32, UIKit.GOLD_BRIGHT)
 	UIKit.label(self, "ahorrados", Vector2(516, 248), Vector2(90, 20), 16, UIKit.MUTED)
 	if GameManager.inventory.get("has_mm_template", false):
 		var tpl := TextureRect.new()

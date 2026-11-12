@@ -7,7 +7,7 @@ extends Node
 signal suspicion_changed(value: float)
 signal caught
 signal clue_collected(clue_id: StringName)
-signal money_changed(value: int)
+signal money_changed(value: float)
 signal note_added(entry: Dictionary)
 signal day_changed(day: Day)
 signal inventory_changed(item_id: String, owned: bool)
@@ -44,7 +44,7 @@ enum Ending { NONE, A_PONER_LA_CARA, B_CONTRARUTA, A_SISTEMA = A_PONER_LA_CARA }
 var current_act: Act = Act.PROLOGO
 var current_day: Day = Day.LUNES
 var suspicion: float = 0.0
-var money_bs: int = 0
+var money_bs: float = 0.0
 ## Pistas opcionales heredadas de la v1 (ver docs/HISTORIA.md).
 var clues: Dictionary = {}
 ## Libreta de Samuel: { "id", "category", "text", "source", "reliable" }.
@@ -53,10 +53,16 @@ var notebook_entries: Array[Dictionary] = []
 var plan: Dictionary = {}
 var inventory: Dictionary = {}
 var ending: Ending = Ending.NONE
+## Clave semanal de la bóveda de Pura Pura (4 dígitos 0-9). Se sortea en new_game().
+var vault_code: Array[int] = [0, 0, 0, 0]
+
+## Id de la nota de la libreta con la clave de la bóveda (la usa SafeDial).
+const VAULT_NOTE_ID := &"clave_boveda"
 
 
 func _init() -> void:
 	_reset_inventory()
+	_roll_vault_code()
 
 
 func _reset_inventory() -> void:
@@ -86,7 +92,33 @@ func set_item(item_id: String, owned: bool = true) -> void:
 
 
 func has_item(item_id: String) -> bool:
-	return bool(inventory.get(item_id, false))
+	var value: Variant = inventory.get(item_id, false)
+	if value is int or value is float:
+		return value > 0
+	return bool(value)
+
+
+## Consumibles (decoy_charges, dog_meat_charges): cantidad actual.
+func item_count(item_id: String) -> int:
+	var value: Variant = inventory.get(item_id, 0)
+	if value is bool:
+		return 1 if value else 0
+	return int(value)
+
+
+func set_count(item_id: String, amount: int) -> void:
+	amount = maxi(0, amount)
+	inventory[item_id] = amount
+	inventory_changed.emit(item_id, amount > 0)
+
+
+## Gasta una carga de un consumible. Devuelve false si no quedaba ninguna.
+func use_charge(item_id: String) -> bool:
+	var n := item_count(item_id)
+	if n <= 0:
+		return false
+	set_count(item_id, n - 1)
+	return true
 
 
 # --- Sospecha ---------------------------------------------------------------
@@ -105,18 +137,25 @@ func reset_suspicion() -> void:
 
 # --- Dinero -----------------------------------------------------------------
 
-func add_money(amount: int) -> void:
-	money_bs = maxi(0, money_bs + amount)
+func add_money(amount: float) -> void:
+	money_bs = maxf(0.0, money_bs + amount)
 	money_changed.emit(money_bs)
 
 
 ## Devuelve false si no alcanza (no descuenta nada).
-func spend_money(amount: int) -> bool:
+func spend_money(amount: float) -> bool:
 	if money_bs < amount:
 		return false
 	money_bs -= amount
 	money_changed.emit(money_bs)
 	return true
+
+
+func format_money(amount: float = -1.0) -> String:
+	var val: float = money_bs if amount < 0.0 else amount
+	if is_zero_approx(fmod(val, 1.0)):
+		return "%d Bs." % int(val)
+	return "%.2f Bs." % val
 
 
 # --- Libreta ----------------------------------------------------------------
@@ -200,7 +239,10 @@ func clue_count() -> int:
 
 # --- Partida ----------------------------------------------------------------
 
-## Estado mínimo que deja el Martes, para entrar al Miércoles desde el menú de capítulos.
+## Estado acumulado con el que se entra a cada día desde el menú de capítulos
+## (lo que dejaron los días anteriores jugados "bien"). Dinero plausible por día:
+## Miércoles 35 Bs. · Jueves 25 (adelanto a El Choco) · Viernes 105 (ventas del quiosco)
+## · Sábado 13 (saldo de la llave + ferretería) · Domingo 13 + botín completo.
 func load_checkpoint(day: Day) -> void:
 	new_game()
 	if day >= Day.MARTES:
@@ -209,7 +251,97 @@ func load_checkpoint(day: Day) -> void:
 		money_bs = 35
 		grant_cobradores_intel()
 		grant_choco_profile()
+	if day >= Day.JUEVES:
+		money_bs = 25
+		grant_choco_deal()
+	if day >= Day.VIERNES:
+		money_bs = 105
+	if day >= Day.SABADO:
+		grant_key_photo()
+		grant_master_key()
+		grant_night_gear()
+		money_bs = 13
+	if day >= Day.DOMINGO:
+		grant_full_loot()
 	current_day = day
+	money_changed.emit(money_bs)
+
+
+## Miércoles: trato con El Choco (plantilla milimetrada + adelanto de 10 Bs.).
+func grant_choco_deal() -> void:
+	set_item("has_mm_template", true)
+	inventory["choco_advance_paid"] = 10
+	complete_plan(&"trato_choco")
+	add_note(&"choco_trato", "El Choco talla la llave con foto a escala (frente y dorso) sobre la plantilla. 40 Bs. el viernes.", "plan", "El Choco")
+
+
+## Viernes tarde: foto a escala (cara A y B) de la llave del Contador.
+func grant_key_photo() -> void:
+	set_item("has_photo_key", true)
+	complete_plan(&"foto_llave")
+	add_note(&"foto_llave", "Foto a escala de la llave del Contador: frente y dorso, sobre la plantilla milimetrada.", "plan", "Samuel")
+
+
+## Viernes noche: El Choco talla la llave maestra y suelta su estuche de ganzúas.
+func grant_master_key() -> void:
+	set_item("has_master_key", true)
+	set_item("has_lockpicks", true)
+	complete_plan(&"llave_maestra")
+	add_note(&"llave_maestra", "Llave maestra de Pura Pura tallada por El Choco, con su estuche de ganzúas.", "plan", "El Choco")
+
+
+## Viernes noche: compras de ferretería para el Sábado (por defecto, el equipo completo).
+func grant_night_gear(tactical := true, cutters := true, decoys := 2, meat := 1) -> void:
+	set_item("has_tactical_flashlight", tactical)
+	set_item("has_wire_cutters", cutters)
+	set_count("decoy_charges", decoys)
+	set_count("dog_meat_charges", meat)
+	complete_plan(&"equipo_noche")
+
+
+## Nota del despacho de Valdivia con la clave semanal de la bóveda (4 dígitos).
+func grant_vault_note() -> void:
+	add_note(VAULT_NOTE_ID, "Clave semanal de la bóveda: %s." % vault_code_text(), "plan", "Despacho de Valdivia")
+
+
+## Botín 1: la Carpeta Roja de contratos truchos.
+func grant_fraud_folder() -> void:
+	set_item("has_fraud_folder", true)
+	_check_loot()
+
+
+## Botín 2: la caja de escrituras y pagarés originales de la bóveda.
+func grant_deeds_box() -> void:
+	set_item("has_deeds_box", true)
+	_check_loot()
+
+
+## Botín completo (para entrar al Domingo): carpeta + escrituras + nota de la clave.
+func grant_full_loot() -> void:
+	grant_vault_note()
+	grant_fraud_folder()
+	grant_deeds_box()
+
+
+func _check_loot() -> void:
+	if has_item("has_fraud_folder") and has_item("has_deeds_box"):
+		complete_plan(&"botin")
+
+
+## "4 7 1 9"
+func vault_code_text() -> String:
+	var parts: PackedStringArray = []
+	for d in vault_code:
+		parts.append(str(d))
+	return " ".join(parts)
+
+
+func _roll_vault_code() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	vault_code.clear()
+	for i in 4:
+		vault_code.append(rng.randi_range(0, 9))
 
 
 ## Lo que Samuel escucha a los cobradores en el Obelisco (Martes).
@@ -219,14 +351,11 @@ func grant_cobradores_intel() -> void:
 	complete_plan(&"dato_contador")
 
 
-## Rasgos verdaderos y seña que vende el Lustrabotas (Martes).
+## Contacto y seña que vende el Lustrabotas (Martes). Los rasgos físicos se descubren hablando con los caseros en San Francisco.
 func grant_choco_profile() -> void:
 	complete_plan(&"sena_choco")
-	add_note(&"choco_gorra", "Gorra amarilla y negra.", "choco", "Lustrabotas")
-	add_note(&"choco_morral", "Morral gastado; las herramientas le suenan al caminar.", "choco", "Lustrabotas")
-	add_note(&"choco_manos", "Dedos manchados de aceite de cerradura.", "choco", "Lustrabotas")
-	add_note(&"choco_diente", "Un diente de oro cuando se ríe.", "choco", "Lustrabotas")
-	add_note(&"choco_sena", "Seña: «Busco un duplicado sin factura, vengo del cajón tres del Obelisco.» Acercarse tranquilo, sin guardias mirando.", "sena", "Lustrabotas")
+	add_note(&"choco_contacto", "El Choco opera en San Francisco y la Pérez. Preguntar a los caseros de la plaza para reconocerlo.", "choco", "Lustrabotas")
+	add_note(&"choco_sena", "Seña: «Busco un duplicado sin factura, vengo de parte del lustrabotas del Obelisco.» Acercarse tranquilo, sin guardias mirando.", "sena", "Lustrabotas")
 
 
 ## Copia del estado al empezar un tramo, para reintentar sin perder ni duplicar progreso.
@@ -238,6 +367,8 @@ func snapshot() -> Dictionary:
 		"plan": plan.duplicate(),
 		"inventory": inventory.duplicate(),
 		"clues": clues.duplicate(),
+		"vault_code": vault_code.duplicate(),
+		"ending": ending,
 	}
 
 
@@ -250,6 +381,10 @@ func restore(snap: Dictionary) -> void:
 	plan = snap["plan"].duplicate()
 	inventory = snap["inventory"].duplicate()
 	clues = snap["clues"].duplicate()
+	if snap.has("vault_code"):
+		vault_code.assign(snap["vault_code"])
+	if snap.has("ending"):
+		ending = snap["ending"]
 	reset_suspicion()
 	money_changed.emit(money_bs)
 	notebook_updated.emit()
@@ -263,6 +398,7 @@ func new_game() -> void:
 	notebook_entries.clear()
 	plan.clear()
 	_reset_inventory()
+	_roll_vault_code()
 	ending = Ending.NONE
 	reset_suspicion()
 	money_changed.emit(money_bs)

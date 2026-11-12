@@ -23,9 +23,21 @@ var DAY_STAGES := {
 	GameManager.Day.MIERCOLES: [
 		{"scene": "res://scenes/levels/MiercolesPerez.tscn", "caption": "PÉREZ VELASCO  ·  SAN FRANCISCO"},
 	],
+	GameManager.Day.SABADO: [
+		{"scene": "res://scenes/levels/SabadoPatio.tscn", "caption": "PURA PURA  ·  PATIO DE CARGA"},
+		{"scene": "res://scenes/levels/SabadoDespacho.tscn", "caption": "PURA PURA  ·  DESPACHO DE VALDIVIA"},
+		{"scene": "res://scenes/levels/SabadoGalpon.tscn", "caption": "PURA PURA  ·  GALPÓN Y BÓVEDA"},
+	],
+	# "ending": el tramo solo se juega si GameManager.ending coincide (los dos finales).
+	GameManager.Day.DOMINGO: [
+		{"scene": "res://scenes/levels/DomingoPorton.tscn", "caption": "PURA PURA  ·  EL PORTÓN  ·  06:00"},
+		{"scene": "res://scenes/levels/DomingoFinalA.tscn", "caption": "FINAL A  ·  PONER LA CARA", "ending": GameManager.Ending.A_PONER_LA_CARA},
+		{"scene": "res://scenes/levels/DomingoFuga.tscn", "caption": "FINAL B  ·  ¡A CONTRA-RUTA!", "ending": GameManager.Ending.B_CONTRARUTA},
+		{"scene": "res://scenes/levels/DomingoFinalB.tscn", "caption": "RADIO COMUNITARIA  ·  06:52", "ending": GameManager.Ending.B_CONTRARUTA},
+	],
 }
 
-enum Stage { TITLE, PROLOGUE, STREET, TRANSITION, CHOICE, CAUGHT, DEPARTURE, DAY, DAY_TRANSITION, TO_BE_CONTINUED, SPLASH }
+enum Stage { TITLE, PROLOGUE, STREET, TRANSITION, CHOICE, CAUGHT, DEPARTURE, DAY, DAY_TRANSITION, TO_BE_CONTINUED, SPLASH, CREDITS }
 
 var stage := Stage.TITLE
 var world: Node
@@ -317,7 +329,7 @@ func _show_title() -> void:
 	ui.add_child(play_btn)
 	play_btn.grab_focus()
 
-	# Botón DÍAS para entrar directo a Martes o Miércoles
+	# Botón DÍAS para entrar directo a cualquier día jugable
 	var chap_btn := _button("DÍAS", Vector2(196, 238), Vector2(100, 44), _show_chapters)
 	chap_btn.name = "ChaptersButton"
 
@@ -388,10 +400,19 @@ func _show_controls() -> void:
 
 
 func _show_chapters() -> void:
+	var days := [
+		[GameManager.Day.MARTES, "Martes · San Pedro y Obelisco"],
+		[GameManager.Day.MIERCOLES, "Miércoles · Pérez Velasco"],
+		[GameManager.Day.JUEVES, "Jueves · El Prado"],
+		[GameManager.Day.VIERNES, "Viernes · La foto y el taller"],
+		[GameManager.Day.SABADO, "Sábado · El golpe en Pura Pura"],
+		[GameManager.Day.DOMINGO, "Domingo · El portón y los dos finales"],
+	]
+	var playable: Array = days.filter(func(d): return _day_playable(d[0]))
 	var panel := Panel.new()
 	panel.name = "ChaptersPanel"
-	panel.position = Vector2(38, 140)
-	panel.size = Vector2(320, 150)
+	panel.size = Vector2(340, 76 + playable.size() * 34)
+	panel.position = Vector2(38, 300 - panel.size.y)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.08, 0.08, 0.11, 0.98)
 	style.border_color = Color("ffd685")
@@ -399,19 +420,19 @@ func _show_chapters() -> void:
 	panel.add_theme_stylebox_override("panel", style)
 	ui.add_child(panel)
 
-	var title := UIKit.label(panel, "SELECCIONAR DÍA", Vector2(16, 12), Vector2(288, 20), 16, UIKit.GOLD)
+	var title := UIKit.label(panel, "SELECCIONAR DÍA", Vector2(16, 10), Vector2(308, 20), 16, UIKit.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-
-	var b_mar := UIKit.button(panel, "Martes · San Pedro y Obelisco", Vector2(16, 40), Vector2(288, 30), func():
-		panel.queue_free()
-		start_day_from_menu(GameManager.Day.MARTES)
-	)
-	var b_mie := UIKit.button(panel, "Miércoles · Pérez Velasco", Vector2(16, 76), Vector2(288, 30), func():
-		panel.queue_free()
-		start_day_from_menu(GameManager.Day.MIERCOLES)
-	)
-	var b_close := UIKit.button(panel, "Cerrar", Vector2(16, 112), Vector2(288, 26), func(): panel.queue_free())
-	b_mar.grab_focus()
+	var buttons: Array[Button] = []
+	for i in playable.size():
+		var day: int = playable[i][0]
+		buttons.append(UIKit.button(panel, playable[i][1], Vector2(16, 36 + i * 34), Vector2(308, 30), func():
+			panel.queue_free()
+			start_day_from_menu(day)))
+	buttons.append(UIKit.button(panel, "Cerrar", Vector2(16, 40 + playable.size() * 34), Vector2(308, 26), func(): panel.queue_free()))
+	for i in buttons.size():
+		buttons[i].focus_neighbor_top = buttons[(i - 1 + buttons.size()) % buttons.size()].get_path()
+		buttons[i].focus_neighbor_bottom = buttons[(i + 1) % buttons.size()].get_path()
+	buttons[0].grab_focus()
 
 
 func _start_game() -> void:
@@ -1228,27 +1249,49 @@ func start_day(day: int) -> void:
 
 
 func _on_day_transition_finished(day: int) -> void:
-	if DAY_STAGES.has(day):
+	if _day_playable(day):
 		_load_stage()
 	else:
 		_show_to_be_continued(day)
 
 
+## Un día es jugable si tiene tramos y la escena del primero ya existe en el proyecto.
+func _day_playable(day: int) -> bool:
+	if not DAY_STAGES.has(day):
+		return false
+	var stages: Array = DAY_STAGES[day]
+	return not stages.is_empty() and ResourceLoader.exists(stages[0]["scene"])
+
+
+## ¿Se juega este tramo? Los tramos con "ending" solo valen para ese final.
+func _stage_applies(spec: Dictionary) -> bool:
+	if spec.has("ending") and spec["ending"] != GameManager.ending:
+		return false
+	return ResourceLoader.exists(spec["scene"])
+
+
 func _load_stage() -> void:
 	var stages: Array = DAY_STAGES[GameManager.current_day]
+	while day_stage_index < stages.size() and not _stage_applies(stages[day_stage_index]):
+		day_stage_index += 1
+	if day_stage_index >= stages.size():
+		_finish_day()
+		return
 	var spec: Dictionary = stages[day_stage_index]
 	_clear()
 	stage = Stage.DAY
 	checkpoint = GameManager.snapshot()
 	GameManager.reset_suspicion()
 	level = load(spec["scene"]).instantiate()
-	level.audio = audio
+	level.set("audio", audio)
 	world = level
 	add_child(level)
-	player = level.player
+	player = level.get("player") as Player
 	level.stage_completed.connect(_on_stage_completed)
 	level.retry_requested.connect(_retry_stage)
 	level.menu_requested.connect(_show_title)
+	if level.has_signal("checkpoint_requested"):
+		level.connect("checkpoint_requested", func(): checkpoint = GameManager.snapshot())
 	_stage_caption(spec["caption"])
 
 
@@ -1266,10 +1309,14 @@ func _stage_caption(text: String) -> void:
 
 
 func _on_stage_completed() -> void:
-	var stages: Array = DAY_STAGES[GameManager.current_day]
 	day_stage_index += 1
-	if day_stage_index < stages.size():
-		_load_stage()
+	_load_stage()
+
+
+## Se acabaron los tramos del día: calendario del siguiente o créditos tras el Domingo.
+func _finish_day() -> void:
+	if GameManager.current_day >= GameManager.Day.DOMINGO:
+		_show_credits()
 	else:
 		start_day(GameManager.current_day + 1)
 
@@ -1293,6 +1340,48 @@ func _show_to_be_continued(day: int) -> void:
 	ui.add_child(template)
 	_label("%s  /  %s" % [GameManager.DAY_NAMES[day], GameManager.DAY_TITLES[day].to_upper()], Vector2(66, 57), Vector2(550, 24), 16, Color("dfba78"))
 	_label("Continuará...", Vector2(63, 94), Vector2(450, 45), 32)
-	_label("Tienes la plantilla de El Choco y %d Bs. ahorrados.\nMañana: El Prado, el quiosco de Doña Julia y el café del Contador." % GameManager.money_bs, Vector2(66, 150), Vector2(440, 60), 16)
-	_label("El Prado · Próximamente", Vector2(66, 235), Vector2(440, 24), 16, Color("bcb7a8"))
+	var teaser := "Tienes la plantilla de El Choco y %d Bs. ahorrados.\nMañana: El Prado, el quiosco de Doña Julia y el café del Contador." % GameManager.money_bs
+	var place := "El Prado · Próximamente"
+	if day == GameManager.Day.VIERNES:
+		teaser = "El Contador volverá mañana a la misma hora, con el llavero dorado.\nFalta la foto a escala de la llave y la visita al taller de El Choco."
+	elif day >= GameManager.Day.SABADO:
+		teaser = "La llave maestra y el equipo están listos.\nEsta noche: el depósito de Pura Pura."
+		place = "Pura Pura · Próximamente"
+	_label(teaser, Vector2(66, 150), Vector2(440, 60), 16)
+	_label(place, Vector2(66, 235), Vector2(440, 24), 16, Color("bcb7a8"))
 	_button("Menú principal", Vector2(66, 280), Vector2(180, 38), _show_title).grab_focus()
+
+
+# --- Cierre de la semana --------------------------------------------------------
+
+## Pantalla final tras el Domingo: nombre del final logrado, epílogo y créditos.
+func _show_credits() -> void:
+	_clear()
+	stage = Stage.CREDITS
+	var final_b := GameManager.ending == GameManager.Ending.B_CONTRARUTA
+	_rect(Vector2.ZERO, Vector2(640, 360), Color("11161e"))
+	var art_path := "res://assets/sprites/cutscenes/final_b_pisadera.png" if final_b else "res://assets/sprites/cutscenes/final_a_3_frente_en_alto.png"
+	if ResourceLoader.exists(art_path):
+		var art := TextureRect.new()
+		art.texture = load(art_path)
+		art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		art.size = Vector2(640, 360)
+		art.modulate = Color(1, 1, 1, 0.34)
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ui.add_child(art)
+	_rect(Vector2.ZERO, Vector2(640, 360), Color(0.03, 0.04, 0.06, 0.45))
+	_rect(Vector2(46, 40), Vector2(3, 268), Color("c7a368"))
+	_label("DOMINGO  ·  07:00  ·  NO HUBO REMATE", Vector2(66, 38), Vector2(550, 24), 16, Color("dfba78"))
+	_label("FINAL B  ·  ¡A CONTRA-RUTA!" if final_b else "FINAL A  ·  PONER LA CARA", Vector2(63, 62), Vector2(560, 45), 32)
+	var epilogue := "Las copias de los contratos salieron al aire antes de las siete. El remate cayó por escándalo y Valdivia dejó la ciudad. De Samuel no quedó registro: dicen que todavía vocea, colgado de alguna pisadera, rumbo a las laderas."
+	if not final_b:
+		epilogue = "La Carpeta Roja frenó el remate por fraude documentario y Valdivia fue intervenido. Samuel declaró por el allanamiento nocturno: cruzó la línea y dio la cara. San Pedro lo esperó con las escrituras en la mano."
+	var body := _label(epilogue, Vector2(66, 114), Vector2(520, 80), 16)
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_label("CONTRA-RUTA", Vector2(66, 202), Vector2(520, 24), 16, Color("ffe1a1"))
+	var credits := _label("Una historia paceña al otro lado de la ley.\nHecho en La Paz para la game jam · Godot 4 · Pixel art y sonido originales.", Vector2(66, 222), Vector2(520, 44), 16, Color("bcb7a8"))
+	credits.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_label("¿Y si elegías el otro camino? Vuelve al Domingo desde DÍAS.", Vector2(66, 270), Vector2(540, 22), 16, Color("8fc27a"))
+	if is_instance_valid(audio):
+		audio.play("sleep_chime")
+	_button("Menú principal", Vector2(66, 302), Vector2(180, 38), _show_title).grab_focus()

@@ -6,7 +6,12 @@ extends DayLevel
 
 const PASSENGER_SHEETS := ["pasajero", "vendedora", "cholita", "pasajero", "saltenera"]
 const PASSENGER_TINTS := [Color("ffffff"), Color("e6dccf"), Color("cfd8de"), Color("f0e2d0")]
-const FARE := 5
+## Pasaje del minibús (3 Bs. / 3 pesos).
+const FARE := 3.0
+## Pago al voceador / ayudante (50 centavos por pasajero que sube).
+const SAMUEL_CUT := 0.50
+## Capacidad máxima de pasajeros sentados (14 asientos en un Toyota HiAce, aparte de chofer y ayudante).
+const MAX_SEATS := 14
 const VOICE_COOLDOWN := 1.2
 const COVER_TIME := 4.0
 const COVER_RADIUS := 140.0
@@ -85,38 +90,93 @@ func has_cover() -> bool:
 	return false
 
 
+## Comprueba si el minibús ya llenó todos sus asientos de pasajeros.
+func is_bus_full() -> bool:
+	return boarded >= MAX_SEATS
+
+
+## Asientos libres disponibles descontando los pasajeros que ya van caminando a la puerta.
+func seats_available() -> int:
+	var en_route := 0
+	for p in passengers:
+		if is_instance_valid(p) and p.get_meta("boarding", false):
+			en_route += 1
+	return maxi(0, MAX_SEATS - (boarded + en_route))
+
+
 func on_secondary_action() -> bool:
 	if voice_cooldown > 0.0:
 		return false
 	voice_cooldown = VOICE_COOLDOWN
 	_voice_bubble_time = 2.0
+
+	# Si el minibús ya está lleno, no entra nadie más
+	if is_bus_full():
+		route_bubble.text = ["¡Lleno, ya no entra nadie!", "¡Minibús completo!", "¡Al próximo, caserito!"].pick_random()
+		route_bubble.show()
+		audio.play("voice")
+		for p in passengers:
+			if is_instance_valid(p) and p.visible and p.get_meta("waiting", false) and randf() < 0.6:
+				p.say(["¡Ya no hay campo!", "¡Va lleno, espero el otro!", "¡Llenito está!"].pick_random(), 1.6)
+		on_voiced(0)
+		return true
+
 	route_bubble.text = ["¡Centro, Obelisco, Pérez!", "¡Pérez, Pérez, sube, sube!", "¡Al fondo hay asiento!"].pick_random()
 	route_bubble.show()
 	audio.play("voice")
 	VoceoWave.emit_at(world, player.position)
 	cover_time = COVER_TIME
 	var called := 0
-	if near_bus(player.position, BUS_CALL_RADIUS):
+	var avail := seats_available()
+
+	if near_bus(player.position, BUS_CALL_RADIUS) and avail > 0:
+		var dist_to_door := player.position.distance_to(bus_door)
+		var door_bonus := 0.20 if dist_to_door < 90.0 else 0.0
+
+		# 1. Pasajeros esperando en la parada: algunos deciden no entrar o rechazan
 		for p in passengers:
-			if not p.visible or p.get_meta("boarding", false) or not p.get_meta("waiting", false):
+			if avail <= 0:
+				break
+			if not is_instance_valid(p) or not p.visible or p.get_meta("boarding", false) or not p.get_meta("waiting", false):
 				continue
 			var d := p.position - player.position
 			if Vector2(d.x, d.y / 0.55).length() <= VoceoWave.RADIUS:
-				_call_passenger(p)
-				called += 1
-		# Los transeúntes de la acera sur que van "al centro" también se animan a subir.
+				var accept_chance := 0.50 + door_bonus
+				if randf() < accept_chance:
+					_call_passenger(p)
+					called += 1
+					avail -= 1
+				else:
+					var excuses := [
+						"No voy al centro...",
+						"¿Tres pesos? Muy caro.",
+						"Voy a Sopocachi, paso.",
+						"Espero el Trufi.",
+						"Paso, voy a pie nomás.",
+						"Esa línea da mucha vuelta."
+					]
+					p.say(excuses.pick_random(), 1.6)
+
+		# 2. Los transeúntes de la acera sur: solo algunos se animan a subir
 		for w: StreetNPC in walkers.duplicate():
-			if not is_instance_valid(w) or w.position.y < ROAD_BOTTOM or randf() > 0.6:
+			if avail <= 0:
+				break
+			if not is_instance_valid(w) or w.position.y < ROAD_BOTTOM:
 				continue
 			var d: Vector2 = w.position - player.position
 			if Vector2(d.x, d.y / 0.55).length() <= VoceoWave.RADIUS:
-				walkers.erase(w)
-				w.set_meta("walker", false)
-				w.set_meta("spot", Vector2.INF)
-				w.arrived.connect(_on_passenger_arrived.bind(w))
-				passengers.append(w)
-				_call_passenger(w)
-				called += 1
+				if randf() < (0.15 + door_bonus * 0.25):
+					walkers.erase(w)
+					w.set_meta("walker", false)
+					w.set_meta("spot", Vector2.INF)
+					w.arrived.connect(_on_passenger_arrived.bind(w))
+					passengers.append(w)
+					_call_passenger(w)
+					called += 1
+					avail -= 1
+				elif randf() < 0.20:
+					w.say(["Voy cerquita nomás.", "Paso, joven.", "Apurado estoy."].pick_random(), 1.4)
+
 	on_voiced(called)
 	return true
 
@@ -148,7 +208,7 @@ func _on_passenger_arrived(_point: Vector2, p: StreetNPC) -> void:
 		passengers.erase(p)
 		p.queue_free()
 		boarded += 1
-		GameManager.add_money(FARE)
+		GameManager.add_money(SAMUEL_CUT)
 		audio.play("coin")
 		on_passenger_boarded()
 	elif p.get_meta("walking_in", false):
@@ -212,7 +272,7 @@ func tick_martes(delta: float) -> void:
 		if _voice_bubble_time <= 0.0:
 			route_bubble.hide()
 	spawn_timer -= delta
-	if spawn_timer <= 0.0 and _waiting_count() < max_waiting:
+	if spawn_timer <= 0.0 and _waiting_count() < max_waiting and not is_bus_full():
 		spawn_timer = spawn_interval
 		var spot = _free_spot()
 		if spot != null:

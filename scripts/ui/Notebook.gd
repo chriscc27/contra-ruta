@@ -67,7 +67,7 @@ func refresh() -> void:
 	var s := "[color=#7a2e22]%s · FALTAN %d DÍAS[/color]\n" % [gm.day_name(), gm.days_left()]
 	if not objective_text.is_empty():
 		s += "[color=#5a3b2a]Ahora:[/color] %s\n" % objective_text
-	s += "\n[color=#5a3b2a]Dinero:[/color] %d Bs.\n" % gm.money_bs
+	s += "\n[color=#5a3b2a]Dinero:[/color] %s\n" % gm.format_money(gm.money_bs)
 	s += "\n[color=#5a3b2a]PLAN DEL GOLPE[/color]\n"
 	for piece in GameManager.PLAN_PIECES:
 		var done := gm.has_plan(piece["id"])

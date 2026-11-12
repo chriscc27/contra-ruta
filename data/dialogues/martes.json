@@ -7,10 +7,10 @@
     {"speaker": "DON TORRICO · LÍNEA 131", "text": "¿Seguro que quieres vocear, hijo? Desde ayer andan dos cobradores de Valdivia buscando mi minibús por el centro."},
     {"speaker": "SAMUEL VILLCA", "text": "Por eso mismo, padrino. Si los veo de cerca, capaz escucho algo que nos sirva."},
     {"speaker": "DON TORRICO", "text": "Ay, este chico... Primero gánate el pasaje. Grita la ruta cerca de la puerta y la gente sube sola."},
-    {"speaker": "DON TORRICO", "text": "X o Espacio para vocear. Cada pasajero son cinco bolivianos. Con seis llenamos la 131 y pagamos la gasolina."}
+    {"speaker": "DON TORRICO", "text": "X o Espacio para vocear. El pasaje son 3 pesos y 50 centavos son para vos. Con 14 llenamos la 131."}
   ],
   "sp_cuota": [
-    {"speaker": "DON TORRICO", "text": "¡Eso es, voceador! Treinta pesitos para tu bolsillo. Ahora sí, súbete que nos vamos al Obelisco."}
+    {"speaker": "DON TORRICO", "text": "¡Eso es, voceador! Siete pesitos para tu bolsillo. Ahora sí, súbete que nos vamos al Obelisco."}
   ],
   "sp_torrico_espera": [
     {"speaker": "DON TORRICO", "text": "Vocea pegadito a la puerta, hijo. Si gritas desde la esquina, la gente piensa que estás vendiendo gelatina."}
@@ -40,27 +40,27 @@
   "ob_torrico_choco": [
     {"speaker": "SAMUEL VILLCA", "text": "Padrino, ¿conoce a alguien que pueda sacar copia de una llave de seguridad... sin preguntar mucho?"},
     {"speaker": "DON TORRICO", "text": "Hmm... Antes había un cerrajero bueno en el centro. Le decían El Choco. Le perdí la pista hace años."},
-    {"speaker": "DON TORRICO", "text": "Pregúntale al lustrabotas de la esquina del Obelisco, el del cajón tres. Ese chico lustra los zapatos de medio centro."}
+    {"speaker": "DON TORRICO", "text": "Pregúntale al lustrabotas de la plaza del Obelisco. Ese chico lustra los zapatos de medio centro."}
   ],
   "ob_torrico_presta": [
     {"speaker": "DON TORRICO", "text": "¿Y con qué le vas a pagar al chico? Toma, de la caja del día. Me lo devuelves vendiendo, sobrino."}
   ],
   "ob_torrico_espera_lustra": [
-    {"speaker": "DON TORRICO", "text": "El lustrabotas anda en la plaza, al pie del Obelisco, buscando zapatos que lustrar. El del cajón tres, no te confundas."}
+    {"speaker": "DON TORRICO", "text": "El lustrabotas anda en la plaza, al pie del Obelisco, buscando zapatos que lustrar. Pregúntale a él."}
   ],
   "ob_lustrabotas_saludo": [
-    {"speaker": "LUSTRABOTAS · CAJÓN TRES", "text": "¿Lustre, jefe? Pomada negra y café. Se lo dejo como espejo."}
+    {"speaker": "LUSTRABOTAS", "text": "¿Lustre, jefe? Pomada negra y café. Se lo dejo como espejo."}
   ],
   "ob_lustrabotas_dato": [
     {"speaker": "SAMUEL VILLCA", "text": "Busco a El Choco, el cerrajero. Me dijeron que tú conoces a todo el centro."},
-    {"speaker": "LUSTRABOTAS", "text": "El Choco sigue bajando por aquí, me debe dos lustres del mes pasado. Ahora para en la Pérez Velasco."},
-    {"speaker": "LUSTRABOTAS", "text": "Ojo: gorra amarilla y negra, morral gastado que le suena a herramientas y dedos negros de aceite de cerradura."},
-    {"speaker": "LUSTRABOTAS", "text": "Y un diente de oro. Cuando se ríe, brilla como moneda nueva. Pero hay varios de gorra así en esa plaza."},
-    {"speaker": "LUSTRABOTAS", "text": "Si llegas corriendo o con un paco mirando, se te escapa. Acércate tranquilo y dile la seña:"},
-    {"speaker": "LUSTRABOTAS", "text": "«Busco un duplicado sin factura, vengo del cajón tres del Obelisco.» Así sabe que te mandé yo."}
+    {"speaker": "LUSTRABOTAS", "text": "El Choco sigue bajando por aquí, me debe dos lustres del mes pasado. Ahora para en la plaza San Francisco y la Pérez Velasco."},
+    {"speaker": "LUSTRABOTAS", "text": "No sé cómo andará vestido hoy, pero si quieres pillarlo entre la multitud, pregúntale a los caseros de San Francisco: a la salteñera, a la cholita o al yatiri."},
+    {"speaker": "LUSTRABOTAS", "text": "Ellos ven a toda la gente y se fijan en los detalles. Eso sí, cuando creas saber quién es, no vayas corriendo ni con un paco mirando, o se te escapa."},
+    {"speaker": "LUSTRABOTAS", "text": "Acércate tranquilo y dile la seña secreta:"},
+    {"speaker": "LUSTRABOTAS", "text": "«Busco un duplicado sin factura, vengo de parte del lustrabotas del Obelisco.» Así sabe que te mandé yo."}
   ],
   "ob_lustrabotas_ya": [
-    {"speaker": "LUSTRABOTAS", "text": "Ya te dije todo, jefe. Pérez Velasco, gorra amarilla, diente de oro. Y tranquilo, ¿ya?"}
+    {"speaker": "LUSTRABOTAS", "text": "Ya te dije todo, jefe: baja a San Francisco, pregúntale a los caseros para reconocerlo y dile la seña secreta. Con calma, ¿ya?"}
   ],
   "ob_subir": [
     {"speaker": "DON TORRICO", "text": "¡Arriba, voceador! Justo a tiempo, el de tránsito ya venía con su libreta."},

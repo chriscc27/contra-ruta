@@ -12,7 +12,7 @@ var prompt_bg: ColorRect
 var status: Label
 var meters: Dictionary = {}
 var _toasts: Array[Label] = []
-var _money_shown := 0
+var _money_shown := 0.0
 var _coin: TextureRect
 
 
@@ -46,7 +46,7 @@ func _ready() -> void:
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt_bg.hide()
 	_money_shown = GameManager.money_bs
-	money.text = "%d Bs." % _money_shown
+	money.text = GameManager.format_money(_money_shown)
 	GameManager.money_changed.connect(_on_money)
 	GameManager.suspicion_changed.connect(_on_suspicion)
 	suspicion_bar.value = GameManager.suspicion
@@ -143,12 +143,13 @@ func toast(text: String, color := UIKit.GOLD_BRIGHT) -> void:
 		l.queue_free())
 
 
-func _on_money(value: int) -> void:
+func _on_money(value: float) -> void:
 	var delta := value - _money_shown
 	_money_shown = value
-	money.text = "%d Bs." % value
-	if delta != 0:
-		toast(("+%d Bs." if delta > 0 else "%d Bs.") % delta, UIKit.GOLD_BRIGHT if delta > 0 else UIKit.RED)
+	money.text = GameManager.format_money(value)
+	if not is_zero_approx(delta):
+		var delta_str := ("+" if delta > 0.0 else "") + GameManager.format_money(delta)
+		toast(delta_str, UIKit.GOLD_BRIGHT if delta > 0.0 else UIKit.RED)
 		var tween := _coin.create_tween()
 		tween.tween_property(_coin, "position:y", 0.0, 0.08)
 		tween.tween_property(_coin, "position:y", 4.0, 0.12)
