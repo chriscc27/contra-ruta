@@ -15,10 +15,12 @@ enum State {
 	WALKING_GENTLE   # Caminando despacito con las manos en la espalda
 }
 
-const ROW_FEEDING := 0
-const ROW_WATCHING := 1
-const ROW_WALK_FRONT := 2
-const ROW_WALK_SIDE := 3
+const ROW_WALK_FRONT := 0
+const ROW_WALK_UP := 1
+const ROW_WALK_SIDE := 2
+const ROW_FEEDING := 3
+const ROW_IDLE_DOWN := 4
+const ROW_WATCHING := 7
 const COLUMNS := 4
 
 @export var speed := 18.0
@@ -157,6 +159,8 @@ func _update_animation() -> void:
 		State.WALKING_GENTLE:
 			if abs(velocity.x) > abs(velocity.y):
 				row = ROW_WALK_SIDE
+			elif velocity.y < 0.0:
+				row = ROW_WALK_UP
 			else:
 				row = ROW_WALK_FRONT
 			fps = 4.0

@@ -16,10 +16,10 @@ enum State {
 	IDLE_WATCH      # Vigilancia con manos en el correaje
 }
 
-const ROW_DIRECTING_GO := 0
-const ROW_DIRECTING_STOP := 1
-const ROW_WHISTLE := 2
-const ROW_IDLE_STAND := 3
+const ROW_DIRECTING_GO := 3
+const ROW_IDLE_STAND := 4
+const ROW_DIRECTING_STOP := 6
+const ROW_WHISTLE := 7
 const COLUMNS := 4
 
 @export var whistle_interval := 8.0

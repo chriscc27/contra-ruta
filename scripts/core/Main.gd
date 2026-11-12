@@ -6,7 +6,7 @@ const DIALOGUE := preload("res://scripts/ui/DialogueBox.gd")
 const STOP_NAMES := ["SAN PEDRO", "OBELISCO", "PÉREZ VELASCO"]
 const INTERACTION_RANGE := 48.0
 const STREET_WIDTH := 1344.0
-enum Stage { TITLE, PROLOGUE, STREET, TRANSITION, CHOICE, CAUGHT, DEPARTURE }
+enum Stage { TITLE, PROLOGUE, STREET, TRANSITION, CHOICE, CAUGHT, DEPARTURE, SPLASH }
 
 var stage := Stage.TITLE
 var world: Node2D
@@ -56,6 +56,36 @@ func _ready() -> void:
 	ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(ui)
 	GameManager.caught.connect(_caught)
+	if DisplayServer.get_name() == "headless" or "--skip-splash" in OS.get_cmdline_args():
+		_show_title()
+	else:
+		_show_splash()
+
+func _show_splash() -> void:
+	_clear()
+	stage = Stage.SPLASH
+	var bg := _rect(Vector2.ZERO, Vector2(640, 360), Color.BLACK)
+	bg.mouse_filter = Control.MOUSE_FILTER_STOP
+	var splash_path := "res://assets/videos/chuno-exe.ogv"
+	if ResourceLoader.exists(splash_path):
+		var splash_stream = load(splash_path)
+		if splash_stream:
+			var video := VideoStreamPlayer.new()
+			video.name = "SplashPlayer"
+			video.stream = splash_stream
+			video.expand = true
+			video.size = Vector2(640, 360)
+			video.position = Vector2.ZERO
+			video.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			video.finished.connect(_finish_splash)
+			ui.add_child(video)
+			video.play()
+			return
+	_finish_splash()
+
+func _finish_splash() -> void:
+	if stage != Stage.SPLASH:
+		return
 	_show_title()
 
 func _clear() -> void:
@@ -67,6 +97,8 @@ func _clear() -> void:
 	player = null
 	selected = null
 	for child in ui.get_children():
+		if child is VideoStreamPlayer:
+			child.stop()
 		ui.remove_child(child)
 		child.queue_free()
 	dialogue = null
@@ -98,39 +130,202 @@ func _button(text: String, at: Vector2, bounds: Vector2, callback: Callable) -> 
 	button.position = at
 	button.size = bounds
 	button.add_theme_font_size_override("font_size", 16)
+	button.add_theme_color_override("font_color", Color("f6ecd5"))
+	button.add_theme_color_override("font_hover_color", Color("ffffff"))
+	button.add_theme_color_override("font_focus_color", Color("ffffff"))
+	button.add_theme_color_override("font_pressed_color", Color("ffd685"))
 	for state in ["normal", "hover", "pressed", "focus"]:
 		var style := StyleBoxFlat.new()
-		style.bg_color = Color("39434a") if state in ["hover", "focus"] else Color("1c242c")
-		style.border_color = Color("c5a46b") if state in ["hover", "focus"] else Color("75684f")
+		style.set_corner_radius_all(0)
 		style.set_border_width_all(2)
+		match state:
+			"normal":
+				style.bg_color = Color(0.08, 0.08, 0.11, 0.92)
+				style.border_color = Color("b89354")
+			"hover", "focus":
+				style.bg_color = Color(0.24, 0.19, 0.13, 0.98)
+				style.border_color = Color("ffd685")
+			"pressed":
+				style.bg_color = Color(0.14, 0.11, 0.08, 0.98)
+				style.border_color = Color("dfba78")
 		button.add_theme_stylebox_override(state, style)
 	button.pressed.connect(callback)
+	button.mouse_entered.connect(func(): if is_instance_valid(audio): audio.play("blip"))
+	button.focus_entered.connect(func(): if is_instance_valid(audio): audio.play("blip"))
 	ui.add_child(button)
 	return button
 
 func _show_title() -> void:
 	_clear()
 	stage = Stage.TITLE
-	_mount_street(0, true)
-	_rect(Vector2.ZERO, Vector2(640, 360), Color(0.04, 0.06, 0.09, 0.72))
-	_rect(Vector2(30, 36), Vector2(3, 235), Color("c7a368"))
-	_label("LA PAZ, BOLIVIA  /  UN NOIR ANDINO", Vector2(48, 43), Vector2(530, 22), 16, Color("d2ba8e"))
-	_label("CONTRA-RUTA", Vector2(45, 69), Vector2(570, 62), 48)
-	_label("Al otro lado de la ley", Vector2(49, 135), Vector2(500, 28), 16, Color("c6bca9"))
-	_label("Una botella. Una promesa. Tu apellido en juego.", Vector2(49, 178), Vector2(550, 25), 16)
-	_button("Comenzar", Vector2(49, 224), Vector2(174, 36), _start_game).grab_focus()
-	_button("Controles", Vector2(235, 224), Vector2(144, 36), _show_controls)
-	_label("PRÓLOGO + ACTO 1 · TRES PARADAS", Vector2(49, 302), Vector2(530, 20), 16, Color("b6b2a7"))
+	var video_path := "res://assets/videos/video-inicio.ogv"
+	if ResourceLoader.exists(video_path):
+		var title_stream = load(video_path)
+		if title_stream:
+			var video_bg := VideoStreamPlayer.new()
+			video_bg.name = "TitleVideo"
+			video_bg.stream = title_stream
+			video_bg.expand = true
+			video_bg.size = Vector2(640, 360)
+			video_bg.loop = true
+			video_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			ui.add_child(video_bg)
+			video_bg.play()
+	if not ui.has_node("TitleVideo"):
+		_mount_street(0, true)
+
+	# Sombreado degradado suave en el lado izquierdo para máxima legibilidad sin cortes duros
+	var grad := Gradient.new()
+	grad.colors = PackedColorArray([Color(0.02, 0.03, 0.05, 0.88), Color(0.02, 0.03, 0.05, 0.70), Color(0.02, 0.03, 0.05, 0.0)])
+	grad.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+	var grad_tex := GradientTexture2D.new()
+	grad_tex.gradient = grad
+	grad_tex.fill_from = Vector2(0, 0)
+	grad_tex.fill_to = Vector2(1, 0)
+	grad_tex.width = 340
+	grad_tex.height = 360
+
+	var grad_rect := TextureRect.new()
+	grad_rect.name = "LeftShade"
+	grad_rect.texture = grad_tex
+	grad_rect.position = Vector2.ZERO
+	grad_rect.size = Vector2(340, 360)
+	grad_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(grad_rect)
+
+	# 1. Bloque de título y subtítulos desplazados hacia el centro-vertical izquierdo
+	var logo := TextureRect.new()
+	logo.name = "TitleLogo"
+	logo.texture = load("res://assets/images/Contraruta.png")
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	logo.position = Vector2(32, 86)
+	logo.size = Vector2(290, 46)
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(logo)
+
+	var subtitle := TextureRect.new()
+	subtitle.name = "TitleSubtitle"
+	subtitle.texture = load("res://assets/images/al_otro_lado_de_la_ley.png")
+	subtitle.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	subtitle.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	subtitle.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	subtitle.position = Vector2(34, 136)
+	subtitle.size = Vector2(230, 44)
+	subtitle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(subtitle)
+
+	# 2. Botón principal "JUGAR" perfectamente centrado en la parte inferior con borde dinámico
+	var play_btn := Button.new()
+	play_btn.name = "PlayButton"
+	play_btn.text = "JUGAR"
+	play_btn.position = Vector2(225, 296)
+	play_btn.size = Vector2(190, 44)
+	play_btn.add_theme_font_size_override("font_size", 20)
+	play_btn.add_theme_color_override("font_color", Color("ffffff"))
+	play_btn.add_theme_color_override("font_hover_color", Color("ffffff"))
+	play_btn.add_theme_color_override("font_focus_color", Color("ffffff"))
+	play_btn.add_theme_color_override("font_pressed_color", Color("ffd685"))
+
+	var play_style_normal := StyleBoxFlat.new()
+	play_style_normal.bg_color = Color(0.10, 0.09, 0.13, 0.94)
+	play_style_normal.border_color = Color("c5a468")
+	play_style_normal.set_border_width_all(2)
+	play_style_normal.set_corner_radius_all(0)
+
+	var play_style_hover := StyleBoxFlat.new()
+	play_style_hover.bg_color = Color(0.25, 0.19, 0.12, 0.98)
+	play_style_hover.border_color = Color("ffe599")
+	play_style_hover.set_border_width_all(3)
+	play_style_hover.set_corner_radius_all(0)
+
+	var play_style_pressed := StyleBoxFlat.new()
+	play_style_pressed.bg_color = Color(0.14, 0.11, 0.08, 0.98)
+	play_style_pressed.border_color = Color("dfba78")
+	play_style_pressed.set_border_width_all(2)
+	play_style_pressed.set_corner_radius_all(0)
+
+	play_btn.add_theme_stylebox_override("normal", play_style_normal)
+	play_btn.add_theme_stylebox_override("hover", play_style_hover)
+	play_btn.add_theme_stylebox_override("focus", play_style_hover)
+	play_btn.add_theme_stylebox_override("pressed", play_style_pressed)
+
+	play_btn.pressed.connect(_start_game)
+	play_btn.mouse_entered.connect(func(): if is_instance_valid(audio): audio.play("blip"))
+	play_btn.focus_entered.connect(func(): if is_instance_valid(audio): audio.play("blip"))
+	ui.add_child(play_btn)
+	play_btn.grab_focus()
+
+	# Animación sutil de respiración/pulso en el borde de JUGAR
+	var tween := play_btn.create_tween().set_loops()
+	tween.tween_property(play_style_normal, "border_color", Color("ffe49e"), 0.9).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(play_style_normal, "border_color", Color("a88448"), 0.9).set_trans(Tween.TRANS_SINE)
+
+	# 3. Icono minimalista de gamepad en la esquina inferior izquierda absoluta
+	var gamepad_btn := Button.new()
+	gamepad_btn.name = "GamepadControlsButton"
+	gamepad_btn.position = Vector2(24, 298)
+	gamepad_btn.size = Vector2(48, 40)
+	gamepad_btn.tooltip_text = "Controles"
+
+	var icon_tex := load("res://assets/sprites/ui/icon_gamepad.png")
+	var pad_icon := TextureRect.new()
+	pad_icon.texture = icon_tex
+	pad_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pad_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pad_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	pad_icon.size = Vector2(34, 24)
+	pad_icon.position = Vector2(7, 8)
+	pad_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gamepad_btn.add_child(pad_icon)
+
+	for state in ["normal", "hover", "pressed", "focus"]:
+		var style := StyleBoxFlat.new()
+		style.set_corner_radius_all(0)
+		style.set_border_width_all(2)
+		match state:
+			"normal":
+				style.bg_color = Color(0.08, 0.08, 0.11, 0.90)
+				style.border_color = Color("8c734b")
+			"hover", "focus":
+				style.bg_color = Color(0.24, 0.19, 0.13, 0.98)
+				style.border_color = Color("ffd685")
+			"pressed":
+				style.bg_color = Color(0.12, 0.10, 0.08, 0.98)
+				style.border_color = Color("dfba78")
+		gamepad_btn.add_theme_stylebox_override(state, style)
+
+	gamepad_btn.pressed.connect(_show_controls)
+	gamepad_btn.mouse_entered.connect(func(): if is_instance_valid(audio): audio.play("blip"))
+	gamepad_btn.focus_entered.connect(func(): if is_instance_valid(audio): audio.play("blip"))
+	ui.add_child(gamepad_btn)
 
 func _show_controls() -> void:
 	var existing := ui.get_node_or_null("ControlsHelp")
 	if existing:
 		existing.visible = not existing.visible
 		return
-	var help := _rect(Vector2(40, 275), Vector2(560, 72), Color("182029"))
-	help.name = "ControlsHelp"
-	var text := _label("WASD / flechas: mover     E / Z: hablar o subir\nX / Espacio: vocear y mantener la tapadera\nEsc / P: pausa y libreta     Diálogos: E / Z / Enter / clic", Vector2(50, 279), Vector2(545, 64), 16)
-	text.reparent(help)
+	var panel := Panel.new()
+	panel.name = "ControlsHelp"
+	panel.position = Vector2(24, 204)
+	panel.size = Vector2(370, 86)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.08, 0.08, 0.11, 0.96)
+	style.border_color = Color("ffd685")
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(0)
+	panel.add_theme_stylebox_override("panel", style)
+	ui.add_child(panel)
+
+	var text := Label.new()
+	text.text = "WASD / Flechas: Mover\nE / Z: Hablar o subir al minibús\nX / Espacio: Vocear (tapadera)\nEsc / P: Pausa y libreta"
+	text.position = Vector2(14, 11)
+	text.size = Vector2(342, 64)
+	text.add_theme_font_size_override("font_size", 16)
+	text.add_theme_color_override("font_color", Color("f6ecd5"))
+	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(text)
 
 func _start_game() -> void:
 	_clear()
@@ -381,6 +576,11 @@ func _can_board() -> bool:
 	return stop_index == 1 or (stop_index == 0 and met_torrico and called_route and heard_tip)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if stage == Stage.SPLASH:
+		if (event is InputEventKey and event.pressed) or (event is InputEventMouseButton and event.pressed) or event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
+			_finish_splash()
+			get_viewport().set_input_as_handled()
+			return
 	if event.is_action_pressed("pause") and stage in [Stage.PROLOGUE, Stage.STREET]:
 		_toggle_pause()
 		get_viewport().set_input_as_handled()

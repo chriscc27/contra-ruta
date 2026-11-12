@@ -16,9 +16,11 @@ enum State {
 }
 
 const ROW_WALK_FRONT := 0
-const ROW_WALK_SIDE := 1
-const ROW_SERVING := 2
-const ROW_CALLING := 3
+const ROW_WALK_UP := 1
+const ROW_WALK_SIDE := 2
+const ROW_SERVING := 3
+const ROW_IDLE_DOWN := 4
+const ROW_CALLING := 7
 const COLUMNS := 4
 
 @export var speed := 32.0
@@ -148,6 +150,8 @@ func _update_animation() -> void:
 		State.WALKING_BASKET, State.WANDERING:
 			if abs(velocity.x) > abs(velocity.y):
 				row = ROW_WALK_SIDE
+			elif velocity.y < 0.0:
+				row = ROW_WALK_UP
 			else:
 				row = ROW_WALK_FRONT
 			fps = 6.0

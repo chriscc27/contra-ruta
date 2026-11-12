@@ -59,20 +59,26 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if is_animated and is_instance_valid(sprite):
 		anim_time += delta
-		var row: int = ROW_WALK[facing] if is_moving else ROW_IDLE[facing]
-		var fps := walk_fps if is_moving else idle_fps
-		var col := int(anim_time * fps) % COLUMNS
-		sprite.frame = row * COLUMNS + col
+		_apply_frame()
 
 func set_facing(f: Facing, flip_h: bool = false) -> void:
 	facing = f
 	if sprite:
 		sprite.flip_h = flip_h
+	_apply_frame()
 
 func set_moving(moving: bool) -> void:
 	if is_moving != moving:
 		anim_time = 0.0
 		is_moving = moving
+	_apply_frame()
+
+func _apply_frame() -> void:
+	if is_animated and is_instance_valid(sprite):
+		var row: int = ROW_WALK[facing] if is_moving else ROW_IDLE[facing]
+		var fps := walk_fps if is_moving else idle_fps
+		var col := int(anim_time * fps) % COLUMNS
+		sprite.frame = row * COLUMNS + col
 
 func _draw() -> void:
 	draw_rect(Rect2(-7, -3, 14, 3), Color(0.1, 0.09, 0.08, 0.28))
@@ -80,4 +86,4 @@ func _draw() -> void:
 		draw_rect(Rect2(7, -20, 5, 6), Color("e7d4ac"))
 		draw_rect(Rect2(7, -21, 5, 2), Color("773d39"))
 	if gold_tooth:
-		draw_rect(Rect2(1, -32, 2, 1), Color("f0c566"))
+		draw_rect(Rect2(0, -34, 2, 1), Color("f0c566"))

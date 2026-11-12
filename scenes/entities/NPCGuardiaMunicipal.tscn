@@ -21,8 +21,8 @@ script = ExtResource("1_guardia")
 texture = ExtResource("2_sheet")
 offset = Vector2(0, -22)
 hframes = 4
-vframes = 4
-frame = 4
+vframes = 8
+frame = 16
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -5)

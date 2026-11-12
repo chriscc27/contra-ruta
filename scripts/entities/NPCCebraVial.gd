@@ -17,9 +17,11 @@ enum State {
 }
 
 const ROW_WALK_FRONT := 0
-const ROW_WALK_SIDE := 1
-const ROW_DANCE := 2
-const ROW_SIGN := 3
+const ROW_WALK_UP := 1
+const ROW_WALK_SIDE := 2
+const ROW_DANCE := 3
+const ROW_IDLE_DOWN := 4
+const ROW_SIGN := 7
 const COLUMNS := 4
 
 @export var speed := 50.0
@@ -188,7 +190,12 @@ func _update_animation() -> void:
 	
 	match state:
 		State.WALKING:
-			row = ROW_WALK_SIDE if absf(velocity.x) > absf(velocity.y) else ROW_WALK_FRONT
+			if absf(velocity.x) > absf(velocity.y):
+				row = ROW_WALK_SIDE
+			elif velocity.y < 0.0:
+				row = ROW_WALK_UP
+			else:
+				row = ROW_WALK_FRONT
 			fps = 7.0
 		State.DANCING:
 			row = ROW_DANCE
@@ -197,8 +204,8 @@ func _update_animation() -> void:
 			row = ROW_SIGN
 			fps = 4.0
 		State.IDLE:
-			row = ROW_DANCE
-			fps = 2.0
+			row = ROW_IDLE_DOWN
+			fps = 3.0
 			
 	var col := int(_anim_time * fps) % COLUMNS
 	sprite.frame = row * COLUMNS + col

@@ -18,8 +18,8 @@ script = ExtResource("1_cebra")
 texture = ExtResource("2_sheet")
 offset = Vector2(0, -22)
 hframes = 4
-vframes = 4
-frame = 8
+vframes = 8
+frame = 12
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -5)
