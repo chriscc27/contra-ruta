@@ -1,8 +1,8 @@
 {
   "mi_intro": [
-    {"speaker": "PÉREZ VELASCO · MIÉRCOLES 09:20", "text": "La pasarela hierve: comerciantes, micros que no frenan y cebras bailando en cada esquina."},
-    {"speaker": "SAMUEL VILLCA", "text": "Gorras amarillas y negras... cuatro, por lo menos. Solo uno es El Choco. Tengo que mirar bien y preguntar a la gente."},
-    {"speaker": "SAMUEL VILLCA", "text": "Nada de correr hacia él ni hablarle con un guardia mirando. Tranquilo, en una esquina despejada, y la seña."}
+    {"speaker": "SAN FRANCISCO · MIÉRCOLES 09:20", "text": "El atrio de San Francisco hierve: el humo de los yatiris, las vendedoras de la Sagárnaga y el rugido de micros por la avenida."},
+    {"speaker": "SAMUEL VILLCA", "text": "El lustrabotas me dijo que busque aquí. Hay varios hombres de gorra entre la multitud, pero no sé cuál es El Choco."},
+    {"speaker": "SAMUEL VILLCA", "text": "Primero tengo que hablar con los caseros de San Francisco para saber sus señas reales. Nada de quemar la seña a ciegas."}
   ],
   "mi_saltenera": [
     {"speaker": "SALTEÑERA", "text": "¿El de la gorra amarilla que me compra salteña de pollo? Ese camina y le suena el morral: tlin, tlin, como llaves."}
@@ -29,7 +29,7 @@
     {"speaker": "HOMBRE DE GORRA", "text": "¿Duplicado de qué? Yo solo vine por cebolla y tomate. ¡Qué gente rara hay en la Pérez!"}
   ],
   "mi_falso_sena_morral": [
-    {"speaker": "HOMBRE DE GORRA", "text": "¿Cajón tres? Joven, yo vendo cuadernos. Si sigue con esas cosas, llamo al guardia."}
+    {"speaker": "HOMBRE DE GORRA", "text": "¿Duplicado sin factura? Joven, yo vendo cuadernos. Si sigue con esas cosas, llamo al guardia."}
   ],
   "mi_falso_sena_caja": [
     {"speaker": "HOMBRE DE GORRA", "text": "¿Sin factura? ¡Esta caja tiene factura y todo! Es una licuadora para mi señora. Déjeme en paz."}
@@ -47,7 +47,7 @@
     {"speaker": "EL CHOCO", "text": "¡Ya, ya! No corras, que me asustas a los clientes. ¿Qué quieres?"}
   ],
   "mi_choco_trato": [
-    {"speaker": "SAMUEL VILLCA", "text": "Busco un duplicado sin factura. Vengo del cajón tres del Obelisco."},
+    {"speaker": "SAMUEL VILLCA", "text": "Busco un duplicado sin factura. Vengo de parte del lustrabotas del Obelisco."},
     {"speaker": "EL CHOCO", "text": "Jajaja... ese lustrabotas me debe hasta el alma. Ya, hablemos. ¿Qué llave es?"},
     {"speaker": "SAMUEL VILLCA", "text": "La maestra del depósito de Valdivia en Pura Pura. La carga el Contador, Méndez, cada tarde al Prado."},
     {"speaker": "EL CHOCO", "text": "¿Valdivia? Ese me quitó el taller hace tres años con un papelito. Te ayudo, pero así no se trabaja a ciegas."},

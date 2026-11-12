@@ -9,11 +9,12 @@ extends DayLevel
 ##   con un cono de Guardia/Policía encima: cruza la avenida y obliga a usar la Cebra.
 ## - Abordaje correcto: caminando, sin conos encima, con la seña del cajón tres.
 
-const ALERT_RADIUS := 75.0
-const CORNER_RADIUS := 50.0
-const WRONG_SENA_PENALTY := 30.0
-const WRONG_QUESTION_PENALTY := 10.0
-const SPRINT_IN_CONE_RATE := 18.0
+const ALERT_RADIUS := 95.0
+const CORNER_RADIUS := 55.0
+const WRONG_SENA_PENALTY := 35.0
+const WRONG_QUESTION_PENALTY := 20.0
+const SPRINT_IN_CONE_RATE := 32.0
+const LINGER_IN_CONE_RATE := 12.0
 
 enum ChocoState { ROUTINE, FLEEING, NERVOUS, CORNERED, DONE }
 
@@ -25,6 +26,9 @@ var cornered_time := 0.0
 var laugh_seen: Dictionary = {}
 var watchers: Array[StreetNPC] = []
 var cebras: Array[NPCCebraVial] = []
+var saltenera_npc: CharacterBody2D
+var yatiri_npc: CharacterBody2D
+var cholita_npc: CharacterBody2D
 var testimonies := 0
 var dismissed: Array[String] = []
 var _clink_timer := 0.0
@@ -32,131 +36,249 @@ var _flee_hideout := Vector2.ZERO
 
 
 func _init() -> void:
-	world_width = 1600
-	stage_title = "MIÉRCOLES  ·  PÉREZ VELASCO  ·  09:20"
+	world_width = 2368
+	stage_title = "MIÉRCOLES  ·  PLAZA SAN FRANCISCO  ·  09:20"
 	dialogue_file = "res://data/dialogues/miercoles.json"
 
 
 func crossing_columns() -> Array[int]:
-	return [11, 37]
+	return [11, 33, 55]
 
 
 func plaza_tile(x: int, y: int, rng: RandomNumberGenerator) -> Vector2i:
-	if y >= 14 and x >= 20 and x <= 27:
+	if y >= 14 and x >= 20 and x <= 45:
 		return Vector2i(0, 0) if rng.randf() < 0.7 else Vector2i(1, 0)
-	if y >= 13 and x <= 9:
+	if y >= 13 and x <= 12:
 		return Vector2i(3, 1)
 	return Vector2i(1, 1) if rng.randf() < 0.5 else Vector2i(2, 1)
 
 
+func _build_floor() -> void:
+	super._build_floor()
+	floor_layer.z_index = -5
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(stage_title) + 77
+	# Pavimentar toda el área de San Francisco con losas de piedra (Sagárnaga col 31 hasta Mercado Lanza col 64)
+	for y in range(0, 7):
+		for x in range(31, 65):
+			var tile := Vector2i(3, 0) if rng.randf() < 0.75 else Vector2i(4, 0)
+			floor_layer.set_cell(Vector2i(x, y), 0, tile)
+
+
+func _build_backdrop() -> void:
+	var tex: Texture2D = load(CITY_PROPS % "fondo_san_francisco_sky")
+	if tex == null:
+		return
+	var back := Sprite2D.new()
+	back.name = "CieloSanFrancisco"
+	back.texture = tex
+	back.centered = false
+	back.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	back.region_enabled = true
+	back.region_rect = Rect2(0, 0, world_width, 192)
+	back.position = Vector2(0, -96)
+	back.z_index = -20
+	add_child(back)
+
+
+func _build_borders() -> void:
+	var borders := StaticBody2D.new()
+	borders.name = "Bordes"
+	add_child(borders)
+	
+	# 1. Bloque comercial izquierdo: Retén, Pepsi, Casa Roja, Casa Antigua (x=0..992)
+	_wall(borders, Vector2(496, 180.0 - 16.0), Vector2(992, 32))
+	
+	# 2. Calle Sagárnaga (bocacalle empedrada que sube, x=992..1152)
+	_wall(borders, Vector2(1072, 136.0 - 16.0), Vector2(160, 32))
+	_wall(borders, Vector2(992, 158), Vector2(8, 44))
+	
+	# 3. Catedral y Gran Explanada de Plaza San Francisco (x=1152..2048)
+	# Caminable hondo hasta el atrio a Y=96
+	_wall(borders, Vector2(1600, 96.0 - 16.0), Vector2(896, 32))
+	_wall(borders, Vector2(1152, 116), Vector2(8, 40))
+	
+	# 4. Mercado Lanza (x=2048..world_width=2368)
+	_wall(borders, Vector2(2208, 180.0 - 16.0), Vector2(320, 32))
+	_wall(borders, Vector2(2048, 138), Vector2(16, 84))
+	
+	# Muros perimetrales
+	_wall(borders, Vector2(world_width / 2.0, world_height + 16.0), Vector2(world_width, 32))
+	_wall(borders, Vector2(-16.0, world_height / 2.0), Vector2(32, world_height))
+	_wall(borders, Vector2(world_width + 16.0, world_height / 2.0), Vector2(32, world_height))
+
+
 func build_level() -> void:
-	# Acera norte: comercio de la Pérez, Basílica de San Francisco, Sagárnaga
-	add_prop("res://scenes/props/PuestosPerez.tscn", Vector2(128, 192))
-	add_prop("res://scenes/props/BasilicaSanFrancisco.tscn", Vector2(416, 192))
-	add_prop("res://scenes/props/CasonaSagarnaga.tscn", Vector2(704, 192))
-	add_facade("galeria", 960)
-	add_facade("celulares", 1168)
-	add_facade("pension", 1344)
-	add_facade("ferreteria", 1536)
-	for x in [272, 560, 840, 1088, 1440]:
-		add_prop("res://scenes/props/Poste.tscn", Vector2(x, 226))
-	add_prop("res://scenes/props/Basurero.tscn", Vector2(816, 226))
-	add_city_prop("cajas_fruta", Vector2(1250, 234), Vector2(26, 6))
-	add_city_prop("maceta", Vector2(1300, 230), Vector2(18, 6))
-	add_city_prop("maceta", Vector2(1390, 230), Vector2(18, 6))
-	# Plaza sur: rejas, jardines, bancas y el comercio popular de la Pérez
-	for i in 8:
-		add_prop("res://scenes/props/Reja.tscn", Vector2(656 + i * 32, 448))
-	for at in [Vector2(704, 512), Vector2(800, 512)]:
+	# ACERA NORTE Y ATRIO (Izquierda a Derecha en orden estricto de la realidad):
+	# 1. Retén Policial verde con gabinete de identificación
+	add_city_prop("reten_policial", Vector2(112, 192), Vector2(224, 24))
+
+	# 2. Edificio comercial con el gran cartel circular de PEPSI en la azotea
+	add_city_prop("edificio_pepsi", Vector2(336, 192), Vector2(224, 24))
+
+	# 3. Casona colonial roja de 2 pisos con balcones
+	add_city_prop("casa_roja_colonial", Vector2(560, 192), Vector2(224, 24))
+
+	# 4. Casa Antigua (Galería La República, neoclásica)
+	add_city_prop("galeria_la_republica", Vector2(832, 192), Vector2(320, 24))
+
+	# 5. Calle Sagárnaga: calzada empedrada en capa de suelo (z_index = -2, Samuel camina POR ENCIMA)
+	var sagarnaga_ground := Sprite2D.new()
+	sagarnaga_ground.name = "SagarnagaSuelo"
+	sagarnaga_ground.texture = load(CITY_PROPS % "calle_sagarnaga_bocacalle_real")
+	sagarnaga_ground.centered = false
+	sagarnaga_ground.position = Vector2(992, -32)
+	sagarnaga_ground.z_as_relative = false
+	sagarnaga_ground.z_index = -2
+	add_child(sagarnaga_ground)
+
+	# Pequeños puestos de ambulantes con artesanías a ambos lados de la Sagárnaga
+	add_city_prop("puesto_ambulante_sagarnaga", Vector2(1030, 170), Vector2(46, 12))
+	add_city_prop("manta_artesanias", Vector2(1124, 176), Vector2(36, 10))
+
+	# Vendedora artesana ambulante sentada junto a sus tejidos
+	var artesana := add_street_npc("artesana", "Artesana de la Sagárnaga", "cholita", Vector2(1012, 185))
+	artesana.set_facing(CharacterNPC.Facing.DOWN)
+	register(artesana, "Preguntar a la artesana", func(): say([
+		{"speaker": "ARTESANA DE LA SAGÁRNAGA", "text": "¡Artesanías en lana pura de alpaca, casero! Chullos, chalinas, ponchitos. Llévese un recuerdo para el frío."},
+		{"speaker": "SAMUEL VILLCA", "text": "Hermosos tejidos, casera. ¿Ha visto pasar a un hombre con gorra amarilla y negra por aquí?"},
+		{"speaker": "ARTESANA DE LA SAGÁRNAGA", "text": "Ese cerrajero para más abajo, en el atrio de San Francisco junto al yatiri. Ahí búsquelo, joven."}
+	]))
+
+	# 6. Monumental Basílica / Catedral de San Francisco (atrio amplio y profundo)
+	add_city_prop("catedral_san_francisco_grande", Vector2(1422, 96), Vector2(540, 24))
+
+	# 7. Gran Explanada de Plaza San Francisco (Atrio, jardineras, faroles, gradas)
+	add_city_prop("atrio_san_pedro", Vector2(1870, 96), Vector2(356, 16))
+	for at in [Vector2(1280, 130), Vector2(1580, 130), Vector2(1740, 130), Vector2(1960, 130)]:
 		add_prop("res://scenes/props/Jardinera.tscn", at)
-	for at in [Vector2(448, 480), Vector2(1408, 568), Vector2(624, 568)]:
+	for at in [Vector2(1240, 180), Vector2(1680, 180), Vector2(2010, 180)]:
+		add_city_prop("farol", at, Vector2(4, 4))
+	add_bench(Vector2(1850, 130))
+	add_prop("res://scenes/props/Basurero.tscn", Vector2(2020, 180))
+
+	# 8. Mercado Lanza (moderno de hormigón blanco con rampa peatonal y ventanales)
+	add_city_prop("mercado_lanza", Vector2(2208, 192), Vector2(320, 24))
+
+	for x in [220, 440, 670, 980, 1160, 2040, 2300]:
+		add_prop("res://scenes/props/Poste.tscn", Vector2(x, 226))
+
+	# ACERA SUR Y PLAZA: Quioscos de comida rápida (salchipapas, hamburguesas, calamina azul)
+	add_city_prop("quiosco_comida_azul", Vector2(240, 420), Vector2(80, 16))
+	add_city_prop("quiosco_comida_abierto", Vector2(580, 420), Vector2(96, 16))
+	add_city_prop("puesto_periodicos", Vector2(820, 420), Vector2(24, 6))
+	add_city_prop("telefono", Vector2(860, 420), Vector2(16, 6))
+	add_city_prop("quiosco_comida_azul", Vector2(1180, 420), Vector2(80, 16))
+	add_city_prop("quiosco_comida_abierto", Vector2(1520, 420), Vector2(96, 16))
+	add_prop("res://scenes/props/PuestoApi.tscn", Vector2(1860, 420))
+	add_city_prop("puesto_frutas", Vector2(2120, 420), Vector2(52, 8))
+
+	add_city_prop("carrito_salchipapas", Vector2(1000, 520), Vector2(44, 6))
+	add_city_prop("carrito_helados", Vector2(1380, 520), Vector2(36, 6))
+
+	for at in [Vector2(380, 510), Vector2(720, 510), Vector2(1260, 510), Vector2(1680, 510)]:
 		add_bench(at)
-	for at in [Vector2(48, 560), Vector2(880, 560), Vector2(1216, 560), Vector2(1568, 544)]:
+	for at in [Vector2(80, 540), Vector2(900, 540), Vector2(1460, 540), Vector2(2020, 540)]:
 		add_prop("res://scenes/props/Arbol.tscn", at)
-	add_prop("res://scenes/props/PuestoApi.tscn", Vector2(128, 480))
-	add_prop("res://scenes/props/Basurero.tscn", Vector2(592, 480))
-	add_prop("res://scenes/props/Caja.tscn", Vector2(240, 480))
-	for at in [Vector2(1010, 476), Vector2(1112, 476)]:
-		add_city_prop("toldo_ropa", at, Vector2(88, 8))
-	add_city_prop("puesto_frutas", Vector2(1520, 472), Vector2(52, 8))
-	add_city_prop("carrito_salchipapas", Vector2(288, 560), Vector2(44, 6))
-	add_city_prop("carrito_helados", Vector2(968, 556), Vector2(36, 6))
-	add_city_prop("aguayo_venta", Vector2(1224, 524), Vector2.ZERO)
-	add_city_prop("aguayo_venta", Vector2(540, 556), Vector2.ZERO)
-	add_city_prop("cajas_fruta", Vector2(1262, 456), Vector2(26, 6))
-	for x in [176, 720, 1104, 1488]:
+	for x in [160, 480, 1100, 1440, 1780]:
 		add_city_prop("farol", Vector2(x, 412), Vector2(4, 4))
-	var ropera := add_street_npc("ropera", "Vendedora de ropa", "senora", Vector2(1060, 492))
+
+	add_prop("res://scenes/props/Basurero.tscn", Vector2(310, 420))
+	add_prop("res://scenes/props/Basurero.tscn", Vector2(650, 420))
+	add_prop("res://scenes/props/Basurero.tscn", Vector2(1250, 420))
+	add_prop("res://scenes/props/Basurero.tscn", Vector2(1590, 420))
+
+	var ropera := add_street_npc("ropera", "Vendedora de ropa", "senora", Vector2(1320, 492))
 	ropera.set_facing(CharacterNPC.Facing.DOWN)
 	register(ropera, "Hablar con la vendedora de ropa", func(): say([{"speaker": "VENDEDORA DE ROPA", "text": "¡Chompas, poleras, buzos! A ver, joven, ¿qué talla? Para usted le hago precio."}]))
-	var papera := add_street_npc("papera", "Vendedora de papa", "cholita", Vector2(1254, 520))
+	var papera := add_street_npc("papera", "Vendedora de papa", "cholita", Vector2(1850, 520))
 	papera.set_facing(CharacterNPC.Facing.DOWN)
 	register(papera, "Hablar con la vendedora", func(): say([{"speaker": "VENDEDORA", "text": "¡Chuño, tunta, papa holandesa! Llévese, caserito, que hoy está baratito."}]))
 
-	# Cebras en ambos pasos
+	# Cebras en ambos pasos (acera sur y norte) con espacio holgado y sin solapamiento
 	for col in crossing_columns():
 		var cw := add_crosswalk(col)
-		var z := add_scene_npc("res://scenes/entities/NPCCebraVial.tscn", Vector2(cw.position.x + 44, SOUTH_WALK_Y + 4)) as NPCCebraVial
-		z.wander_radius = 14.0
-		z.calm_amount = 3.0
-		z.crosswalk = cw
-		cebras.append(z)
-		register(z, "Pedir paso a la Cebra (PARE 7 s)", func():
-			z.call_for_crossing()
+		# Cebra en acera sur
+		var z_south := add_scene_npc("res://scenes/entities/NPCCebraVial.tscn", Vector2(cw.position.x + 36, SOUTH_WALK_Y + 4)) as NPCCebraVial
+		z_south.wander_radius = 8.0
+		z_south.calm_amount = 3.0
+		z_south.crosswalk = cw
+		cebras.append(z_south)
+		register(z_south, "Pedir paso a la Cebra (PARE 7 s)", func():
+			z_south.call_for_crossing()
 			audio.play("whistle")
 			hud.toast("¡PARE! El tráfico frena 7 s.", UIKit.GREEN))
 
-	# Testigos
-	var saltenera := add_scene_npc("res://scenes/entities/NPCSaltenera.tscn", Vector2(176, 494))
-	saltenera.set("speed", 0.0)
-	register(saltenera, "Preguntar a la salteñera", func(): _testimony(saltenera, "mi_saltenera", &"t_saltenera", "Su morral suena a llaves cuando camina.", "Salteñera"))
-	var yatiri := add_scene_npc("res://scenes/entities/NPCYatiri.tscn", Vector2(1376, 500))
-	yatiri.set("speed", 0.0)
-	register(yatiri, "Preguntar al yatiri", func(): _testimony(yatiri, "mi_yatiri", &"t_yatiri", "Tiene los dedos negros de aceite.", "Yatiri"))
-	var cholita := add_scene_npc("res://scenes/entities/NPCCholita.tscn", Vector2(960, 238))
-	cholita.set("speed", 0.0)
-	register(cholita, "Preguntar a la cholita", func(): _testimony(cholita, "mi_cholita", &"t_cholita", "Le brilla un diente de oro cuando se ríe.", "Cholita"))
-	var apurado := add_street_npc("transeunte", "Transeúnte apurado", "pasajero", Vector2(1100, 392))
+		# Cebra en acera norte para cruzar de vuelta
+		var north_x := cw.position.x - 36 if col == 55 else cw.position.x + 36
+		var z_north := add_scene_npc("res://scenes/entities/NPCCebraVial.tscn", Vector2(north_x, NORTH_WALK_Y + 4)) as NPCCebraVial
+		z_north.wander_radius = 8.0
+		z_north.calm_amount = 3.0
+		z_north.crosswalk = cw
+		cebras.append(z_north)
+		register(z_north, "Pedir paso a la Cebra (PARE 7 s)", func():
+			z_north.call_for_crossing()
+			audio.play("whistle")
+			hud.toast("¡PARE! El tráfico frena 7 s.", UIKit.GREEN))
+
+	# Testigos (Caseros de San Francisco) en posiciones amplias y exclusivas:
+	# Salteñera en el paseo sur de comida
+	saltenera_npc = add_scene_npc("res://scenes/entities/NPCSaltenera.tscn", Vector2(460, 420))
+	saltenera_npc.set("speed", 0.0)
+	register(saltenera_npc, "Preguntar a la salteñera", func(): _testimony(saltenera_npc, "mi_saltenera", &"t_saltenera", "Su morral suena a llaves cuando camina.", "Salteñera"))
+
+	# Yatiri sentado en el gran Atrio de la Catedral de San Francisco con su aguayo y sahumerio
+	yatiri_npc = add_scene_npc("res://scenes/entities/NPCYatiri.tscn", Vector2(1420, 130))
+	yatiri_npc.set("speed", 0.0)
+	register(yatiri_npc, "Preguntar al yatiri", func(): _testimony(yatiri_npc, "mi_yatiri", &"t_yatiri", "Tiene los dedos negros de aceite.", "Yatiri"))
+
+	# Cholita en la Plaza San Francisco
+	cholita_npc = add_scene_npc("res://scenes/entities/NPCCholita.tscn", Vector2(1780, 130))
+	cholita_npc.set("speed", 0.0)
+	register(cholita_npc, "Preguntar a la cholita", func(): _testimony(cholita_npc, "mi_cholita", &"t_cholita", "Le brilla un diente de oro cuando se ríe.", "Cholita"))
+
+	var apurado := add_street_npc("transeunte", "Transeúnte apurado", "pasajero", Vector2(1500, 480))
 	apurado.modulate = Color("e6dccf")
 	apurado.walk_speed = 52.0
 	apurado.stop_rows.assign([-1])
-	apurado.start_route([Vector2(1500, 392), Vector2(1020, 400)] as Array[Vector2], [1.5, 1.5] as Array[float])
+	apurado.start_route([Vector2(1950, 480), Vector2(1420, 480)] as Array[Vector2], [1.5, 1.5] as Array[float])
 	register(apurado, "Preguntar al transeúnte", func(): _testimony(apurado, "mi_pasajero", &"t_rumor", "Lo vieron cargando una caja blanca de cartón.", "Transeúnte apurado", false))
 
-	# Vigilancia honesta: Guardia Municipal (plaza sur) y Policía de Tránsito (acera norte)
-	var guardia := add_street_npc("guardia", "Guardia Municipal", "guardia_municipal", Vector2(560, 392))
+	# Vigilancia honesta: Guardia Municipal y Policía de Tránsito
+	var guardia := add_street_npc("guardia", "Guardia Municipal", "guardia_municipal", Vector2(720, 480))
 	guardia.walk_speed = 28.0
 	guardia.stop_rows.assign([3, StreetNPC.ROW_TALK])
-	guardia.start_route([Vector2(1000, 396), Vector2(540, 392)] as Array[Vector2], [3.5, 3.5] as Array[float])
+	guardia.start_route([Vector2(850, 480), Vector2(680, 480)] as Array[Vector2], [3.5, 3.5] as Array[float])
 	_add_cone(guardia, 124.0, 0.6)
 	register(guardia, "Hablar con el guardia", func(): say("mi_guardia"))
-	var policia := add_street_npc("policia", "Policía de Tránsito", "policia_transito", Vector2(1100, 236))
+
+	var policia := add_street_npc("policia", "Policía de Tránsito", "policia_transito", Vector2(980, 226))
 	policia.walk_speed = 24.0
 	policia.stop_rows.assign([StreetNPC.ROW_TALK, 3])
-	policia.start_route([Vector2(1380, 236), Vector2(1020, 232)] as Array[Vector2], [3.0, 3.0] as Array[float])
+	policia.start_route([Vector2(1100, 226), Vector2(880, 226)] as Array[Vector2], [3.0, 3.0] as Array[float])
 	_add_cone(policia, 112.0, 0.6)
 	register(policia, "Hablar con el policía", func(): say("mi_policia"))
 	for w in watchers:
 		w.stop_started.connect(func(_i): w.look_at_point(Vector2(w.position.x + randf_range(-60, 60), 320)))
 
-	# Los cuatro hombres de gorra amarilla y negra
-	_add_suspect("sospechoso_bolsa", "sospechoso_bolsa", [Vector2(300, 440), Vector2(560, 404), Vector2(470, 540)], [4.0, 4.0, 4.0])
-	_add_suspect("sospechoso_morral", "sospechoso_morral", [Vector2(200, 236), Vector2(640, 232), Vector2(900, 240)], [4.0, 4.0, 4.0])
+	# Los cuatro hombres de gorra amarilla y negra con cruces seguros
+	_add_suspect("sospechoso_bolsa", "sospechoso_bolsa", [Vector2(200, 460), Vector2(400, 460), Vector2(660, 460)], [4.0, 4.0, 4.0])
+	_add_suspect("sospechoso_morral", "sospechoso_morral", [Vector2(160, 226), Vector2(420, 226), Vector2(680, 226)], [4.0, 4.0, 4.0])
 	_add_suspect("sospechoso_caja", "sospechoso_caja",
-		[Vector2(1060, 236), Vector2(1216, 236), Vector2(1216, 392), Vector2(1440, 424), Vector2(1300, 470), Vector2(1216, 392), Vector2(1216, 236)],
-		[4.0, 0.0, 0.0, 4.0, 4.0, 0.0, 0.0])
+		[Vector2(1760, 460), Vector2(1760, 390), Vector2(1760, 210), Vector2(1920, 210), Vector2(1760, 210), Vector2(1760, 390)],
+		[4.0, 0.0, 0.0, 4.0, 0.0, 0.0])
 	choco = _add_suspect("choco", "choco_real",
-		[Vector2(200, 430), Vector2(384, 392), Vector2(384, 236), Vector2(720, 240), Vector2(384, 236), Vector2(384, 392), Vector2(780, 410)],
-		[4.5, 0.0, 0.0, 4.5, 0.0, 0.0, 4.5])
+		[Vector2(1056, 460), Vector2(1056, 390), Vector2(1056, 210), Vector2(1360, 150), Vector2(1056, 210), Vector2(1056, 390), Vector2(640, 460)],
+		[4.5, 0.0, 0.0, 5.0, 0.0, 0.0, 4.5])
 	choco.walk_speed = 34.0
 	choco.flee_speed = 118.0
 
 	# Tráfico denso y continuo en ambos sentidos: sin la Cebra, cruzar es un riesgo.
 	add_traffic_lane(LANE_EAST_Y, 1, ["minibus_verde", "minibus_celeste", "minibus_rojo", "micro_azul", "taxi_blanco", "auto_rojo", "pumakatari", "taxi_radio", "auto_gris"], Vector2(0.9, 1.7))
 	add_traffic_lane(LANE_WEST_Y, -1, ["minibus_verde", "micro_rojo", "taxi_blanco", "auto_verde", "minibus_celeste", "vagoneta_plata", "auto_beige", "taxi_radio"], Vector2(0.9, 1.7))
-	setup_walkers([NORTH_WALK_Y + 4.0, SOUTH_WALK_Y + 8.0, SOUTH_WALK_Y + 26.0] as Array[float], 14, 9)
+	setup_walkers([NORTH_WALK_Y + 4.0, SOUTH_WALK_Y + 12.0, SOUTH_WALK_Y + 30.0] as Array[float], 16, 10)
 
-	player.position = Vector2(64, SOUTH_WALK_Y + 18)
+	player.position = Vector2(80, SOUTH_WALK_Y + 18)
 	player.face(Vector2.RIGHT)
 	_update_objective()
 	say("mi_intro")
@@ -211,6 +333,12 @@ func _testimony(npc: Node, key: String, id: StringName, text: String, source: St
 		if not GameManager.has_note(id):
 			testimonies += 1
 		note(id, text, "testimonio", source, reliable)
+		if id == &"t_saltenera":
+			GameManager.add_note(&"choco_morral", "Morral gastado: las herramientas le suenan al caminar.", "choco", "Salteñera")
+		elif id == &"t_yatiri":
+			GameManager.add_note(&"choco_manos", "Dedos manchados de aceite de cerraduras ajenas.", "choco", "Yatiri")
+		elif id == &"t_cholita":
+			GameManager.add_note(&"choco_diente", "Un diente de oro que brilla cuando se ríe.", "choco", "Cholita")
 		_update_objective()
 		if npc is StreetNPC:
 			npc.resume_route())
@@ -230,7 +358,7 @@ func _approach(s: StreetNPC) -> void:
 	s.look_at_point(player.position)
 	choose("Hombre de gorra amarilla y negra", [
 		"Observarlo con calma",
-		"«Busco un duplicado sin factura, vengo del cajón tres del Obelisco.»",
+		"«Busco un duplicado sin factura, vengo de parte del lustrabotas del Obelisco.»",
 		"«Disculpe... ¿usted es El Choco?»",
 		"Nada, seguir de largo",
 	] as Array[String], func(i: int): _on_approach_choice(s, i, was_route))
@@ -241,6 +369,9 @@ func _on_approach_choice(s: StreetNPC, choice: int, _was_route: bool) -> void:
 		0:
 			say([{"speaker": "SAMUEL · OBSERVACIÓN", "text": _observation(s)}], func(): _release(s))
 		1:
+			if testimonies < 3:
+				say([{"speaker": "SAMUEL VILLCA", "text": "Todavía no hablé con todos los caseros de San Francisco para confirmar los rasgos de El Choco. Si le digo la seña a la persona equivocada, levantaré sospechas y El Choco va a escapar. Tengo que hablar con la salteñera, el yatiri y la cholita."}], func(): _release(s))
+				return
 			if s == choco:
 				if _watched():
 					say("mi_choco_vigilado", func(): _choco_flee())
@@ -314,16 +445,13 @@ func _choco_flee() -> void:
 	audio.play("clink")
 	var north := choco.position.y < (ROAD_TOP + ROAD_BOTTOM) / 2.0
 	var right := choco.position.x > world_width / 2.0
-	var cross_x := clampf(choco.position.x + (60.0 if right else -60.0), 120.0, world_width - 120.0)
-	# Evita usar el paso de cebra: cruza a media calzada (por eso necesitas a la Cebra).
-	for cw in crosswalks:
-		if absf(cross_x - cw.position.x) < 60.0:
-			cross_x = cw.position.x + (90.0 if cross_x >= cw.position.x else -90.0)
+	var best_cw := _find_nearest_crosswalk(choco.position.x)
+	var cross_x := best_cw.position.x if best_cw != null else 352.0
 	var other_side_y := SOUTH_WALK_Y + 20.0 if north else NORTH_WALK_Y
 	if north:
-		_flee_hideout = Vector2(1500.0 if right else 96.0, 440.0)
+		_flee_hideout = Vector2(2100.0 if right else 96.0, 440.0)
 	else:
-		_flee_hideout = Vector2(1500.0 if right else 96.0, NORTH_WALK_Y)
+		_flee_hideout = Vector2(2100.0 if right else 96.0, NORTH_WALK_Y)
 	choco.flee_to(Vector2(cross_x, other_side_y))
 	if not choco.arrived.is_connected(_on_choco_arrived):
 		choco.arrived.connect(_on_choco_arrived)
@@ -339,16 +467,16 @@ func _on_choco_arrived(point: Vector2) -> void:
 		choco.current_speed = choco.flee_speed * 0.8
 	else:
 		choco_state = ChocoState.NERVOUS
-		nervous_time = 10.0
-		choco.hold(10.0, -1)
+		nervous_time = 7.0
+		choco.hold(7.0, -1)
 		choco.set_facing(CharacterNPC.Facing.DOWN)
 		choco.say("¡!", 1.0)
 
 
 func _corner_choco() -> void:
 	choco_state = ChocoState.CORNERED
-	cornered_time = 22.0
-	choco.hold(22.0, -1)
+	cornered_time = 16.0
+	choco.hold(16.0, -1)
 	choco.look_at_point(player.position)
 	say("mi_choco_acorralado", _update_objective)
 
@@ -435,13 +563,16 @@ func level_process(delta: float) -> void:
 	var in_cone := false
 	for w in watchers:
 		var sees := w.cone.sees(player)
-		w.cone.alerted = sees and player.sprinting
+		w.cone.alerted = sees
 		if sees:
 			in_cone = true
-	if in_cone and player.sprinting:
-		GameManager.add_suspicion(SPRINT_IN_CONE_RATE * delta)
+	if in_cone:
+		if player.sprinting:
+			GameManager.add_suspicion(SPRINT_IN_CONE_RATE * delta)
+		else:
+			GameManager.add_suspicion(LINGER_IN_CONE_RATE * delta)
 	else:
-		GameManager.add_suspicion(-1.0 * delta)
+		GameManager.add_suspicion(-1.5 * delta)
 	for s in suspects:
 		if s.visible and s.row_override == StreetNPC.ROW_TALK and s.position.distance_to(player.position) < 150.0:
 			if not laugh_seen.get(s.character_id, false):
@@ -449,16 +580,92 @@ func level_process(delta: float) -> void:
 				if s == choco:
 					hud.toast("¡Destello dorado en su sonrisa!", Color("f0c566"))
 	_tick_choco(delta)
+	_tick_suspect_crossings(delta)
 	var zone := "ZONA VIGILADA" if in_cone else "esquina tranquila"
 	hud.set_status("E · hablar / abordar   Shift · correr   Esc · libreta        " + zone)
 
 
+## Los matones esperan en el bordillo hasta que la Cebra detenga el tráfico.
+func _tick_suspect_crossings(delta: float) -> void:
+	for s in suspects:
+		if not is_instance_valid(s) or not s.visible:
+			continue
+		var cw := _find_nearest_crosswalk(s.position.x)
+
+		# Si ya está sobre la calzada, debe seguir avanzando hasta el otro lado y mantener la cebra activa
+		if is_on_road(s.position):
+			s.paused_for_crosswalk = false
+			if cw != null and cw.covers(s.position):
+				cw.activate(1.5)
+			continue
+
+		var wants_cross := false
+		var at_curb := false
+		var heading_south := false
+
+		if s.position.y < ROAD_TOP and s.target.y > ROAD_BOTTOM:
+			wants_cross = true
+			heading_south = true
+			if s.position.y >= ROAD_TOP - 18.0:
+				at_curb = true
+		elif s.position.y > ROAD_BOTTOM and s.target.y < ROAD_TOP:
+			wants_cross = true
+			heading_south = false
+			if s.position.y <= ROAD_BOTTOM + 18.0:
+				at_curb = true
+
+		if not wants_cross:
+			s.paused_for_crosswalk = false
+			continue
+
+		if at_curb:
+			if cw != null and cw.is_active():
+				s.paused_for_crosswalk = false
+				s.set_meta("curb_wait", 0.0)
+			else:
+				s.paused_for_crosswalk = true
+				if heading_south:
+					s.position.y = minf(s.position.y, ROAD_TOP - 16.0)
+					s.set_facing(CharacterNPC.Facing.DOWN)
+				else:
+					s.position.y = maxf(s.position.y, ROAD_BOTTOM + 16.0)
+					s.set_facing(CharacterNPC.Facing.UP)
+				var wait: float = s.get_meta("curb_wait", 0.0) + delta
+				s.set_meta("curb_wait", wait)
+				if wait >= 0.8:
+					_request_cebra_cross(cw)
+		else:
+			s.paused_for_crosswalk = false
+
+
+func _find_nearest_crosswalk(x: float) -> Crosswalk:
+	var best: Crosswalk = null
+	var best_d := 99999.0
+	for cw in crosswalks:
+		var d := absf(x - cw.position.x)
+		if d < best_d:
+			best_d = d
+			best = cw
+	return best
+
+
+func _request_cebra_cross(cw: Crosswalk) -> void:
+	if cw == null or cw.is_active():
+		return
+	for z in cebras:
+		if z.crosswalk == cw:
+			z.call_for_crossing()
+			audio.play("whistle")
+			hud.toast("¡La Cebra da paso a los peatones!", UIKit.GREEN)
+			break
+
+
 func on_reckless_crossing() -> void:
-	GameManager.add_suspicion(14.0)
+	GameManager.add_suspicion(25.0)
 	for w in watchers:
 		if w.cone.sees(player):
 			w.say("¡Por la cebra, joven!", 1.6)
-			GameManager.add_suspicion(8.0)
+			GameManager.add_suspicion(15.0)
 			break
 
 
@@ -468,11 +675,11 @@ func _update_objective() -> void:
 	if choco_state == ChocoState.CORNERED:
 		set_objective("El Choco te escucha. Dile la seña... si nadie está mirando.")
 		return
-	if testimonies < 2:
-		set_objective("Pregunta a la gente de la Pérez por El Choco (%d testimonios). Esc: libreta." % testimonies)
+	if testimonies < 3:
+		set_objective("Habla con los 3 caseros de San Francisco (salteñera, yatiri, cholita) para reconocer a El Choco (%d/3 testimonios)." % testimonies)
 	else:
-		set_objective("Compara a los de gorra con tu libreta. Abórdalo caminando y sin guardias.")
+		set_objective("Compara a los de gorra con las pistas de tu libreta. Abórdalo caminando y sin guardias.")
 
 
 func caught_reason() -> String:
-	return "Entre acusaciones y carreras, el guardia municipal te pidió acompañarlo. El Choco no se acercará a la Pérez hoy."
+	return "Entre acusaciones y carreras, el guardia municipal te pidió acompañarlo. El Choco no se acercará a San Francisco hoy."
