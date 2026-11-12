@@ -15,9 +15,10 @@ enum State {
 }
 
 const ROW_WALK_FRONT := 0
-const ROW_WALK_SIDE := 1
-const ROW_IDLE := 2
+const ROW_WALK_UP := 1
+const ROW_WALK_SIDE := 2
 const ROW_SHINE := 3
+const ROW_IDLE := 7
 const COLUMNS := 4
 
 @export var speed := 40.0
@@ -173,8 +174,12 @@ func _update_animation() -> void:
 	
 	match state:
 		State.WALKING:
-			# Si se mueve predominantemente horizontal, fila lateral; si no, frontal
-			row = ROW_WALK_SIDE if absf(velocity.x) > absf(velocity.y) else ROW_WALK_FRONT
+			if absf(velocity.x) > absf(velocity.y):
+				row = ROW_WALK_SIDE
+			elif velocity.y < 0.0:
+				row = ROW_WALK_UP
+			else:
+				row = ROW_WALK_FRONT
 			fps = 6.0
 		State.IDLE:
 			row = ROW_IDLE

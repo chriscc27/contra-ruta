@@ -17,9 +17,11 @@ enum State {
 }
 
 const ROW_WALK_FRONT := 0
-const ROW_WALK_SIDE := 1
-const ROW_WRITING := 2
-const ROW_WHISTLE := 3
+const ROW_WALK_UP := 1
+const ROW_WALK_SIDE := 2
+const ROW_WRITING := 3
+const ROW_IDLE_DOWN := 4
+const ROW_WHISTLE := 7
 const COLUMNS := 4
 
 @export var speed := 38.0
@@ -173,8 +175,8 @@ func _update_animation() -> void:
 			row = ROW_WHISTLE
 			fps = 4.0
 		State.IDLE_OBSERVING:
-			row = ROW_WALK_FRONT
-			fps = 2.0
+			row = ROW_IDLE_DOWN
+			fps = 3.0
 			
 	var frame_idx := int(_anim_time * fps) % COLUMNS
 	sprite.frame = row * COLUMNS + frame_idx

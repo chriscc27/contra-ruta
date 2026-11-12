@@ -17,9 +17,11 @@ enum State {
 }
 
 const ROW_WALK_FRONT := 0
-const ROW_WALK_SIDE := 1
-const ROW_FANNING := 2
-const ROW_BRUSHING := 3
+const ROW_WALK_UP := 1
+const ROW_WALK_SIDE := 2
+const ROW_FANNING := 3
+const ROW_IDLE_DOWN := 4
+const ROW_BRUSHING := 7
 const COLUMNS := 4
 
 @export var speed := 25.0
@@ -161,6 +163,8 @@ func _update_animation() -> void:
 		State.WALKING:
 			if abs(velocity.x) > abs(velocity.y):
 				row = ROW_WALK_SIDE
+			elif velocity.y < 0.0:
+				row = ROW_WALK_UP
 			else:
 				row = ROW_WALK_FRONT
 			fps = 6.0
@@ -171,8 +175,8 @@ func _update_animation() -> void:
 			row = ROW_BRUSHING
 			fps = 4.0
 		State.PREGONAR:
-			row = ROW_WALK_FRONT
-			fps = 2.0
+			row = ROW_IDLE_DOWN
+			fps = 3.0
 			
 	var frame_idx := int(_anim_time * fps) % COLUMNS
 	sprite.frame = row * COLUMNS + frame_idx

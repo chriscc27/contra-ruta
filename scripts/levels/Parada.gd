@@ -41,6 +41,8 @@ func configure(index: int) -> void:
 		npc.modulate = [Color("ffffff"), Color("dfd2c4"), Color("c4d1da")][n % 3]
 	if index >= 1:
 		guard = add_npc("guardia", "Guardia municipal", "guardia", Vector2(608, 250))
+		guard.set_facing(CharacterNPC.Facing.DOWN)
+		guard.set_moving(true)
 		cone = CONE_SCRIPT.new()
 		cone.show_behind_parent = true
 		guard.add_child(cone)
@@ -52,6 +54,8 @@ func configure(index: int) -> void:
 			suspect.queue_redraw()
 		for n in 2:
 			var zebra := add_npc("cebra_%d" % n, "Cebra", "cebra", Vector2(584 + n * 48, 280 + n * 50))
+			zebra.set_facing(CharacterNPC.Facing.SIDE, n == 0)
+			zebra.set_moving(true)
 			zebras.append(zebra)
 			var crossing_cone := CONE_SCRIPT.new()
 			crossing_cone.direction = Vector2.LEFT if n == 0 else Vector2.RIGHT
@@ -90,7 +94,9 @@ func add_npc(id: String, title: String, asset: String, at: Vector2) -> Character
 	var npc := NPC_SCRIPT.new()
 	npc.character_id = id
 	npc.display_name = title
-	npc.texture_path = "res://assets/sprites/characters/%s_idle.png" % asset
+	var sheet_path := "res://assets/sprites/characters/%s_32x48.png" % asset
+	npc.texture_path = sheet_path if ResourceLoader.exists(sheet_path) else "res://assets/sprites/characters/%s_idle.png" % asset
+	npc.facing = CharacterNPC.Facing.DOWN
 	npc.position = at
 	$Mundo.add_child(npc)
 	npcs.append(npc)
