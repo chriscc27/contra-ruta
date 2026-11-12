@@ -471,8 +471,11 @@ func _nearest_interactable() -> Dictionary:
 	var best: Dictionary = {}
 	var best_d := INF
 	for entry in interactables:
-		var node: Node2D = entry["node"]
-		if not is_instance_valid(node) or not node.visible:
+		var raw_node: Variant = entry.get("node")
+		if not is_instance_valid(raw_node):
+			continue
+		var node: Node2D = raw_node as Node2D
+		if node == null or not node.visible:
 			continue
 		if entry["enabled"].is_valid() and not entry["enabled"].call():
 			continue

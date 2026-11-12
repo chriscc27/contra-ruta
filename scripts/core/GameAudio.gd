@@ -19,8 +19,14 @@ func play(cue: String, pitch_jitter: float = 0.0, volume_offset_db: float = 0.0)
 			base_db = -21.0
 		"night_breeze":
 			base_db = -18.0
-		"ceramic", "wood_tap", "notebook", "door_locked":
+		"ceramic", "wood_tap", "notebook", "door_locked", "coffee_pour", "paper_fold", "water_splash", "tea_sip", "yawn":
 			base_db = -14.0
+		"radio_tune":
+			base_db = -16.0
+		"alarm_clock":
+			base_db = -13.0
+		"bell_counter":
+			base_db = -13.0
 	player.volume_db = base_db + volume_offset_db
 	if pitch_jitter > 0.0:
 		player.pitch_scale = randf_range(1.0 - pitch_jitter, 1.0 + pitch_jitter)
@@ -101,6 +107,30 @@ func _make(cue: String) -> AudioStreamWAV:
 		"night_breeze":
 			duration = 1.25
 			frequency = 4150.0
+		"coffee_pour":
+			duration = 0.42
+			frequency = 340.0
+		"bell_counter":
+			duration = 0.34
+			frequency = 1860.0
+		"paper_fold":
+			duration = 0.16
+			frequency = 920.0
+		"radio_tune":
+			duration = 0.68
+			frequency = 440.0
+		"water_splash":
+			duration = 0.45
+			frequency = 280.0
+		"tea_sip":
+			duration = 0.38
+			frequency = 1200.0
+		"alarm_clock":
+			duration = 0.85
+			frequency = 1760.0
+		"yawn":
+			duration = 0.55
+			frequency = 210.0
 	var bytes := PackedByteArray()
 	var noise_state := 13791
 	var breeze_lp := 0.0
@@ -208,6 +238,56 @@ func _make(cue: String) -> AudioStreamWAV:
 			sample = (sin(TAU * frequency * t) * 0.8 + (randf() * 2.0 - 1.0) * 0.25) * exp(-t * 22.0)
 		if cue == "board":
 			sample = (sin(TAU * (frequency + t * 900.0) * t)) * envelope * 0.45
+		elif cue == "coffee_pour":
+			noise_state = (noise_state * 1103515245 + 12345) & 0x7fffffff
+			var froth := (float(noise_state % 2000) / 1000.0) - 1.0
+			breeze_lp = lerpf(breeze_lp, froth, 0.22)
+			var rise := frequency + t * 260.0 + 35.0 * sin(TAU * 18.0 * t)
+			var env_p := sin(PI * clampf(t / duration, 0.0, 1.0))
+			sample = (breeze_lp * 0.45 + sin(TAU * rise * t) * 0.22) * env_p * 0.65
+		elif cue == "bell_counter":
+			var ding := sin(TAU * frequency * t) * 0.55 + sin(TAU * frequency * 1.98 * t) * 0.25 + sin(TAU * frequency * 2.94 * t) * 0.12
+			sample = ding * exp(-t * 11.5) * 0.65
+		elif cue == "paper_fold":
+			noise_state = (noise_state * 1103515245 + 12345) & 0x7fffffff
+			var crinkle := (float(noise_state % 2000) / 1000.0) - 1.0
+			var fold_env := sin(PI * clampf(t / duration, 0.0, 1.0))
+			sample = (crinkle * 0.42 + sin(TAU * (frequency - t * 380.0) * t) * 0.14) * fold_env * 0.65
+		elif cue == "radio_tune":
+			noise_state = (noise_state * 1103515245 + 12345) & 0x7fffffff
+			var static_noise := (float(noise_state % 2000) / 1000.0) - 1.0
+			var dial_sweep := sin(TAU * (300.0 + 800.0 * sin(t * 14.0)) * t) * 0.22
+			var voice_harm := 0.0
+			if t > 0.32:
+				voice_harm = (sin(TAU * 440.0 * t) * 0.3 + sin(TAU * 554.37 * t) * 0.2 + sin(TAU * 659.25 * t) * 0.15) * minf(1.0, (t - 0.32) * 6.0)
+			var env_rad := sin(PI * clampf(t / duration, 0.0, 1.0))
+			sample = (static_noise * 0.28 + dial_sweep + voice_harm) * env_rad * 0.65
+		elif cue == "water_splash":
+			noise_state = (noise_state * 1103515245 + 12345) & 0x7fffffff
+			var water_noise := (float(noise_state % 2000) / 1000.0) - 1.0
+			breeze_lp = lerpf(breeze_lp, water_noise, 0.35)
+			var drop := sin(TAU * (320.0 + 180.0 * sin(TAU * 12.0 * t)) * t) * exp(-t * 18.0) * 0.4
+			var env_w := sin(PI * clampf(t / duration, 0.0, 1.0))
+			sample = (breeze_lp * 0.45 * env_w + drop) * 0.75
+		elif cue == "tea_sip":
+			noise_state = (noise_state * 1103515245 + 12345) & 0x7fffffff
+			var sip_noise := (float(noise_state % 2000) / 1000.0) - 1.0
+			breeze_lp = lerpf(breeze_lp, sip_noise, 0.15)
+			var sip_env := sin(PI * clampf(t / 0.26, 0.0, 1.0)) if t < 0.26 else 0.0
+			var cup_clink := 0.0
+			if t >= 0.26:
+				cup_clink = sin(TAU * 1280.0 * (t - 0.26)) * exp(-(t - 0.26) * 45.0) * 0.45
+			sample = (breeze_lp * 0.32 * sip_env + cup_clink) * 0.7
+		elif cue == "alarm_clock":
+			var ring_pulse := fmod(t, 0.045) < 0.024
+			var alt_freq := 1760.0 if fmod(t, 0.09) < 0.045 else 2093.0
+			var bell := (sin(TAU * alt_freq * t) * 0.6 + sin(TAU * alt_freq * 1.5 * t) * 0.25) * (0.55 if ring_pulse else 0.08)
+			var env_a := clampf(1.0 - t / duration, 0.0, 1.0)
+			sample = bell * env_a
+		elif cue == "yawn":
+			var pitch := 260.0 * exp(-t * 2.5) + 95.0
+			var breath_env := sin(PI * clampf(t / duration, 0.0, 1.0))
+			sample = (sin(TAU * pitch * t) * 0.35 + sin(TAU * pitch * 1.5 * t) * 0.15) * breath_env * 0.65
 		var pcm := clampi(int(sample * 32767.0), -32768, 32767) & 0xffff
 		bytes.append(pcm & 0xff)
 		bytes.append((pcm >> 8) & 0xff)

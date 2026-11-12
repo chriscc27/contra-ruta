@@ -1,6 +1,7 @@
 extends Node2D
 ## Día 1 (Lunes, 18:00 PM) — "El Ultimátum": atardecer en el cuarto de Sam,
-## visita de Don Torrico y Doña Julia, exploración y mecánica de dormir para iniciar el Martes.
+## visita de Don Torrico y Doña Julia, vigilia nocturna y mecánica de dormir > 22:00,
+## con despertar matutino a las 05:30 AM del Martes para equipar la chamarra y salir.
 
 signal clock_changed(clock_text: String)
 
@@ -28,7 +29,10 @@ var _dust_motes: Array[Dictionary] = []
 var _time_phase := 0.0
 var _time_tween: Tween
 var _lights_off := false
+var _is_tuesday_morning := false
 var _last_clock_text := "18:00"
+var time_minutes := 1080.0  # 18:00 = 1080 min
+
 var _fx_layer: CanvasLayer
 var _sleep_eyelids_layer: CanvasLayer
 var _sleep_eyelids_overlay: Node2D
@@ -36,9 +40,14 @@ var _sleep_eyelid_open := 1.0
 var door_open_sprite: Sprite2D
 var door_blocker: CollisionShape2D
 var chamarra_sprite: Sprite2D
+var perchero_sprite: Sprite2D
+var radio_sprite: Sprite2D
+var croquis_sprite: Sprite2D
+var steam_particles: CPUParticles2D
 var embargo_sprite: Sprite2D
 var sleeping_sprite: Sprite2D
 var hotspot_indicator: Label
+var drank_morning_tea := false
 
 var exploration_active := false
 var _hotspots: Array[Dictionary] = []
@@ -48,6 +57,7 @@ var _visitors_entered := false
 var _embargo_placed := false
 var _zzz_active := false
 var _zzz_timer := 0.0
+var _yawn_triggered := false
 
 
 func _ready() -> void:
@@ -84,11 +94,49 @@ func _ready() -> void:
 	embargo_sprite.hide()
 	add_child(embargo_sprite)
 
+	# Perchero de pared junto a la puerta principal con la chamarra colgada
+	perchero_sprite = Sprite2D.new()
+	perchero_sprite.texture = load("res://assets/sprites/props/perchero_con_chamarra.png")
+	perchero_sprite.centered = false
+	perchero_sprite.position = Vector2(488, 55)
+	add_child(perchero_sprite)
+
+	# Chamarra sprite compatibilidad (oculta o sincronizada con el perchero)
 	chamarra_sprite = Sprite2D.new()
 	chamarra_sprite.texture = load("res://assets/sprites/props/chamarra_cuarto.png")
 	chamarra_sprite.centered = false
-	chamarra_sprite.position = Vector2(85, 178)
+	chamarra_sprite.position = Vector2(488, 65)
+	chamarra_sprite.hide()
 	add_child(chamarra_sprite)
+
+	# Mesa auxiliar con radio a transistores estilo retro entre el escritorio y la puerta
+	radio_sprite = Sprite2D.new()
+	radio_sprite.texture = load("res://assets/sprites/props/mesa_radio_cuarto.png")
+	radio_sprite.centered = false
+	radio_sprite.position = Vector2(456, 106)
+	add_child(radio_sprite)
+
+	# Croquis táctico ampliado de la ruta 131 sobre el escritorio
+	croquis_sprite = Sprite2D.new()
+	croquis_sprite.texture = load("res://assets/sprites/props/croquis_cuarto_ampliado.png")
+	croquis_sprite.centered = false
+	croquis_sprite.position = Vector2(266, 104)
+	add_child(croquis_sprite)
+
+	# Partículas de vapor ascendiendo de la taza/caldera de té caliente
+	steam_particles = CPUParticles2D.new()
+	steam_particles.position = Vector2(236, 88)
+	steam_particles.amount = 6
+	steam_particles.lifetime = 1.6
+	steam_particles.direction = Vector2(0, -1)
+	steam_particles.spread = 16.0
+	steam_particles.gravity = Vector2(0, -8)
+	steam_particles.initial_velocity_min = 5.0
+	steam_particles.initial_velocity_max = 10.0
+	steam_particles.scale_amount_min = 1.0
+	steam_particles.scale_amount_max = 2.5
+	steam_particles.color = Color(1.0, 1.0, 1.0, 0.28)
+	add_child(steam_particles)
 
 	sleeping_sprite = Sprite2D.new()
 	sleeping_sprite.texture = load("res://assets/sprites/characters/samuel_durmiendo.png")
@@ -123,12 +171,19 @@ func _ready() -> void:
 
 	hotspot_indicator = Label.new()
 	hotspot_indicator.text = "E"
-	hotspot_indicator.size = Vector2(20, 20)
+	hotspot_indicator.size = Vector2(24, 24)
 	hotspot_indicator.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hotspot_indicator.add_theme_font_size_override("font_size", 16)
-	hotspot_indicator.add_theme_color_override("font_color", Color("ffe0a0"))
-	hotspot_indicator.add_theme_color_override("font_outline_color", Color("182029"))
+	hotspot_indicator.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hotspot_indicator.add_theme_font_size_override("font_size", 14)
+	hotspot_indicator.add_theme_color_override("font_color", Color("ffe494"))
+	hotspot_indicator.add_theme_color_override("font_outline_color", Color("18120c"))
 	hotspot_indicator.add_theme_constant_override("outline_size", 4)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.12, 0.16, 0.22, 0.90)
+	sb.border_color = Color("ffcc44")
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(4)
+	hotspot_indicator.add_theme_stylebox_override("normal", sb)
 	hotspot_indicator.z_index = 5
 	hotspot_indicator.hide()
 	add_child(hotspot_indicator)
@@ -173,6 +228,7 @@ func _build_collisions() -> void:
 		Rect2(0, 336, 640, 36),    # Borde sur
 		Rect2(50, 82, 98, 152),    # Cama
 		Rect2(174, 86, 260, 88),   # Escritorio
+		Rect2(454, 118, 38, 32),   # Mesa auxiliar de radio
 	]
 	for r in rects:
 		var col := CollisionShape2D.new()
@@ -191,14 +247,32 @@ func _build_collisions() -> void:
 
 
 func _build_hotspots() -> void:
+	var perchero_prompt := ("E · Ponerse chamarra" if not GameManager.has_item("chamarra") else "E · Perchero vacío") if _is_tuesday_morning else "E · Revisar chamarra colgada"
+	var puerta_prompt := "E · Salir a Plaza San Pedro" if _is_tuesday_morning else "E · Puerta de salida"
+	var cama_prompt := "E · Acostarse a descansar"
+	var caldera_prompt := "E · Tomar té caliente"
+	if _is_tuesday_morning:
+		caldera_prompt = "E · Tomar té de sultana caliente" if not drank_morning_tea else "E · Caldera de té de sultana"
+	var radio_prompt := "E · Sintonizar noticias matutinas (05:35)" if _is_tuesday_morning else "E · Sintonizar radio"
+	var ventana_prompt := "E · Mirar el amanecer en San Pedro" if _is_tuesday_morning else "E · Mirar por la ventana"
+	var croquis_prompt := "E · Repasar tramo Plaza San Pedro" if _is_tuesday_morning else "E · Revisar croquis de la 131"
+
 	_hotspots = [
 		{
+			"id": "perchero",
+			"points": [Vector2(492, 110), Vector2(492, 134)],
+			"radius": 46.0,
+			"prompt": perchero_prompt,
+			"badge": Vector2(482, 54),
+			"face": Vector2.UP,
+		},
+		{
 			"id": "chamarra",
-			"points": [Vector2(156, 224), Vector2(110, 248)],
-			"radius": 44.0,
-			"prompt": "E · Recoger chamarra",
-			"badge": Vector2(94, 158),
-			"face": Vector2.LEFT,
+			"points": [Vector2(492, 110), Vector2(492, 134), Vector2(156, 224)],
+			"radius": 46.0,
+			"prompt": perchero_prompt,
+			"badge": Vector2(482, 54),
+			"face": Vector2.UP,
 		},
 		{
 			"id": "aviso_embargo",
@@ -209,35 +283,51 @@ func _build_hotspots() -> void:
 			"face": Vector2.UP,
 		},
 		{
-			"id": "cama",
-			"points": [Vector2(166, 166), Vector2(104, 254)],
-			"radius": 44.0,
-			"prompt": "E · Acostarse a dormir",
-			"badge": Vector2(92, 74),
-			"face": Vector2.LEFT,
-		},
-		{
 			"id": "puerta",
 			"points": [Vector2(559, 144)],
 			"radius": 46.0,
-			"prompt": "E · Puerta de salida",
+			"prompt": puerta_prompt,
 			"badge": Vector2(549, 68),
 			"face": Vector2.UP,
 		},
 		{
 			"id": "caldera",
-			"points": [Vector2(230, 196)],
+			"points": [Vector2(220, 196)],
 			"radius": 34.0,
-			"prompt": "E · Caldera y taza",
-			"badge": Vector2(220, 76),
+			"prompt": caldera_prompt,
+			"badge": Vector2(212, 76),
+			"face": Vector2.UP,
+		},
+		{
+			"id": "radio",
+			"points": [Vector2(473, 164), Vector2(473, 180)],
+			"radius": 42.0,
+			"prompt": radio_prompt,
+			"badge": Vector2(463, 86),
+			"face": Vector2.UP,
+		},
+		{
+			"id": "ventana",
+			"points": [Vector2(270, 196), Vector2(310, 196)],
+			"radius": 38.0,
+			"prompt": ventana_prompt,
+			"badge": Vector2(260, 48),
+			"face": Vector2.UP,
+		},
+		{
+			"id": "croquis",
+			"points": [Vector2(280, 196)],
+			"radius": 36.0,
+			"prompt": croquis_prompt,
+			"badge": Vector2(272, 78),
 			"face": Vector2.UP,
 		},
 		{
 			"id": "periodicos",
-			"points": [Vector2(292, 196)],
+			"points": [Vector2(320, 196)],
 			"radius": 34.0,
 			"prompt": "E · Revisar periódicos",
-			"badge": Vector2(282, 82),
+			"badge": Vector2(312, 82),
 			"face": Vector2.UP,
 		},
 		{
@@ -250,9 +340,18 @@ func _build_hotspots() -> void:
 		},
 	]
 
+	if not _is_tuesday_morning:
+		_hotspots.append({
+			"id": "cama",
+			"points": [Vector2(166, 166), Vector2(104, 254)],
+			"radius": 44.0,
+			"prompt": cama_prompt,
+			"badge": Vector2(92, 74),
+			"face": Vector2.LEFT,
+		})
+
 
 func _build_atmosphere(add_mat: CanvasItemMaterial) -> void:
-	# Tres hojas de cristal del ventanal (respetando marcos y parteluces oscuros del fondo).
 	var pane_rects: Array[Rect2] = [
 		Rect2(176, 5, 41, 59),
 		Rect2(223, 5, 38, 59),
@@ -268,7 +367,6 @@ func _build_atmosphere(add_mat: CanvasItemMaterial) -> void:
 		add_child(glass)
 		_window_glass_layers.append(glass)
 
-		# Banda superior extra de cielo para oscurecer más arriba que los tejados al anochecer.
 		var sky_band := ColorRect.new()
 		sky_band.position = pane.position
 		sky_band.size = Vector2(pane.size.x, 22)
@@ -278,7 +376,6 @@ func _build_atmosphere(add_mat: CanvasItemMaterial) -> void:
 		add_child(sky_band)
 		_window_sky_layers.append(sky_band)
 
-	# Estrellitas en la franja de cielo sobre los cerros de San Pedro.
 	var star_specs := [
 		Vector2(196, 7), Vector2(208, 9), Vector2(213, 6),
 		Vector2(228, 8), Vector2(239, 6), Vector2(249, 10), Vector2(255, 7), Vector2(244, 15),
@@ -295,7 +392,6 @@ func _build_atmosphere(add_mat: CanvasItemMaterial) -> void:
 		add_child(st)
 		_stars.append({"node": st, "phase": float(i) * 1.13})
 
-	# Ventanas cálidas de casas vecinas y puntitos en la ladera que se encienden al caer la tarde.
 	var light_specs := [
 		{"rect": Rect2(294, 24, 2, 1), "thresh": 0.44},
 		{"rect": Rect2(303, 27, 2, 1), "thresh": 0.48},
@@ -321,7 +417,6 @@ func _build_atmosphere(add_mat: CanvasItemMaterial) -> void:
 		add_child(glow)
 		_city_lights.append({"node": glow, "thresh": spec["thresh"]})
 
-	# Atenuación del haz solar pintado arriba a la izquierda cuando se oculta el sol.
 	left_dusk_veil = Polygon2D.new()
 	left_dusk_veil.polygon = PackedVector2Array([
 		Vector2(0, 0),
@@ -339,7 +434,6 @@ func _build_atmosphere(add_mat: CanvasItemMaterial) -> void:
 	left_dusk_veil.z_index = 1
 	add_child(left_dusk_veil)
 
-	# Rayos cálidos de sol de tarde (ventana izquierda + ventanal central).
 	left_sun_beam = Polygon2D.new()
 	left_sun_beam.polygon = PackedVector2Array([
 		Vector2(0, 0),
@@ -364,7 +458,6 @@ func _build_atmosphere(add_mat: CanvasItemMaterial) -> void:
 	sunset_overlay.z_index = 2
 	add_child(sunset_overlay)
 
-	# Motitas de polvo dorado flotando en la luz de tarde.
 	var mote_origins := [
 		Vector2(86, 62), Vector2(128, 94), Vector2(198, 108), Vector2(246, 134),
 		Vector2(288, 120), Vector2(218, 172), Vector2(310, 166), Vector2(154, 148),
@@ -380,7 +473,6 @@ func _build_atmosphere(add_mat: CanvasItemMaterial) -> void:
 		add_child(m)
 		_dust_motes.append({"node": m, "origin": mote_origins[i], "phase": float(i) * 0.9})
 
-	# Resplandor cálido radial de foco interior (sin bordes geométricos) al anochecer.
 	var lamp_grad := Gradient.new()
 	lamp_grad.colors = PackedColorArray([
 		Color(1.0, 0.78, 0.42, 0.22),
@@ -436,21 +528,36 @@ func _sample_color_stops(p: float, stops: Array) -> Color:
 
 
 func get_clock_text() -> String:
-	if _lights_off:
-		return "20:00"
-	if _time_phase >= 0.92:
-		return "19:35"
-	if _time_phase >= 0.75:
-		return "19:10"
-	if _time_phase >= 0.52:
-		return "18:45"
-	if _time_phase >= 0.24:
-		return "18:20"
-	return "18:00"
+	if _is_tuesday_morning:
+		return "05:30"
+	var total := int(time_minutes)
+	var h := (total / 60) % 24
+	var m := total % 60
+	return "%02d:%02d" % [h, m]
+
+
+func is_bedtime() -> bool:
+	return time_minutes >= 1320.0  # 22:00 = 1320 min
+
+
+func can_sleep() -> bool:
+	return is_bedtime() and GameManager.has_item("aviso_embargo")
+
+
+func advance_time_minutes(amount: float) -> void:
+	if _is_tuesday_morning or _lights_off:
+		return
+	time_minutes = minf(1350.0, time_minutes + amount)
+	var target_phase := clampf((time_minutes - 1080.0) / 270.0, 0.0, 1.0)
+	advance_time_of_day(target_phase, 2.0)
+	var clock_now := get_clock_text()
+	if clock_now != _last_clock_text:
+		_last_clock_text = clock_now
+		clock_changed.emit(clock_now)
 
 
 func advance_time_of_day(target_phase: float, duration: float = 2.6) -> void:
-	if _lights_off:
+	if _lights_off or _is_tuesday_morning:
 		return
 	var clamped := clampf(target_phase, 0.0, 1.0)
 	if clamped <= _time_phase + 0.005:
@@ -463,42 +570,40 @@ func advance_time_of_day(target_phase: float, duration: float = 2.6) -> void:
 
 func _apply_atmosphere(phase: float) -> void:
 	_time_phase = clampf(phase, 0.0, 1.0)
-	if _lights_off:
+	if _lights_off or _is_tuesday_morning:
 		return
 
-	# 1. Tinte global del cuarto: tarde dorada (18:00) -> ocaso cobrizo -> crepúsculo violeta -> anochecer.
+	# Tinte global del cuarto: 18:00 (dorado) -> 19:30 (crepúsculo) -> 21:00 (azul violeta) -> 22:30 (noche cerrada).
 	if is_instance_valid(room_modulate):
 		room_modulate.color = _sample_color_stops(_time_phase, [
 			[0.00, Color(1.04, 0.87, 0.66)],
-			[0.30, Color(0.95, 0.76, 0.63)],
-			[0.58, Color(0.78, 0.69, 0.79)],
-			[0.82, Color(0.64, 0.63, 0.78)],
-			[1.00, Color(0.56, 0.57, 0.74)],
+			[0.25, Color(0.95, 0.76, 0.63)],
+			[0.55, Color(0.78, 0.69, 0.79)],
+			[0.80, Color(0.62, 0.62, 0.78)],
+			[1.00, Color(0.50, 0.52, 0.72)],
 		])
 
-	# 2. Vidrios del ventanal: dorado tarde -> rojo ocaso -> crepúsculo morado -> noche azul cobalto.
 	var glass_tint := _sample_color_stops(_time_phase, [
 		[0.00, Color(1.00, 0.74, 0.34, 0.12)],
-		[0.30, Color(0.95, 0.36, 0.18, 0.36)],
-		[0.58, Color(0.24, 0.16, 0.44, 0.58)],
-		[0.82, Color(0.08, 0.10, 0.28, 0.76)],
-		[1.00, Color(0.05, 0.07, 0.22, 0.84)],
+		[0.25, Color(0.95, 0.36, 0.18, 0.36)],
+		[0.55, Color(0.24, 0.16, 0.44, 0.58)],
+		[0.80, Color(0.08, 0.10, 0.28, 0.78)],
+		[1.00, Color(0.04, 0.06, 0.22, 0.88)],
 	])
 	for glass in _window_glass_layers:
 		if is_instance_valid(glass):
 			glass.color = glass_tint
 
-	var sky_alpha := smoothstep(0.35, 0.95, _time_phase) * 0.46
+	var sky_alpha := smoothstep(0.35, 0.95, _time_phase) * 0.48
 	for sky in _window_sky_layers:
 		if is_instance_valid(sky):
 			sky.color = Color(0.03, 0.05, 0.18, sky_alpha)
 
-	# 3. Haz solar del ventanal y ventana izquierda: dorado intenso -> cobrizo -> violeta suave -> apagado.
 	var sun_color := _sample_color_stops(_time_phase, [
 		[0.00, Color(1.00, 0.64, 0.24, 0.28)],
-		[0.30, Color(1.00, 0.42, 0.18, 0.24)],
-		[0.58, Color(0.72, 0.38, 0.48, 0.09)],
-		[0.80, Color(0.35, 0.28, 0.52, 0.0)],
+		[0.25, Color(1.00, 0.42, 0.18, 0.24)],
+		[0.55, Color(0.72, 0.38, 0.48, 0.09)],
+		[0.75, Color(0.35, 0.28, 0.52, 0.0)],
 		[1.00, Color(0.35, 0.28, 0.52, 0.0)],
 	])
 	if is_instance_valid(sunset_overlay):
@@ -527,20 +632,17 @@ func _apply_atmosphere(phase: float) -> void:
 			Color(0.20, 0.20, 0.36, veil_a * 0.45),
 		])
 
-	# 4. Luz tibia interior al anochecer y resplandor lunar nocturno en el piso.
 	if is_instance_valid(interior_lamp_glow):
-		interior_lamp_glow.modulate.a = smoothstep(0.55, 0.92, _time_phase) * 0.85
+		interior_lamp_glow.modulate.a = smoothstep(0.50, 0.88, _time_phase) * 0.88
 	if is_instance_valid(moonlight_overlay):
-		moonlight_overlay.modulate.a = smoothstep(0.62, 1.0, _time_phase) * 0.36
+		moonlight_overlay.modulate.a = smoothstep(0.60, 1.0, _time_phase) * 0.40
 
-	# 5. Motas de polvo visibles mientras entra el sol de tarde.
-	var sun_vis := clampf(1.0 - smoothstep(0.28, 0.72, _time_phase), 0.0, 1.0)
+	var sun_vis := clampf(1.0 - smoothstep(0.25, 0.68, _time_phase), 0.0, 1.0)
 	for mote in _dust_motes:
 		var node: ColorRect = mote["node"]
 		if is_instance_valid(node):
 			node.visible = sun_vis > 0.02
 
-	# 6. Ventanitas encendidas en San Pedro al caer la noche.
 	for item in _city_lights:
 		var glow: ColorRect = item["node"]
 		var thresh: float = item["thresh"]
@@ -556,11 +658,19 @@ func _apply_atmosphere(phase: float) -> void:
 
 func _process(delta: float) -> void:
 	_pulse_time += delta
-	# Progresión gradual continua del anochecer mientras Sam explora su cuarto.
-	if exploration_active and not _lights_off and _time_phase < 0.96 and not (is_instance_valid(_time_tween) and _time_tween.is_running()):
-		_apply_atmosphere(minf(0.96, _time_phase + delta * 0.0055))
 
-	# Titileo de estrellas al anochecer y motas de polvo flotando en la luz de tarde.
+	# Progresión gradual del tiempo mientras Sam explora en Lunes
+	if exploration_active and not _lights_off and not _is_tuesday_morning:
+		time_minutes = minf(1350.0, time_minutes + delta * 0.30)
+		var p := clampf((time_minutes - 1080.0) / 270.0, 0.0, 1.0)
+		if p > _time_phase and not (is_instance_valid(_time_tween) and _time_tween.is_running()):
+			_apply_atmosphere(p)
+		var clock_now := get_clock_text()
+		if clock_now != _last_clock_text:
+			_last_clock_text = clock_now
+			clock_changed.emit(clock_now)
+
+	# Titileo de estrellas y motas de polvo
 	var star_base := smoothstep(0.45, 0.92, _time_phase)
 	for st in _stars:
 		var snode: ColorRect = st["node"]
@@ -568,8 +678,8 @@ func _process(delta: float) -> void:
 			var twinkle := 0.55 + 0.45 * sin(_pulse_time * 2.2 + float(st["phase"]))
 			snode.color = Color(1.2, 1.3, 1.6, star_base * twinkle)
 
-	var sun_vis := clampf(1.0 - smoothstep(0.28, 0.72, _time_phase), 0.0, 1.0)
-	if sun_vis > 0.02 and not _lights_off:
+	var sun_vis := clampf(1.0 - smoothstep(0.25, 0.68, _time_phase), 0.0, 1.0)
+	if sun_vis > 0.02 and not _lights_off and not _is_tuesday_morning:
 		for mote in _dust_motes:
 			var mnode: ColorRect = mote["node"]
 			if is_instance_valid(mnode):
@@ -608,7 +718,9 @@ func nearest_hotspot() -> Dictionary:
 	var best: Dictionary = {}
 	var best_dist := 1e9
 	for spot in _hotspots:
-		if spot["id"] == "chamarra" and GameManager.has_item("chamarra"):
+		if spot["id"] in ["chamarra", "perchero"] and _is_tuesday_morning and GameManager.has_item("chamarra"):
+			continue
+		if spot["id"] == "cama" and _is_tuesday_morning:
 			continue
 		var min_d := 1e9
 		for pt in spot["points"]:
@@ -654,7 +766,6 @@ func transition_to_room_and_welcome_visitors(audio: Node = null) -> void:
 	if not is_inside_tree():
 		return
 
-	# Sam camina desde la caldera hasta abrir la puerta.
 	await _walk_path(samuel, [Vector2(458, 224), Vector2(548, 148)], Vector2.UP, 140.0)
 	if not is_inside_tree():
 		return
@@ -666,7 +777,6 @@ func transition_to_room_and_welcome_visitors(audio: Node = null) -> void:
 	if not is_inside_tree():
 		return
 
-	# Sam despeja la puerta para que Don Torrico y Doña Julia entren juntos.
 	await _walk_path(samuel, [Vector2(456, 216)], Vector2.RIGHT, 130.0)
 	if not is_inside_tree():
 		return
@@ -763,18 +873,38 @@ func _run_walk_then_hide(actor: Node2D, waypoints: Array[Vector2], end_facing: V
 	done_count[0] += 1
 
 
-func pickup_chamarra(audio: Node = null) -> void:
+## En Lunes: Samuel inspecciona que la chamarra colgada tenga llaves y monedas sin ponérsela.
+func inspect_chamarra_on_rack(audio: Node = null) -> void:
+	if is_instance_valid(audio):
+		audio.play("cloth", 0.05, -2.0)
+
+
+## En Martes mañana: Samuel descuelga la chamarra, se la pone y desactiva el sweater de entrecasa.
+func equip_chamarra(audio: Node = null) -> void:
+	if is_instance_valid(perchero_sprite):
+		perchero_sprite.texture = load("res://assets/sprites/props/perchero_vacio.png")
 	if is_instance_valid(chamarra_sprite):
 		chamarra_sprite.hide()
 	_apply_indoor_sweater(false)
+	GameManager.set_item("chamarra", true)
+	_build_hotspots()
 	if is_instance_valid(audio):
 		audio.play("cloth")
+
+
+func on_morning_tea_drunk() -> void:
+	drank_morning_tea = true
+	_build_hotspots()
+
+
+## Alias por compatibilidad
+func pickup_chamarra(audio: Node = null) -> void:
+	equip_chamarra(audio)
 
 
 func walk_samuel_to_bed() -> void:
 	var waypoints: Array[Vector2] = []
 	if is_instance_valid(samuel):
-		# Si estaba abajo/a los pies de la cama, rodea sin rozar la esquina hacia el pasillo derecho.
 		if samuel.position.y >= 228.0 or samuel.position.x < 150.0:
 			waypoints.append(Vector2(166, 248))
 		waypoints.append(Vector2(166, 212))
@@ -788,30 +918,12 @@ func tuck_samuel_into_bed(audio: Node = null) -> void:
 	if not is_inside_tree():
 		return
 
-	# 1. Deja la chamarra doblada sobre los pies de la cama (rebote suave al apoyarla).
-	_apply_indoor_sweater(true)
-	if is_instance_valid(audio):
-		audio.play("cloth")
-	if is_instance_valid(chamarra_sprite):
-		chamarra_sprite.position = Vector2(85, 168)
-		chamarra_sprite.z_index = 2
-		chamarra_sprite.modulate.a = 0.0
-		chamarra_sprite.show()
-		var jacket_tw := create_tween()
-		jacket_tw.set_parallel(true)
-		jacket_tw.tween_property(chamarra_sprite, "modulate:a", 1.0, 0.16)
-		jacket_tw.tween_property(chamarra_sprite, "position:y", 178.0, 0.24).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-
-	await get_tree().create_timer(0.22).timeout
-	if not is_inside_tree():
-		return
-
-	# 2. Camina ya en chompa hasta la cabecera junto a la almohada.
+	# Sam ya está en chompa de entrecasa; camina directo a la cabecera junto a la almohada.
 	await _walk_path(samuel, [Vector2(164, 152)], Vector2.LEFT, 118.0)
 	if not is_inside_tree():
 		return
 
-	# 3. Solapa real del aguayo de la cama para que Sam se meta físicamente debajo de la frazada.
+	# Solapa del aguayo de la cama para que Sam se meta físicamente debajo de la frazada.
 	var bed_blanket_lip := Sprite2D.new()
 	bed_blanket_lip.texture = load("res://assets/sprites/cutscenes/cuarto_samuel_ortografico.png")
 	bed_blanket_lip.centered = false
@@ -836,7 +948,6 @@ func tuck_samuel_into_bed(audio: Node = null) -> void:
 			bed_blanket_lip.queue_free()
 		return
 
-	# 4. Se recuesta hacia la almohada detrás del aguayo y aparece su sprite dormido asentándose suave.
 	if is_instance_valid(sleeping_sprite):
 		_sleep_anim_time = 0.0
 		sleeping_sprite.frame = 0
@@ -857,8 +968,6 @@ func tuck_samuel_into_bed(audio: Node = null) -> void:
 
 	if is_instance_valid(bed_blanket_lip):
 		bed_blanket_lip.queue_free()
-	if is_instance_valid(chamarra_sprite):
-		chamarra_sprite.z_index = 0
 	if is_instance_valid(samuel):
 		samuel.hide()
 		samuel.modulate.a = 1.0
@@ -937,6 +1046,21 @@ func close_eyelids_to_sleep() -> void:
 		await get_tree().create_timer(0.18).timeout
 
 
+func open_eyelids_morning() -> void:
+	if not is_instance_valid(_sleep_eyelids_layer) or not is_instance_valid(_sleep_eyelids_overlay):
+		return
+	_sleep_eyelid_open = 0.0
+	_sleep_eyelids_overlay.queue_redraw()
+	var tw := create_tween()
+	tw.tween_method(_set_sleep_eyelid_open, 0.0, 0.45, 0.45).set_trans(Tween.TRANS_SINE)
+	tw.tween_method(_set_sleep_eyelid_open, 0.45, 0.28, 0.20).set_trans(Tween.TRANS_SINE)
+	tw.tween_method(_set_sleep_eyelid_open, 0.28, 1.0, 0.50).set_trans(Tween.TRANS_SINE)
+	await tw.finished
+	if is_instance_valid(_sleep_eyelids_layer):
+		_sleep_eyelids_layer.queue_free()
+		_sleep_eyelids_layer = null
+
+
 func _set_sleep_eyelid_open(val: float) -> void:
 	_sleep_eyelid_open = clampf(val, 0.0, 1.0)
 	if is_instance_valid(_sleep_eyelids_overlay):
@@ -968,6 +1092,70 @@ func _spawn_sleep_z() -> void:
 	tw.tween_property(z_lbl, "modulate:a", 0.85, 0.35)
 	tw.tween_property(z_lbl, "modulate:a", 0.0, 0.65).set_delay(0.85)
 	tw.chain().tween_callback(z_lbl.queue_free)
+
+
+func _apply_morning_dawn() -> void:
+	_lights_off = false
+	_time_phase = 0.0
+	if is_instance_valid(room_modulate):
+		room_modulate.color = Color(0.72, 0.78, 0.95)
+	for glass in _window_glass_layers:
+		if is_instance_valid(glass):
+			glass.color = Color(0.25, 0.45, 0.75, 0.45)
+	for sky in _window_sky_layers:
+		if is_instance_valid(sky):
+			sky.color = Color(0.12, 0.22, 0.45, 0.40)
+	if is_instance_valid(sunset_overlay):
+		sunset_overlay.modulate.a = 0.0
+	if is_instance_valid(left_sun_beam):
+		left_sun_beam.modulate.a = 0.24
+		left_sun_beam.vertex_colors = PackedColorArray([
+			Color(0.65, 0.75, 0.95, 0.25),
+			Color(0.65, 0.75, 0.95, 0.15),
+			Color(0.65, 0.75, 0.95, 0.0),
+			Color(0.65, 0.75, 0.95, 0.0),
+		])
+	if is_instance_valid(interior_lamp_glow):
+		interior_lamp_glow.modulate.a = 0.0
+	if is_instance_valid(moonlight_overlay):
+		moonlight_overlay.modulate.a = 0.0
+	for mote in _dust_motes:
+		var mnode: ColorRect = mote["node"]
+		if is_instance_valid(mnode):
+			mnode.hide()
+	for item in _city_lights:
+		var glow: ColorRect = item["node"]
+		if is_instance_valid(glow):
+			glow.color = Color(1.2, 0.95, 0.5, 0.25)
+	for st in _stars:
+		var snode: ColorRect = st["node"]
+		if is_instance_valid(snode):
+			snode.color = Color(1.0, 1.0, 1.0, 0.0)
+
+
+## Despertar matutino en el cuarto (Martes 05:30 AM).
+func wake_up_tuesday_morning(audio: Node = null) -> void:
+	_is_tuesday_morning = true
+	time_minutes = 330.0  # 05:30 AM
+	_apply_morning_dawn()
+	_build_hotspots()
+	clock_changed.emit("05:30")
+
+	if is_instance_valid(audio):
+		audio.play("alarm_clock")
+
+	# Abre los párpados hacia la fría luz matutina
+	await open_eyelids_morning()
+
+	# Sam se levanta de la cama al pasillo despejado en su chompa de lana
+	if is_instance_valid(sleeping_sprite):
+		sleeping_sprite.hide()
+	if is_instance_valid(samuel):
+		samuel.position = Vector2(195, 235)
+		samuel.face(Vector2.RIGHT)
+		samuel.show()
+		samuel.can_move = true
+	exploration_active = true
 
 
 func _walk_path(actor: Node2D, waypoints: Array[Vector2], end_facing: Vector2, speed_px: float = ACTOR_WALK_SPEED) -> void:

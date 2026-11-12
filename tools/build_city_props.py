@@ -12,7 +12,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from city_art_lib import (  # noqa: E402
-    OUT, ramp, rgb, new, px, rect, hline, vline, frame, bevel, awning, text, text_size, darker, lighter,
+    OUT, ramp, rgb, new, px, rect, hline, vline, frame, bevel, awning, sign, text, text_size, darker, lighter,
     outline, save, wheel, WHITE_PAINT, CREAM, STONE, WOOD, WOOD_DARK, IRON, METAL, GLASS, RED, BLUE, YELLOW,
     GREEN, ORANGE, TEAL, PINK, CONCRETE, BRICK, SILVER, BLACK_PAINT,
 )
@@ -356,10 +356,308 @@ def obelisco_grande():
     return outline(img)
 
 
+def quiosco_julia():
+    """Quiosco tradicional de Doña Julia en El Prado: verde botella, termo, vitrina y prensa."""
+    W, H = 96, 84
+    img = new(W, H)
+    green_k = ramp("4a8458", "326640", "204a2c", "122c1a")
+    cream_k = ramp("f6ecd0", "e2d2ae", "b8a682", "807254")
+    brass = ramp("f2cc64", "d2a238", "9e7420", "664810")
+    # Techo inclinado con visera metálica rayada verde/crema
+    bevel(img, 8, 6, W - 9, 17, green_k)
+    awning(img, 5, 16, W - 10, 7, green_k.base, cream_k.base, stripe=6)
+    sign(img, 14, 7, W - 28, 9, "EL PRADO", green_k, rgb("f6e8b8"))
+    # Marco del mostrador y tablero lateral
+    bevel(img, 10, 25, W - 11, 52, WOOD_DARK)
+    rect(img, 14, 27, W - 15, 50, rgb("28201e"))
+    # Estación derecha: prensa y revistas colgadas
+    for rx in (62, 72):
+        rect(img, rx, 28, rx + 7, 41, cream_k.hl)
+        hline(img, rx + 1, rx + 6, 30, rgb("282828"))
+        rect(img, rx + 1, 33, rx + 4, 38, RED.base if rx == 62 else BLUE.base)
+        frame(img, rx - 1, 27, rx + 8, 42, OUT)
+    # Estación izquierda: Termo metálico brillante de café caliente
+    bevel(img, 17, 29, 29, 49, METAL)
+    rect(img, 19, 26, 27, 29, brass.base)  # tapa térmica
+    px(img, 20, 32, rgb("fff8e0"))  # vapor/brillo
+    px(img, 22, 24, rgb("eaeef4"))
+    # Estación centro: Vitrina iluminada de salteñas y llauchas
+    bevel(img, 34, 32, 57, 49, brass)
+    rect(img, 36, 34, 55, 47, GLASS.hl)
+    rect(img, 36, 42, 55, 47, rgb("e8c474"))
+    for sx in (38, 44, 50):
+        rect(img, sx, 38, sx + 3, 41, rgb("d88a38"))
+        px(img, sx + 1, 37, rgb("f2b658"))
+    # Cuerpo inferior del quiosco verde botella con zócalo y pizarrita
+    bevel(img, 8, 50, W - 9, 80, green_k)
+    bevel(img, 10, 48, W - 11, 51, WOOD)  # tabla de atención / mostrador
+    frame(img, 14, 55, 48, 76, cream_k.shadow)
+    bevel(img, 54, 55, 81, 76, ramp("3e5244", "2a3a2e", "1c2820", "101812"))
+    text(img, 57, 58, "CAFE", rgb("f6df88"))
+    text(img, 57, 67, "4 Bs", rgb("9cf0a4"))
+    ground_shadow(img, 6, W - 6, H - 1)
+    return outline(img)
+
+
+def puesto_flores():
+    """Puesto tradicional de flores del Paseo del Prado con sombrilla coral/crema."""
+    img = new(68, 76)
+    umbrella(img, 34, 4, 30, rgb("e4687a"), rgb("faf2e4"), 46)
+    table(img, 7, 48, 60, 72, WOOD_DARK)
+    # Baldes con ramos coloridos de kantutas, rosas y margaritas
+    rng = random.Random(42)
+    buckets = [(10, rgb("f0506a")), (24, rgb("f6d438")), (38, rgb("e87838")), (50, rgb("c46ae0"))]
+    for bx, col in buckets:
+        bevel(img, bx, 46, bx + 9, 57, SILVER)
+        for _ in range(18):
+            fx = bx + rng.randint(-1, 10)
+            fy = rng.randint(36, 46)
+            px(img, fx, fy, GREEN.base if fy > 42 else col)
+            if rng.random() < 0.45:
+                px(img, fx, fy - 1, lighter(col, 1.25))
+    # Baldes en el piso frente a la mesa
+    for bx, col in ((14, rgb("ffffff")), (44, rgb("f04850"))):
+        bevel(img, bx, 59, bx + 11, 72, METAL)
+        for _ in range(14):
+            px(img, bx + rng.randint(0, 11), rng.randint(52, 59), col if rng.random() < 0.7 else GREEN.hl)
+    ground_shadow(img, 6, 62, 75)
+    return outline(img)
+
+
+def cajas_archivo():
+    """Cajas mal estibadas junto a la rampa de carga de Valdivia (siembra del Viernes)."""
+    img = new(44, 38)
+    carton = ramp("d8b888", "be9866", "947248", "60482c")
+    white_box = ramp("f2eee4", "dcd6c8", "b4ad9e", "7e776c")
+    bevel(img, 3, 18, 26, 35, carton)
+    bevel(img, 20, 20, 41, 36, carton)
+    bevel(img, 9, 6, 31, 21, white_box)
+    text(img, 14, 10, "DOC", rgb("b03030"))
+    hline(img, 22, 39, 25, rgb("b03030"))
+    ground_shadow(img, 3, 41, 37)
+    return outline(img)
+
+
+def semaforo_hoja():
+    """Semáforo vehicular tricolor + caja peatonal (4 frames horizontales de 24x72)."""
+    FW, FH = 24, 72
+    out = new(FW * 4, FH)
+    pole = IRON
+    housing = BLACK_PAINT
+    # Frame 0: Av VERDE, Peon ROJO | 1: Av AMBAR, Peon ROJO | 2: Av ROJO, Peon VERDE | 3: Av ROJO, Peon VERDE brillo
+    states = [
+        ("green", "red", False),
+        ("amber", "red", False),
+        ("red", "green", False),
+        ("red", "green", True),
+    ]
+    for idx, (veh_s, ped_s, pulse) in enumerate(states):
+        f = new(FW, FH)
+        # Poste y base metálica
+        bevel(f, 8, 64, 15, 70, pole)
+        vline(f, 11, 16, 65, pole.hl)
+        vline(f, 12, 16, 65, pole.base)
+        vline(f, 13, 16, 65, pole.shadow)
+        # Caja tricolor superior (Rojo, Ámbar, Verde)
+        bevel(f, 5, 3, 18, 30, housing)
+        red_c = rgb("ff4438") if veh_s == "red" else rgb("4a1a18")
+        amb_c = rgb("ffd838") if veh_s == "amber" else rgb("4a3c16")
+        grn_c = rgb("44ee68") if veh_s == "green" else rgb("163e22")
+        for lx, ly, col in ((9, 6, red_c), (9, 14, amb_c), (9, 22, grn_c)):
+            rect(f, lx, ly, lx + 5, ly + 5, col)
+            if col[0] > 100 or col[1] > 100:
+                px(f, lx + 2, ly + 1, rgb("ffffff"))
+        # Caja peatonal media (muñeco rojo o verde)
+        bevel(f, 6, 35, 17, 48, housing)
+        rect(f, 8, 37, 15, 46, rgb("14161a"))
+        if ped_s == "red":
+            pc = rgb("ff483a")
+            rect(f, 11, 38, 12, 39, pc)
+            rect(f, 10, 40, 13, 43, pc)
+            vline(f, 10, 44, 45, pc)
+            vline(f, 13, 44, 45, pc)
+        else:
+            pc = rgb("9effaa") if pulse else rgb("42ea66")
+            rect(f, 11, 38, 12, 39, pc)
+            rect(f, 10, 40, 13, 42, pc)
+            px(f, 9, 44, pc)
+            px(f, 10, 43, pc)
+            px(f, 13, 44, pc)
+            px(f, 14, 45, pc)
+        # Pulsador peatonal amarillo en poste
+        bevel(f, 7, 51, 16, 58, YELLOW)
+        rect(f, 10, 53, 13, 56, RED.base)
+        outline(f)
+        out.alpha_composite(f, (idx * FW, 0))
+    return out
+
+
+def palmera_prado():
+    """Palmera característica del Paseo Central de El Prado."""
+    W, H = 56, 98
+    img = new(W, H)
+    cx = W // 2
+    trunk = ramp("987654", "7c5c3e", "5e442c", "3e2a1a")
+    for y in range(28, H - 5):
+        sway = int(2.2 * (1 - (y - 28) / (H - 33)))
+        w = 3 if y < 60 else 4
+        c = trunk.hl if y % 6 < 2 else (trunk.shadow if y % 6 == 5 else trunk.base)
+        rect(img, cx - w // 2 + sway, y, cx + w // 2 + sway, y, c)
+    # Copa de hojas arqueadas
+    palm_g = ramp("7ec458", "569a38", "3a7026", "224616")
+    top_x, top_y = cx + 2, 26
+    fronds = [
+        (-22, -6), (-18, -16), (-8, -20), (0, -22), (10, -18), (20, -12), (24, -2),
+        (-20, 6), (-12, 10), (14, 10), (22, 6),
+    ]
+    for dx, dy in fronds:
+        steps = 20
+        for i in range(steps + 1):
+            t = i / steps
+            fx = int(top_x + dx * t)
+            fy = int(top_y + dy * t + (t * t) * 8)
+            col = palm_g.hl if t < 0.35 else (palm_g.base if t < 0.75 else palm_g.shadow)
+            rect(img, fx - 1, fy - 1, fx + 1, fy + 1, col)
+    ground_shadow(img, cx - 10, cx + 10, H - 2)
+    return outline(img)
+
+
+def pino_prado():
+    """Ciprés/pino cónico tupido de las jardineras centrales del Prado."""
+    W, H = 52, 98
+    img = new(W, H)
+    cx = W // 2
+    pine = ramp("588e42", "3c6c2c", "284c1e", "183012")
+    bevel(img, cx - 4, H - 18, cx + 3, H - 5, WOOD_DARK)
+    rng = random.Random(71)
+    for y in range(6, H - 16):
+        t = (y - 6) / (H - 22)
+        half = int(2 + t * 18 - (t ** 3) * 5)
+        for x in range(cx - half, cx + half + 1):
+            if (x - cx) < -half * 0.25 and rng.random() < 0.65:
+                c = pine.hl
+            elif (x - cx) > half * 0.35:
+                c = pine.shadow
+            else:
+                c = pine.base if rng.random() < 0.75 else pine.dark
+            px(img, x, y, c)
+    ground_shadow(img, cx - 14, cx + 14, H - 2)
+    return outline(img)
+
+
+def monumento_colon():
+    """Monumento de mármol blanco de Cristóbal Colón (Paseo Central de El Prado)."""
+    W, H = 84, 114
+    img = new(W, H)
+    marble = ramp("faf8f2", "e4dfd4", "bdb6a8", "847e72")
+    cx = W // 2
+    # Gradas de base de mármol blanco
+    for i, (w, h, yy) in enumerate(((76, 8, 102), (62, 8, 94), (48, 8, 86))):
+        bevel(img, cx - w // 2, yy, cx + w // 2 - 1, yy + h - 1, marble)
+    # Pedestal alto y placa frontal
+    bevel(img, cx - 18, 48, cx + 17, 85, marble)
+    bevel(img, cx - 21, 44, cx + 20, 48, marble)
+    rect(img, cx - 14, 58, cx + 13, 72, rgb("786442"))
+    rect(img, cx - 13, 59, cx + 12, 71, rgb("a6884e"))
+    tw_yr, _ = text_size("1926")
+    text(img, cx - tw_yr // 2, 60, "1926", rgb("fff6d2"))
+    # Estatua blanca/bronce claro en lo alto
+    rect(img, cx - 6, 18, cx + 5, 43, marble.base)
+    vline(img, cx - 6, 18, 43, marble.hl)
+    vline(img, cx + 5, 18, 43, marble.shadow)
+    rect(img, cx - 4, 8, cx + 3, 17, marble.hl)
+    # Brazo extendido señalando
+    rect(img, cx + 5, 22, cx + 11, 25, marble.hl)
+    ground_shadow(img, cx - 36, cx + 36, H - 2)
+    return outline(img)
+
+
+def jardinera_prado():
+    """Parterre ancho del Paseo Central con seto amarillo-verdoso recortado y flores."""
+    W, H = 112, 48
+    img = new(W, H)
+    hedge = ramp("a2ce48", "7ca834", "567a22", "385214")
+    bevel(img, 4, 14, W - 5, H - 5, STONE)
+    bevel(img, 6, 8, W - 7, H - 8, hedge)
+    rect(img, 14, 13, W - 15, H - 14, rgb("4a7a36"))
+    rng = random.Random(88)
+    cols = [rgb("e84858"), rgb("f6d63c"), rgb("f4943e"), rgb("ffffff")]
+    for _ in range(90):
+        px(img, rng.randint(15, W - 16), rng.randint(14, H - 15), cols[rng.randint(0, 3)] if rng.random() < 0.45 else rgb("588e42"))
+    ground_shadow(img, 4, W - 5, H - 3)
+    return outline(img)
+
+
+def farol_doble():
+    """Farol ornamental clásico de doble globo del Paseo del Prado."""
+    W, H = 36, 68
+    img = new(W, H)
+    cx = W // 2
+    bevel(img, cx - 4, H - 8, cx + 3, H - 3, IRON)
+    vline(img, cx - 1, 14, H - 8, IRON.hl)
+    vline(img, cx, 14, H - 8, IRON.base)
+    vline(img, cx + 1, 14, H - 8, IRON.shadow)
+    # Brazos curvos dobles
+    hline(img, 6, W - 7, 16, IRON.base)
+    hline(img, 6, W - 7, 15, IRON.hl)
+    for gx in (7, W - 8):
+        rect(img, gx - 3, 5, gx + 3, 13, rgb("fff6cc"))
+        rect(img, gx - 2, 7, gx + 2, 11, rgb("ffffff"))
+        frame(img, gx - 4, 4, gx + 4, 14, OUT)
+    return outline(img)
+
+
+def algodon_dulce():
+    """Carrito/puesto de algodón de azúcar y manzanas acarameladas del Prado."""
+    W, H = 40, 62
+    img = new(W, H)
+    bevel(img, 4, 34, 35, 56, ramp("f6a8c0", "de7496", "aa4c6c", "6e2a42"))
+    bevel(img, 6, 32, 33, 35, WHITE_PAINT)
+    vline(img, 19, 10, 32, WOOD.base)
+    # Copos de algodón rosa y blanco en el palo
+    for dx, dy, col in ((-7, -4, rgb("ff9ebe")), (0, -8, rgb("fff8fa")), (6, -3, rgb("ffa6c8"))):
+        for yy in range(18 + dy - 5, 18 + dy + 6):
+            for xx in range(20 + dx - 5, 20 + dx + 6):
+                if (xx - (20 + dx)) ** 2 + (yy - (18 + dy)) ** 2 <= 25:
+                    px(img, xx, yy, col)
+    # Rueditas
+    rect(img, 6, 56, 11, 60, BLACK_PAINT.base)
+    rect(img, 28, 56, 33, 60, BLACK_PAINT.base)
+    ground_shadow(img, 4, 36, 61)
+    return outline(img)
+
+
+def corner_sign(label: str):
+    """Poste de esquina paceño con placa azul y nombre de calle."""
+    W, H = 56, 56
+    img = new(W, H)
+    cx = W // 2
+    vline(img, cx - 1, 18, H - 3, METAL.hl)
+    vline(img, cx, 18, H - 3, METAL.base)
+    vline(img, cx + 1, 18, H - 3, METAL.shadow)
+    bevel(img, cx - 4, H - 5, cx + 3, H - 2, IRON)
+    plate = ramp("3e70b8", "28508c", "1a3660", "0e1e38")
+    sign(img, 2, 4, W - 4, 14, label, plate, rgb("ffffff"), border=WHITE_PAINT.hl)
+    return outline(img)
+
+
 def main():
     save(obelisco_grande(), D + "obelisco_grande.png", 2)
     save(puesto_frutas(), D + "puesto_frutas.png", 3)
     save(puesto_periodicos(), D + "puesto_periodicos.png", 3)
+    save(quiosco_julia(), D + "quiosco_julia.png", 3)
+    save(puesto_flores(), D + "puesto_flores.png", 3)
+    save(cajas_archivo(), D + "cajas_archivo.png", 3)
+    save(semaforo_hoja(), D + "semaforo_hoja.png", 2)
+    save(palmera_prado(), D + "palmera_prado.png", 2)
+    save(pino_prado(), D + "pino_prado.png", 2)
+    save(monumento_colon(), D + "monumento_colon.png", 2)
+    save(jardinera_prado(), D + "jardinera_prado.png", 2)
+    save(farol_doble(), D + "farol_doble.png", 2)
+    save(algodon_dulce(), D + "algodon_dulce.png", 2)
+    save(corner_sign("LOAYZA"), D + "esquina_loayza.png", 2)
+    save(corner_sign("BUENO"), D + "esquina_bueno.png", 2)
+    save(corner_sign("R. ORTIZ"), D + "esquina_reyes.png", 2)
     save(carrito("helados", ramp("f8f8f4", "e4e8ec", "c0c6cc", "8a9098"), "HELADOS"), D + "carrito_helados.png", 3)
     save(carrito("salchi", ramp("f08a4a", "d86a2a", "a84e1e", "703414"), "SALCHI", w=56, h=60, glass=True), D + "carrito_salchipapas.png", 3)
     save(fuente(), D + "fuente.png", 3)

@@ -64,6 +64,7 @@ func _reset_inventory() -> void:
 		"chamarra": false,
 		"aviso_embargo": false,
 		"has_mm_template": false,
+		"saw_contador_key": false,
 		"has_photo_key": false,
 		"has_master_key": false,
 		"has_lockpicks": false,
@@ -209,6 +210,10 @@ func load_checkpoint(day: Day) -> void:
 		money_bs = 35
 		grant_cobradores_intel()
 		grant_choco_profile()
+	if day >= Day.JUEVES:
+		inventory["has_mm_template"] = true
+		complete_plan(&"trato_choco")
+		add_note(&"choco_trato", "Trato con El Choco: 40 Bs. con foto sobre plantilla milimetrada.", "plan", "El Choco")
 	current_day = day
 
 

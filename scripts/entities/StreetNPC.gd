@@ -218,7 +218,7 @@ func _update_cone() -> void:
 
 func _apply_frame() -> void:
 	if row_override >= 0 and is_animated and is_instance_valid(sprite):
-		sprite.flip_h = false
+		sprite.flip_h = (facing == Facing.SIDE and look_direction.x < 0.0)
 		var col := int(anim_time * override_fps) % COLUMNS
 		sprite.frame = row_override * COLUMNS + col
 		return

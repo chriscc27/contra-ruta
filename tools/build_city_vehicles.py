@@ -420,6 +420,72 @@ def save_both(builder, path, preview, **kw):
     save(sheet(builder, left=True, **kw), path.replace(".png", "_izq.png"), 0)
 
 
+def vertical_car(body: Ramp, taxi=False):
+    """Hoja de 2 frames verticales (frame 0 = frente bajando Sur, frame 1 = trasera subiendo Norte)."""
+    W, H = 34, 52
+    out = new(W * 2, H)
+    for idx in range(2):
+        img = new(W, H)
+        # Sombra y llantas
+        rect(img, 4, 44, 9, 50, TIRE.base)
+        rect(img, 24, 44, 29, 50, TIRE.base)
+        # Techo visto en 3/4 y carrocería
+        rect(img, 5, 10, 28, 45, body.base)
+        hline(img, 6, 27, 10, body.hl)
+        rect(img, 7, 13, 26, 25, body.hl)
+        # Parabrisas / luneta
+        rect(img, 7, 25, 26, 33, GLASS_V.base)
+        hline(img, 8, 25, 26, GLASS_V.hl)
+        frame(img, 6, 24, 27, 34, OUT)
+        # Capó / baúl
+        rect(img, 5, 34, 28, 44, body.shadow)
+        if idx == 0:
+            # Frente: parrilla y faros blancos
+            rect(img, 11, 38, 22, 42, IRON.dark)
+            rect(img, 6, 37, 10, 41, HEAD)
+            rect(img, 23, 37, 27, 41, HEAD)
+        else:
+            # Trasera: luces rojas y placa
+            rect(img, 6, 36, 11, 40, TAIL)
+            rect(img, 22, 36, 27, 40, TAIL)
+            rect(img, 14, 38, 19, 41, WHITE_PAINT.hl)
+        if taxi:
+            rect(img, 10, 11, 23, 21, YELLOW.base)
+            frame(img, 9, 10, 24, 22, OUT)
+            city_art_lib.text(img, 11, 12, "TX", OUT)
+        outline(img)
+        out.alpha_composite(img, (idx * W, 0))
+    return out
+
+
+def vertical_minibus(body: Ramp, stripe):
+    """Minibús Hiace vertical (2 frames: frame 0 bajando Sur, frame 1 subiendo Norte)."""
+    W, H = 38, 60
+    out = new(W * 2, H)
+    for idx in range(2):
+        img = new(W, H)
+        rect(img, 4, 52, 10, 58, TIRE.base)
+        rect(img, 27, 52, 33, 58, TIRE.base)
+        rect(img, 5, 8, 32, 53, body.base)
+        rect(img, 7, 10, 30, 26, body.hl)
+        rect(img, 5, 39, 32, 43, stripe)
+        rect(img, 7, 26, 30, 36, GLASS_V.base)
+        frame(img, 6, 25, 31, 37, OUT)
+        if idx == 0:
+            rect(img, 6, 44, 11, 48, HEAD)
+            rect(img, 26, 44, 31, 48, HEAD)
+            rect(img, 12, 45, 25, 49, IRON.dark)
+            rect(img, 11, 14, 26, 23, rgb("1a2430"))
+            city_art_lib.text(img, 13, 14, "PU", rgb("88e0ff"))
+        else:
+            rect(img, 6, 44, 11, 48, TAIL)
+            rect(img, 26, 44, 31, 48, TAIL)
+            rect(img, 15, 45, 22, 49, WHITE_PAINT.hl)
+        outline(img)
+        out.alpha_composite(img, (idx * W, 0))
+    return out
+
+
 def main():
     d = "assets/sprites/vehicles/v2/"
     cream = ramp("fbf7ee", "ece6d8", "c8c0ae", "8c8474")
@@ -444,6 +510,9 @@ def main():
     save_both(micro, d + "micro_rojo.png", 3, top=ramp("f8eed2", "e8dab4", "c4b48c", "8a7c5c"),
               bottom=ramp("e88a6a", "cc6a4a", "a24e36", "6e3424"), s1=GREEN.base, s2=ORANGE.base, number="N", seed=9)
     save_both(pumakatari, d + "pumakatari.png", 2)
+    save(vertical_car(ramp("fafaf6", "e6e6e0", "c2c2ba", "86867e"), taxi=True), d + "taxi_vertical.png", 2)
+    save(vertical_car(RED, taxi=False), d + "auto_rojo_vertical.png", 2)
+    save(vertical_minibus(ramp("fbf7ee", "ece6d8", "c8c0ae", "8c8474"), GREEN.base), d + "minibus_vertical.png", 2)
 
 
 if __name__ == "__main__":

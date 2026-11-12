@@ -36,7 +36,6 @@ static func open(parent: Control, new_day: int) -> DayTransition:
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	size = Vector2(640, 360)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
 	if day >= 0:
@@ -149,15 +148,13 @@ func _cross(at: Vector2) -> void:
 
 func _setup_card_ui() -> void:
 	_bg = ColorRect.new()
-	_bg.position = Vector2.ZERO
-	_bg.size = Vector2(640, 360)
+	_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_bg.color = Color(0.0, 0.0, 0.0, 0.0)
 	_bg.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_bg)
 
 	var center := CenterContainer.new()
-	center.position = Vector2.ZERO
-	center.size = Vector2(640, 360)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
 
@@ -228,7 +225,11 @@ func show_day(day_title: String, countdown_text: String, location_text: String, 
 		elapsed += get_process_delta_time()
 
 	_waiting = false
+	var fade_out := create_tween()
+	fade_out.tween_property(self, "modulate:a", 0.0, 0.4)
+	await fade_out.finished
 	finished.emit()
+	queue_free()
 
 
 func _process(delta: float) -> void:

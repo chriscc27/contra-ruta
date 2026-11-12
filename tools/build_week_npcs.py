@@ -23,14 +23,17 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from npc_pixel_lib import (  # noqa: E402
     W, H, SHEET_W, SHEET_H, OUTLINE, Ramp,
-    SKIN_DEFAULT, SKIN_WARM, RAMP_HAIR_BLACK,
+    SKIN_DEFAULT, SKIN_WARM, SKIN_ELDER,
+    RAMP_HAIR_BLACK, RAMP_HAIR_GRAY, RAMP_HAIR_DARK_BROWN,
     RAMP_BROWN_JACKET, RAMP_CAP_GOLD, RAMP_CHARCOAL, RAMP_SLATE_PANTS, RAMP_DARK_PANTS,
     RAMP_NAVY, RAMP_BURGUNDY, RAMP_OLIVE_VEST, RAMP_SHOES_DARK, RAMP_SHOES_BROWN,
-    RAMP_BEIGE_SHIRT, RAMP_ZEBRA_WHITE, RAMP_TEAL_SWEATER,
+    RAMP_BEIGE_SHIRT, RAMP_CREAM_APRON, RAMP_ZEBRA_WHITE, RAMP_TEAL_SWEATER,
+    RAMP_SLATE_POLLERA, RAMP_OCHRE_TRIM, RAMP_BOMBIN_GRAY,
     load_samuel_sheet, recolor_from_samuel, enforce_outline,
     put_px, hline, vline, rect, draw_baseball_cap,
+    draw_pollera_and_legs, draw_manta, draw_braids, draw_hat_bombin, draw_peaked_police_cap,
 )
-from unify_all_npcs import iter_cells, save_character, apply_elder_face  # noqa: E402
+from unify_all_npcs import iter_cells, save_character, apply_elder_face, apply_female_face_polish  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -394,7 +397,226 @@ def build_items() -> None:
     vline(img, 3, 2, 13, (120, 46, 38, 255))
     enforce_outline(img)
     img.save("assets/sprites/items/libreta.png")
+    # Llavero dorado del Contador (llave maestra + argolla + placa Valdivia)
+    img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    # Argolla dorada superior
+    rect(img, 10, 4, 21, 13, GOLD_TOOTH)
+    rect(img, 13, 6, 18, 11, (0, 0, 0, 0))
+    hline(img, 12, 19, 4, GOLD_GLINT)
+    # Plaquita grabada borgoña y oro
+    rect(img, 5, 13, 13, 23, RAMP_BURGUNDY.base)
+    rect(img, 6, 14, 12, 22, RAMP_BURGUNDY.hl)
+    hline(img, 7, 11, 18, GOLD_TOOTH)
+    # Llave maestra dentada dorada
+    rect(img, 15, 12, 21, 17, GOLD_TOOTH)
+    rect(img, 17, 13, 19, 16, (186, 132, 36, 255))
+    rect(img, 17, 17, 19, 28, GOLD_TOOTH)
+    vline(img, 17, 17, 28, GOLD_GLINT)
+    rect(img, 20, 23, 23, 25, GOLD_TOOTH)
+    rect(img, 20, 26, 22, 28, GOLD_TOOTH)
+    enforce_outline(img)
+    img.save("assets/sprites/items/llavero_dorado.png")
     print("Generated item icons in assets/sprites/items/")
+
+
+def build_julia(sam: Image.Image) -> Image.Image:
+    """Doña Julia (El Prado): chompa teal, manta borgoña con franja ocre, pollera pizarra y bombín gris."""
+    sheet = Image.new("RGBA", (SHEET_W, SHEET_H), (0, 0, 0, 0))
+    for r, c, src, bob in iter_cells(sam):
+        if r in (3, 7):
+            src, bob = front_idle_cell(sam, c)
+            draw_row = 4
+        else:
+            draw_row = r
+        f = recolor_from_samuel(
+            src, draw_row, c,
+            skin_ramp=SKIN_WARM,
+            hair_ramp=RAMP_HAIR_DARK_BROWN,
+            torso_ramp=RAMP_TEAL_SWEATER,
+            pants_ramp=RAMP_SLATE_POLLERA,
+            shoe_ramp=RAMP_SHOES_DARK,
+        )
+        draw_pollera_and_legs(
+            f, draw_row, c, bob,
+            pollera_ramp=RAMP_SLATE_POLLERA,
+            skin_ramp=SKIN_WARM,
+            shoe_ramp=RAMP_SHOES_DARK,
+            apron_ramp=RAMP_CREAM_APRON,
+            sleeve_ramp=RAMP_TEAL_SWEATER,
+            lace_trim=True,
+        )
+        draw_manta(f, draw_row, bob, RAMP_BURGUNDY, stripe_col=RAMP_OCHRE_TRIM.hl)
+        draw_braids(f, draw_row, bob, RAMP_HAIR_DARK_BROWN, tullma_col=RAMP_OCHRE_TRIM.hl)
+        apply_female_face_polish(f, draw_row, bob, SKIN_WARM, earring_col=GOLD_TOOTH)
+        draw_hat_bombin(f, draw_row, bob, RAMP_BOMBIN_GRAY, band_col=RAMP_BURGUNDY.base)
+        if r == 3:
+            # Sostiene una taza humeante de café en el mostrador
+            rect(f, 20, 26 + bob, 24, 30 + bob, RAMP_CREAM_APRON.hl)
+            hline(f, 21, 23, 25 + bob, (238, 244, 248, 255))
+            if c % 2 == 0:
+                put_px(f, 22, 23 + bob, (230, 236, 242, 255))
+        elif r == 7 and c in (1, 2):
+            hline(f, 15, 16, 14 + bob, MOUTH_DARK)
+        enforce_outline(f)
+        sheet.paste(f, (c * W, r * H))
+    return sheet
+
+
+def build_contador(sam: Image.Image) -> Image.Image:
+    """Lic. Méndez (El Contador): terno azul marino, lentes, canas, portafolio y llavero dorado."""
+    sheet = Image.new("RGBA", (SHEET_W, SHEET_H), (0, 0, 0, 0))
+    for r, c, src, bob in iter_cells(sam):
+        if r in (3, 7):
+            src, bob = front_idle_cell(sam, c)
+            draw_row = 4
+        else:
+            draw_row = r
+        f = recolor_from_samuel(
+            src, draw_row, c,
+            skin_ramp=SKIN_ELDER,
+            hair_ramp=RAMP_HAIR_GRAY,
+            torso_ramp=RAMP_NAVY,
+            pants_ramp=RAMP_NAVY,
+            shoe_ramp=RAMP_SHOES_DARK,
+        )
+        # Lentes y camisa blanca + corbata borgoña
+        if draw_row in (0, 4):
+            vline(f, 15, 18 + bob, 20 + bob, RAMP_BEIGE_SHIRT.hl)
+            vline(f, 17, 18 + bob, 20 + bob, RAMP_BEIGE_SHIRT.hl)
+            vline(f, 16, 18 + bob, 25 + bob, RAMP_BURGUNDY.hl)
+            # Armazón metálico fino de lentes
+            hline(f, 11, 13, 11 + bob, RAMP_METAL.base)
+            hline(f, 19, 21, 11 + bob, RAMP_METAL.base)
+            hline(f, 14, 18, 12 + bob, RAMP_METAL.shadow)
+        elif is_side(draw_row):
+            put_px(f, 19, 18 + bob, RAMP_BEIGE_SHIRT.hl)
+            put_px(f, 20, 19 + bob, RAMP_BURGUNDY.hl)
+            hline(f, 19, 21, 11 + bob, RAMP_METAL.base)
+        # Portafolio de cuero en mano izquierda (vista)
+        if is_up(draw_row):
+            bx, by = 23, 30 + bob
+            rect(f, bx, by, bx + 6, by + 5, RAMP_LEATHER.shadow)
+            hline(f, bx, bx + 6, by, RAMP_LEATHER.base)
+        elif is_side(draw_row):
+            bx, by = 11, 32 + bob
+            rect(f, bx, by, bx + 7, by + 5, RAMP_LEATHER.base)
+            hline(f, bx, bx + 7, by, RAMP_LEATHER.hl)
+            put_px(f, bx + 4, by + 1, GOLD_TOOTH)
+        else:
+            bx, by = 2, 30 + bob
+            rect(f, bx, by, bx + 6, by + 6, RAMP_LEATHER.base)
+            hline(f, bx, bx + 6, by, RAMP_LEATHER.hl)
+            put_px(f, bx + 3, by + 1, GOLD_TOOTH)
+            put_px(f, bx + 2, by - 1, OUTLINE)
+            put_px(f, bx + 4, by - 1, OUTLINE)
+        # Bolsillo derecho del saco: asoma la cadena del llavero dorado
+        if draw_row in (0, 4):
+            put_px(f, 19, 25 + bob, GOLD_TOOTH)
+            put_px(f, 20, 26 + bob, GOLD_TOOTH)
+            if r == 3:
+                # Apoya/acomoda el saco y destella el llavero dorado
+                put_px(f, 19, 25 + bob, GOLD_GLINT)
+                put_px(f, 20, 26 + bob, GOLD_TOOTH)
+                put_px(f, 20, 27 + bob, GOLD_TOOTH)
+                if c % 2 == 1:
+                    put_px(f, 21, 24 + bob, GOLD_GLINT)
+                    put_px(f, 22, 25 + bob, GOLD_GLINT)
+                    put_px(f, 21, 26 + bob, GOLD_GLINT)
+            elif r == 7 and c in (1, 2):
+                hline(f, 15, 16, 14 + bob, MOUTH_DARK)
+        apply_elder_face(f, draw_row, bob, RAMP_HAIR_GRAY, SKIN_ELDER, mustache=True, brows=True)
+        enforce_outline(f)
+        sheet.paste(f, (c * W, r * H))
+    return sheet
+
+
+def build_escolta(sam: Image.Image) -> Image.Image:
+    """Escolta Privado de Valdivia: traje carbón, lentes oscuros, audífono y pin dorado."""
+    sheet = Image.new("RGBA", (SHEET_W, SHEET_H), (0, 0, 0, 0))
+    for r, c, src, bob in iter_cells(sam):
+        if r in (3, 7):
+            src, bob = front_idle_cell(sam, c)
+            draw_row = 4
+        else:
+            draw_row = r
+        f = recolor_from_samuel(
+            src, draw_row, c,
+            skin_ramp=SKIN_DEFAULT,
+            hair_ramp=RAMP_HAIR_BLACK,
+            torso_ramp=RAMP_SUIT,
+            pants_ramp=RAMP_SUIT,
+            shoe_ramp=RAMP_SHOES_DARK,
+        )
+        if draw_row in (0, 4):
+            vline(f, 15, 18 + bob, 20 + bob, RAMP_ZEBRA_WHITE.hl)
+            vline(f, 17, 18 + bob, 20 + bob, RAMP_ZEBRA_WHITE.hl)
+            vline(f, 16, 18 + bob, 25 + bob, RAMP_NAVY.dark)
+            put_px(f, 13, 21 + bob, GOLD_TOOTH)  # Pin corporativo
+            # Gafas oscuras anchas
+            rect(f, 10, 11 + bob, 14, 13 + bob, OUTLINE)
+            rect(f, 18, 11 + bob, 22, 13 + bob, OUTLINE)
+            hline(f, 15, 17, 11 + bob, OUTLINE)
+            # Audífono con cable espiralado en oreja izquierda
+            put_px(f, 23, 13 + bob, RAMP_ZEBRA_WHITE.hl)
+            vline(f, 23, 14 + bob, 17 + bob, RAMP_ZEBRA_WHITE.base)
+        elif is_side(draw_row):
+            put_px(f, 19, 18 + bob, RAMP_ZEBRA_WHITE.hl)
+            put_px(f, 20, 19 + bob, RAMP_NAVY.dark)
+            rect(f, 19, 10 + bob, 22, 12 + bob, OUTLINE)
+            put_px(f, 15, 13 + bob, RAMP_ZEBRA_WHITE.hl)
+            vline(f, 14, 14 + bob, 16 + bob, RAMP_ZEBRA_WHITE.base)
+        if r == 3:
+            # Lleva la mano al audífono en actitud de alerta
+            rect(f, 23, 14 + bob, 24, 21 + bob, RAMP_SUIT.base)
+            rect(f, 22, 12 + bob, 24, 14 + bob, SKIN_DEFAULT[2])
+        elif r == 7 and c in (1, 2):
+            hline(f, 15, 16, 14 + bob, MOUTH_DARK)
+        enforce_outline(f)
+        sheet.paste(f, (c * W, r * H))
+    return sheet
+
+
+def build_portero_cine(sam: Image.Image) -> Image.Image:
+    """Portero/Acomodador del Cine Monje Campero: uniforme borgoña y dorado con gorra."""
+    sheet = Image.new("RGBA", (SHEET_W, SHEET_H), (0, 0, 0, 0))
+    for r, c, src, bob in iter_cells(sam):
+        if r in (3, 7):
+            src, bob = front_idle_cell(sam, c)
+            draw_row = 4
+        else:
+            draw_row = r
+        f = recolor_from_samuel(
+            src, draw_row, c,
+            skin_ramp=SKIN_WARM,
+            hair_ramp=RAMP_HAIR_DARK_BROWN,
+            torso_ramp=RAMP_BURGUNDY,
+            pants_ramp=RAMP_DARK_PANTS,
+            shoe_ramp=RAMP_SHOES_DARK,
+        )
+        if draw_row in (0, 4):
+            # Botonadura doble dorada de acomodador
+            for by in (19, 22, 25):
+                put_px(f, 14, by + bob, GOLD_TOOTH)
+                put_px(f, 18, by + bob, GOLD_TOOTH)
+            hline(f, 11, 21, 18 + bob, RAMP_CAP_GOLD.base)
+        elif is_side(draw_row):
+            for by in (19, 22, 25):
+                put_px(f, 20, by + bob, GOLD_TOOTH)
+        draw_peaked_police_cap(
+            f, draw_row, bob,
+            cap_ramp=RAMP_BURGUNDY,
+            band_col=RAMP_CAP_GOLD.base,
+            badge_col=GOLD_GLINT,
+        )
+        if r == 3:
+            # Sostiene talonario / boletos de cine rojos y crema
+            rect(f, 19, 25 + bob, 23, 28 + bob, RAMP_BEIGE_SHIRT.hl)
+            hline(f, 20, 22, 26 + bob, RAMP_BURGUNDY.hl)
+        elif r == 7 and c in (1, 2):
+            hline(f, 15, 16, 14 + bob, MOUTH_DARK)
+        enforce_outline(f)
+        sheet.paste(f, (c * W, r * H))
+    return sheet
 
 
 def main() -> None:
@@ -412,6 +634,10 @@ def main() -> None:
         sam, torso=RAMP_OLIVE_VEST, pants=RAMP_DARK_PANTS, shoes=RAMP_SHOES_BROWN,
         skin=SKIN_DEFAULT, carry="box", greasy=False, gold=False))
     save_character("cobrador", build_cobrador(sam))
+    save_character("julia", build_julia(sam))
+    save_character("contador", build_contador(sam))
+    save_character("escolta", build_escolta(sam))
+    save_character("portero_cine", build_portero_cine(sam))
     build_vagoneta()
     build_items()
 

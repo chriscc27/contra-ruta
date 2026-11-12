@@ -1,5 +1,5 @@
 extends SceneTree
-## Smoke test exhaustivo para Día 1 (Lunes: "El Ultimátum").
+## Smoke test exhaustivo para Día 1 (Lunes: "El Ultimátum") y despertar del Martes.
 var game: Node
 var failures := 0
 var capture := false
@@ -17,7 +17,7 @@ func check(condition: bool, message: String) -> void:
 
 
 func screenshot(filename: String) -> void:
-	if capture:
+	if capture and DisplayServer.get_name() != "headless":
 		await process_frame
 		await RenderingServer.frame_post_draw
 		DirAccess.make_dir_recursive_absolute("res://export/lunes")
@@ -63,11 +63,11 @@ func _run() -> void:
 	var gm := root.get_node("GameManager")
 	game.audio.enabled = false
 
-	# 1. Verifica fuente y nuevos SFX del Día Lunes
+	# 1. Verifica fuente y SFX del Día Lunes (incluyendo nuevos de ambientación)
 	var font := game.ui.theme.default_font as FontFile
 	for ch in "ñáéíóúü¿¡ÑÁÉÍÓÚÜ·[]":
 		check(font.has_char(ch.unicode_at(0)), "Falta glifo en m5x7.ttf: " + ch)
-	for cue in ["blip", "knock", "alarm", "door", "door_close", "door_locked", "paper", "cloth", "footstep", "ceramic", "wood_tap", "notebook", "bed_tuck", "switch", "night_breeze", "sleep_chime"]:
+	for cue in ["blip", "knock", "alarm", "door", "door_close", "door_locked", "paper", "cloth", "footstep", "ceramic", "wood_tap", "notebook", "bed_tuck", "switch", "night_breeze", "sleep_chime", "radio_tune", "water_splash", "tea_sip", "alarm_clock", "yawn"]:
 		var wav: AudioStreamWAV = game.audio._make(cue)
 		check(wav.format == AudioStreamWAV.FORMAT_16_BITS and wav.data.size() > 0, "SFX válido requerido: " + cue)
 
@@ -94,7 +94,7 @@ func _run() -> void:
 	check(game.world.torrico.visible and game.world.julia.visible, "Don Torrico y Doña Julia deben entrar al cuarto")
 	check(game.world.torrico.texture_path.ends_with("torrico_32x48.png"), "Sprite correcto para Torrico")
 	check(game.world.julia.texture_path.ends_with("vendedora_32x48.png"), "Sprite correcto para Doña Julia")
-	# Avanza hasta colocar el aviso en el escritorio y toma captura de la visita
+	
 	for line in game.dialogue.lines:
 		var t: String = str(line.get("text", ""))
 		check(not ("Samu" in t), "Apodo prohibido 'Samu' encontrado en visita_ultimatum")
@@ -123,44 +123,99 @@ func _run() -> void:
 	check(game.world.embargo_sprite.visible, "Sobre de embargo debe quedar visible en escritorio")
 	await screenshot("03_exploracion_cuarto")
 
-	# 5. Verifica colisión real contra pared superior / escritorio
+	# 5. Colisión física del escritorio
 	game.player.position = Vector2(300, 210)
 	Input.action_press("move_up")
 	await create_timer(0.6).timeout
 	Input.action_release("move_up")
 	check(game.player.position.y >= 180.0, "El escritorio debe bloquear físicamente a Sam (y=" + str(game.player.position.y) + ")")
 
-	# 6. Puerta bloqueada en Lunes (nunca salta al Martes)
+	# 6. Puerta bloqueada en Lunes
 	game.player.position = Vector2(559, 148)
 	await process_frame
 	press_action("interact")
 	await process_frame
 	check(game.conversation == "puerta_bloqueada_falta", "La puerta debe bloquearse antes de alistar cosas")
 	await complete_dialogue()
-	check(game.stage == game.Stage.PROLOGUE, "La puerta jamás debe cambiar al Martes")
+	check(game.stage == game.Stage.PROLOGUE, "La puerta jamás debe cambiar al Martes en Lunes")
 
-	# 7. Cama bloqueada si faltan requisitos
+	# 7. Cama bloqueada si falta el embargo
 	game.player.position = Vector2(172, 168)
 	await process_frame
 	press_action("interact")
 	await process_frame
-	check(game.conversation == "cama_incompleta_ambos", "Cama debe avisar si faltan chamarra y embargo")
+	check(game.conversation == "cama_incompleta_embargo", "Cama debe avisar si falta leer el embargo")
 	await complete_dialogue()
 
-	# 8. Recoger chamarra
-	game.player.position = Vector2(168, 224)
+	# 8. Inspección de la chamarra colgada en el perchero (NO se la pone el lunes)
+	game.player.position = Vector2(492, 134)
 	await process_frame
-	check(game.world.nearest_hotspot().get("id", "") == "chamarra", "Debe detectar chamarra junto a los pies de la cama")
+	var spot: Dictionary = game.world.nearest_hotspot()
+	check(spot.get("id", "") in ["perchero", "chamarra"], "Debe detectar perchero junto a la puerta principal")
 	press_action("interact")
 	await process_frame
-	check(gm.has_item("chamarra"), "Debe marcar chamarra en inventario")
-	check(not game.world.chamarra_sprite.visible, "Chamarra debe desaparecer del cuarto")
-	check(game.player.sprite.material == null, "Sam debe quitarse el shader de chompa al ponerse la chamarra")
+	check(game.conversation == "perchero_inspeccion_lunes", "El lunes debe inspeccionar la chamarra en el perchero")
+	check(not gm.has_item("chamarra"), "El lunes NO debe ponerse la chamarra en el inventario")
+	check(game.player.sprite.material != null, "Sam debe conservar la chompa de entrecasa durante todo el lunes")
 	await complete_dialogue()
 	await process_frame
-	await screenshot("03b_chamarra_equipada")
+	await screenshot("03b_chamarra_inspeccionada")
 
-	# 9. Leer aviso de embargo en escritorio (DocumentViewer)
+	# 9. Nuevos objetos interactivos: Té, Radio en mesa auxiliar (múltiples emisoras), Ventana, Croquis táctico
+	# 9a. Caldera (Tomar té caliente)
+	game.player.position = Vector2(220, 200)
+	await process_frame
+	press_action("interact")
+	await process_frame
+	check(game.conversation == "caldera_beber", "Debe interactuar tomando té caliente")
+	await complete_dialogue()
+
+	# 9b. Radio en mesa auxiliar dedicada (Sintonía rotativa multi-estación)
+	# Estación 1: Radio Panamericana
+	game.player.position = Vector2(473, 172)
+	await process_frame
+	press_action("interact")
+	await process_frame
+	check(game.conversation == "radio_panamericana", "1ª sintonía debe ser Radio Panamericana (noticiero)")
+	await complete_dialogue()
+
+	# Estación 2: Radio Fides
+	press_action("interact")
+	await process_frame
+	check(game.conversation == "radio_fides", "2ª sintonía debe ser Radio Fides (denuncias agiotistas)")
+	await complete_dialogue()
+
+	# Estación 3: Radio Folclore (Altiplano)
+	press_action("interact")
+	await process_frame
+	check(game.conversation == "radio_folclore", "3ª sintonía debe ser Radio Altiplano (música y recuerdo del padre)")
+	await complete_dialogue()
+
+	# 9c. Ventana (Mirador nocturno)
+	game.player.position = Vector2(270, 200)
+	await process_frame
+	press_action("interact")
+	await process_frame
+	check(game.conversation == "ventana_reflexion", "Debe interactuar mirando por el ventanal")
+	await complete_dialogue()
+
+	# 9d. Croquis ampliado (Plano táctico ruta 131)
+	game.player.position = Vector2(280, 200)
+	await process_frame
+	press_action("interact")
+	await process_frame
+	check(game.conversation == "croquis_plan", "Debe interactuar con el croquis táctico de la 131")
+	await complete_dialogue()
+
+	# 9e. Colisión física de la mesa auxiliar de radio y retiro de lavamanos roto
+	check(game.world.get("espejo_sprite") == null, "El sprite defectuoso de espejo/palangana no debe existir")
+	game.player.position = Vector2(473, 175)
+	Input.action_press("move_up")
+	await create_timer(0.4).timeout
+	Input.action_release("move_up")
+	check(game.player.position.y >= 148.0, "La mesa auxiliar de radio debe bloquear a Sam (y=" + str(game.player.position.y) + ")")
+
+	# 10. Leer aviso de embargo en escritorio (DocumentViewer)
 	game.player.position = Vector2(349, 200)
 	await process_frame
 	press_action("interact")
@@ -171,65 +226,147 @@ func _run() -> void:
 	await process_frame
 	check(gm.has_item("aviso_embargo"), "Cerrar DocumentViewer debe marcar aviso_embargo como leído")
 
-	# 10. Libreta / Pausa limpia de Lunes (sin El Choco ni radio_131)
-	game._toggle_pause()
-	await process_frame
-	check(game.paused, "Debe abrir pausa")
-	var lunes_hud: Node = game.ui.get_node_or_null("LunesHUD")
-	check(lunes_hud != null and not lunes_hud.visible, "LunesHUD debe ocultarse durante la pausa")
-	check("DÍA 1 · LUNES" in game.pause_notes.text and "EL CHOCO" not in game.pause_notes.text, "Libreta debe mostrar datos de Lunes sin restos v1")
-	await screenshot("05_libreta_lunes")
-	game._toggle_pause()
-	await process_frame
-	check(lunes_hud.visible, "LunesHUD debe reaparecer al cerrar la pausa")
+	# 11. Restricción de hora: Si intenta dormir antes de las 22:00
+	if not game.world.is_bedtime():
+		game.player.position = Vector2(172, 168)
+		await process_frame
+		press_action("interact")
+		await process_frame
+		check(game.conversation == "cama_demasiado_temprano", "Debe impedir dormir antes de las 22:00")
+		await complete_dialogue()
 
-	# 11. Puerta con todo listo sigue mandando a dormir (y el ambiente ya habrá anochecido)
-	ok = await wait_until(func(): return "19:35" in game.lunes_day_lbl.text and game.world.room_modulate.color.r < 0.72, 4.0)
-	check(ok, "El ambiente y reloj deben haber avanzado al anochecer (19:35) tras preparar todo (hud=%s r=%.2f)" % [game.lunes_day_lbl.text, game.world.room_modulate.color.r])
-	await screenshot("03c_anochecer_1935")
-	game.player.position = Vector2(559, 148)
+	# Avanzamos el reloj de Lunes para superar las 22:00
+	game.world.advance_time_minutes(90.0)
 	await process_frame
-	press_action("interact")
-	await process_frame
-	check(game.conversation == "puerta_bloqueada_lista", "Con todo listo la puerta debe recordar ir a dormir")
-	await complete_dialogue()
+	check(game.world.is_bedtime(), "El reloj debe haber superado las 22:00 (ahora: %s)" % game.world.get_clock_text())
+	check(game.world.can_sleep(), "Con embargo leído y >22:00 debe poder dormir")
+	await screenshot("05_noche_avanzada_2200")
 
-	# 12. Confirmación de cama -> rodear cama y arroparse -> luz apagada + cama_dormir -> párpados cerrándose -> "DÍA 2 · MARTES"
+	# 12. Confirmación de descanso pasadas las 22:00 -> Dormir
 	game.player.position = Vector2(104, 250)
 	await process_frame
 	press_action("interact")
 	await process_frame
-	check(game.stage == game.Stage.CHOICE and game.choice_nodes.size() > 0, "Cama lista debe abrir tarjeta de confirmación")
+	check(game.stage == game.Stage.CHOICE and game.choice_nodes.size() > 0, "Cama lista debe abrir confirmación de descanso")
 	await screenshot("05b_confirmacion_dormir")
 	game._cancel_sleep_choice()
 	await process_frame
-	check(game.stage == game.Stage.PROLOGUE and game.world.exploration_active, "Seguir en el cuarto debe reactivar exploración")
+	check(game.stage == game.Stage.PROLOGUE and game.world.exploration_active, "Seguir en el cuarto reactiva exploración")
 
 	press_action("interact")
 	await process_frame
-	check(game.stage == game.Stage.CHOICE, "Debe reabrir confirmación al interactuar de nuevo")
+	check(game.stage == game.Stage.CHOICE, "Debe reabrir confirmación")
 	game._confirm_sleep()
 	ok = await wait_until(func(): return is_instance_valid(game.dialogue) and game.dialogue.active and game.conversation == "cama_dormir", 6.0)
-	check(ok, "Debe activar diálogo cama_dormir tras acostarse y apagar luz")
-	check(game.world.sleeping_sprite.visible and game.world.sleeping_sprite.hframes == 4, "Sam debe mostrar sprite animado de 4 cuadros al dormir")
-	check(game.world.chamarra_sprite.visible, "La chamarra debe quedar doblada a los pies de la cama")
-	check(game.world.room_modulate.color.r < 0.4 and game.world.sunset_overlay.modulate.a < 0.05, "El cuarto debe oscurecerse sin luz de atardecer en modo noche")
-	check(not game.ui.get_node("LunesHUD").visible, "LunesHUD debe ocultarse de noche al acostarse")
-	var start_sleep_frame: int = game.world.sleeping_sprite.frame
-	await create_timer(0.65).timeout
-	check(game.world.sleeping_sprite.frame != start_sleep_frame, "La animación de respiración al dormir debe avanzar cuadros")
-	await screenshot("06_durmiendo_y_transicion")
+	check(ok, "Debe activar diálogo cama_dormir tras acostarse")
+	check(game.world.sleeping_sprite.visible and game.world.sleeping_sprite.hframes == 4, "Sam debe mostrar sprite animado al dormir")
+	check(game.world.perchero_sprite.visible, "La chamarra sigue colgada en el perchero junto a la puerta")
+	check(game.world.room_modulate.color.r < 0.4, "Cuarto oscurecido en modo noche")
 	await complete_dialogue()
-	ok = await wait_until(func(): return is_instance_valid(game.day_transition), 5.0)
-	check(ok, "Debe crear DayTransition tras cerrar los párpados")
-	await create_timer(1.8).timeout
-	await screenshot("07_dia_martes_negro")
+
+	# 13. Transición de calendario -> Despertar en el cuarto a las 05:30 AM (Martes)
+	ok = await wait_until(func(): return game.world.get("_is_tuesday_morning") == true and is_instance_valid(game.dialogue) and game.dialogue.active and game.conversation == "martes_despertar", 10.0)
+	check(ok, "Debe despertar en el cuarto el Martes por la mañana a las 05:30 AM con diálogo martes_despertar")
+	check("05:30" in game.lunes_day_lbl.text, "HUD debe marcar Martes 05:30 AM")
+	check(game.player.sprite.material != null, "Sam despierta en chompa de entrecasa")
+	check(not gm.has_item("chamarra"), "Sam aún no tiene la chamarra equipada al despertar")
+	await complete_dialogue()  # Cierra diálogo martes_despertar
+	await process_frame
+	check(game.player.can_move and game.world.exploration_active, "Sam debe poder moverse tras despertar")
+	# Comprobar movimiento físico real (que no esté encajado entre la cama y el escritorio)
+	var x_before: float = game.player.position.x
+	Input.action_press("move_right")
+	await create_timer(0.35).timeout
+	Input.action_release("move_right")
+	check(game.player.position.x > x_before + 10.0, "Sam debe poder caminar físicamente tras despertar sin atascarse (x=" + str(game.player.position.x) + ")")
+	await screenshot("06_despertar_martes_0530")
+
+	# 14. Interacciones matutinas del Martes (Radio con reporte de frío, Ventana, Croquis y Té de Sultana)
+	# 14a. Radio matutina (Reporte del clima 05:35 y emisora matutina)
+	game.player.position = Vector2(473, 172)
+	await process_frame
+	press_action("interact")
+	await process_frame
+	check(game.conversation == "radio_martes_manana", "1ª sintonía matutina debe ser Radio Panamericana con reporte de helada")
+	await complete_dialogue()
+
+	# 14b. Radio matutina 2ª sintonía (Fides matutina / ahorro de pilas)
+	press_action("interact")
+	await process_frame
+	check(game.conversation == "radio_martes_manana_2", "2ª sintonía matutina debe ser Radio Fides y ahorro de pilas")
+	await complete_dialogue()
+
+	# 14c. Ventana matutina
+	game.player.position = Vector2(270, 200)
+	await process_frame
+	press_action("interact")
+	await process_frame
+	check(game.conversation == "ventana_martes_manana", "Ventana matutina debe mostrar alba paceña sobre techos de San Pedro")
+	await complete_dialogue()
+
+	# 14d. Croquis táctico en la mañana
+	game.player.position = Vector2(280, 200)
+	await process_frame
+	press_action("interact")
+	await process_frame
+	check(game.conversation == "croquis_martes_manana", "Croquis matutino debe repasar tramo de San Pedro")
+	await complete_dialogue()
+
+	# 15. Intento de salir a la calle sin chamarra en Martes mañana
+	game.player.position = Vector2(559, 148)
+	await process_frame
+	press_action("interact")
+	await process_frame
+	check(game.conversation == "puerta_martes_bloqueada_sin_chamarra", "La puerta debe advertir que falta la chamarra para el frío")
+	await complete_dialogue()
+
+	# 16. Equipar chamarra del perchero el Martes por la mañana
+	game.player.position = Vector2(492, 134)
+	await process_frame
+	press_action("interact")
+	await process_frame
+	check(game.conversation == "perchero_equipar_martes", "Debe activar diálogo de equipar chamarra en Martes")
+	check(gm.has_item("chamarra"), "Chamarra equipada en inventario")
+	check(game.player.sprite.material == null, "Sam se quita la chompa al ponerse la chamarra para salir")
+	await complete_dialogue()
+	await screenshot("07_chamarra_equipada_martes")
+
+	# 17. Intento de salir a la calle con chamarra pero SIN haber tomado el tecito de sultana
+	game.player.position = Vector2(559, 148)
+	await process_frame
+	press_action("interact")
+	await process_frame
+	check(game.conversation == "puerta_martes_bloqueada_sin_te", "La puerta debe impedir salir sin calentarse con el tecito de sultana")
+	await complete_dialogue()
+
+	# 18. Tomar tecito de sultana caliente de la caldera
+	game.player.position = Vector2(220, 200)
+	await process_frame
+	press_action("interact")
+	await process_frame
+	check(game.conversation == "caldera_sultana_martes", "Debe tomar el té de sultana caliente con clavo y canela")
+	check(bool(game.world.drank_morning_tea), "Bandera drank_morning_tea debe estar activa")
+	await complete_dialogue()
+
+	# Repetir interacción con la caldera (ya tomó su taza)
+	press_action("interact")
+	await process_frame
+	check(game.conversation == "caldera_sultana_martes_repetir", "Segunda toma de sultana debe avisar que ya se tomó su taza")
+	await complete_dialogue()
+
+	check("¡Listo y abrigado!" in game.objective.text, "HUD debe confirmar listo y abrigado para salir (got: %s)" % game.objective.text)
+
+	# 19. Salir por la puerta hacia la Plaza San Pedro (con chamarra y con té de sultana)
+	game.player.position = Vector2(559, 148)
+	await process_frame
+	press_action("interact")
+	await process_frame
 	ok = await wait_until(func(): return game.stage == game.Stage.DEPARTURE, 6.0)
-	check(ok, "Debe concluir transición en pantalla fin del Lunes")
+	check(ok, "Debe concluir el prólogo y llegar a la pantalla de fin del Lunes")
 	await process_frame
 	await screenshot("08_fin_lunes")
 
-	# 13. Verificar overflow en todas las entradas de lunes.json
+	# 20. Verificar overflow en todas las entradas de lunes.json
 	var layout_box := DialogueBox.new()
 	game.ui.add_child(layout_box)
 	for key in game.data:

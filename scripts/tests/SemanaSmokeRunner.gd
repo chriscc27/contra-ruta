@@ -418,9 +418,9 @@ func _run() -> void:
 	for c in game.ui.get_children():
 		if c is DayTransition:
 			c.close()
-	await wait(0.6)
-	check(game.stage == game.Stage.TO_BE_CONTINUED, "El Prado queda como 'continuará'")
-	await screenshot("12_continuara")
+	await wait(1.0)
+	check(game.stage == game.Stage.DAY and is_instance_valid(game.level) and game.level.name == "JuevesPrado", "Miércoles conecta directo con Jueves · El Prado")
+	await screenshot("12_jueves_prado")
 
 	# Entrada directa desde el menú de días
 	game._show_title()

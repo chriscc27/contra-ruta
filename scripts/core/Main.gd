@@ -23,6 +23,9 @@ var DAY_STAGES := {
 	GameManager.Day.MIERCOLES: [
 		{"scene": "res://scenes/levels/MiercolesPerez.tscn", "caption": "PÉREZ VELASCO  ·  SAN FRANCISCO"},
 	],
+	GameManager.Day.JUEVES: [
+		{"scene": "res://scenes/levels/JuevesPrado.tscn", "caption": "EL PRADO  ·  AV. 16 DE JULIO"},
+	],
 }
 
 enum Stage { TITLE, PROLOGUE, STREET, TRANSITION, CHOICE, CAUGHT, DEPARTURE, DAY, DAY_TRANSITION, TO_BE_CONTINUED, SPLASH }
@@ -37,6 +40,7 @@ var doc_viewer: DocumentViewer
 var notebook: Notebook
 var objective: Label
 var lunes_day_lbl: Label
+var lunes_countdown_lbl: Label
 var prompt: Label
 var status: Label
 var notes: Label
@@ -66,6 +70,13 @@ var chat_exposed := false
 var route_bubble: SpeechBubble
 var audio: Node
 var radio_announced := false
+var radio_station_index := 0
+var radio_tuesday_count := 0
+var caldera_visit_count := 0
+var ventana_visit_count := 0
+var croquis_visit_count := 0
+var periodicos_visit_count := 0
+var foto_visit_count := 0
 
 var current_day_enum: GameManager.Day = GameManager.Day.MARTES
 var day_stage_index := 0
@@ -134,6 +145,7 @@ func _clear() -> void:
 	day_transition = null
 	doc_viewer = null
 	lunes_day_lbl = null
+	lunes_countdown_lbl = null
 	objective = null
 	for child in ui.get_children():
 		if child is VideoStreamPlayer:
@@ -390,8 +402,8 @@ func _show_controls() -> void:
 func _show_chapters() -> void:
 	var panel := Panel.new()
 	panel.name = "ChaptersPanel"
-	panel.position = Vector2(38, 140)
-	panel.size = Vector2(320, 150)
+	panel.position = Vector2(38, 130)
+	panel.size = Vector2(320, 186)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.08, 0.08, 0.11, 0.98)
 	style.border_color = Color("ffd685")
@@ -406,11 +418,15 @@ func _show_chapters() -> void:
 		panel.queue_free()
 		start_day_from_menu(GameManager.Day.MARTES)
 	)
-	var b_mie := UIKit.button(panel, "Miércoles · Pérez Velasco", Vector2(16, 76), Vector2(288, 30), func():
+	var _b_mie := UIKit.button(panel, "Miércoles · Pérez Velasco", Vector2(16, 76), Vector2(288, 30), func():
 		panel.queue_free()
 		start_day_from_menu(GameManager.Day.MIERCOLES)
 	)
-	var b_close := UIKit.button(panel, "Cerrar", Vector2(16, 112), Vector2(288, 26), func(): panel.queue_free())
+	var _b_jue := UIKit.button(panel, "Jueves · El Prado", Vector2(16, 112), Vector2(288, 30), func():
+		panel.queue_free()
+		start_day_from_menu(GameManager.Day.JUEVES)
+	)
+	var _b_close := UIKit.button(panel, "Cerrar", Vector2(16, 148), Vector2(288, 26), func(): panel.queue_free())
 	b_mar.grab_focus()
 
 
@@ -424,6 +440,13 @@ func _start_game() -> void:
 	heard_tip = false
 	traits.assign(["Gorra amarilla y negra", "Bolsa de yute"])
 	radio_announced = false
+	radio_station_index = 0
+	radio_tuesday_count = 0
+	caldera_visit_count = 0
+	ventana_visit_count = 0
+	croquis_visit_count = 0
+	periodicos_visit_count = 0
+	foto_visit_count = 0
 	stage = Stage.PROLOGUE
 	world = ROOM.instantiate()
 	add_child(world)
@@ -443,11 +466,13 @@ func _start_game() -> void:
 	lunes_day_lbl = day_lbl
 	world.clock_changed.connect(func(clock_str: String):
 		if is_instance_valid(lunes_day_lbl):
-			lunes_day_lbl.text = "DÍA 1 · LUNES · %s  /  CUARTO DE SAM" % clock_str
+			var day_prefix := "DÍA 2 · MARTES" if (is_instance_valid(world) and world.get("_is_tuesday_morning") == true) else "DÍA 1 · LUNES"
+			lunes_day_lbl.text = "%s · %s  /  CUARTO DE SAM" % [day_prefix, clock_str]
 	)
 	var countdown := _label("FALTAN 6 DÍAS PARA EL REMATE", Vector2(376, 5), Vector2(250, 20), 16, Color("d7a582"))
 	countdown.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	countdown.reparent(lunes_hud)
+	lunes_countdown_lbl = countdown
 	objective = _label("Tarde en casa · 18:00 PM", Vector2(14, 25), Vector2(612, 20), 16, Color("eee4d1"))
 	objective.reparent(lunes_hud)
 
@@ -522,7 +547,7 @@ func _conversation_finished() -> void:
 		"visita_ultimatum":
 			_after_visitors_talk()
 			return
-		"despedida_lunes", "chamarra_recogida", "caldera_lore", "foto_lore", "periodicos_lore", "puerta_bloqueada_falta", "puerta_bloqueada_lista", "cama_incompleta_chamarra", "cama_incompleta_embargo", "cama_incompleta_ambos":
+		"despedida_lunes", "chamarra_recogida", "perchero_inspeccion_lunes", "perchero_equipar_martes", "radio_noticias", "radio_panamericana", "radio_fides", "radio_folclore", "radio_san_gabriel", "radio_estatica", "radio_martes_manana", "radio_martes_manana_2", "ventana_reflexion", "ventana_reflexion_2", "ventana_reflexion_3", "ventana_martes_manana", "croquis_plan", "croquis_plan_2", "croquis_plan_3", "croquis_martes_manana", "caldera_beber", "caldera_beber_2", "caldera_beber_3", "caldera_lore", "caldera_sultana_martes", "caldera_sultana_martes_repetir", "foto_lore", "foto_lore_2", "foto_lore_3", "periodicos_lore", "periodicos_lore_2", "periodicos_lore_3", "lavamanos_fresco", "puerta_bloqueada_falta", "puerta_bloqueada_lista", "puerta_martes_bloqueada_sin_chamarra", "puerta_martes_bloqueada_sin_te", "cama_demasiado_temprano", "cama_incompleta_chamarra", "cama_incompleta_embargo", "cama_incompleta_ambos", "martes_despertar":
 			if stage == Stage.PROLOGUE and is_instance_valid(world):
 				world.exploration_active = true
 				player.can_move = true
@@ -582,14 +607,9 @@ func _after_visitors_talk() -> void:
 
 
 func _sync_lunes_evening_progress() -> void:
-	if stage != Stage.PROLOGUE or not is_instance_valid(world) or not world.has_method("advance_time_of_day"):
+	if stage != Stage.PROLOGUE or not is_instance_valid(world) or not world.has_method("advance_time_minutes"):
 		return
-	var has_j := GameManager.has_item("chamarra")
-	var has_e := GameManager.has_item("aviso_embargo")
-	if has_j and has_e:
-		world.advance_time_of_day(1.0, 2.4)
-	elif has_j or has_e:
-		world.advance_time_of_day(0.82, 2.8)
+	world.advance_time_minutes(20.0)
 
 
 func _update_lunes_objective() -> void:
@@ -604,12 +624,22 @@ func _update_lunes_objective() -> void:
 	if not bool(world.get("exploration_active")) and conversation == "visita_ultimatum":
 		objective.text = "Escucha a Don Torrico y Doña Julia"
 		return
-	var j_mark := "[x]" if GameManager.has_item("chamarra") else "[ ]"
+	if world.get("_is_tuesday_morning") == true:
+		var has_chamarra: bool = GameManager.has_item("chamarra")
+		var drank_tea: bool = bool(world.get("drank_morning_tea"))
+		var c_mark := "[x]" if has_chamarra else "[ ]"
+		var t_mark := "[x]" if drank_tea else "[ ]"
+		if not has_chamarra or not drank_tea:
+			objective.text = "Alístate para salir: %s Ponerte la chamarra   ·   %s Tomar tecito de sultana (E)" % [c_mark, t_mark]
+		else:
+			objective.text = "¡Listo y abrigado! Sal a la Plaza San Pedro por la puerta (E) · 06:00 AM"
+		return
 	var e_mark := "[x]" if GameManager.has_item("aviso_embargo") else "[ ]"
-	if GameManager.has_item("chamarra") and GameManager.has_item("aviso_embargo"):
-		objective.text = "Todo listo para mañana · Acuéstate en tu cama (E) para dormir"
+	var clock_str: String = world.get_clock_text() if world.has_method("get_clock_text") else "18:00"
+	if GameManager.has_item("aviso_embargo") and world.has_method("is_bedtime") and bool(world.call("is_bedtime")):
+		objective.text = "Todo listo (%s) · Acuéstate en tu cama (E) para descansar" % clock_str
 	else:
-		objective.text = "Alístate: %s Chamarra   %s Aviso de embargo   ·   Esc: Libreta" % [j_mark, e_mark]
+		objective.text = "Alístate: %s Aviso de embargo   ·   Prepárate para mañana (Son las %s)" % [e_mark, clock_str]
 
 
 func _interact_lunes_hotspot(spot: Dictionary) -> void:
@@ -617,14 +647,19 @@ func _interact_lunes_hotspot(spot: Dictionary) -> void:
 		return
 	player.face(spot["face"])
 	match spot["id"]:
-		"chamarra":
-			world.pickup_chamarra(audio)
-			GameManager.set_item("chamarra", true)
-			_sync_lunes_evening_progress()
-			_update_lunes_objective()
-			_start_conversation("chamarra_recogida")
+		"perchero", "chamarra":
+			if world.get("_is_tuesday_morning") == true:
+				world.equip_chamarra(audio)
+				_update_lunes_objective()
+				_start_conversation("perchero_equipar_martes")
+			else:
+				world.inspect_chamarra_on_rack(audio)
+				world.advance_time_minutes(5.0)
+				_update_lunes_objective()
+				_start_conversation("perchero_inspeccion_lunes")
 		"aviso_embargo":
 			audio.play("paper")
+			world.advance_time_minutes(25.0)
 			world.exploration_active = false
 			player.can_move = false
 			var pbg := ui.get_node_or_null("PromptBackground")
@@ -640,35 +675,160 @@ func _interact_lunes_hotspot(spot: Dictionary) -> void:
 			]
 			doc_viewer.show_document("NOTIFICACIÓN DE REMATE", "VALDIVIA S.A.", lines, "E / Esc / clic · guardar en libreta")
 		"puerta":
-			audio.play("door_locked", 0.05)
-			var ready := GameManager.has_item("chamarra") and GameManager.has_item("aviso_embargo")
-			_start_conversation("puerta_bloqueada_lista" if ready else "puerta_bloqueada_falta")
+			if world.get("_is_tuesday_morning") == true:
+				if not GameManager.has_item("chamarra"):
+					audio.play("door_locked", 0.05)
+					_start_conversation("puerta_martes_bloqueada_sin_chamarra")
+				elif not bool(world.get("drank_morning_tea")):
+					audio.play("door_locked", 0.05)
+					_start_conversation("puerta_martes_bloqueada_sin_te")
+				else:
+					audio.play("door")
+					_finish_tuesday_morning_departure()
+			else:
+				audio.play("door_locked", 0.05)
+				var ready: bool = GameManager.has_item("aviso_embargo") and bool(world.call("is_bedtime"))
+				_start_conversation("puerta_bloqueada_lista" if ready else "puerta_bloqueada_falta")
 		"cama":
-			var has_j := GameManager.has_item("chamarra")
-			var has_e := GameManager.has_item("aviso_embargo")
-			if not has_j and not has_e:
-				_start_conversation("cama_incompleta_ambos")
-			elif not has_j:
-				_start_conversation("cama_incompleta_chamarra")
-			elif not has_e:
+			if world.get("_is_tuesday_morning") == true:
+				return
+			if not GameManager.has_item("aviso_embargo"):
 				_start_conversation("cama_incompleta_embargo")
+			elif not bool(world.call("is_bedtime")):
+				_start_conversation("cama_demasiado_temprano")
 			else:
 				audio.play("blip")
 				_show_sleep_choice()
 		"caldera":
-			audio.play("ceramic", 0.05)
-			_start_conversation("caldera_lore")
+			audio.play("tea_sip", 0.05)
+			if world.get("_is_tuesday_morning") == true:
+				if not bool(world.get("drank_morning_tea")):
+					world.set("drank_morning_tea", true)
+					world.advance_time_minutes(5.0)
+					if world.has_method("on_morning_tea_drunk"):
+						world.on_morning_tea_drunk()
+					_update_lunes_objective()
+					_start_conversation("caldera_sultana_martes")
+				else:
+					_start_conversation("caldera_sultana_martes_repetir")
+			else:
+				var cal_conv := "caldera_beber"
+				var cal_time := 20.0
+				if caldera_visit_count == 1:
+					cal_conv = "caldera_beber_2"
+					cal_time = 10.0
+				elif caldera_visit_count >= 2:
+					cal_conv = "caldera_beber_3"
+					cal_time = 5.0
+				caldera_visit_count += 1
+				world.advance_time_minutes(cal_time)
+				_update_lunes_objective()
+				_start_conversation(cal_conv)
+		"radio":
+			audio.play("radio_tune")
+			if world.get("_is_tuesday_morning") == true:
+				var rad_conv := "radio_martes_manana" if radio_tuesday_count == 0 else "radio_martes_manana_2"
+				radio_tuesday_count += 1
+				world.advance_time_minutes(2.0)
+				_update_lunes_objective()
+				_start_conversation(rad_conv)
+			else:
+				var stations := [
+					"radio_panamericana",
+					"radio_fides",
+					"radio_folclore",
+					"radio_san_gabriel",
+					"radio_estatica",
+				]
+				var rad_conv: String = stations[radio_station_index % stations.size()]
+				var rad_time := 15.0 if rad_conv != "radio_estatica" else 5.0
+				radio_station_index += 1
+				world.advance_time_minutes(rad_time)
+				_update_lunes_objective()
+				_start_conversation(rad_conv)
+		"ventana":
+			audio.play("night_breeze", 0.0, -2.0)
+			if world.get("_is_tuesday_morning") == true:
+				world.advance_time_minutes(2.0)
+				_update_lunes_objective()
+				_start_conversation("ventana_martes_manana")
+			else:
+				var ven_conv := "ventana_reflexion"
+				var ven_time := 20.0
+				if ventana_visit_count == 1:
+					ven_conv = "ventana_reflexion_2"
+					ven_time = 10.0
+				elif ventana_visit_count >= 2:
+					ven_conv = "ventana_reflexion_3"
+					ven_time = 5.0
+				ventana_visit_count += 1
+				world.advance_time_minutes(ven_time)
+				_update_lunes_objective()
+				_start_conversation(ven_conv)
+		"croquis":
+			audio.play("paper", 0.08, -1.0)
+			player.face(Vector2.UP)
+			if world.get("_is_tuesday_morning") == true:
+				world.advance_time_minutes(2.0)
+				_update_lunes_objective()
+				_start_conversation("croquis_martes_manana")
+			else:
+				var croq_conv := "croquis_plan"
+				var croq_time := 25.0
+				if croquis_visit_count == 1:
+					croq_conv = "croquis_plan_2"
+					croq_time = 15.0
+				elif croquis_visit_count >= 2:
+					croq_conv = "croquis_plan_3"
+					croq_time = 5.0
+				croquis_visit_count += 1
+				world.advance_time_minutes(croq_time)
+				_update_lunes_objective()
+				_start_conversation(croq_conv)
+		"lavamanos":
+			audio.play("water_splash")
+			world.advance_time_minutes(15.0)
+			_update_lunes_objective()
+			_start_conversation("lavamanos_fresco")
 		"periodicos":
 			audio.play("paper", 0.08, -2.0)
-			_start_conversation("periodicos_lore")
+			var per_conv := "periodicos_lore"
+			var per_time := 15.0
+			if periodicos_visit_count == 1:
+				per_conv = "periodicos_lore_2"
+				per_time = 10.0
+			elif periodicos_visit_count >= 2:
+				per_conv = "periodicos_lore_3"
+				per_time = 5.0
+			periodicos_visit_count += 1
+			world.advance_time_minutes(per_time)
+			_update_lunes_objective()
+			_start_conversation(per_conv)
 		"foto":
 			audio.play("wood_tap", 0.05)
-			_start_conversation("foto_lore")
+			var fot_conv := "foto_lore"
+			var fot_time := 10.0
+			if foto_visit_count == 1:
+				fot_conv = "foto_lore_2"
+				fot_time = 5.0
+			elif foto_visit_count >= 2:
+				fot_conv = "foto_lore_3"
+				fot_time = 5.0
+			foto_visit_count += 1
+			world.advance_time_minutes(fot_time)
+			_update_lunes_objective()
+			_start_conversation(fot_conv)
 
 
 func _on_document_closed() -> void:
 	audio.play("paper")
 	GameManager.set_item("aviso_embargo", true)
+	GameManager.add_notebook_entry("embargo_valdivia", "Aviso de Embargo", "Valdivia S.A. remata la 131 y casas de San Pedro el Domingo 07:00 AM.")
+	if is_instance_valid(world) and stage == Stage.PROLOGUE:
+		world.advance_time_minutes(20.0)
+		world.exploration_active = true
+		player.can_move = true
+		_update_lunes_objective()
 	GameManager.add_notebook_entry("embargo_valdivia", "Aviso de Embargo", "Valdivia S.A. remata la 131 y casas de San Pedro el Domingo 07:00 AM.")
 	if is_instance_valid(world) and stage == Stage.PROLOGUE:
 		_sync_lunes_evening_progress()
@@ -705,7 +865,7 @@ func _show_sleep_choice() -> void:
 	var card_bg := _rect(Vector2(96, 86), Vector2(448, 188), Color("121821"))
 	var title := _label("HORA DE DESCANSAR", Vector2(116, 98), Vector2(408, 34), 32, Color("dfba78"))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var detail := _label("Chamarra y aviso listos para mañana.\n¿Acostarse a dormir hasta el martes 06:00 AM?", Vector2(116, 140), Vector2(408, 46), 16, Color("eee4d1"))
+	var detail := _label("Aviso revisado y preparativos listos.\n¿Acostarse a descansar hasta el martes 05:30 AM?", Vector2(116, 140), Vector2(408, 46), 16, Color("eee4d1"))
 	detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var sleep_btn := _button("Dormir hasta el martes", Vector2(118, 212), Vector2(198, 38), _confirm_sleep)
@@ -772,16 +932,40 @@ func _finish_sleep_and_show_tuesday() -> void:
 	var lunes_hud := ui.get_node_or_null("LunesHUD")
 	if lunes_hud:
 		lunes_hud.hide()
+	var pbg := ui.get_node_or_null("PromptBackground")
+	if pbg:
+		pbg.hide()
+	if is_instance_valid(prompt):
+		prompt.text = ""
 	audio.play("sleep_chime")
 	if is_instance_valid(world):
 		await world.close_eyelids_to_sleep()
 	if not is_instance_valid(world):
 		return
 	day_transition = DAY_TRANSITION.new()
-	add_child(day_transition)
-	await day_transition.show_day("DÍA 2 · MARTES", "FALTAN 5 DÍAS PARA EL REMATE", "PLAZA SAN PEDRO · 06:00 AM", false)
-	if not is_instance_valid(self):
+	ui.add_child(day_transition)
+	await day_transition.show_day("DÍA 2 · MARTES", "FALTAN 5 DÍAS PARA EL REMATE", "CUARTO DE SAM · 05:30 AM", false)
+	day_transition = null
+	if not is_instance_valid(self) or not is_instance_valid(world):
 		return
+	GameManager.set_day(GameManager.Day.MARTES)
+	if is_instance_valid(lunes_hud):
+		lunes_hud.show()
+	if is_instance_valid(lunes_day_lbl):
+		lunes_day_lbl.text = "DÍA 2 · MARTES · 05:30  /  CUARTO DE SAM"
+	if is_instance_valid(lunes_countdown_lbl):
+		lunes_countdown_lbl.text = "FALTAN 5 DÍAS PARA EL REMATE"
+	stage = Stage.PROLOGUE
+	await world.wake_up_tuesday_morning(audio)
+	_start_conversation("martes_despertar")
+	_update_lunes_objective()
+
+
+func _finish_tuesday_morning_departure() -> void:
+	stage = Stage.TRANSITION
+	var lunes_hud := ui.get_node_or_null("LunesHUD")
+	if lunes_hud:
+		lunes_hud.hide()
 	GameManager.set_day(GameManager.Day.MARTES)
 	_show_lunes_complete()
 
@@ -793,11 +977,11 @@ func _show_lunes_complete() -> void:
 	_rect(Vector2(46, 56), Vector2(3, 247), Color("c7a368"))
 	_label("DÍA 1 COMPLETADO  /  EL ULTIMÁTUM", Vector2(66, 57), Vector2(540, 24), 16, Color("dfba78"))
 	_label("Rumbo a San Pedro", Vector2(63, 96), Vector2(540, 44), 32, Color("f6ecd5"))
-	_label("Sam ya preparó su chamarra, guardó los datos del embargo y descansó\npara encontrarse con Don Torrico a las 06:00 AM.", Vector2(66, 156), Vector2(520, 56), 16, Color("eee4d1"))
-	_label("Día 2 (Martes) · La 131 espera en Plaza San Pedro.", Vector2(66, 232), Vector2(520, 24), 16, Color("d7a582"))
-	_button("Continuar al Martes", Vector2(66, 286), Vector2(180, 38), func(): start_day(GameManager.Day.MARTES)).grab_focus()
-	_button("Repetir Día Lunes", Vector2(256, 286), Vector2(160, 38), _start_game)
-	_button("Menú Principal", Vector2(426, 286), Vector2(150, 38), _show_title)
+	_label("Sam revisó el aviso, descansó y se abrigó a las 05:30 AM para salir\na la fría madrugada paceña rumbo a la Plaza San Pedro.", Vector2(66, 156), Vector2(520, 56), 16, Color("eee4d1"))
+	_label("Día 2 (Martes) · La 131 espera en Plaza San Pedro a las 06:00 AM.", Vector2(66, 232), Vector2(520, 24), 16, Color("d7a582"))
+	_button("Continuar al Martes (06:00 AM)", Vector2(66, 286), Vector2(230, 38), func(): start_day(GameManager.Day.MARTES)).grab_focus()
+	_button("Repetir Día Lunes", Vector2(310, 286), Vector2(150, 38), _start_game)
+	_button("Menú Principal", Vector2(474, 286), Vector2(130, 38), _show_title)
 
 
 func _after_samuel_departure() -> void:
@@ -847,9 +1031,8 @@ func _toggle_pause() -> void:
 		player.can_move = not paused and (not is_instance_valid(dialogue) or not dialogue.active) and (stage == Stage.STREET or exploring_lunes)
 	if GameManager.current_day == GameManager.Day.LUNES:
 		var lines := "DÍA 1 · LUNES  /  OBJETIVO\n"
-		lines += "  [%s] Recoger chamarra en el cuarto\n" % ("x" if GameManager.has_item("chamarra") else " ")
 		lines += "  [%s] Leer aviso de embargo en el escritorio\n" % ("x" if GameManager.has_item("aviso_embargo") else " ")
-		lines += "  [ ] Acostarse en la cama para el martes\n"
+		lines += "  [%s] Acostarse a descansar pasadas las 22:00\n" % ("x" if world.has_method("is_bedtime") and bool(world.call("is_bedtime")) else " ")
 		if not GameManager.notebook_entries.is_empty():
 			lines += "\nANOTACIONES\n"
 			for entry in GameManager.notebook_entries:
@@ -862,7 +1045,8 @@ func _toggle_pause() -> void:
 		if GameManager.clues.has(&"radio_131"):
 			pause_notes.text += "\nRADIO · Valdivia ordenó que no paren a la 131."
 	if paused:
-		pause_panel.get_child(2).grab_focus()
+		if pause_panel.get_child_count() > 3 and pause_panel.get_child(3) is Control:
+			(pause_panel.get_child(3) as Control).grab_focus()
 	else:
 		get_viewport().gui_release_focus()
 
@@ -1285,7 +1469,8 @@ func _show_to_be_continued(day: int) -> void:
 	_rect(Vector2.ZERO, Vector2(640, 360), Color("151e27"))
 	_rect(Vector2(46, 56), Vector2(3, 247), Color("c7a368"))
 	var template := TextureRect.new()
-	template.texture = load("res://assets/sprites/items/plantilla_milimetrada.png")
+	var is_viernes := day >= GameManager.Day.VIERNES
+	template.texture = load("res://assets/sprites/items/llavero_dorado.png" if is_viernes else "res://assets/sprites/items/plantilla_milimetrada.png")
 	template.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	template.position = Vector2(520, 130)
 	template.size = Vector2(64, 64)
@@ -1293,6 +1478,11 @@ func _show_to_be_continued(day: int) -> void:
 	ui.add_child(template)
 	_label("%s  /  %s" % [GameManager.DAY_NAMES[day], GameManager.DAY_TITLES[day].to_upper()], Vector2(66, 57), Vector2(550, 24), 16, Color("dfba78"))
 	_label("Continuará...", Vector2(63, 94), Vector2(450, 45), 32)
-	_label("Tienes la plantilla de El Choco y %d Bs. ahorrados.\nMañana: El Prado, el quiosco de Doña Julia y el café del Contador." % GameManager.money_bs, Vector2(66, 150), Vector2(440, 60), 16)
-	_label("El Prado · Próximamente", Vector2(66, 235), Vector2(440, 24), 16, Color("bcb7a8"))
+	var body_txt := (
+		"Tienes memorizado el llavero dorado del Contador y %d Bs. ahorrados.\nMañana viernes 17:00: la foto en el mostrador antes de Pura Pura." % GameManager.money_bs
+		if is_viernes else
+		"Tienes la plantilla de El Choco y %d Bs. ahorrados.\nMañana: El Prado, el quiosco de Doña Julia y el café del Contador." % GameManager.money_bs
+	)
+	_label(body_txt, Vector2(66, 150), Vector2(440, 60), 16)
+	_label("La Foto en el Mostrador · Próximamente" if is_viernes else "El Prado · Próximamente", Vector2(66, 235), Vector2(440, 24), 16, Color("bcb7a8"))
 	_button("Menú principal", Vector2(66, 280), Vector2(180, 38), _show_title).grab_focus()
