@@ -92,6 +92,8 @@ func _run() -> void:
 		await process_frame
 	check(game.stage == game.Stage.STREET and game.stop_index == 0, "Debe llegar a San Pedro")
 	check(game.world.get_node("Suelo") is TileMapLayer, "Debe conservar tiles de 32")
+	check(game.player.get_node("Camera2D").limit_right == 1344, "San Pedro debe tener el recorrido ampliado")
+	check(game.world.get_node("Suelo").get_cell_source_id(Vector2i(40, 10)) >= 0, "El suelo debe llegar al nuevo extremo")
 	check(game.world.bus.scale == Vector2.ONE, "El minibús debe usar escala nativa")
 	check(game.world.bus.texture.get_size() == Vector2(128, 64), "El minibús debe medir 128×64")
 	await screenshot("inicio_san_pedro")
@@ -136,6 +138,7 @@ func _run() -> void:
 	check(game.stop_index == 1, "La 131 debe llegar al Obelisco")
 	game.set_process(false)
 	var guard: CharacterNPC = game.world.guard
+	check(game.player.get_node("Camera2D").limit_right == 1344, "Obelisco debe tener el recorrido ampliado")
 	game.player.position = guard.position + Vector2(0, 70)
 	await physics_frame
 	game.world.tick(0.5, false)
@@ -181,6 +184,7 @@ func _run() -> void:
 	await create_timer(1.7).timeout
 	check(game.stop_index == 2, "Debe llegar a Pérez Velasco")
 	check(game.world.zebras.size() == 2, "Debe haber dos cebras")
+	check(game.player.get_node("Camera2D").limit_right == 1344, "Perez Velasco debe tener el recorrido ampliado")
 	game.set_process(false)
 	root.get_node("GameManager").reset_suspicion()
 	game.player.position = Vector2(520, 320)

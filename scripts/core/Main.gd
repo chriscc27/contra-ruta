@@ -5,6 +5,7 @@ const ROOM := preload("res://scenes/levels/Prologo.tscn")
 const DIALOGUE := preload("res://scripts/ui/DialogueBox.gd")
 const STOP_NAMES := ["SAN PEDRO", "OBELISCO", "PÉREZ VELASCO"]
 const INTERACTION_RANGE := 48.0
+const STREET_WIDTH := 1344.0
 enum Stage { TITLE, PROLOGUE, STREET, TRANSITION, CHOICE, CAUGHT, DEPARTURE }
 
 var stage := Stage.TITLE
@@ -344,7 +345,7 @@ func _process(delta: float) -> void:
 		prompt.text = "E · Subir a la 131" if _can_board() else "Completa el tutorial antes de subir."
 	elif target:
 		prompt.text = "E · " + ("Observar al hombre de gorra" if target.character_id.begins_with("sospechoso") else "Hablar con " + target.display_name)
-	elif player.position.x >= 890.0:
+	elif player.position.x >= STREET_WIDTH - 70.0:
 		var dest := "Plaza San Francisco / Pérez Velasco" if stop_index == 0 else ("Pérez Velasco" if stop_index == 1 else "")
 		if not dest.is_empty():
 			prompt.text = "→ Continúa a la derecha hacia " + dest
@@ -353,7 +354,7 @@ func _process(delta: float) -> void:
 	ui.get_node("PromptBackground").visible = not prompt.text.is_empty()
 	
 	# Transición al caminar hacia los extremos del escenario
-	if player.position.x >= 940.0:
+	if player.position.x >= STREET_WIDTH - 20.0:
 		if stop_index == 0:
 			_travel_walk(2, true, player.position.y)
 		elif stop_index == 1:
@@ -576,7 +577,7 @@ func _travel_walk(target_index: int, enter_from_left: bool, y_pos: float = 380.0
 	_enter_street(target_index)
 	stage = Stage.TRANSITION
 	player.can_move = false
-	player.position = Vector2(40.0 if enter_from_left else 915.0, clampf(y_pos, 224.0, 520.0))
+	player.position = Vector2(40.0 if enter_from_left else STREET_WIDTH - 45.0, clampf(y_pos, 224.0, 520.0))
 	var cam: Camera2D = player.get_node_or_null("Camera2D")
 	if cam:
 		cam.reset_smoothing()

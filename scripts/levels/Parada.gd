@@ -4,6 +4,7 @@ extends Node2D
 const NPC_SCRIPT := preload("res://scripts/entities/CharacterNPC.gd")
 const CONE_SCRIPT := preload("res://scripts/components/VisionCone.gd")
 const STOP_NAMES := ["SAN PEDRO", "OBELISCO", "PÉREZ VELASCO"]
+const WORLD_WIDTH := 1344
 var stop_index := 0
 var npcs: Array[CharacterNPC] = []
 var guard: CharacterNPC
@@ -19,6 +20,7 @@ var player: Player
 
 func _ready() -> void:
 	$UI.queue_free()
+	_extend_street()
 	player = $Mundo/Player
 	player.position = Vector2(400, 380)
 	player.get_node("Camera2D").position = Vector2(0, -64)
@@ -48,6 +50,7 @@ func configure(index: int) -> void:
 	for n in 4 + index:
 		var npc := add_npc("pasajero_%d" % n, "Pasajero", "pasajero" if n % 2 == 0 else "vendedora", passenger_positions[n])
 		npc.modulate = [Color("ffffff"), Color("dfd2c4"), Color("c4d1da")][n % 3]
+	add_npc("transeunte_este", "Transeúnte", "pasajero", Vector2(1120, 370))
 	if index >= 1:
 		guard = add_npc("guardia", "Guardia municipal", "guardia", Vector2(608, 250))
 		cone = CONE_SCRIPT.new()
@@ -81,6 +84,7 @@ func configure(index: int) -> void:
 			var monument: Node2D = load("res://scenes/props/Obelisco.tscn").instantiate()
 			monument.position = Vector2(720, 224)
 			$Mundo.add_child(monument)
+			_add_prop("CineObelisco", "res://scenes/props/CineObelisco.tscn", Vector2(1120, 192))
 		var district := Label.new()
 		district.text = STOP_NAMES[index]
 		district.position = Vector2(203, 173)
@@ -96,6 +100,32 @@ func configure(index: int) -> void:
 	route.add_theme_font_size_override("font_size", 7)
 	route.add_theme_color_override("font_color", Color("ecd6a3"))
 	bus.add_child(route)
+
+func _extend_street() -> void:
+	# La plantilla mide 30 columnas. Se prolonga el patrón del pavimento
+	# sin modificar la escena de perspectiva usada por las otras pruebas.
+	var floor: TileMapLayer = $Suelo
+	for y in 18:
+		for x in range(30, WORLD_WIDTH / 32):
+			# Prolongar pavimento sin copiar el paso peatonal de las columnas 18–19.
+			var source := Vector2i(22 + (x - 30) % 8, y)
+			var target := Vector2i(x, y)
+			var source_id := floor.get_cell_source_id(source)
+			if source_id >= 0:
+				floor.set_cell(target, source_id, floor.get_cell_atlas_coords(source), floor.get_cell_alternative_tile(source))
+	player = $Mundo/Player
+	player.get_node("Camera2D").limit_right = WORLD_WIDTH
+	$Bordes/Derecha.position.x = WORLD_WIDTH + 16
+	$Bordes/Arriba.position.x = WORLD_WIDTH / 2.0
+	$Bordes/Abajo.position.x = WORLD_WIDTH / 2.0
+	$Bordes/Arriba.shape.size.x = WORLD_WIDTH
+	$Bordes/Abajo.shape.size.x = WORLD_WIDTH
+
+func _add_prop(node_name: String, scene_path: String, at: Vector2) -> void:
+	var prop: Node2D = load(scene_path).instantiate()
+	prop.name = node_name
+	prop.position = at
+	$Mundo.add_child(prop)
 
 func _setup_san_pedro() -> void:
 	# Quitar los edificios genéricos de la acera norte para colocar los hitos reales de San Pedro
@@ -119,6 +149,7 @@ func _setup_san_pedro() -> void:
 	var iglesia: Node2D = load("res://scenes/props/IglesiaSanPedro.tscn").instantiate()
 	iglesia.position = Vector2(672, 192)
 	$Mundo.add_child(iglesia)
+	_add_prop("BoticaSanPedro", "res://scenes/props/BoticaSanPedro.tscn", Vector2(1120, 192))
 
 	# 4. Don de las Palomas de San Pedro en la plaza inferior
 	if ResourceLoader.exists("res://scenes/entities/NPCAbuelitoPalomas.tscn"):
@@ -153,6 +184,7 @@ func _setup_san_francisco_perez() -> void:
 	var stall: Node2D = load("res://scenes/props/PuestoApi.tscn").instantiate()
 	stall.position = Vector2(850, 224)
 	$Mundo.add_child(stall)
+	_add_prop("GaleriaArtesanal", "res://scenes/props/GaleriaArtesanal.tscn", Vector2(1120, 192))
 
 	# 5. Yatiri tradicional de San Francisco / Sagárnaga en la plaza
 	if ResourceLoader.exists("res://scenes/entities/NPCYatiri.tscn"):
