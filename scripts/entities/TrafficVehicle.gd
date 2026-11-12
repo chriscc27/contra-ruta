@@ -191,13 +191,21 @@ func _must_stop_for_crosswalk() -> bool:
 	var front := global_position.x + dir * half_length()
 	var braking := current_speed * current_speed / (2.0 * maxf(deceleration, 1.0)) + 4.0
 	for node in get_tree().get_nodes_in_group("crosswalk"):
+		var has_pedestrian := false
 		if not node.is_active():
+			for p in get_tree().get_nodes_in_group("pedestrian_crossing"):
+				if is_instance_valid(p) and p is Node2D:
+					if absf(p.global_position.x - node.global_position.x) <= node.half_width + 12.0:
+						if p.global_position.y >= 244.0 and p.global_position.y <= 360.0:
+							has_pedestrian = true
+							break
+		if not node.is_active() and not has_pedestrian:
 			continue
 		if absf(global_position.y - node.global_position.y) > node.half_height:
 			continue
 		var near_edge: float = node.global_position.x - dir * node.half_width
 		var gap := (near_edge - front) * dir
-		if gap > -2.0 and gap < CROSSWALK_STOP_GAP + braking:
+		if gap > -14.0 and gap < CROSSWALK_STOP_GAP + braking:
 			return true
 	return false
 
@@ -332,9 +340,9 @@ static func create(kind: String, direction: int) -> TrafficVehicle:
 	det.collision_mask = 3
 	var det_shape := CollisionShape2D.new()
 	var det_rect := RectangleShape2D.new()
-	det_rect.size = Vector2(30, 18)
+	det_rect.size = Vector2(46, 26)
 	det_shape.shape = det_rect
-	det_shape.position = Vector2(w / 2.0 + 14.0, -9)
+	det_shape.position = Vector2(w / 2.0 + 20.0, -9)
 	det.add_child(det_shape)
 	v.add_child(det)
 	var bubble := SpeechBubble.new()

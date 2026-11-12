@@ -35,6 +35,8 @@ var cone: VisionCone
 var look_direction := Vector2.DOWN
 ## Tiempo que lleva girado mirando hacia atrás (cobradores).
 var looking_back := 0.0
+## Si está esperando que la Cebra dé paso en un cruce peatonal.
+var paused_for_crosswalk := false
 var bubble: SpeechBubble
 var _bubble_time := 0.0
 var _stop_row := -1
@@ -42,6 +44,7 @@ var _stop_row := -1
 
 func _ready() -> void:
 	super._ready()
+	add_to_group("pedestrian_crossing")
 	bubble = SpeechBubble.new()
 	bubble.position = Vector2(0, -52)
 	bubble.font_size = 16
@@ -56,6 +59,19 @@ func _physics_process(delta: float) -> void:
 			bubble.hide()
 	if looking_back > 0.0:
 		looking_back = maxf(0.0, looking_back - delta)
+	if paused_for_crosswalk:
+		set_moving(false)
+		_update_cone()
+		return
+	
+	# Si cruza la calzada por un paso de cebra, activa el PARE para frenar a los autos
+	if global_position.y >= 244.0 and global_position.y <= 360.0:
+		for cw in get_tree().get_nodes_in_group("crosswalk"):
+			if absf(global_position.x - cw.global_position.x) <= cw.half_width + 8.0:
+				if not cw.is_active():
+					cw.activate(4.5)
+				break
+
 	match mode:
 		Mode.ROUTE:
 			# Al chequear la espalda se detiene y gira (no camina "de espaldas").

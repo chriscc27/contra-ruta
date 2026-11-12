@@ -34,7 +34,13 @@ const HALT_DURATION := 7.0
 ## Sospecha que calma cada vez que Samuel se le acerca (0 lo desactiva).
 @export var calm_amount := 12.0
 ## Paso peatonal que controla. Si existe, al pedirle paso detiene el tráfico.
-var crosswalk: Crosswalk
+var crosswalk: Crosswalk:
+	set(value):
+		if crosswalk and is_instance_valid(crosswalk) and crosswalk.halt_started.is_connected(_on_crosswalk_halt_started):
+			crosswalk.halt_started.disconnect(_on_crosswalk_halt_started)
+		crosswalk = value
+		if crosswalk and is_instance_valid(crosswalk) and not crosswalk.halt_started.is_connected(_on_crosswalk_halt_started):
+			crosswalk.halt_started.connect(_on_crosswalk_halt_started)
 var _halt_time := 0.0
 
 @export_group("Diálogos")
@@ -194,6 +200,19 @@ func call_for_crossing(duration: float = HALT_DURATION) -> void:
 	if crosswalk:
 		crosswalk.activate(duration)
 	traffic_halt.emit(duration)
+
+
+func _on_crosswalk_halt_started(duration: float) -> void:
+	if _halt_time > 0.0:
+		return
+	_halt_time = duration
+	_is_interacting = false
+	state = State.HOLD_SIGN
+	_anim_time = 0.0
+	velocity = Vector2.ZERO
+	if speech_bubble:
+		speech_bubble.text = "¡PARE! ¡Pase, vecino!"
+		speech_bubble.show()
 
 
 func is_holding_traffic() -> bool:

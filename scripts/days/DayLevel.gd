@@ -238,6 +238,8 @@ func add_scene_npc(scene_path: String, at: Vector2) -> CharacterBody2D:
 	npc.position = at
 	world.add_child(npc)
 	npc.set_process_unhandled_input(false)
+	if "can_interact" in npc:
+		npc.set("can_interact", false)
 	return npc
 
 
@@ -275,7 +277,7 @@ func add_bench(at: Vector2) -> Node2D:
 
 func _sit_on(bench: Node2D) -> void:
 	sitting_bench = bench
-	player.sit_at(bench.global_position + Vector2(randf_range(-10, 10), 3))
+	player.sit_at(bench.global_position + Vector2(randf_range(-8, 8), 1))
 	hud.toast("Te sientas. Muévete para pararte.", UIKit.MUTED)
 	on_sat_down()
 
@@ -471,7 +473,7 @@ func _nearest_interactable() -> Dictionary:
 	var best: Dictionary = {}
 	var best_d := INF
 	for entry in interactables:
-		var node: Node2D = entry["node"]
+		var node = entry["node"]
 		if not is_instance_valid(node) or not node.visible:
 			continue
 		if entry["enabled"].is_valid() and not entry["enabled"].call():
@@ -680,20 +682,30 @@ func caught_reason() -> String:
 	return "Te miraron demasiado. La tapadera se cayó."
 
 
+## Título y sonido de la pantalla de fallo. Las subclases pueden cambiarlos (Sábado).
+func caught_title() -> String:
+	return "TAPADERA DESCUBIERTA"
+
+
+func caught_sound() -> String:
+	return "whistle"
+
+
 func _show_caught(reason: String) -> void:
 	world.process_mode = Node.PROCESS_MODE_DISABLED
 	player.can_move = false
 	dialogue.hide()
 	hud.set_prompt("")
-	audio.play("whistle")
+	audio.play(caught_sound())
 	caught_screen = Control.new()
 	caught_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	caught_screen.mouse_filter = Control.MOUSE_FILTER_STOP
 	ui.add_child(caught_screen)
 	UIKit.rect(caught_screen, Vector2.ZERO, Vector2(640, 360), Color(0.04, 0.05, 0.07, 0.94))
-	UIKit.label(caught_screen, "TAPADERA DESCUBIERTA", Vector2(62, 85), Vector2(550, 45), 32, Color("d7a582"))
+	UIKit.label(caught_screen, caught_title(), Vector2(62, 85), Vector2(550, 45), 32, Color("d7a582"))
 	var r := UIKit.label(caught_screen, reason, Vector2(62, 140), Vector2(520, 60), 16)
 	r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	r.set_deferred("size", Vector2(520, 60))
 	UIKit.label(caught_screen, "Reintentas desde el inicio de este tramo. Tu libreta y tu dinero vuelven a como estaban.", Vector2(62, 206), Vector2(520, 40), 16, UIKit.MUTED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	UIKit.button(caught_screen, "Reintentar", Vector2(62, 268), Vector2(200, 38), func(): retry_requested.emit()).grab_focus()
 	UIKit.button(caught_screen, "Menú principal", Vector2(276, 268), Vector2(200, 38), func(): menu_requested.emit())
