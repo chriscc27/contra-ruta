@@ -1,0 +1,99 @@
+class_name Notebook
+extends Control
+## Libreta de Samuel (pausa): objetivos, dinero, piezas del plan y pistas anotadas.
+## Las pistas confiables (Lustrabotas) y los testimonios de la calle se separan para
+## que el jugador coteje y descarte rumores falsos.
+
+signal resume_requested
+signal menu_requested
+signal sound_toggled
+
+var _body: RichTextLabel
+var _side: RichTextLabel
+var _first_button: Button
+var objective_text := ""
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	UIKit.rect(self, Vector2.ZERO, Vector2(640, 360), Color(0.03, 0.04, 0.06, 0.95))
+	# Hoja de libreta
+	UIKit.rect(self, Vector2(20, 14), Vector2(600, 284), Color("e9dfc4"))
+	UIKit.rect(self, Vector2(20, 14), Vector2(600, 4), Color("b4483a"))
+	UIKit.rect(self, Vector2(318, 26), Vector2(2, 264), Color("c9b994"))
+	var icon := TextureRect.new()
+	icon.texture = load("res://assets/sprites/items/libreta.png")
+	icon.position = Vector2(30, 22)
+	icon.size = Vector2(16, 16)
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(icon)
+	UIKit.label(self, "LIBRETA DE SAMUEL", Vector2(52, 20), Vector2(260, 22), 16, Color("5a3b2a"))
+	_side = _rich(Vector2(30, 44), Vector2(282, 248))
+	_body = _rich(Vector2(328, 22), Vector2(284, 270))
+	_first_button = UIKit.button(self, "Continuar", Vector2(20, 310), Vector2(170, 36), func(): resume_requested.emit())
+	UIKit.button(self, "Menú principal", Vector2(200, 310), Vector2(170, 36), func(): menu_requested.emit())
+	UIKit.button(self, "Sonido on/off", Vector2(380, 310), Vector2(150, 36), func(): sound_toggled.emit())
+	hide()
+
+
+func _rich(at: Vector2, bounds: Vector2) -> RichTextLabel:
+	var r := RichTextLabel.new()
+	r.bbcode_enabled = true
+	r.position = at
+	r.size = bounds
+	r.scroll_active = true
+	r.add_theme_font_size_override("normal_font_size", 16)
+	r.add_theme_font_size_override("bold_font_size", 16)
+	r.add_theme_color_override("default_color", Color("2e2620"))
+	r.mouse_filter = Control.MOUSE_FILTER_PASS
+	add_child(r)
+	return r
+
+
+func open() -> void:
+	refresh()
+	show()
+	_first_button.grab_focus()
+
+
+func close() -> void:
+	hide()
+	get_viewport().gui_release_focus()
+
+
+func refresh() -> void:
+	var gm := GameManager
+	var s := "[color=#7a2e22]%s · FALTAN %d DÍAS[/color]\n" % [gm.day_name(), gm.days_left()]
+	if not objective_text.is_empty():
+		s += "[color=#5a3b2a]Ahora:[/color] %s\n" % objective_text
+	s += "\n[color=#5a3b2a]Dinero:[/color] %d Bs.\n" % gm.money_bs
+	s += "\n[color=#5a3b2a]PLAN DEL GOLPE[/color]\n"
+	for piece in GameManager.PLAN_PIECES:
+		var done := gm.has_plan(piece["id"])
+		s += ("[color=#3d7a3a][x][/color] " if done else "[color=#8a7a62][ ][/color] ") + piece["label"] + "\n"
+	if gm.inventory.get("has_mm_template", false):
+		s += "\n[color=#5a3b2a]Bolsillo:[/color] plantilla milimetrada de El Choco\n"
+	_side.text = s
+
+	var b := ""
+	b += _section("EL CHOCO · según el Lustrabotas", gm.notes_in("choco"), "#2e2620")
+	b += _section("SEÑA SECRETA", gm.notes_in("sena"), "#2e2620")
+	b += _section("TESTIMONIOS EN LA CALLE", gm.notes_in("testimonio"), "#4a4036")
+	b += _section("LO QUE ESCUCHASTE", gm.notes_in("plan"), "#2e2620")
+	if b.is_empty():
+		b = "[color=#8a7a62]Todavía no anotaste nada.[/color]"
+	_body.text = b
+
+
+func _section(title: String, entries: Array[Dictionary], color: String) -> String:
+	if entries.is_empty():
+		return ""
+	var s := "[color=#7a2e22]%s[/color]\n" % title
+	for e in entries:
+		var src: String = e.get("source", "")
+		s += "[color=%s]- %s[/color]" % [color, e["text"]]
+		if not src.is_empty() and e.get("category", "") == "testimonio":
+			s += " [color=#8a7a62](%s)[/color]" % src
+		s += "\n"
+	return s + "\n"

@@ -1,33 +1,41 @@
 class_name TrafficVehicle
 extends CharacterBody2D
-## Base class para los vehículos de tráfico paceño en Contra-Ruta.
-## Soporta Minibuses Hiace, Micros clásicos, Taxis y buses PumaKatari.
+## Vehículo de tráfico paceño (minibuses, taxis, autos, micros, PumaKatari).
 ##
-## Características:
-## - Desplazamiento horizontal por calzada (derecha o izquierda).
-## - Detección de peatones y obstáculos frontales con frenado suave.
-## - Bocinazos auténticos paceños ("¡PIIP-PIIP!") mediante SpeechBubble.
-## - Animación de suspensión/ruedas en movimiento.
-## - Reaparición (wrap) en los extremos del mapa.
-## - Efectos específicos: humo para micro, paradas para PumaKatari.
+## - Avanza por su carril; el origen del nodo está en la línea de las ruedas (y-sort correcto).
+## - Frena detrás de otros vehículos y peatones NPC que cruzan (FrontDetector).
+## - NO frena por Samuel: si se le cruza, bocinazo y señal hit_player. Para cruzar seguro
+##   está la Cebra: con su PARE todos frenan antes del paso peatonal (grupo "crosswalk").
+## - Rebasa obstáculos estacionados (grupo "traffic_obstacle", p. ej. la 131) usando alt_lane_y.
+## - Con despawn_on_exit, desaparece al salir por el otro extremo (lo usa el TrafficSpawner).
 
 signal vehicle_honked(text: String)
+## Samuel quedó delante del vehículo en movimiento (casi atropello).
+signal hit_player(vehicle: TrafficVehicle)
+
+const CROSSWALK_STOP_GAP := 10.0
 
 @export_group("Movimiento y Calzada")
 @export var move_direction: Vector2 = Vector2.RIGHT
 @export var cruising_speed := 75.0
 @export var acceleration := 120.0
-@export var deceleration := 240.0
+@export var deceleration := 380.0
 @export var wrap_left_x := -150.0
 @export var wrap_right_x := 1150.0
+## Si se define, al ir hacia la izquierda "dobla en la esquina" (se desvanece) en esta x.
+@export var exit_left_x := -INF
+## Carril alternativo para rebasar un vehículo estacionado (NAN = no rebasa).
+@export var alt_lane_y := NAN
+## Desaparece al salir del tramo en vez de reaparecer por el otro lado.
+@export var despawn_on_exit := false
 
 @export_group("Bocina y Diálogos")
 @export var horn_sound_text := "¡PIIP-PIIP!"
 @export var horn_lines: Array[String] = [
 	"¡PIIP-PIIP! ¡Cuidado!",
-	"¡Péeeeeeerez! ¡San Pedro!",
-	"¡PIIP! ¡Avanza casero!",
-	"¡PIII-PIIP! ¡Al fondo hay sitio!"
+	"¡Avanza, maestrito!",
+	"¡PIIP! ¡Muévete!",
+	"¡Pérez, Pérez!",
 ]
 
 @export_group("Comportamiento Especial")
@@ -36,11 +44,19 @@ signal vehicle_honked(text: String)
 @export var bus_stop_interval := 20.0
 
 var current_speed := 0.0
+## true mientras espera detenido por una cebra.
+var halted_by_crosswalk := false
 var _anim_time := 0.0
 var _stopped_timer := 0.0
 var _horn_cooldown := 0.0
+var _hit_cooldown := 0.0
 var _bus_stop_timer := 0.0
 var _is_at_bus_stop := false
+var _changing_lane := false
+var _bubble_time := 0.0
+var _overtaking := false
+var _home_lane_y := 0.0
+var _pass_x := 0.0
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var obstacle_detector: Area2D = $FrontDetector
@@ -49,16 +65,12 @@ var _is_at_bus_stop := false
 
 
 func _ready() -> void:
+	add_to_group("traffic")
 	current_speed = cruising_speed
 	if speech_bubble:
 		speech_bubble.hide()
-	if obstacle_detector:
-		obstacle_detector.body_entered.connect(_on_obstacle_detected)
-		obstacle_detector.body_exited.connect(_on_obstacle_cleared)
-	
-	# Ajustar dirección visual del sprite según move_direction
 	if move_direction.x < 0:
-		if sprite:
+		if sprite and not sprite.has_meta("prebaked_left"):
 			sprite.flip_h = true
 		if obstacle_detector:
 			obstacle_detector.scale.x = -1.0
@@ -69,101 +81,264 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_anim_time += delta
-	if _horn_cooldown > 0.0:
-		_horn_cooldown -= delta
-		
-	# Lógica PumaKatari (parada periódica de pasajeros)
+	_horn_cooldown = maxf(0.0, _horn_cooldown - delta)
+	_hit_cooldown = maxf(0.0, _hit_cooldown - delta)
+	if _bubble_time > 0.0:
+		_bubble_time -= delta
+		if _bubble_time <= 0.0 and speech_bubble:
+			speech_bubble.hide()
 	if is_pumakatari:
 		_process_pumakatari_stops(delta)
-		
-	var has_obstacle := _check_obstacle()
+
+	var blocker := _front_blocker()
+	halted_by_crosswalk = _must_stop_for_crosswalk()
 	var target_speed := cruising_speed
-	
-	if has_obstacle or _is_at_bus_stop:
+	if blocker != null or _is_at_bus_stop or halted_by_crosswalk:
 		target_speed = 0.0
 		_stopped_timer += delta
-		if _stopped_timer > 0.8 and _horn_cooldown <= 0.0 and not _is_at_bus_stop:
+		if blocker != null and blocker.is_in_group("traffic_obstacle"):
+			_try_overtake(blocker)
+		if _stopped_timer > 1.2 and _horn_cooldown <= 0.0 and not _is_at_bus_stop and not halted_by_crosswalk:
 			_sound_horn()
 	else:
 		_stopped_timer = 0.0
-		
+	if current_speed > 25.0 and _player_in_front() and _hit_cooldown <= 0.0:
+		_hit_cooldown = 1.5
+		_horn_cooldown = 0.0
+		_sound_horn("¡PIIIP! ¡Fíjate, joven!")
+		hit_player.emit(self)
+
 	if current_speed < target_speed:
 		current_speed = minf(target_speed, current_speed + acceleration * delta)
 	elif current_speed > target_speed:
 		current_speed = maxf(target_speed, current_speed - deceleration * delta)
-		
 	velocity = move_direction.normalized() * current_speed
 	move_and_slide()
-	
+	if _overtaking and not _changing_lane and (global_position.x - _pass_x) * signf(move_direction.x) > 0.0:
+		_return_to_lane()
 	_handle_wrapping()
-	_update_visuals(delta)
+	_update_visuals()
 
 
-func _check_obstacle() -> bool:
+## Primer cuerpo que bloquea el carril: otro vehículo, un peatón NPC cruzando o un obstáculo
+## estacionado. Samuel no cuenta (los choferes no frenan por él).
+func _front_blocker() -> Node2D:
+	if obstacle_detector == null:
+		return null
+	for b in obstacle_detector.get_overlapping_bodies():
+		if b == self or b is Player:
+			continue
+		# Rebasando tiene prioridad: los que vienen de frente le ceden el paso.
+		if _overtaking and b is TrafficVehicle and signf(b.move_direction.x) != signf(move_direction.x):
+			continue
+		if b is CharacterBody2D or b.is_in_group("traffic_obstacle"):
+			return b
+	return null
+
+
+func _player_in_front() -> bool:
 	if obstacle_detector == null:
 		return false
-	var bodies = obstacle_detector.get_overlapping_bodies()
-	for b in bodies:
-		if b != self and (b is CharacterBody2D or b is Player):
+	for b in obstacle_detector.get_overlapping_bodies():
+		if b is Player:
 			return true
 	return false
 
 
-func _sound_horn() -> void:
+## Rebasa un obstáculo estacionado por el carril alternativo si está libre en una ventana amplia.
+func _try_overtake(obstacle: Node2D) -> void:
+	if _changing_lane or _overtaking or is_nan(alt_lane_y) or _stopped_timer < 0.35:
+		return
+	var dir := signf(move_direction.x)
+	for v in get_tree().get_nodes_in_group("traffic"):
+		if v == self:
+			continue
+		var ahead: float = (v.global_position.x - global_position.x) * dir
+		if absf(v.global_position.y - alt_lane_y) < 14.0 and ahead > -60.0 and ahead < 250.0:
+			return
+	var obstacle_half: float = obstacle.get_meta("half_length", 64.0)
+	_home_lane_y = global_position.y
+	_pass_x = obstacle.global_position.x + dir * (obstacle_half + half_length() + 30.0)
+	_overtaking = true
+	_changing_lane = true
+	var tween := create_tween()
+	tween.tween_property(self, "position:y", alt_lane_y, 0.5).set_trans(Tween.TRANS_SINE)
+	tween.tween_callback(func(): _changing_lane = false)
+
+
+func _return_to_lane() -> void:
+	_changing_lane = true
+	var tween := create_tween()
+	tween.tween_property(self, "position:y", _home_lane_y, 0.5).set_trans(Tween.TRANS_SINE)
+	tween.tween_callback(func():
+		_changing_lane = false
+		_overtaking = false)
+
+
+## Mitad del largo visible del vehículo (para saber dónde está su parachoques).
+func half_length() -> float:
+	if sprite and sprite.texture:
+		return sprite.texture.get_width() / float(maxi(sprite.hframes, 1)) * 0.5
+	return 32.0
+
+
+## Frena antes de un paso peatonal cuando su cebra sostiene el cartel de PARE.
+## Si el parachoques ya pisa la cebra, sigue de largo para despejarla.
+func _must_stop_for_crosswalk() -> bool:
+	var dir := signf(move_direction.x)
+	if dir == 0.0:
+		return false
+	var front := global_position.x + dir * half_length()
+	var braking := current_speed * current_speed / (2.0 * maxf(deceleration, 1.0)) + 4.0
+	for node in get_tree().get_nodes_in_group("crosswalk"):
+		if not node.is_active():
+			continue
+		if absf(global_position.y - node.global_position.y) > node.half_height:
+			continue
+		var near_edge: float = node.global_position.x - dir * node.half_width
+		var gap := (near_edge - front) * dir
+		if gap > -2.0 and gap < CROSSWALK_STOP_GAP + braking:
+			return true
+	return false
+
+
+func _sound_horn(forced := "") -> void:
 	_horn_cooldown = randf_range(2.5, 4.5)
-	var txt = horn_sound_text
-	if randf() < 0.4 and horn_lines.size() > 0:
-		txt = horn_lines[randi() % horn_lines.size()]
-		
+	var txt := forced
+	if txt.is_empty():
+		txt = horn_sound_text
+		if randf() < 0.45 and horn_lines.size() > 0:
+			txt = horn_lines[randi() % horn_lines.size()]
 	if speech_bubble:
 		speech_bubble.text = txt
 		speech_bubble.show()
-		get_tree().create_timer(1.8).timeout.connect(func(): if speech_bubble: speech_bubble.hide())
+		_bubble_time = 1.6
 	vehicle_honked.emit(txt)
 
 
 func _process_pumakatari_stops(delta: float) -> void:
 	_bus_stop_timer += delta
-	if not _is_at_bus_stop and _bus_stop_timer >= bus_stop_interval:
+	if _is_at_bus_stop:
+		if _bus_stop_timer >= 3.0:
+			_is_at_bus_stop = false
+			_bus_stop_timer = 0.0
+			if speech_bubble:
+				speech_bubble.hide()
+	elif _bus_stop_timer >= bus_stop_interval:
 		_is_at_bus_stop = true
 		_bus_stop_timer = 0.0
 		if speech_bubble:
-			speech_bubble.text = "Parada PumaKatari: Subida y bajada"
+			speech_bubble.text = "Parada PumaKatari"
 			speech_bubble.show()
-		get_tree().create_timer(4.0).timeout.connect(func():
-			_is_at_bus_stop = false
-			if speech_bubble:
-				speech_bubble.hide()
-		)
 
 
 func _handle_wrapping() -> void:
+	if despawn_on_exit:
+		if (move_direction.x > 0 and global_position.x > wrap_right_x) or (move_direction.x < 0 and global_position.x < wrap_left_x):
+			queue_free()
+		return
 	if move_direction.x > 0 and global_position.x > wrap_right_x:
 		global_position.x = wrap_left_x
 	elif move_direction.x < 0 and global_position.x < wrap_left_x:
 		global_position.x = wrap_right_x
+	elif move_direction.x < 0 and exit_left_x > -INF:
+		var to_exit := global_position.x - exit_left_x
+		modulate.a = clampf(to_exit / 48.0, 0.0, 1.0)
+		if to_exit <= 0.0:
+			global_position.x = wrap_right_x
+			modulate.a = 1.0
 
 
-func _update_visuals(delta: float) -> void:
+func _update_visuals() -> void:
 	if sprite == null:
 		return
-	# Suspensión ligera en baches de adoquín paceño
 	if current_speed > 5.0:
-		var bounce := sin(_anim_time * 14.0) * 0.7
-		sprite.position.y = bounce
+		# Suspensión ligera sobre el adoquín y ruedas girando
+		sprite.position.y = roundf(sin(_anim_time * 14.0) * 0.6)
 		if sprite.hframes > 1:
-			var frame_idx = int(_anim_time * (current_speed / 12.0)) % sprite.hframes
-			sprite.frame = frame_idx
+			sprite.frame = int(_anim_time * (current_speed / 10.0)) % sprite.hframes
 	else:
 		sprite.position.y = 0.0
-		
 	if is_micro and exhaust_particles:
-		exhaust_particles.emitting = (current_speed > 10.0)
+		exhaust_particles.emitting = current_speed > 10.0
 
 
-func _on_obstacle_detected(_body: Node2D) -> void:
-	pass
+# --- Fábrica ----------------------------------------------------------------------------
+
+const KINDS := {
+	"minibus_131": {"tex": "minibus_131", "speed": Vector2(92, 104)},
+	"minibus_verde": {"tex": "minibus_verde", "speed": Vector2(96, 112)},
+	"minibus_celeste": {"tex": "minibus_celeste", "speed": Vector2(96, 112)},
+	"minibus_rojo": {"tex": "minibus_rojo", "speed": Vector2(94, 110)},
+	"taxi_blanco": {"tex": "taxi_blanco", "speed": Vector2(112, 130)},
+	"taxi_radio": {"tex": "taxi_radio", "speed": Vector2(112, 130)},
+	"auto_rojo": {"tex": "auto_rojo", "speed": Vector2(102, 122)},
+	"auto_gris": {"tex": "auto_gris", "speed": Vector2(102, 122)},
+	"auto_verde": {"tex": "auto_verde", "speed": Vector2(102, 122)},
+	"auto_beige": {"tex": "auto_beige", "speed": Vector2(102, 122)},
+	"vagoneta_plata": {"tex": "vagoneta_plata", "speed": Vector2(104, 120)},
+	"vagoneta_valdivia": {"tex": "vagoneta_valdivia", "speed": Vector2(100, 116)},
+	"micro_azul": {"tex": "micro_azul", "speed": Vector2(80, 92), "micro": true},
+	"micro_rojo": {"tex": "micro_rojo", "speed": Vector2(80, 92), "micro": true},
+	"pumakatari": {"tex": "pumakatari", "speed": Vector2(72, 82), "puma": true},
+}
 
 
-func _on_obstacle_cleared(_body: Node2D) -> void:
-	pass
+## Crea un vehículo listo para añadir al árbol. El origen queda en la línea de las ruedas.
+static func create(kind: String, direction: int) -> TrafficVehicle:
+	var spec: Dictionary = KINDS.get(kind, KINDS["taxi_blanco"])
+	# Hacia la izquierda se usa la hoja "_izq" (dibujada mirando a la izquierda, letreros legibles).
+	var tex: Texture2D = load("res://assets/sprites/vehicles/v2/%s%s.png" % [spec["tex"], "_izq" if direction < 0 else ""])
+	var v := TrafficVehicle.new()
+	v.name = kind
+	v.collision_layer = 2
+	# Sin choques físicos: los detectores frontales manejan las distancias.
+	v.collision_mask = 0
+	v.motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+	v.move_direction = Vector2(direction, 0)
+	v.cruising_speed = randf_range(spec["speed"].x, spec["speed"].y)
+	v.is_micro = spec.get("micro", false)
+	v.is_pumakatari = spec.get("puma", false)
+	if kind.begins_with("minibus"):
+		v.horn_lines.assign(["¡Pérez, Pérez, sube!", "¡Al fondo hay asiento!", "¡Avanza, maestrito!", "¡PIIP-PIIP!"])
+	elif kind.begins_with("taxi"):
+		v.horn_lines.assign(["¡Taxi, taxi!", "¡BEEP-BEEP!", "¡Apura, maestrito!"])
+	elif v.is_micro:
+		v.horn_sound_text = "¡MHOOOO-PIIP!"
+		v.horn_lines.assign(["¡MHOOO! ¡Abran paso!", "¡Bajan en la Pérez!"])
+	elif v.is_pumakatari:
+		v.horn_sound_text = "¡HONK-HONK!"
+		v.horn_lines.assign(["¡HONK-HONK!", "Próxima parada: Pérez"])
+	var w := tex.get_width() / 2.0
+	var h := float(tex.get_height())
+	var s := Sprite2D.new()
+	s.name = "Sprite2D"
+	s.texture = tex
+	s.hframes = 2
+	s.offset = Vector2(0, -h / 2.0 + 1.0)
+	if direction < 0:
+		s.set_meta("prebaked_left", true)
+	v.add_child(s)
+	var body := CollisionShape2D.new()
+	var body_rect := RectangleShape2D.new()
+	# Cuerpo con profundidad: Samuel choca contra el vehículo (no lo atraviesa).
+	body_rect.size = Vector2(w - 8.0, 18)
+	body.shape = body_rect
+	body.position = Vector2(0, -9)
+	v.add_child(body)
+	var det := Area2D.new()
+	det.name = "FrontDetector"
+	det.collision_layer = 0
+	det.collision_mask = 3
+	var det_shape := CollisionShape2D.new()
+	var det_rect := RectangleShape2D.new()
+	det_rect.size = Vector2(30, 18)
+	det_shape.shape = det_rect
+	det_shape.position = Vector2(w / 2.0 + 14.0, -9)
+	det.add_child(det_shape)
+	v.add_child(det)
+	var bubble := SpeechBubble.new()
+	bubble.name = "Globo"
+	bubble.position = Vector2(0, -h - 2.0)
+	v.add_child(bubble)
+	return v

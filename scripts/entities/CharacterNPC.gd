@@ -11,7 +11,6 @@ const ROW_IDLE := { Facing.DOWN: 4, Facing.UP: 5, Facing.SIDE: 6 }
 @export var character_id := ""
 @export var display_name := ""
 @export_file("*.png") var texture_path := ""
-var cup := false
 var gold_tooth := false
 var sprite: Sprite2D
 var indicator: Label
@@ -82,8 +81,5 @@ func _apply_frame() -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(-7, -3, 14, 3), Color(0.1, 0.09, 0.08, 0.28))
-	if cup:
-		draw_rect(Rect2(7, -20, 5, 6), Color("e7d4ac"))
-		draw_rect(Rect2(7, -21, 5, 2), Color("773d39"))
 	if gold_tooth:
 		draw_rect(Rect2(0, -34, 2, 1), Color("f0c566"))

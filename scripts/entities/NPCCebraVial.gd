@@ -24,9 +24,18 @@ const ROW_IDLE_DOWN := 4
 const ROW_SIGN := 7
 const COLUMNS := 4
 
+signal traffic_halt(duration: float)
+
+const HALT_DURATION := 7.0
+
 @export var speed := 50.0
 @export var wander_radius := 80.0
 @export var calm_radius := 45.0
+## Sospecha que calma cada vez que Samuel se le acerca (0 lo desactiva).
+@export var calm_amount := 12.0
+## Paso peatonal que controla. Si existe, al pedirle paso detiene el tráfico.
+var crosswalk: Crosswalk
+var _halt_time := 0.0
 
 @export_group("Diálogos")
 @export var dialogue_lines: Array[String] = [
@@ -74,12 +83,22 @@ func _physics_process(delta: float) -> void:
 	_state_timer -= delta
 	_anim_time += delta
 	_calm_cooldown -= delta
-	
+
 	# Efecto pasivo de calma
-	if _player_in_range and _calm_cooldown <= 0.0:
+	if _player_in_range and _calm_cooldown <= 0.0 and calm_amount > 0.0:
 		_check_calm_player()
-		
-	if _is_interacting:
+
+	if _halt_time > 0.0:
+		# Sostiene el PARE quieta en la esquina hasta que se acabe el tiempo.
+		_halt_time -= delta
+		state = State.HOLD_SIGN
+		velocity = Vector2.ZERO
+		if _halt_time <= 0.0:
+			_halt_time = 0.0
+			if speech_bubble:
+				speech_bubble.hide()
+			_enter_dancing(randf_range(2.0, 4.0))
+	elif _is_interacting:
 		velocity = Vector2.ZERO
 		if _state_timer <= 0.0:
 			_finish_interaction()
@@ -156,9 +175,29 @@ func _check_calm_player() -> void:
 	if not gm:
 		gm = get_node_or_null("/root/GameManager")
 	if gm and "suspicion" in gm and gm.suspicion > 0.0:
-		gm.add_suspicion(-12.0)
+		gm.add_suspicion(-calm_amount)
 		_calm_cooldown = 1.8
-		_enter_holding_sign(2.5)
+		if _halt_time <= 0.0:
+			_enter_holding_sign(2.5)
+
+
+## Samuel le pide paso (E): levanta el cartel de PARE y frena el tráfico del cruce.
+func call_for_crossing(duration: float = HALT_DURATION) -> void:
+	_halt_time = duration
+	_is_interacting = false
+	state = State.HOLD_SIGN
+	_anim_time = 0.0
+	velocity = Vector2.ZERO
+	if speech_bubble:
+		speech_bubble.text = "¡PARE! ¡Pase, vecino!"
+		speech_bubble.show()
+	if crosswalk:
+		crosswalk.activate(duration)
+	traffic_halt.emit(duration)
+
+
+func is_holding_traffic() -> bool:
+	return _halt_time > 0.0
 
 
 func interact_with_player(player: Node2D) -> void:

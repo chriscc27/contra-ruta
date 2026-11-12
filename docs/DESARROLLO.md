@@ -308,13 +308,39 @@ Reemplaza las antiguas variables sueltas del Acto 1 por un estado persistente de
 | Escenario (`.tscn`) | Estado Actual | Trabajo Técnico y Artístico Necesario |
 | :--- | :--- | :--- |
 | `scenes/levels/Prologo.tscn` | Base v1 creada (`cuarto_samuel_ortografico.png`) | Reemplazar entrada de Fiscal Valdivia y placa por llegada de **Don Torrico y Doña Julia**, activar control libre al terminar el diálogo para recoger chamarra, revisar cartel de embargo y salir por la puerta. |
-| `scenes/levels/SanPedro.tscn` | Base v1 creada (`Parada.tscn` + `EjemploPerspectiva.tscn`) | Configurar para **Martes (Mañana)**: integrar `VoceoWave` atrayendo pasajeros reales al minibús para ganar `Bs.`, añadir tráfico suave y diálogo de Torrico conectando al Lustrabotas del Obelisco. |
-| `scenes/levels/Obelisco.tscn` | Base v1 creada (`Parada.tscn` + `Obelisco.tscn`) | Configurar para **Martes (Mediodía)**: activar zona prohibida de parada + Policía de Tránsito controlando, añadir 2 Cobradores privados en ruta con chequeo de espalda, `NPCAnticuchera` con `SmokeZone`, `NPCLustrabotas` con venta del dato + seña, y tráfico cruzando (incluyendo `VehiclePumakatari`). |
-| `scenes/levels/PerezVelasco.tscn` | Base v1 creada (`Parada.tscn` + puestos) | Configurar para **Miércoles**: dividir plaza con avenida central de 2 carriles (`TrafficVehicle`), colocar 2 `NPCCebraVial` interactivas en cruces, dar patrulla dinámica a los 4 sospechosos, implementar rumor falso y huida de El Choco si corres o hay policía mirando. |
+| `scenes/levels/MartesSanPedro.tscn` | **HECHO** (`scripts/days/MartesSanPedro.gd`) | Martes mañana: Torrico, `VoceoWave` (X) con pasajeros reales que suben a la 131 (+5 Bs. c/u, meta 3 = 15 Bs.), tráfico suave, cebra, abuelito y vendedora de api. |
+| `scenes/levels/MartesObelisco.tscn` | **HECHO** (`scripts/days/MartesObelisco.gd`) | Martes mediodía: zona roja + Reloj de Tolerancia (75 s, +8 s/pasajero), Policía de Tránsito con cono (22/s), 2 Cobradores con barra de ESCUCHA (55–135 px) y chequeo de espalda (aviso `¡?`), anticuchera con `SmokeZone`, PumaKatari/micros que tapan la vista, vagoneta de Valdivia, Lustrabotas (10 Bs. → rasgos + seña; Torrico presta si falta). |
+| `scenes/levels/MiercolesPerez.tscn` | **HECHO** (`scripts/days/MiercolesPerez.gd`) | Miércoles: avenida de 2 carriles con tráfico denso, 2 `NPCCebraVial` con PARE 7 s (`Crosswalk`), Guardia y Policía con conos, 4 testigos (rumor falso del transeúnte), 4 sospechosos con rutinas y sprites propios, huida/nervios/acorralamiento de El Choco, seña y trato (plantilla milimetrada + adelanto 10 Bs.). |
+| `scenes/levels/SanPedro.tscn` / `Obelisco.tscn` / `PerezVelasco.tscn` | v1 (solo fondo del título si no hay video) | Ya no forman parte del flujo jugable. |
 | `scenes/levels/ElPrado.tscn` | **POR CREAR** | Montar con `calle_base.tres` y `Prop.gd`: fachada de *Inversiones Valdivia S.A.*, estacionamiento lateral con vagoneta, bulevar con `Quiosco.tscn` de Julia + puerta a baño trasero/galería + acera con cajas para distracción del Viernes + avenida con tráfico. Conectar minijuego de ventas (Jueves) y minijuego `KeyPhotoMinigame.tscn` (Viernes). |
 | `scenes/levels/TallerChoco.tscn` | **POR CREAR** *(o interior compacto `640×360`)* | Pequeño interior/esquina con banco de llaves y máquina duplicadora. Secuencia donde Samuel entrega la foto, El Choco talla la llave, y se abre la UI de compra en Ferretería de barrio para el Sábado. |
 | `scenes/levels/PuraPura.tscn` | **POR CREAR** | 4 zonas enlazadas con `CanvasModulate` nocturno y `PointLight2D`: Patio (reflectores + fusibles + vagones/cajas), Despacho (Carpeta Roja obligatoria + nota de clave), Galpón (`NPCDog` + patrulla doble), Bóveda (Llave Maestra + `SafeDial`) y Pasarela de salida. |
 | `scenes/levels/EscapeContraRuta.tscn` | **POR CREAR** | Pista horizontal nocturna/amanecer de 3 carriles con scroll infinito por `45 s`. Control del minibús 131 (`W`/`S`), bocina aliada (`X`), spawns de tráfico (`VehicleTaxi`, `VehiclePumakatari`), vagonetas de Valdivia y meta en la Radio Comunitaria. |
+
+---
+
+### 6.1 Arquitectura de días jugables (implementada)
+
+- **`scripts/days/DayLevel.gd`**: base de cada tramo. Arma en código la calle (tiles 32 px, avenida de 2 carriles, cebras), jugador + cámara, `DayHUD`, diálogos JSON, `Notebook` (Esc/P), registro de interacciones `register(nodo, texto, acción)` y pantalla de "tapadera descubierta". Emite `stage_completed`, `retry_requested`, `menu_requested`.
+- **`scripts/core/Main.gd`**: `DAY_STAGES` lista los tramos de cada día. Al terminar el último tramo de un día muestra `DayTransition` y pasa al siguiente. Reintentar restaura `GameManager.snapshot()` tomado al inicio del tramo. Para añadir el Jueves: crear `scenes/levels/ElPrado*.tscn` que herede `DayLevel` y agregarlo a `DAY_STAGES`.
+- **Componentes nuevos:** `StreetNPC` (rutas, paradas con fila de detalle/charla, huida), `Crosswalk`, `SmokeZone`, `VoceoWave`, `ChoiceMenu`, `DayHUD`, `Notebook`, `DayTransition`.
+- **Sprites nuevos** (`tools/build_week_npcs.py`): `choco_real`, `sospechoso_bolsa`, `sospechoso_morral`, `sospechoso_caja`, `cobrador`, `vagoneta_valdivia` e iconos en `assets/sprites/items/`. Filas 3 = DETALLE y 7 = CHARLA.
+- **Controles nuevos:** `Shift` = correr (`sprint`).
+- **Menú DÍAS** en el título: entra directo a Martes o Miércoles con la libreta de los días anteriores (`GameManager.load_checkpoint`).
+- **Tests:** `scripts/tests/SemanaSmoke.gd` (Martes + Miércoles) e `InicioSmoke.gd` (título + prólogo → calendario del Martes). Panorámicas: `tools/preview_week.gd`.
+- **El Lunes (Prólogo)** termina llamando a `start_day(GameManager.Day.MARTES)` en `Main._after_samuel_departure()`.
+
+### 6.2 Ciudad viva (arte y sistemas de calle)
+
+- **Vehículos v2** (`tools/build_city_vehicles.py` → `assets/sprites/vehicles/v2/`): minibús Hiace (la 131 de Torrico y otras líneas), taxis, autos, vagonetas, micros y PumaKatari a escala de los personajes, con ruedas animadas y versión `_izq` (letreros legibles en ambos sentidos). Se crean con `TrafficVehicle.create(tipo, dirección)`.
+- **Tráfico continuo y denso:** `DayLevel.add_traffic_lane(y, dir, tipos, gap)`. Los choferes NO frenan por Samuel y él choca contra su carrocería (no se atraviesan); si se les cruza: empujón a la acera, tropiezo y sospecha fuera de la cebra. Cruzar sin la Cebra es prácticamente imposible: su PARE es la única forma de detener el tráfico. Ningún vehículo cambia de carril.
+- **Bahía de parada:** `DayLevel.add_bus_bay(x0, x1)` convierte el borde de la acera sur en asfalto; la 131 (`MartesBase.setup_bus(x)`) se estaciona ahí, fuera de los carriles.
+- **Obelisco:** monumento grande (`obelisco_grande`) al centro de la plaza; el Lustrabotas camina a su alrededor; la vagoneta de Valdivia y los cobradores empiezan frente a la parada de Torrico y hacen una ronda compacta (se detienen 2,5 s al mirar atrás).
+- **Samuel** ya no usa el shader `voceador.gdshader` (pintaba un rectángulo oliva sobre la chamarra).
+- **Peatones de fondo:** `DayLevel.setup_walkers(...)` con 7 sprites nuevos (`tools/build_city_people.py`): oficinista, estudiante, señora, joven, obrero, cambista y el abuelito de las palomas rediseñado. En el Martes, el voceo también atrae a transeúntes de la acera sur.
+- **Fachadas y props por barrio** (`tools/build_city_facades.py`, `tools/build_city_props.py` → `assets/sprites/props/city/`): San Pedro (Mercado Rodríguez, salteñería, casa con balcón, abarrotes, fuente y monumento), Obelisco (oficinas, casa de cambio, banco, hotel), Pérez (galería, celulares, pensión, ferretería, toldos de ropa) y fondo de ladera con el Illimani. Se colocan con `add_facade()` y `add_city_prop()`.
+- **Profundidad:** `Prop.collision_size` deja la colisión solo en la base (postes, basureros, árboles, bancas): se puede pasar por detrás.
+- **Bancas:** `DayLevel.add_bench()` → E para sentarse (hoja `samuel_villca_sentado_32x48.png`, fila 7); moverse lo levanta. Sentado, la sospecha baja.
 
 ---
 

@@ -1,5 +1,9 @@
 # Godot 4
 .godot/
+
+# Índice local de CodeGraph
+.codegraph/
+__pycache__/
 *.translation
 export_presets.cfg
 

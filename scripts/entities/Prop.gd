@@ -26,6 +26,12 @@ const TILE := 32
 		_refresh()
 ## Recorte de la colisión en px por cada lado, para que el jugador roce sin trabarse.
 @export var collision_margin := 2
+## Si es distinto de cero, la colisión es solo este rectángulo pegado a la base (ancho x alto en px).
+## Sirve para postes, basureros o árboles: el jugador puede pasar por detrás y el y-sort lo tapa.
+@export var collision_size := Vector2.ZERO:
+	set(value):
+		collision_size = value
+		_refresh()
 ## false para decoración que se puede atravesar (flores, charcos, sombras).
 @export var solid := true:
 	set(value):
@@ -88,6 +94,10 @@ func _refresh() -> void:
 		_sprite.position = Vector2(-floorf(size.x * 0.5), -size.y)
 	var base := Vector2(footprint_tiles * TILE)
 	var rect := _shape.shape as RectangleShape2D
-	rect.size = base - Vector2.ONE * collision_margin * 2
-	_shape.position = Vector2(0, -base.y * 0.5)
+	if collision_size != Vector2.ZERO:
+		rect.size = collision_size
+		_shape.position = Vector2(0, -collision_size.y * 0.5)
+	else:
+		rect.size = base - Vector2.ONE * collision_margin * 2
+		_shape.position = Vector2(0, -base.y * 0.5)
 	_shape.disabled = not solid

@@ -24,9 +24,6 @@ func _ready() -> void:
 	player = $Mundo/Player
 	player.position = Vector2(400, 380)
 	player.get_node("Camera2D").position = Vector2(0, -64)
-	var costume := ShaderMaterial.new()
-	costume.shader = load("res://assets/shaders/voceador.gdshader")
-	player.sprite.material = costume
 	if not get_parent() or get_parent().name != "Main":
 		var stop_id := 0
 		if name == "SanPedro":
@@ -61,7 +58,6 @@ func configure(index: int) -> void:
 	if index == 2:
 		for n in 4:
 			var suspect := add_npc("sospechoso_%d" % n, "Hombre de gorra", "choco", Vector2(530 + n * 88, 404))
-			suspect.cup = n in [1, 2]
 			suspect.gold_tooth = n in [2, 3]
 			suspect.queue_redraw()
 		for n in 2:

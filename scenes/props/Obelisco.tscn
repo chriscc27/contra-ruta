@@ -7,3 +7,4 @@
 script = ExtResource("1")
 texture = ExtResource("2")
 footprint_tiles = Vector2i(1, 1)
+collision_size = Vector2(22, 10)

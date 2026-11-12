@@ -15,6 +15,8 @@ const ROW_WALK := { Facing.DOWN: 0, Facing.UP: 1, Facing.SIDE: 2 }
 const ROW_IDLE := { Facing.DOWN: 4, Facing.UP: 5, Facing.SIDE: 6 }
 
 @export var speed := 110.0
+## Velocidad corriendo (Shift). Llama la atención de sospechosos y policías.
+@export var sprint_speed := 168.0
 ## Velocidad al cargar la tarima (Acto 2).
 @export var carry_speed := 65.0
 @export var walk_fps := 8.0
@@ -27,6 +29,15 @@ var can_move := true
 var carrying := false
 var scripted_moving := false
 var facing: Facing = Facing.DOWN
+## Segundos de tropiezo restantes (bocinazo al cruzar entre autos): no puede moverse.
+var stumble_time := 0.0
+var sprinting := false
+## Sentado en una banca (fila 7 de la hoja "sentado"). Cualquier movimiento lo levanta.
+var sitting := false
+const SIT_SHEET := "res://assets/sprites/characters/samuel_villca_sentado_32x48.png"
+const ROW_SIT := 7
+var _stand_texture: Texture2D
+var _stand_position := Vector2.ZERO
 
 var _anim_time := 0.0
 var _was_moving := false
@@ -71,11 +82,24 @@ func _physics_process(delta: float) -> void:
 			six_seven.set_progress(progress)
 			return
 		_finish_six_seven()
+	if sitting:
+		velocity = Vector2.ZERO
+		var wants := Input.get_vector("move_left", "move_right", "move_up", "move_down") if can_move else Vector2.ZERO
+		if wants != Vector2.ZERO:
+			stand_up()
+		else:
+			_anim_time += delta
+			sprite.frame = ROW_SIT * COLUMNS + int(_anim_time * 2.0) % COLUMNS
+			return
 	var input := Vector2.ZERO
-	if can_move:
+	if stumble_time > 0.0:
+		stumble_time = maxf(0.0, stumble_time - delta)
+		sprite.position.x = sin(stumble_time * 60.0) * 1.0 if stumble_time > 0.0 else 0.0
+	if can_move and stumble_time <= 0.0:
 		input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	sprinting = input != Vector2.ZERO and not carrying and InputMap.has_action("sprint") and Input.is_action_pressed("sprint")
 
-	velocity = input * (carry_speed if carrying else speed)
+	velocity = input * (carry_speed if carrying else (sprint_speed if sprinting else speed))
 	move_and_slide()
 
 	var moving := input != Vector2.ZERO or scripted_moving
@@ -115,9 +139,39 @@ func _update_animation(delta: float, moving: bool) -> void:
 	_anim_time += delta
 
 	var row: int = ROW_WALK[facing] if moving else ROW_IDLE[facing]
-	var fps := walk_fps if moving else idle_fps
+	var fps := (walk_fps * 1.5 if sprinting else walk_fps) if moving else idle_fps
 	var column := int(_anim_time * fps) % COLUMNS
 	sprite.frame = row * COLUMNS + column
+
+
+## Se sienta en el punto dado (pies delante de la banca), mirando hacia abajo.
+func sit_at(seat: Vector2) -> void:
+	if sitting:
+		return
+	_stand_position = position
+	_stand_texture = sprite.texture
+	sitting = true
+	velocity = Vector2.ZERO
+	position = seat
+	facing = Facing.DOWN
+	sprite.flip_h = false
+	sprite.texture = load(SIT_SHEET)
+	_anim_time = 0.0
+
+
+func stand_up() -> void:
+	if not sitting:
+		return
+	sitting = false
+	sprite.texture = _stand_texture
+	position.y += 6.0
+	_anim_time = 0.0
+
+
+## Tropieza (no puede moverse) durante unos segundos.
+func stumble(seconds: float) -> void:
+	stumble_time = maxf(stumble_time, seconds)
+	velocity = Vector2.ZERO
 
 
 ## Para cinemáticas: mira en una dirección sin moverse.

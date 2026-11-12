@@ -38,6 +38,21 @@ func _make(cue: String) -> AudioStreamWAV:
 		"door":
 			duration = 0.95
 			frequency = 145.0
+		"clink":
+			duration = 0.16
+			frequency = 2650.0
+		"coin":
+			duration = 0.28
+			frequency = 1320.0
+		"horn":
+			duration = 0.5
+			frequency = 420.0
+		"stamp":
+			duration = 0.25
+			frequency = 90.0
+		"board":
+			duration = 0.18
+			frequency = 660.0
 	var bytes := PackedByteArray()
 	for n in int(22050 * duration):
 		var t := float(n) / 22050.0
@@ -63,6 +78,21 @@ func _make(cue: String) -> AudioStreamWAV:
 			if t > 0.75:
 				thud = sin(TAU * 85.0 * (t - 0.75)) * exp(-(t - 0.75) * 35.0) * 0.3
 			sample = click + creak + thud
+		if cue == "clink":
+			# Dos llaves que chocan: parciales metálicas inarmónicas.
+			sample = (sin(TAU * frequency * t) + sin(TAU * frequency * 1.47 * t) * 0.6 + sin(TAU * frequency * 2.31 * t) * 0.3) * exp(-t * 38.0) * 0.35
+			if t > 0.07:
+				sample += sin(TAU * frequency * 1.12 * (t - 0.07)) * exp(-(t - 0.07) * 45.0) * 0.25
+		if cue == "coin":
+			var f := frequency if t < 0.08 else frequency * 1.5
+			sample = (sin(TAU * f * t) * 0.6 + sin(TAU * f * 2.0 * t) * 0.15) * exp(-t * 9.0) * 0.55
+		if cue == "horn":
+			var on := fmod(t, 0.25) < 0.18
+			sample = (sin(TAU * frequency * t) * 0.5 + sin(TAU * frequency * 1.26 * t) * 0.35 + sin(TAU * frequency * 2.0 * t) * 0.15) * (0.4 if on else 0.0)
+		if cue == "stamp":
+			sample = (sin(TAU * frequency * t) * 0.8 + (randf() * 2.0 - 1.0) * 0.25) * exp(-t * 22.0)
+		if cue == "board":
+			sample = (sin(TAU * (frequency + t * 900.0) * t)) * envelope * 0.45
 		var pcm := clampi(int(sample * 32767.0), -32768, 32767) & 0xffff
 		bytes.append(pcm & 0xff)
 		bytes.append((pcm >> 8) & 0xff)

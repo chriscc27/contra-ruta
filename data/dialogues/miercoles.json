@@ -1,0 +1,69 @@
+{
+  "mi_intro": [
+    {"speaker": "PÉREZ VELASCO · MIÉRCOLES 09:20", "text": "La pasarela hierve: comerciantes, micros que no frenan y cebras bailando en cada esquina."},
+    {"speaker": "SAMUEL VILLCA", "text": "Gorras amarillas y negras... cuatro, por lo menos. Solo uno es El Choco. Tengo que mirar bien y preguntar a la gente."},
+    {"speaker": "SAMUEL VILLCA", "text": "Nada de correr hacia él ni hablarle con un guardia mirando. Tranquilo, en una esquina despejada, y la seña."}
+  ],
+  "mi_saltenera": [
+    {"speaker": "SALTEÑERA", "text": "¿El de la gorra amarilla que me compra salteña de pollo? Ese camina y le suena el morral: tlin, tlin, como llaves."}
+  ],
+  "mi_yatiri": [
+    {"speaker": "YATIRI", "text": "Ayer le leí la coca a uno de gorra. Tenía los dedos negros, negros de aceite. Dijo que eran de abrir chapas ajenas... y se rió."}
+  ],
+  "mi_cholita": [
+    {"speaker": "CHOLITA", "text": "Ese caballero se ríe de todo, joven. Y cuando se ríe le brilla un diente de oro, clarito, como moneda de las antiguas."}
+  ],
+  "mi_pasajero": [
+    {"speaker": "TRANSEÚNTE APURADO", "text": "¿El Choco? Sí, sí, lo vi hace rato cargando una caja blanca de cartón. ¿O era otro? Bueno, se me va el micro."}
+  ],
+  "mi_guardia": [
+    {"speaker": "GUARDIA MUNICIPAL", "text": "Circule por la acera, joven. Y si va a cruzar, que sea por la cebra. Aquí los choferes no perdonan."}
+  ],
+  "mi_policia": [
+    {"speaker": "POLICÍA DE TRÁNSITO", "text": "Buenos días. Cuidado con cruzar a media calzada; ya hubo dos sustos esta mañana."}
+  ],
+  "mi_cebra": [
+    {"speaker": "CEBRA", "text": "¡Hola, vecino! ¿Apurado? Avíseme y paro el tráfico un ratito para que cruce seguro."}
+  ],
+  "mi_falso_sena_bolsa": [
+    {"speaker": "HOMBRE DE GORRA", "text": "¿Duplicado de qué? Yo solo vine por cebolla y tomate. ¡Qué gente rara hay en la Pérez!"}
+  ],
+  "mi_falso_sena_morral": [
+    {"speaker": "HOMBRE DE GORRA", "text": "¿Cajón tres? Joven, yo vendo cuadernos. Si sigue con esas cosas, llamo al guardia."}
+  ],
+  "mi_falso_sena_caja": [
+    {"speaker": "HOMBRE DE GORRA", "text": "¿Sin factura? ¡Esta caja tiene factura y todo! Es una licuadora para mi señora. Déjeme en paz."}
+  ],
+  "mi_falso_pregunta": [
+    {"speaker": "HOMBRE DE GORRA", "text": "¿Qué Choco, joven? No me meta en sus líos."}
+  ],
+  "mi_choco_pregunta": [
+    {"speaker": "HOMBRE DE GORRA", "text": "¿Choco? No conozco a ningún Choco... Permiso, que estoy apurado."}
+  ],
+  "mi_choco_vigilado": [
+    {"speaker": "HOMBRE DE GORRA", "text": "¿Con el guardia mirando me vienes a hablar de eso? ¡Estás loco!"}
+  ],
+  "mi_choco_acorralado": [
+    {"speaker": "EL CHOCO", "text": "¡Ya, ya! No corras, que me asustas a los clientes. ¿Qué quieres?"}
+  ],
+  "mi_choco_trato": [
+    {"speaker": "SAMUEL VILLCA", "text": "Busco un duplicado sin factura. Vengo del cajón tres del Obelisco."},
+    {"speaker": "EL CHOCO", "text": "Jajaja... ese lustrabotas me debe hasta el alma. Ya, hablemos. ¿Qué llave es?"},
+    {"speaker": "SAMUEL VILLCA", "text": "La maestra del depósito de Valdivia en Pura Pura. La carga el Contador, Méndez, cada tarde al Prado."},
+    {"speaker": "EL CHOCO", "text": "¿Valdivia? Ese me quitó el taller hace tres años con un papelito. Te ayudo, pero así no se trabaja a ciegas."},
+    {"speaker": "EL CHOCO", "text": "Para la caja de adentro ya tengo ganzúas. Para el portón necesito la llave original: foto nítida, frente y dorso."},
+    {"speaker": "EL CHOCO", "text": "Ponla sobre esta plantilla milimetrada, que se vea la escala. Sin la escala no tallo ni un diente."}
+  ],
+  "mi_choco_tarifa_adelanto": [
+    {"speaker": "EL CHOCO", "text": "Son cuarenta bolivianos en total, al entregarme la foto el viernes. Dame diez de adelanto, para el metal."},
+    {"speaker": "SAMUEL VILLCA", "text": "Trato hecho. Viernes en la noche, con las fotos."}
+  ],
+  "mi_choco_tarifa_fiado": [
+    {"speaker": "EL CHOCO", "text": "Son cuarenta bolivianos en total, al entregarme la foto el viernes. ¿No tienes ni para el adelanto? Bueno, me pagas todo junto."},
+    {"speaker": "SAMUEL VILLCA", "text": "Trato hecho. Viernes en la noche, con las fotos."}
+  ],
+  "mi_choco_cierre": [
+    {"speaker": "EL CHOCO", "text": "Mi taller está en la galería de atrás, entrada por el pasaje. Y ni una palabra del diente, ¿ya?"},
+    {"speaker": "SAMUEL VILLCA", "text": "Mañana, El Prado. Doña Julia y su quiosco frente a las oficinas de Valdivia. Ahí baja el Contador."}
+  ]
+}

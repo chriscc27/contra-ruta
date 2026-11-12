@@ -1081,7 +1081,7 @@ def main() -> None:
     save_character("cholita", build_cholita(sam), export_idle=False)
     save_character("guardia_municipal", build_guardia_municipal(sam), export_idle=False)
     save_character("cebra_vial", build_cebra_vial(sam), export_idle=False)
-    save_character("abuelito_palomas", build_abuelito(sam), export_idle=False)
+    # El abuelito de las palomas se rediseñó en tools/build_city_people.py (no sobrescribir aquí).
     save_character("anticuchera", build_anticuchera(sam), export_idle=False)
     save_character("lustrabotas", build_lustrabotas(sam), export_idle=False)
     save_character("policia_transito", build_policia_transito(sam), export_idle=False)
