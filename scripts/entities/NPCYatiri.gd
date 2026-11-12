@@ -25,6 +25,7 @@ const COLUMNS := 4
 
 @export var speed := 35.0
 @export var wander_radius := 60.0
+@export var can_interact := true
 
 @export_group("Profecías y Diálogos")
 @export var dialogue_lines: Array[String] = [
@@ -56,15 +57,12 @@ func _ready() -> void:
 		interaction_area.body_entered.connect(func(b): if b is Player or b.name == "Player": _player_in_range = b as CharacterBody2D)
 		interaction_area.body_exited.connect(func(b): if b == _player_in_range: _player_in_range = null)
 		
-	# Iniciar sentado con la coca o ch'allando
-	if randf() < 0.6:
-		_enter_reading_coca(randf_range(5.0, 9.0))
-	else:
-		_enter_challa(randf_range(4.0, 7.0))
+	# El Yatiri permanece en su mesa ceremonial del atrio
+	_enter_reading_coca(randf_range(8.0, 14.0))
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _player_in_range == null or _is_interacting:
+	if not can_interact or _player_in_range == null or _is_interacting:
 		return
 	if event.is_action_pressed("interact"):
 		interact_with_player(_player_in_range)
@@ -107,15 +105,15 @@ func _process_walking() -> void:
 
 
 func _decide_next_action() -> void:
+	# Alterna principalmente entre leer la sagrada hoja de coca en su aguayo
+	# y realizar la ch'alla ritual con alcohol a la Pachamama
 	var roll := randf()
-	if roll < 0.45:
-		_enter_reading_coca()
-	elif roll < 0.75:
-		_enter_challa()
-	elif roll < 0.90:
-		_enter_walking()
+	if roll < 0.75:
+		_enter_reading_coca(randf_range(8.0, 16.0))
+	elif roll < 0.95:
+		_enter_challa(randf_range(4.0, 7.0))
 	else:
-		_enter_idle()
+		_enter_idle(randf_range(3.0, 5.0))
 
 
 func _enter_reading_coca(dur: float = -1.0) -> void:
@@ -147,12 +145,14 @@ func _enter_idle(dur: float = -1.0) -> void:
 	_state_timer = dur if dur > 0.0 else randf_range(2.0, 3.5)
 
 
-func interact_with_player(player: Node2D) -> void:
+func interact_with_player(_player: Node2D) -> void:
 	_is_interacting = true
-	_state_timer = 2.8
+	_state_timer = 3.2
 	velocity = Vector2.ZERO
-	if player:
-		sprite.flip_h = (player.global_position.x < global_position.x)
+	# Durante la consulta espiritual mantiene el aguayo ceremonial
+	if state != State.PRAYING_CHALLA:
+		state = State.READING_COCA
+	sprite.flip_h = false
 	if speech_bubble and not dialogue_lines.is_empty():
 		speech_bubble.text = dialogue_lines.pick_random()
 		speech_bubble.show()
@@ -166,7 +166,9 @@ func _finish_interaction() -> void:
 
 
 func _update_facing(dir: Vector2) -> void:
-	if absf(dir.x) > 2.0:
+	if state == State.READING_COCA:
+		sprite.flip_h = false
+	elif absf(dir.x) > 2.0:
 		sprite.flip_h = dir.x < 0.0
 
 
