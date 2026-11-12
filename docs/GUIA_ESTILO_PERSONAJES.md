@@ -2,7 +2,7 @@
 
 Esta guía define el **estándar oficial de diseño, proporciones, paleta y animación** para todos los personajes de *Contra-Ruta*. 
 
-El modelo maestro (plantilla base) es **Samuel Villca** (`assets/sprites/characters/samuel_villca_32x48.png`). Todo nuevo personaje (Fiscal Valdivia, Don Torrico, Choco, Vendedora, etc.) debe construirse respetando esta misma línea artística para garantizar coherencia visual absoluta en el juego.
+El modelo maestro (plantilla base) es **Samuel Villca** (`assets/sprites/characters/samuel_villca_32x48.png`). Todo nuevo personaje (Dr. Valdivia, Don Torrico, Choco, Vendedora, etc.) debe construirse respetando esta misma línea artística para garantizar coherencia visual absoluta en el juego.
 
 ---
 
@@ -73,10 +73,10 @@ Cada material se compone de: **Brillo/Highlight**, **Tono Base**, **Sombra** y *
 ### Cabello
 * **Negro / Castaño Oscuro (Samuel / Jóvenes):**
   * Base: `#1C171D` | Sombra: `#090A0D` | Brillo: `#3D2D2E`
-* **Canoso / Plateado (Fiscal Valdivia / Don Torrico):**
+* **Canoso / Plateado (Dr. Valdivia / Don Torrico):**
   * Brillo: `#D0CED6` | Tono Claro: `#A8A5AE` | Base: `#7A7680` | Sombra: `#4E4A54`
 
-### Ropa Formal (Fiscal Valdivia)
+### Ropa Formal (Dr. Valdivia)
 * **Traje Gris Carbón (Lana Sastre):**
   * Brillo Solapa: `#5F5A64` | Base: `#36323A` | Sombra: `#26222A` | Contorno: `#161218`
 * **Corbata Roja Formal:**
@@ -133,12 +133,17 @@ Row Layout:
 
 ---
 
-## 6. Procedimiento para Adaptar Personajes con la Herramienta Python
+## 6. Procedimiento para Adaptar y Unificar Personajes con Python
 
-Para garantizar que un personaje tenga **100% la misma silueta, físicas de caminata y proporciones que Samuel**, se usa el transformador automático:
+Para garantizar que todo personaje nuevo o existente tenga **100% la misma silueta, físicas de caminata, paleta limpia y proporciones que Samuel Villca y el Dr. Valdivia**:
 
+* **Unificador maestro de NPCs:**
+```bash
+python tools/unify_all_npcs.py
+```
+Este flujo usa la librería compartida `tools/npc_pixel_lib.py` sobre `samuel_villca_32x48.png` para generar todas las hojas `128×384` (`4×8`, celdas `32×48`), vistas previas `*_preview.png` y cuadros `*_idle.png` estandarizados, evitando cualquier reescalado borroso (`LANCZOS`) o proyección isométrica.
+
+* **Transformación base individual (referencia original de Valdivia):**
 ```bash
 python tools/build_valdivia_from_samuel_base.py
 ```
-
-Este script toma la geometría probada de Samuel y mapea la indumentaria, cabello, accesorios y rostro característicos, garantizando que ambos personajes compartan la misma línea estética.

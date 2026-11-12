@@ -1,284 +1,129 @@
-# CONTRA-RUTA — Historia completa
+# CONTRA-RUTA — Historia Completa y Biblia Narrativa
 
-> Game jam: **"Al otro lado de la ley"** · Pixel art 2D top-down · Duración objetivo: **~30 minutos**
-> Este documento es la fuente de verdad narrativa. Si algo cambia en el juego, se cambia aquí primero.
+> **Temática Hackathon:** *"Del otro lado de la ley"* · Pixel art 2D *top-down* · Duración objetivo: **~25–35 minutos**
+> **Fuente de verdad narrativa:** Si algo cambia en la historia, personajes o estructura de días, se actualiza primero aquí.
 
 ---
 
 ## 1. Premisa en una frase
 
-Un expolicía expulsado por no querer extorsionar acepta un trabajo encubierto para limpiar su nombre, y descubre que lo están usando para destruir la única prueba contra la red que lo expulsó.
-
-## 2. Tono
-
-- **Noir andino con humor de calle.** La ciudad es la protagonista: minibuses, cebras, gremiales, neblina, Illimani.
-- **Nadie es un villano de caricatura.** Los inspectores cumplen órdenes; los guardias privados no saben nada; Valdivia cree que está "manteniendo el orden".
-- **La ley y la justicia no son lo mismo.** Esa es la tesis del juego y la razón del tema de la jam.
-
-## 3. Personajes
-
-| Personaje | Rol | Descripción | Qué quiere |
-|---|---|---|---|
-| **Samuel Villca** | Protagonista | Exsubteniente de la Policía Boliviana, división de conciliación ciudadana, zona central de La Paz. Dado de baja deshonrosa por negarse a avalar actas de decomiso falseadas. Vive en un cuarto arrendado frente a la plaza de San Pedro y trabaja como investigador privado. Pragmático, observador, conoce los códigos de la calle paceña. | Recuperar su placa y su apellido. |
-| **Fiscal Valdivia** | Antagonista | Fiscal de materia, elegante, paternal, siempre "del lado correcto". En secreto protege a la plana mayor de la Intendencia a cambio de una parte de los cobros. | Recuperar el libro matriz sin que su nombre aparezca. |
-| **Doña Julia Quispe** | Aliada | Dirigenta gremial de las comerciantes de El Prado. Quiosco de dulces y periódicos junto a las jardineras. Desconfiada, firme, con humor seco. | Llevar los cobros irregulares a juicio sin perder su puesto. |
-| **"El Choco"** | Contacto | Mensajero de los gremiales. Mueve copias de los recibos ocultas en botellas de "Caimán 96°" porque nadie revisa una botella de alcohol de caña. | Entregar la botella al voceador de la 131 y desaparecer. |
-| **Don Torrico** | Secundario | Chofer de la línea 131, viejo conocido de Samuel. Le deja tomar el puesto de voceador "un día nomás". | Que no le multen el minibús. |
-| **Inspectores de la Intendencia** | Obstáculo (Acto 2) | Hacen las batidas en El Prado. Cumplen órdenes. | Cumplir la cuota del día. |
-| **Guardias municipales y cebras** | Obstáculo (Acto 1) | Controlan el tránsito y las paradas. | Que nadie se salga de la norma. |
-| **Seguridad privada y perros** | Obstáculo (Acto 3) | Contratados para custodiar el depósito. **No saben nada de la trampa.** | Terminar el turno sin problemas. |
+El financista privado **Dr. Valdivia** estafó a **Don Torrico** y a las familias de San Pedro con contratos trampa y mañana domingo remata sus bienes; como la vía judicial tardará años, **Samuel Villca** decide pasarse **al otro lado de la ley durante una semana** para infiltrarse en el centro, conseguir la llave de la bóveda, asaltar el depósito privado de Valdivia y escapar en minibús por toda La Paz.
 
 ---
 
-## 4. La verdad detrás de todo (solo para el equipo)
+## 2. Tono y Posición ante la Ciudad
 
-Esto es lo que realmente pasa. El jugador lo descubre por partes.
-
-1. La Intendencia cobra a diario a las comerciantes de El Prado (sentaje, "multas" sin registro, devolución de mercadería decomisada). Lleva un **libro matriz** con el registro real de los cobros.
-2. Valdivia, como fiscal, **archiva cada denuncia** contra la Intendencia a cambio de una parte.
-3. Las gremiales lograron sacar **copias carbonadas** de los recibos y las hacen circular escondidas en botellas de "Caimán 96°" para armar una denuncia pública. Pero sin el **libro matriz original** la denuncia no prospera.
-4. El libro matriz está en los **galpones de la antigua maestranza ferroviaria** (depósito de decomisos de la Intendencia), junto a las vías de Pura Pura.
-5. Valdivia necesita el libro y destruir la red de las gremiales, pero **no puede mandar a la policía**: sería un escándalo. Entonces busca a alguien desechable: un expolicía expulsado, sin respaldo, desesperado por limpiar su nombre. Si algo sale mal, **Samuel es el ladrón**.
-6. La "red de contrabando de Caimán" **nunca existió**. Es la red de las gremiales, presentada como contrabando.
+- **Noir andino con ritmo de atraco (*heist*) y sabor paceño.** La ciudad entera respira: minibuses de la 131, PumaKatari cruzando avenidas, cebras en los pasos peatonales, lustrabotas, salteñeras, anticucheras, el Illimani y las laderas.
+- **Cero acusaciones a instituciones públicas.** La Policía de Tránsito, los Guardias Municipales, las Cebras y el PumaKatari representan el orden cotidiano y honesto de La Paz. Si frenan o persiguen a Samuel, no es por corrupción, sino porque **él mismo está actuando al margen de la ley** (estacionando en zona prohibida para vigilar, copiando una llave ajena o entrando de noche a propiedad privada).
+- **Atractivo para todo público.** Sin enredos burocráticos: un estafador privado abusa de contratos de letra chica, y un barrio unido ejecuta un golpe astuto y arriesgado para recuperar lo suyo antes del remate.
 
 ---
 
-## 5. Estructura y tiempos
+## 3. Elenco de Personajes
 
-| Bloque | Momento | Duración aprox. | Tipo |
-|---|---|---|---|
-| Prólogo: El Pacto en San Pedro | Amanecer | 2 min | Diálogo |
-| Acto 1: El Voceador de la 131 | Mañana | 8 min | Jugable (observación + cono de visión) |
-| Acto 2: El Puesto Bajo Sombra | Tarde | 9 min | Jugable (atención + batidas) |
-| Acto 3: Turno Clandestino | Noche | 8 min | Jugable (sigilo) |
-| Clímax + Final | Madrugada | 3 min | Diálogo + decisión + epílogo |
-| **Total** | | **~30 min** | |
-
----
-
-## 6. Prólogo — El Pacto en San Pedro
-
-**Escena:** Cuarto de Samuel. Ventana con vista a la plaza de San Pedro. Tetera, periódicos viejos, una placa enmarcada boca abajo.
-
-**Desarrollo:**
-
-1. Tocan la puerta. Entra el **Fiscal Valdivia**. Saluda a Samuel por su rango: *"Subteniente Villca."* Samuel: *"Ya no."*
-2. Valdivia deja un sobre sellado en la mesa y explica:
-   - Una red usa botellas de alcohol de caña **"Caimán 96°"** para mover "mercancía ilícita" por el centro sin que la revisen.
-   - El mensajero de la red, un tal **"El Choco"**, hace entregas a los voceadores de la **línea 131**.
-   - Descripción de El Choco: **gorra amarilla y negra, bolsa de yute, siempre en las paradas del centro.**
-3. **La oferta:** si Samuel intercepta la entrega y recupera las pruebas, Valdivia **borra la baja deshonrosa** y lo reincorpora al escalafón.
-4. Samuel pregunta por qué no usa a la policía. Valdivia: *"Porque la policía tiene orejas, Villca. Tú no tienes a nadie. Eso te hace confiable."*
-5. Samuel acepta. Plano final: Samuel da vuelta la placa enmarcada.
-
-**Pista sembrada:** Al salir, Valdivia dice *"Cuídese de las cebras, que esos no perdonan."* (Sabe exactamente por dónde va a moverse Samuel.)
-
-**Objetivo que se muestra al jugador:** *"Súbete a la 131 y encuentra a El Choco."*
+| Personaje | Rol | Descripción, Lore y Motivación | Sprite / Estado Visual |
+| :--- | :--- | :--- | :--- |
+| **Samuel Villca** | Protagonista | Joven ex-despachador e investigador informal de San Pedro. Fue criado y apoyado desde chico por su padrino **Don Torrico**, quien le enseñó a ganarse la vida en la ruta. Pragmático, ingenioso y leal. Decide cruzar la línea por iniciativa propia para salvar al padrino y a los vecinos. | `samuel_villca_32x48.png` (+ variante chaleco voceador y ropa oscura de noche). |
+| **Dr. Valdivia** | Antagonista | Prestamista y dueño de **Inversiones Valdivia S.A.** Impecable, frío y calculador. Usa contratos con cláusulas abusivas escondidas para quedarse con vehículos y casas del centro antes de que los dueños puedan apelar. | `valdivia_32x48.png` (traje gris carbón, corbata roja). |
+| **Don Torrico** | Padrino y Aliado | Veterano chofer de la **Línea 131** y figura paterna para Samuel. Valdivia está a punto de rematarle su minibús y su casa el domingo a las 07:00 AM. Al inicio intenta frenar a Samuel para no meterlo en líos, pero termina siendo su chofer de fuga. | `torrico_32x48.png` / `torrico_idle.png`. |
+| **Doña Julia** | Aliada / Estratega | Comadre del barrio y vecina de toda la vida en San Pedro, también afectada por el embargo. Dueña de un quiosco tradicional de café, masitas y periódicos en **El Prado**, justo frente a las oficinas de Valdivia y pegado a una galería con baño trasero. Provee la coartada del jueves y viernes. | `vendedora_32x48.png` / `cholita_32x48.png` (se recomienda diferenciar paleta o usar una fija para Julia). |
+| **El Choco** | Contacto / Cerrajero | Cerrajero clandestino experto que para oculto en la **Pérez Velasco**. Antiguo conocido del centro al que Don Torrico perdió la pista. Rasgos reales obligatorios: **gorra amarilla y negra**, **morral gastado de herramientas metálicas**, **manos manchadas de grasa/aceite de cerradura** y **un diente de oro** al hablar. *No lleva vaso de api.* | `choco_32x48.png` / `choco_idle.png` (actualizar sprite/código para quitar vaso de api y añadir detalle de herramientas). |
+| **Lic. Méndez (El Contador)** | Objetivo (Jue–Vie) | Contador jefe y encargado de archivos de *Inversiones Valdivia S.A.* Estresado, formal y rutinario. Baja cada tarde desde las oficinas de El Prado al quiosco de Julia por su café y periódico. Carga en el saco el **llavero dorado con la llave maestra** del depósito de Pura Pura. | Reutilizar paleta alternativa de `valdivia_32x48.png` o `pasajero_32x48.png` con maletín. |
+| **Cobradores y Guardias Privados de Valdivia** | Obstáculo (Mar, Vie, Sáb) | Seguridad privada y recuperadores contratados por *Inversiones Valdivia S.A.* Rondan el centro buscando retener el minibús 131, escoltan al Contador hasta el auto y custodian el depósito de Pura Pura de noche. | Reutilizar `guardia_32x48.png` con tinte oscuro/traje privado corporativo (distinto del uniforme vial público). |
+| **Lustrabotas del Obelisco** | Aliado Informante | Trabaja en la esquina del Obelisco (*"Cajón Tres"*). Conoce a todo el centro porque lustra calzado a obreros, oficinistas y al mismo El Choco. Da a Samuel los rasgos reales de El Choco y la **seña secreta** para abordarlo. | `lustrabotas_32x48.png`. |
+| **Policías de Tránsito y Guardias Viales** | Autoridad Urbana Honesta (Mar–Mié) | Ordenan las paradas y controlan infracciones viales reales (no dejar estacionar la 131 en zona prohibida o vigilar conductas sospechosas cerca de transeúntes). Nunca son corruptos. | `policia_transito_32x48.png`, `guardia_municipal_32x48.png`. |
+| **Cebras Viales** | Aliadas Urbanas (Mar–Mié) | Educadoras viales paceñas en los pasos peatonales. Detienen el tráfico (`PARE`) para ayudar a Samuel a cruzar rápido la avenida cuando sigue sospechosos, y llaman la atención con su silbato si cruzas imprudentemente fuera de la cebra. | `cebra_vial_32x48.png`. |
+| **Anticuchera, Salteñera, Yatiri y Abuelito** | Red Viva de Calle | Vendedores y vecinos que dan vida, humor y ventajas orgánicas al mapa (ej. el humo real del brasero de la anticuchera que corta línea de visión en el Obelisco, palomas que vuelan al correr). *No venden objetos forzados para el sábado.* | `anticuchera_32x48.png`, `saltenera_32x48.png`, `yatiri_32x48.png`, `abuelito_palomas_32x48.png`. |
+| **Perro Guardián** | Obstáculo Nocturno (Sáb) | Perro de guardia dentro del galpón privado de Pura Pura. Detecta movimiento por sonido/olfato; puede evitarse en silencio o distraerse con carne comprada en tienda. | `perro_32x32.png`. |
 
 ---
 
-## 7. Acto 1 — El Voceador de la 131 (Mañana)
+## 4. La Semana del Golpe (Lunes a Domingo)
 
-**Disfraz:** Chamarra deportiva gastada, chaleco reflectante descolorido, guantes de lana sin dedos.
+La historia transcurre a lo largo de **una semana completa**. Entre cada jornada se muestra una transición de calendario (*"DÍA X · FALTAN Y DÍAS PARA EL REMATE"*). El dinero (`Bs.`) y datos conseguidos durante la semana se conservan para preparar el asalto del sábado.
 
-**Situación:** Don Torrico le cede el puesto de voceador por un día. Samuel va en la pisadera del minibús y baja en cada parada entre **San Pedro → Obelisco → Pérez Velasco**.
-
-**Qué hace el jugador (resumen narrativo; la mecánica exacta está en DESARROLLO.md):**
-
-- En cada parada baja a la acera, **vocea la ruta** para mantener la tapadera y **habla con los pasajeros** que esperan.
-- Cada pasajero puede dar un dato sobre El Choco (o un chisme inútil).
-- Debe evitar llamar la atención de los **guardias municipales de transporte** y de las **cebras** en los cruces.
-
-**Parada 1 — San Pedro (tutorial):** Mercado, plaza, poca vigilancia. Los pasajeros comentan que "el de la gorra amarilla siempre baja al centro".
-
-**Parada 2 — Obelisco:** Aparece el primer guardia municipal. Un pasajero se queja: *"Ahora hasta para esperar el minibús te cobran sentaje."* (Primera mención de los cobros.)
-
-**Parada 3 — Pérez Velasco:** Cebras en los cruces, mucha gente. Hay **cuatro hombres con gorra**. Con los datos reunidos, Samuel debe identificar al verdadero El Choco.
-
-**Encuentro con El Choco:** El Choco sube a la pisadera, mira a Samuel de reojo y le pasa una caja pequeña con una botella sellada de "Caimán 96°":
-
-> *"Esta botella tiene el sello de las jardineras del Prado. Llévasela a Doña Julia; ella sabe qué se mueve hoy."*
-
-Y baja del minibús en marcha.
-
-**Final del acto:** Samuel mira la botella. Narración interna: *"Contrabando en una botella de Caimán. O Valdivia me dijo la verdad, o esto pesa demasiado poco para ser alcohol."*
-
-**Objetivo siguiente:** *"Busca a Doña Julia en El Prado."*
+### Lunes (Mañana) — Prólogo: "El Ultimátum"
+* **Escenario:** Cuarto arrendado de Samuel en San Pedro.
+* **Desarrollo:**
+  1. Tocan la puerta **Don Torrico** y **Doña Julia**. No vienen a pedirle que cometa ningún delito: vienen desesperados a desahogarse y contarle su preocupación.
+  2. Muestran la orden de embargo de **Inversiones Valdivia S.A.**: por letras chicas ocultas en sus préstamos, el **domingo a las 07:00 AM** rematarán las casas del barrio y la línea de minibús 131 de Torrico. Los abogados les dijeron que impugnarlo llevará años.
+  3. Torrico se resigna e insiste en que Samuel no se meta en problemas. **Por iniciativa propia y gratitud hacia su padrino**, Samuel clava la notificación en la pared y decide recuperar los pagarés originales y los contratos alterados dentro del depósito de Valdivia antes del domingo.
+* **Objetivo:** Recoger tu chamarra en el cuarto, revisar la mesa y salir a la ruta con Torrico.
 
 ---
 
-## 8. Acto 2 — El Puesto Bajo Sombra en El Prado (Tarde)
-
-**Disfraz:** Guardapolvo oscuro y mandil de comerciante. Atiende un puesto plegable de dulces, periódicos y refrescos junto al quiosco de Doña Julia.
-
-**Situación:** Doña Julia no confía en extraños. Samuel monta un puesto al lado del suyo para ganarse su confianza trabajando como uno más.
-
-**Qué hace el jugador:**
-
-- **Atiende clientes** (transeúntes, lustrabotas, estudiantes) rápido y bien. Cada cliente bien atendido sube la **confianza de Julia**.
-- **Batidas:** cuando suenan los silbatos de las camionetas de la Intendencia, el jugador tiene pocos segundos para **replegar la tarima detrás de las palmeras** antes de que el cono de inspección barra la acera.
-- Hay **tres batidas** con dificultad creciente. En la tercera, Samuel también debe salvar la mercadería del **quiosco de Julia**.
-
-**Diálogos de Julia que van subiendo de tono:**
-
-1. Al inicio: *"Ese puesto no es tuyo, joven. Aquí cada metro se paga."*
-2. Tras la primera batida: *"Al menos corres rápido."*
-3. Tras la segunda: *"¿Sabes por qué vienen a esta hora? Porque a esta hora ya cobraron en la otra cuadra."*
-4. Tras salvar su quiosco en la tercera: *"Ven. Atrás. Ahora."*
-
-### La revelación (callejón trasero)
-
-1. Samuel le muestra la botella de "Caimán 96°".
-2. Julia desenrosca la **base trucada** del envase. No hay alcohol adulterado ni químicos: hay un **fajo de planillas carbonadas con firmas**.
-3. Julia explica:
-   - Son **recibos de los cobros** que los inspectores de la Intendencia exigen a diario para dejarlas vender.
-   - Los hacen circular en botellas porque nadie revisa una botella de Caimán.
-   - El **libro matriz** con el registro completo está en los **galpones de la antigua maestranza ferroviaria**, junto a las vías de Pura Pura.
-   - **Esta noche lo van a trasladar** (o quemar). Si no lo sacan hoy, la denuncia muere.
-4. **Julia NO sabe quién protege a la Intendencia.** Solo dice: *"Alguien de arriba los cuida. Cada denuncia que hacemos desaparece en algún escritorio."*
-5. Samuel ata cabos a medias: *"Me contrataron para seguir esta botella. Me dijeron que era contrabando."* Julia: *"¿Quién?"* Samuel: *"Un fiscal."* Julia lo mira largo: *"Los fiscales también cobran, joven."* Samuel: *"Este no."*
-
-### La razón activa para seguir
-
-Samuel cree que **sus objetivos y los de Julia coinciden**:
-
-- Si saca el libro matriz y se lo lleva a Valdivia **como prueba legal**, el caso va a juicio por la vía correcta.
-- Julia consigue justicia y Samuel recupera su placa. Todos ganan.
-
-Julia acepta a regañadientes y le da lo necesario:
-
-- El **horario de rondas** del depósito.
-- La **combinación de la caja** del archivo (se la pasó un sobrino que trabaja de sereno ahí).
-
-**Objetivo siguiente:** *"Entra a la maestranza ferroviaria de Pura Pura y saca el libro matriz."*
+### Martes (Todo el día) — "Cobradores en la Mira"
+* **Escenarios:** San Pedro → Obelisco.
+* **Por qué pasa esto:** Torrico necesita trabajar la 131 para juntar dinero diario (`Bs.`), pero desde el lunes **dos cobradores privados de Valdivia** rondan el centro buscando el minibús para inmovilizarlo/notificarlo y recogiendo maletines de cobranza. Samuel sube como voceador para ayudar a juntar plata y vigilar a esos cobradores.
+* **Por qué interviene la Policía (100% lógico):** No existe ningún permiso de voceador. El riesgo nace porque Torrico detiene el 131 brevemente en **zonas prohibidas (parada roja)** del Obelisco para que Samuel baje a espiar, y porque merodear mirando autos/bolsos sin hacer nada alerta a la Policía de Tránsito como posible carterista. **Vocear es tu coartada natural mientras cargas pasajeros rápido.**
+* **Desarrollo y Conexión con El Choco:**
+  1. En el **Obelisco**, Samuel rastrea discretamente a los dos cobradores de Valdivia (escondiéndose tras el humo de la anticuchera, el paso de micros/PumaKatari y grupos de gente cuando voltean a revisar si alguien los sigue). Escucha que **los pagarés están guardados en el depósito privado de Pura Pura**, y que **solo el Contador de Valdivia baja al centro con el manojo de llaves maestras** cada tarde en El Prado.
+  2. De vuelta junto a la 131, Samuel pregunta quién podría duplicar una llave de alta seguridad. Don Torrico recuerda a un antiguo cerrajero clandestino del centro (**El Choco**), pero le perdió el rastro hace años; le recomienda ir con el **Lustrabotas del Obelisco**, ya que *"ese chico lustra los zapatos de medio centro y conoce a todo el que pasa por aquí"*.
+  3. Samuel le paga unas monedas (`Bs.`) ganadas en la ruta al **Lustrabotas**. Él confirma que El Choco sigue bajando por el sector (*"me debe dos lustres del mes pasado"*), describe sus rasgos reales (**gorra amarilla y negra, morral gastado con herramientas, dedos manchados de aceite de cerradura y diente de oro**) y le da la **seña secreta** para que no escape: *"Acércate tranquilo sin guardias cerca y dile: 'Busco un duplicado sin factura, vengo del cajón tres del Obelisco'."*
 
 ---
 
-## 9. Acto 3 — Turno Clandestino (Noche)
-
-**Disfraz:** Overol de sereno/barrendero nocturno y linterna de mano.
-
-**Situación:** Neblina nocturna y frío andino. Vagones y rieles en desuso; al fondo, las luces de las laderas de Pura Pura y el Illimani se recortan contra el cielo.
-
-**Por qué hay guardias si es una trampa:** La seguridad privada y los perros son reales y **no saben nada**. Valdivia **quiere** que el robo parezca auténtico: si Samuel se niega a entregar el libro, tendrá a un expolicía expulsado que "robó documentación pública".
-
-**Recorrido:**
-
-1. **Patio de carga:** reflectores giratorios en el perímetro, cajas de decomisos como cobertura.
-2. **Galpón:** guardias de seguridad privada con rutas de patrulla y un **perro guardián** que reacciona al movimiento cercano.
-3. **Archivo:** la caja de caudales. Samuel usa la combinación de Julia y saca el **libro matriz**.
-4. **Pasarela de carga:** la salida.
+### Miércoles (Mañana) — "Cazar al Cerrajero"
+* **Escenario:** Plaza Pérez Velasco (tráfico denso y peatones en movimiento).
+* **Desarrollo:**
+  1. Samuel busca a El Choco contrastando los datos del Lustrabotas con testimonios en la plaza (descartando un rumor falso de un transeúnte distraído).
+  2. Cuatro hombres con gorra amarilla y negra caminan por sus rutinas entre la plaza y las aceras. Si Samuel corre hacia El Choco o lo aborda frente a un policía/guardia, el cerrajero desconfía y huye cruzando la avenida, obligando a Samuel a usar la ayuda de las **Cebras** para parar el tráfico y cortarle el paso.
+  3. Al alcanzarlo caminando en calma en una esquina despejada y decirle la **seña del "cajón tres"**, El Choco acepta hacer el trabajo.
+* **El Trato:** El Choco ya tiene ganzúas para la caja interna, pero para tallar la **llave maestra física** del portón de Pura Pura exige: **pago en efectivo** y una **fotografía nítida a escala (frente y dorso sobre papel milimetrado)** de la llave original del Contador. Te entrega una plantilla milimetrada de bolsillo.
 
 ---
 
-## 10. Clímax — La Encrucijada de Villca
-
-Al salir por la pasarela de carga, las luces altas de una vagoneta oficial ciegan a Samuel. **El Fiscal Valdivia** baja del auto con dos guardias de civil armados.
-
-**Diálogo:**
-
-1. Valdivia, tranquilo: *"Buen trabajo, Villca. Sabía que eras el indicado."*
-2. Samuel entiende de golpe: *"El contrabando nunca existió."* Valdivia: *"Contrabando es lo que yo diga que es."*
-3. Valdivia confiesa lo justo:
-   - Las gremiales iban a llevar ese libro a la prensa y a un juez que **no controla**.
-   - Necesitaba a alguien sin placa, sin amigos y con hambre de redención.
-4. **El chantaje (lo que hace que la decisión sea difícil):**
-   - *"Ahora tienes dos caminos. Me das el libro, recuperas tu placa mañana y **a tu Doña Julia nadie la toca**. Te doy mi palabra."*
-   - *"O te vas con él. Y mañana eres el expolicía que robó el archivo de la Intendencia, y Doña Julia es la contrabandista de la botella con el sello de sus jardineras."*
-
-**Variante por pistas (ver sección 12):** si el jugador encontró **2 o más pistas ocultas**, Samuel responde: *"Lo sabía desde la 131, doctor. Ordenaste que nadie parara ese minibús."* Valdivia pierde la sonrisa por un segundo. (Solo texto: no cambia la decisión.)
-
-### La decisión
-
-```
-                     [ ¿QUÉ HARÁ SAMUEL VILLCA? ]
-                                  │
-        ┌─────────────────────────┴─────────────────────────┐
-        ▼                                                   ▼
-[ ENTREGAR EL ARCHIVO ]                            [ ROMPER EL CERCO ]
- Recuperas tu placa.                                La verdad sale a la calle.
- Julia queda protegida… si Valdivia cumple.         Julia y tú pagan el precio.
-```
-
-**Por qué las dos opciones tientan:**
-
-- **Entregar:** recuperas lo que perdiste y **proteges a Julia** (al menos de momento). Es la opción "responsable".
-- **Romper el cerco:** la verdad se hace pública, pero **expones a Julia** a represalias y te vuelves prófugo.
+### Jueves (Tarde) — "El Sobrino del Quiosco"
+* **Escenario:** El Prado (acera frente al edificio de *Inversiones Valdivia S.A.* y quiosco de Doña Julia junto a una galería con baño al fondo).
+* **Por qué Samuel está vendiendo (lógica real):** Todo el personal de Valdivia conoce de años a Doña Julia y baja a su quiosco por café y periódicos. Para infiltrarse sin levantar sospechas, Julia finge un dolor en la rodilla/espalda y **presenta públicamente a Samuel como su sobrino que la ayudará jueves y viernes**.
+* **Desarrollo:**
+  1. Samuel atiende de verdad el puesto (café del termo, salteñas/masitas y periódicos) acumulando propinas para el pago de El Choco y el equipo del sábado.
+  2. Al final de la tarde llega el **Contador de Valdivia (Lic. Méndez)** estresado mientras su escolta espera afuera junto a la entrada/auto. Al atenderlo con un pedido perfecto (*café caliente + periódico*), se relaja, deja ver el **llavero dorado** en su saco y comenta que **el viernes volverá a la misma hora por su café antes de ir a cerrar inventarios a Pura Pura**.
 
 ---
 
-## 11. Finales
-
-### Final A — El Regreso al Sistema
-
-1. Samuel le entrega la carpeta a Valdivia. Valdivia la guarda sin mirarla: *"Bienvenido de vuelta, subteniente."*
-2. **Meses después.** Día de lluvia en El Prado. Samuel, uniformado, va en el asiento del copiloto de una patrulla.
-3. Por la ventana ve una batida: la Intendencia decomisa los puestos de las comerciantes.
-4. **El quiosco de Doña Julia sigue en pie.** Valdivia cumplió su palabra.
-5. Julia está bajo su toldo mirando cómo se llevan la mercadería de sus vecinas. Ve la patrulla. Ve a Samuel. **Baja la persiana de su quiosco.**
-6. Samuel sube la ventanilla y desvía la mirada.
-
-**Texto de cierre:**
-> *Recuperaste tu placa y la ley te respalda. Julia conserva su puesto. Las demás, no.*
-> *El precio fue convertirte en el engranaje del mismo sistema que te destruyó.*
-
-**Variante con 3 pistas:** plano adicional. En su casillero de la comisaría, Samuel guarda un sobre con las copias de las tres pistas sobre Valdivia. Lo cierra con llave. *"Algún día."* (Final ambiguo: quizás no se rindió del todo.)
-
-### Final B — Contra-Ruta
-
-1. Samuel lanza la linterna contra el tendido eléctrico. Chispazo, apagón, los guardias pierden de vista la pasarela.
-2. Salta desde la viga al techo de un minibús estacionado y escapa por las pendientes hacia San Pedro con el libro matriz.
-3. Antes del amanecer entrega copias a una **radio comunitaria** y a los **dirigentes gremiales**.
-4. **08:00 AM.** El escándalo estalla en las noticias.
-5. **El costo:**
-   - Esa misma mañana, en represalia, la Intendencia **derriba el quiosco de Doña Julia**. Ella sale igual en la radio, de pie entre los fierros, dando nombres.
-   - Contra Samuel Villca sale una **orden de captura por "hurto de documentación pública"**.
-6. **Plano final:** Samuel en la pisadera de un minibús que sale de la ciudad al amanecer. Saca medio cuerpo y vocea, como en el Acto 1: *"¡Contra-ruta, contra-ruta, sube, sube!"*
-
-**Texto de cierre (según pistas):**
-
-- **0–2 pistas:** *Valdivia fue suspendido. La Intendencia dice que todo es "un malentendido". Tu nombre sigue manchado en los archivos oficiales, pero la verdad está en la calle.*
-- **3 pistas:** *Con las pruebas de su firma, Valdivia fue detenido preventivamente. Tu nombre sigue manchado en los archivos oficiales, pero la verdad está en la calle.*
-
-Cierre común:
-> *Samuel Villca aprendió que la justicia de verdad solo se defiende conduciendo contra-ruta.*
+### Viernes (Tarde → Noche) — "La Foto en el Mostrador y El Taller"
+* **Escenarios:** El Prado (tarde) → Taller de El Choco y Tienda/Ferretería de barrio (noche).
+* **Desarrollo en 3 fases lógicas:**
+  1. **Distracción simple en la esquina:** Llega el Contador acompañado de un escolta que aguarda junto a la vagoneta cerca de la esquina. Mediante un incidente sencillo y realista (Don Torrico o un aliado provoca una **caída ruidosa de cajas de periódicos / roce menor de tránsito que bloquea la salida de la vagoneta**), el escolta gira y camina unos metros hacia la esquina a despejar el alboroto, dejando al Contador desatendido.
+  2. **El Café, el Baño y el Mostrador:** Al entregarle el café, Samuel provoca un leve tropiezo accidental y salpica la manga del Contador. Molesto, el Contador pide permiso para **entrar un momento al baño trasero de la galería/puesto a limpiarse**. Para no mojarse el saco ni los bolsillos, **deja el saco con su llavero dorado sobre el mostrador junto a Samuel y Julia** (*"Cuídame esto un segundo, ahorita salgo"*).
+     - Mientras corre el agua del grifo adentro del baño, Samuel coloca el llavero sobre la **plantilla milimetrada de El Choco** y toma las **fotos nítidas de frente y dorso** con el celular, ocultándolo bajo un periódico si escucha moverse la manija o asomarse al escolta. Devuelve todo a su lugar antes de que el Contador salga sin sospechar nada.
+  3. **Entrega a El Choco y Suministros Lógicos:** Al cerrar el quiosco, Samuel va **en persona al taller oculto de El Choco en la Pérez Velasco**, le muestra las fotos en el celular y le paga el resto acordado. El Choco **talla en su máquina duplicadora la Llave Maestra física** y se la entrega junto a su juego de ganzúas en un estuche normal *(sin botellas de Caimán)*. Con las monedas sobrantes de la semana, Samuel compra en una **ferretería / tienda de barrio** equipo real para la noche: **linterna táctica regulable**, **alicate aislado** (para cortar líneas de reflectores), **señuelo sonoro** (despertador mecánico / tuercas) y **un trozo de carne de tienda** para el perro guardián.
 
 ---
 
-## 12. Pistas ocultas (opcionales)
-
-Tres pistas sobre Valdivia escondidas en los actos. Son opcionales, cuestan riesgo conseguirlas y **cambian el texto del Clímax y de los finales**. Le dan al jugador atento la sensación de que lo vio venir.
-
-| # | Acto | Pista | Cómo se consigue |
-|---|---|---|---|
-| 1 | Acto 1 (Obelisco) | Un guardia municipal habla por radio: *"Orden del doctor Valdivia: a la 131 hoy no la paren."* | Acercarse por detrás al guardia, **fuera de su cono**, y quedarse cerca 3 segundos. |
-| 2 | Acto 2 (2.ª batida) | Un inspector deja caer una planilla con **sello de Fiscalía**: lista de puestos "a intervenir" firmada **"V."** | Recogerla en plena batida, dentro de la zona que barre el cono. |
-| 3 | Acto 3 (Archivo) | Agenda sobre el escritorio: *"Villca — pasarela de carga — 23:00 — Dr. V."* | Revisar el escritorio del archivo (zona extra con un guardia cerca). |
-
-**Efectos:**
-
-- **2+ pistas:** línea extra de Samuel en el Clímax.
-- **3 pistas:** variante del texto de cierre en ambos finales.
+### Sábado (Noche / Madrugada) — "El Golpe en Pura Pura"
+* **Escenario:** Depósito y oficinas privadas de *Inversiones Valdivia S.A.* en Pura Pura (neblina nocturna, rieles en desuso, reflectores giratorios e Illimani de fondo).
+* **Recorrido unificado con botín 100% obligatorio:**
+  1. **Patio de carga:** Evadir reflectores usando vagones/cajas; cortar cajas de fusibles con el alicate; desviar guardias privados con señuelos sonoros.
+  2. **Despacho de Valdivia (Obligatorio):** Conseguir la **Carpeta Roja con los contratos adulterados y la lista de víctimas** + la nota con la combinación semanal de la bóveda.
+  3. **Galpón de Vigilancia:** Burlar al guardia privado y al **Perro Guardián** (neutralizándolo con la carne comprada en tienda o congelándose al sonido/olfato).
+  4. **La Bóveda (Obligatorio):** Abrir la cerradura física con la **Llave Maestra de El Choco** y resolver el dial giratorio (`SafeDial`) con la clave del despacho para sacar la caja con **todos los Pagarés y Escrituras Originales** del barrio. Avanzar hacia la pasarela de salida.
 
 ---
 
-## 13. Glosario (para jugadores que no son de La Paz)
+### Domingo (06:00 AM) — Clímax y Dos Finales Únicos (Final A y Final B)
 
-Se puede mostrar en el menú de pausa o como notas al pie de los diálogos.
+Al cruzar la pasarela de salida con **el botín completo (Pagarés Originales + Carpeta Roja de Estafas)**, salta la alarma silenciosa del recinto. **Valdivia** llega en su vagoneta negra con escoltas bloqueando el portón exterior, al mismo tiempo que se escuchan **sirenas de patrullas de policía normales** acudiendo al reporte de robo nocturno.
 
-- **Voceador:** el que va colgado en la puerta del minibús anunciando la ruta.
-- **Pisadera:** el escalón de la puerta del minibús.
-- **Cebras:** jóvenes disfrazados de cebra que educan en tránsito en los pasos peatonales.
-- **Gremiales:** asociaciones de comerciantes.
-- **Batida:** operativo sorpresa de control y decomiso.
-- **Sentaje:** cobro por ocupar un espacio en la vía pública.
-- **Chamarra:** chaqueta.
-- **Caimán:** alcohol de caña de alta graduación.
+Samuel no tiene salidas intermedias ni variantes confusas; elige entre **dos únicos finales**:
+
+#### Final A — "Poner la Cara" *(Entregarse con las pruebas)*
+Samuel se niega a entregarle los documentos a Valdivia y decide tampoco huir de la autoridad. Frente al portón ya esperan **Doña Julia, Don Torrico y los vecinos del barrio** congregados antes del remate de las 07:00 AM. Cuando llegan las patrullas, Samuel entrega las escrituras a sus legítimos dueños y abre ante todos la **Carpeta Roja con las adulteraciones de Valdivia**.
+* **Cierre:** El remate queda suspendido por fraude documentario y Valdivia es intervenido. Samuel acepta ir detenido voluntariamente para declarar por el allanamiento nocturno (pagando el costo legal de cruzar la ley), pero cruza hacia la patrulla con la frente en alto entre los aplausos y el abrazo de su padrino y todo su barrio.
+
+#### Final B — "¡A Contra-Ruta!" *(Fuga Arcade Jugable en Minibús)*
+Samuel provoca un cortocircuito en el tablero del portón, salta el cerco en medio de las chispas y aterriza directo en el **minibús 131 de Don Torrico** que lo esperaba con el motor rugiendo.
+* **Persecución Final Jugable (45 seg):** El jugador controla la 131 cambiando de carril a toda velocidad bajando **en contra-ruta** por La Paz antes del amanecer, esquivando las vagonetas negras de Valdivia, taxis madrugadores y un **PumaKatari** iniciando turno, mientras toca bocina/vocea (`X`) para que otros choferes aliados bloqueen a los perseguidores en las esquinas.
+* **Cierre:** Llegan antes de las 07:00 AM a la radio comunitaria y difunden copias de los contratos truchos. El remate cae por escándalo público y Valdivia huye de la ciudad. Como Samuel forzó el depósito y escapó de un reporte policial, desaparece de los archivos oficiales y pasa a ser leyenda paceña: el plano final lo muestra al amanecer colgado en la pisadera de una línea rumbo a las laderas con el Illimani de fondo, gritando como al principio: ***"¡Contra-ruta, contra-ruta, sube, sube!"***
 
 ---
 
-## 14. Notas de verosimilitud
+## 5. Glosario Paceño
 
-- Los lugares (San Pedro, Obelisco, Pérez Velasco, El Prado, maestranza de Pura Pura) son reales o de inspiración paceña directa. Antes de cerrar el arte, **revisar fotos de referencia** para que un paceño los reconozca.
-- **No usar marcas reales** (equipos de fútbol, marcas de alcohol reales, logos del municipio). "Caimán 96°" es ficticio; la gorra es "amarilla y negra", sin escudo.
-- **No nombrar instituciones reales con cargos reales.** "La Intendencia" y "la Fiscalía" son genéricas; ningún personaje se basa en una persona real.
+* **Voceador:** Quien anuncia la ruta desde la puerta del minibús para atraer pasajeros.
+* **Pisadera:** El escalón de acceso en la puerta del minibús.
+* **Cebras:** Educadores viales paceños que cuidan los pasos peatonales y frenan el tráfico con humor.
+* **Chamarra:** Chaqueta.
+* **Caserito / Casera:** Tratamiento afectuoso entre vendedor y cliente frecuente.
+* **Quiosco:** Puesto callejero fijo de periódicos, café y dulces en avenidas principales como El Prado.

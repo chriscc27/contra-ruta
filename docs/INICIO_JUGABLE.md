@@ -1,4 +1,7 @@
-# Prólogo y primer acto de Contra-Ruta
+# Prólogo y primer acto de Contra-Ruta *(Histórico v1 en código)*
+
+> [!NOTE]
+> Este documento describe el **prototipo v1** que todavía reside en `Main.gd`, `Prologo.gd`, `Parada.gd` y `data/dialogues/inicio.json` antes de migrar el código. La historia oficial actualizada, mecánicas semanales y diseño de niveles v2 están en [HISTORIA.md](HISTORIA.md) y [DESARROLLO.md](DESARROLLO.md).
 
 **F5** ejecuta `scenes/core/Main.tscn`: menú → cuarto de Samuel → San Pedro → Obelisco → Pérez Velasco → entrega de la botella y objetivo de ir a El Prado.
 
