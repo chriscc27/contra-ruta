@@ -4,6 +4,24 @@ extends Node
 var enabled := true
 var streams: Dictionary = {}
 
+## Cues del Sábado y el Domingo (duración en s). Se sintetizan en _make_night() y se
+## normalizan al mismo pico; el volumen relativo se ajusta en NIGHT_DB.
+const NIGHT_CUES := {
+	"flashlight": 0.12, "buzz": 0.7, "spark": 0.42, "cut": 0.26, "alarm_bell": 0.9,
+	"bark": 0.5, "growl": 0.9, "chew": 0.7, "decoy_ring": 0.95, "throw": 0.32,
+	"dial_click": 0.05, "dial_thunk": 0.16, "vault_open": 1.7, "guard_alert": 0.38,
+	"guard_curious": 0.42, "metal_door": 1.0, "siren": 1.5, "engine": 1.6, "crash": 1.0,
+	"tire_screech": 0.85, "applause": 2.2, "radio_static": 0.9, "heartbeat": 0.9, "success": 0.9,
+}
+const NIGHT_DB := {
+	"flashlight": -14.0, "buzz": -15.0, "spark": -13.0, "cut": -12.0, "alarm_bell": -14.0,
+	"bark": -10.0, "growl": -11.0, "chew": -13.0, "decoy_ring": -15.0, "throw": -14.0,
+	"dial_click": -15.0, "dial_thunk": -11.0, "vault_open": -10.0, "guard_alert": -13.0,
+	"guard_curious": -13.0, "metal_door": -11.0, "siren": -16.0, "engine": -11.0, "crash": -10.0,
+	"tire_screech": -15.0, "applause": -12.0, "radio_static": -17.0, "heartbeat": -7.0, "success": -12.0,
+}
+var _ns := 1
+
 func play(cue: String, pitch_jitter: float = 0.0, volume_offset_db: float = 0.0) -> void:
 	if not enabled:
 		return
@@ -21,6 +39,8 @@ func play(cue: String, pitch_jitter: float = 0.0, volume_offset_db: float = 0.0)
 			base_db = -18.0
 		"ceramic", "wood_tap", "notebook", "door_locked":
 			base_db = -14.0
+	if NIGHT_DB.has(cue):
+		base_db = NIGHT_DB[cue]
 	player.volume_db = base_db + volume_offset_db
 	if pitch_jitter > 0.0:
 		player.pitch_scale = randf_range(1.0 - pitch_jitter, 1.0 + pitch_jitter)
@@ -29,6 +49,8 @@ func play(cue: String, pitch_jitter: float = 0.0, volume_offset_db: float = 0.0)
 	player.play()
 
 func _make(cue: String) -> AudioStreamWAV:
+	if NIGHT_CUES.has(cue):
+		return _make_night(cue, NIGHT_CUES[cue])
 	var duration := 0.065
 	var frequency := 240.0
 	match cue:
@@ -211,6 +233,221 @@ func _make(cue: String) -> AudioStreamWAV:
 		var pcm := clampi(int(sample * 32767.0), -32768, 32767) & 0xffff
 		bytes.append(pcm & 0xff)
 		bytes.append((pcm >> 8) & 0xff)
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = 22050
+	stream.data = bytes
+	return stream
+
+
+# --- Cues del Sábado y el Domingo ---------------------------------------------
+
+func _rnd() -> float:
+	_ns = (_ns * 1103515245 + 12345) & 0x7fffffff
+	return float(_ns % 20000) / 10000.0 - 1.0
+
+
+func _rnd01() -> float:
+	return (_rnd() + 1.0) * 0.5
+
+
+## Muestras crudas de un cue nocturno (sin normalizar). Expuesto para los tests.
+func night_samples(cue: String) -> PackedFloat32Array:
+	var duration: float = NIGHT_CUES.get(cue, 0.2)
+	var rate := 22050
+	var count := int(rate * duration)
+	var out := PackedFloat32Array()
+	out.resize(count)
+	_ns = 7919 + absi(cue.hash()) % 100000
+	var phase := 0.0
+	var phase2 := 0.0
+	var lp := 0.0
+	var lp2 := 0.0
+	var pop := 0.0
+	var tinkle_f := 0.0
+	var tinkle_t := -1.0
+	var clap := 0.0
+	for i in count:
+		var t := float(i) / rate
+		var u := t / duration
+		var white := _rnd()
+		var s := 0.0
+		match cue:
+			"flashlight":
+				for k in 2:
+					var t0 := 0.0 if k == 0 else 0.055
+					if t >= t0:
+						var dt := t - t0
+						s += (white * 0.6 + sin(TAU * (1800.0 + 600.0 * k) * dt) * 0.4) * exp(-dt * 380.0) * (1.0 if k == 0 else 0.75)
+				if t >= 0.055:
+					s += sin(TAU * 3200.0 * (t - 0.055)) * exp(-(t - 0.055) * 45.0) * 0.12
+			"buzz":
+				phase += TAU * 100.0 / rate
+				var sq := 1.0 if sin(phase) >= 0.0 else -1.0
+				s = (sq * 0.3 + sin(phase * 2.0) * 0.25 + sin(phase * 3.0) * 0.15) * (0.7 + 0.3 * sin(TAU * 7.0 * t))
+				if _rnd01() > 0.985:
+					s += white * 0.9
+				s *= minf(1.0, t / 0.03) * minf(1.0, (duration - t) / 0.08)
+			"spark":
+				if _rnd01() < 0.05 * exp(-t * 5.0):
+					pop = 0.5 + 0.5 * _rnd01()
+				pop *= 0.982
+				s = white * pop
+				if t < 0.1:
+					phase += TAU * (3200.0 - t * 9000.0) / rate
+					s += sin(phase) * exp(-t * 30.0) * 0.45
+			"cut":
+				lp = lerpf(lp, white, 0.18)
+				if t < 0.11:
+					s = lp * 0.5 * (t / 0.11)
+				else:
+					var dt := t - 0.11
+					s = (sin(TAU * 3100.0 * dt) * 0.5 + sin(TAU * 4700.0 * dt) * 0.3 + white * 0.5) * exp(-dt * 90.0)
+					s += sin(TAU * 1800.0 * dt) * exp(-dt * 40.0) * 0.22
+			"alarm_bell":
+				var strike := exp(-fmod(t, 1.0 / 22.0) * 60.0)
+				var tone := sin(TAU * 1250.0 * t) * 0.6 + sin(TAU * 2930.0 * t) * 0.3 + sin(TAU * 4100.0 * t) * 0.15
+				s = tone * (0.3 + 0.7 * strike)
+				if t > 0.75:
+					s *= exp(-(t - 0.75) * 25.0)
+			"bark":
+				for k in 2:
+					var t0 := 0.0 if k == 0 else 0.24
+					var dt := t - t0
+					if dt >= 0.0 and dt < 0.2:
+						var f := (520.0 - 40.0 * k) * (1.0 - dt * 2.2)
+						var env := (1.0 - exp(-dt * 400.0)) * exp(-dt * 16.0) * (1.0 if k == 0 else 0.85)
+						phase += TAU * f / rate
+						s += (sin(phase) * 0.6 + sin(phase * 2.0) * 0.3 + white * 0.35) * env * (0.8 + 0.2 * sin(TAU * 90.0 * t))
+			"growl":
+				phase += TAU * (85.0 + 10.0 * sin(TAU * 3.0 * t)) / rate
+				lp = lerpf(lp, white, 0.05)
+				s = (sin(phase) * 0.5 + sin(phase * 2.02) * 0.3 + sin(phase * 3.1) * 0.2) * (0.55 + 0.45 * absf(lp) * 4.0)
+				s *= minf(1.0, t / 0.12) * minf(1.0, (duration - t) / 0.15)
+			"chew":
+				lp = lerpf(lp, white, 0.25)
+				for t0 in [0.0, 0.22, 0.45]:
+					var dt: float = t - t0
+					if dt >= 0.0:
+						s += lp * exp(-dt * 28.0) * 0.9 + sin(TAU * 700.0 * dt) * exp(-dt * 120.0) * 0.3
+			"decoy_ring":
+				var strike2 := exp(-fmod(t, 1.0 / 18.0) * 45.0)
+				var tone2 := sin(TAU * 2650.0 * t) * 0.5 + sin(TAU * 3970.0 * t) * 0.3 + sin(TAU * 5300.0 * t) * 0.15
+				s = tone2 * (0.2 + 0.8 * strike2) * minf(1.0, (duration - t) / 0.1)
+			"throw":
+				var a := 0.05 + 0.4 * sin(PI * u)
+				lp = lerpf(lp, white, a)
+				lp2 = lerpf(lp2, lp, 0.05)
+				s = (lp - lp2) * pow(sin(PI * u), 1.5) * 1.8
+			"dial_click":
+				s = (sin(TAU * 2400.0 * t) * 0.6 + white * 0.4) * exp(-t * 180.0)
+			"dial_thunk":
+				s = sin(TAU * 150.0 * t) * exp(-t * 35.0) * 0.7 + sin(TAU * 310.0 * t) * exp(-t * 55.0) * 0.4
+				s += (white * 0.3 + sin(TAU * 900.0 * t) * 0.3) * exp(-t * 200.0)
+			"vault_open":
+				if t < 0.1:
+					s += sin(TAU * 120.0 * t) * exp(-t * 30.0) * 0.8
+				if t >= 0.12 and t < 0.7:
+					var dt := fmod(t - 0.12, 0.07)
+					s += sin(TAU * 1500.0 * dt) * exp(-dt * 160.0) * 0.5 + white * exp(-dt * 300.0) * 0.3
+				if t >= 0.75:
+					var dt := t - 0.75
+					s += sin(TAU * 90.0 * dt) * exp(-dt * 12.0) * 0.8 + white * exp(-dt * 60.0) * 0.4
+				if t >= 0.85:
+					var k2 := (t - 0.85) / (duration - 0.85)
+					phase += TAU * (70.0 + 50.0 * k2 + 6.0 * sin(TAU * 11.0 * t)) / rate
+					s += (sin(phase) * 0.5 + sin(phase * 2.03) * 0.3 + sin(phase * 3.07) * 0.2) * sin(PI * k2) * 0.45
+			"guard_alert":
+				var f2 := 740.0 if t < 0.13 else 1110.0
+				var on := t < 0.12 or (t >= 0.14 and t < 0.36)
+				phase += TAU * f2 / rate
+				s = tanh(sin(phase) * 3.0) * (0.5 if on else 0.0) * minf(1.0, (duration - t) / 0.05)
+			"guard_curious":
+				phase += TAU * (420.0 + 300.0 * u + 12.0 * sin(TAU * 6.0 * t)) / rate
+				s = (sin(phase) * 0.7 + sin(phase * 2.0) * 0.15) * pow(sin(PI * u), 0.6)
+			"metal_door":
+				var partials := [[180.0, 0.5, 4.0], [412.0, 0.4, 6.0], [763.0, 0.3, 8.0], [1131.0, 0.2, 11.0], [1620.0, 0.12, 15.0]]
+				for p in partials:
+					s += sin(TAU * p[0] * t) * p[1] * exp(-t * p[2])
+				s += white * exp(-t * 50.0) * 0.5 + sin(TAU * 60.0 * t) * exp(-t * 12.0) * 0.5
+			"siren":
+				phase += TAU * (820.0 + 260.0 * sin(TAU * t / 1.5 - PI / 2.0)) / rate
+				lp = lerpf(lp, sin(phase) * 0.6 + sin(phase * 2.0) * 0.2, 0.3)
+				s = lp * (0.85 + 0.15 * sin(TAU * 9.0 * t)) * minf(1.0, t / 0.15) * minf(1.0, (duration - t) / 0.15)
+			"engine":
+				var f0 := 38.0 + 26.0 * smoothstep(0.2, 1.0, u)
+				phase += TAU * f0 / rate
+				var saw := fmod(phase / TAU, 1.0) * 2.0 - 1.0
+				lp2 = lerpf(lp2, white, 0.08)
+				var raw := saw * 0.4 + sin(phase * 0.5) * 0.3 + lp2 * 0.6 * (0.7 + 0.3 * sin(phase * 2.0))
+				lp = lerpf(lp, raw, 0.2)
+				s = lp * minf(1.0, t / 0.1) * minf(1.0, (duration - t) / 0.2)
+			"crash":
+				lp = lerpf(lp, white, 0.5)
+				s = lp * exp(-t * 5.0) * 0.8
+				for p in [[220.0, 0.25], [507.0, 0.2], [1033.0, 0.15], [1789.0, 0.1], [2741.0, 0.08]]:
+					s += sin(TAU * p[0] * t) * p[1] * exp(-t * 7.0)
+				if t > 0.1 and _rnd01() > 0.9993:
+					tinkle_f = 3000.0 + 3000.0 * _rnd01()
+					tinkle_t = t
+				if tinkle_t >= 0.0:
+					s += sin(TAU * tinkle_f * (t - tinkle_t)) * exp(-(t - tinkle_t) * 25.0) * 0.2
+			"tire_screech":
+				phase += TAU * (1900.0 + 300.0 * sin(TAU * 5.0 * t) + 120.0 * white) / rate
+				s = (sin(phase) * 0.5 + sin(phase * 1.5) * 0.2 + white * 0.25) * (0.75 + 0.25 * sin(TAU * 31.0 * t))
+				s *= minf(1.0, t / 0.05) * minf(1.0, (duration - t) / 0.2)
+			"applause":
+				if _rnd01() < 60.0 / rate:
+					clap = maxf(clap, 0.4 + 0.6 * _rnd01())
+				clap *= 0.982
+				lp = lerpf(lp, white, 0.6)
+				lp2 = lerpf(lp2, lp, 0.08)
+				s = ((lp - lp2) * clap * 1.4 + white * 0.08) * minf(1.0, t / 0.3) * minf(1.0, (duration - t) / 0.5)
+			"radio_static":
+				lp = lerpf(lp, white, 0.45)
+				lp2 = lerpf(lp2, lp, 0.1)
+				s = (lp - lp2) * 0.9 * (0.7 + 0.3 * sin(TAU * 13.0 * t))
+				if _rnd01() > 0.992:
+					s += white * 0.8
+				phase += TAU * (1200.0 + 900.0 * sin(TAU * 1.1 * t)) / rate
+				s += sin(phase) * 0.12
+			"heartbeat":
+				for b in [[0.0, 58.0, 1.0], [0.24, 50.0, 0.7]]:
+					var dt: float = t - b[0]
+					if dt >= 0.0:
+						s += (sin(TAU * b[1] * dt) + sin(TAU * b[1] * 2.0 * dt) * 0.25) * exp(-dt * 22.0) * (1.0 - exp(-dt * 300.0)) * b[2]
+			"success":
+				var notes := [523.25, 659.25, 783.99, 1046.5]
+				for k in notes.size():
+					var dt: float = t - k * 0.09
+					if dt >= 0.0:
+						var f3: float = notes[k]
+						s += (sin(TAU * f3 * dt) * 0.5 + sin(TAU * f3 * 2.0 * dt) * 0.18 + sin(TAU * f3 * 3.0 * dt) * 0.06) * exp(-dt * 5.0)
+		out[i] = s
+	# Rampas de 3 ms para evitar chasquidos y normalización a un pico común.
+	var ramp := int(rate * 0.003)
+	var peak := 0.0
+	for i in count:
+		if i < ramp:
+			out[i] *= float(i) / ramp
+		elif i > count - ramp:
+			out[i] *= float(count - i) / ramp
+		peak = maxf(peak, absf(out[i]))
+	if peak > 0.0:
+		var gain := 0.8 / peak
+		for i in count:
+			out[i] *= gain
+	return out
+
+
+func _make_night(cue: String, _duration: float) -> AudioStreamWAV:
+	var samples := night_samples(cue)
+	var bytes := PackedByteArray()
+	bytes.resize(samples.size() * 2)
+	for i in samples.size():
+		var pcm := clampi(int(samples[i] * 32767.0), -32768, 32767) & 0xffff
+		bytes[i * 2] = pcm & 0xff
+		bytes[i * 2 + 1] = (pcm >> 8) & 0xff
 	var stream := AudioStreamWAV.new()
 	stream.format = AudioStreamWAV.FORMAT_16_BITS
 	stream.mix_rate = 22050
