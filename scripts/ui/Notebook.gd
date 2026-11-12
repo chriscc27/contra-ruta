@@ -74,11 +74,14 @@ func refresh() -> void:
 		s += ("[color=#3d7a3a][x][/color] " if done else "[color=#8a7a62][ ][/color] ") + piece["label"] + "\n"
 	if gm.inventory.get("has_mm_template", false):
 		s += "\n[color=#5a3b2a]Bolsillo:[/color] plantilla milimetrada de El Choco\n"
+	if gm.inventory.get("saw_contador_key", false):
+		s += "[color=#5a3b2a]Ojo:[/color] llavero dorado del Contador\n"
 	_side.text = s
 
 	var b := ""
 	b += _section("EL CHOCO · según el Lustrabotas", gm.notes_in("choco"), "#2e2620")
 	b += _section("SEÑA SECRETA", gm.notes_in("sena"), "#2e2620")
+	b += _section("RECONOCIMIENTO · EL PRADO", gm.notes_in("prado"), "#2e2620")
 	b += _section("TESTIMONIOS EN LA CALLE", gm.notes_in("testimonio"), "#4a4036")
 	b += _section("LO QUE ESCUCHASTE", gm.notes_in("plan"), "#2e2620")
 	if b.is_empty():

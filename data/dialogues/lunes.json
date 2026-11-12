@@ -70,7 +70,7 @@
   "despedida_lunes": [
     {
       "speaker": "SAMUEL",
-      "text": "Seis días... Primero reviso el aviso de embargo en el escritorio, agarro mi chamarra y a dormir temprano."
+      "text": "Seis días... Primero reviso la notificación de embargo, ordeno mis ideas y preparo todo antes de descansar."
     }
   ],
   "chamarra_recogida": [
@@ -79,10 +79,148 @@
       "text": "Listo. Chamarra puesta y lista para el frío de las seis de la mañana."
     }
   ],
+  "perchero_inspeccion_lunes": [
+    {
+      "speaker": "SAMUEL",
+      "text": "La chamarra está colgada y lista. Llaves, monedas pal pasaje y credencial en el bolsillo."
+    },
+    {
+      "speaker": "SAMUEL",
+      "text": "Me la pondré recién mañana al salir. Para estar en el cuarto basta con la chompa."
+    }
+  ],
+  "perchero_equipar_martes": [
+    {
+      "speaker": "SAMUEL",
+      "text": "Listo. Chamarra puesta. Con el frío de las seis de la mañana en San Pedro, esto abriga bien."
+    }
+  ],
+  "radio_noticias": [
+    {
+      "speaker": "RADIO PANAMERICANA",
+      "text": "Transmite Panamericana en AM... Noche fría en La Paz. Tránsito lento en el nudo Pérez Velasco y corte en San Pedro."
+    },
+    {
+      "speaker": "SAMUEL",
+      "text": "Pérez Velasco, Obelisco, San Pedro... las mismas esquinas por donde pasa la 131. Mañana tendré que moverme rápido."
+    }
+  ],
+  "radio_panamericana": [
+    {
+      "speaker": "RADIO PANAMERICANA",
+      "text": "Transmite Panamericana en AM... Noche fría en La Paz. Tránsito lento en el nudo Pérez Velasco y corte en San Pedro."
+    },
+    {
+      "speaker": "SAMUEL",
+      "text": "Pérez Velasco, Obelisco, San Pedro... las mismas esquinas por donde pasa la 131. Mañana tendré que moverme rápido."
+    }
+  ],
+  "radio_fides": [
+    {
+      "speaker": "RADIO FIDES",
+      "text": "Radio Fides informa... Vecinos de San Pedro denuncian cobros extorsivos y ejecuciones de pagarés por parte de Inversiones Valdivia S.A."
+    },
+    {
+      "speaker": "SAMUEL",
+      "text": "Valdivia S.A... No soy el único al que le están apretando el cuello. No voy a dejar que se salgan con la suya."
+    }
+  ],
+  "radio_folclore": [
+    {
+      "speaker": "RADIO ALTIPLANO",
+      "text": "...y para calentar esta gélida noche paceña, un clásico en charango y quena para todos los transportistas del Altiplano."
+    },
+    {
+      "speaker": "SAMUEL",
+      "text": "Mi papá siempre ponía esta canción en la radio del micro los domingos al lavar el motor... Qué lejos parecen esos tiempos."
+    }
+  ],
+  "radio_san_gabriel": [
+    {
+      "speaker": "RADIO SAN GABRIEL",
+      "text": "La Voz del Pueblo alerta: descenso brusco de temperatura y helada en la hoyada a las 05:00 AM. Se recomienda abrigo pesado."
+    },
+    {
+      "speaker": "SAMUEL",
+      "text": "Cinco y media de la mañana en Plaza San Pedro... el frío va a estar bravo. No puedo olvidarme de la chamarra al salir."
+    }
+  ],
+  "radio_estatica": [
+    {
+      "speaker": "RADIO TRANSISTOR",
+      "text": "Chshhhh... zzzzt... Ruido blanco e interferencias nocturnas cruzan el dial de la radio."
+    },
+    {
+      "speaker": "SAMUEL",
+      "text": "Puras interferencias a esta hora. Mejor la apago; las pilas alcalinas cuestan caro y las voy a necesitar."
+    }
+  ],
+  "ventana_reflexion": [
+    {
+      "speaker": "SAMUEL",
+      "text": "Las laderas de San Pedro iluminadas en la noche... Tantas familias durmiendo sin sospechar nada."
+    },
+    {
+      "speaker": "SAMUEL",
+      "text": "Valdivia cree que nos va a quitar todo sin resistencia. No le voy a fallar al padrino."
+    }
+  ],
+  "ventana_reflexion_2": [
+    {
+      "speaker": "SAMUEL",
+      "text": "La calle empedrada está vacía. Solo un farol titilando en la esquina y un perro callejero trotando rápido por el frío."
+    }
+  ],
+  "ventana_reflexion_3": [
+    {
+      "speaker": "SAMUEL",
+      "text": "Las nubes bajas cubren el Illimani. Se viene una helada dura para la madrugada."
+    }
+  ],
+  "croquis_plan": [
+    {
+      "speaker": "SAMUEL",
+      "text": "San Pedro, Obelisco, Pérez Velasco... La ruta completa de la 131 trazada en el papel."
+    },
+    {
+      "speaker": "SAMUEL",
+      "text": "Si los cobradores de Valdivia buscan inmovilizar el minibús, en esas paradas van a aparecer."
+    }
+  ],
+  "croquis_plan_2": [
+    {
+      "speaker": "SAMUEL",
+      "text": "En la Pérez Velasco opera El Choco, el cerrajero de las ganzúas. Si Torrico me deja cerca de la pasarela podré abordarlo."
+    }
+  ],
+  "croquis_plan_3": [
+    {
+      "speaker": "SAMUEL",
+      "text": "El recorrido está grabado en mi cabeza. Seguir dándole vueltas solo me va a quitar el sueño."
+    }
+  ],
+  "caldera_beber": [
+    {
+      "speaker": "SAMUEL",
+      "text": "Té de sultana con canela bien caliente. Justo lo que necesitaba para calentar las manos y templar los nervios."
+    }
+  ],
+  "caldera_beber_2": [
+    {
+      "speaker": "SAMUEL",
+      "text": "El té de sultana ya está tibio. Tomé suficiente; no quiero pasarme la madrugada levantándome si tengo que madrugar."
+    }
+  ],
+  "caldera_beber_3": [
+    {
+      "speaker": "SAMUEL",
+      "text": "La caldera ya está fría. Es mejor dejarla lista para mañana."
+    }
+  ],
   "caldera_lore": [
     {
       "speaker": "SAMUEL",
-      "text": "Recién herví el agua al volver. Con el frío de las seis de la tarde cae perfecto antes de dormir."
+      "text": "Recién herví el agua al volver. Con el frío de la noche paceña cae perfecto antes de dormir."
     }
   ],
   "foto_lore": [
@@ -91,10 +229,40 @@
       "text": "Mi padrino don Torrico el día que estrenó la 131. Yo apenas llegaba al retrovisor."
     }
   ],
+  "foto_lore_2": [
+    {
+      "speaker": "SAMUEL",
+      "text": "Te prometo que no van a rematar tu esfuerzo, papá. No te voy a defraudar."
+    }
+  ],
+  "foto_lore_3": [
+    {
+      "speaker": "SAMUEL",
+      "text": "Dejo el marco boca abajo. Mañana temprano empieza la pelea."
+    }
+  ],
   "periodicos_lore": [
     {
       "speaker": "SAMUEL",
       "text": "Puros avisos de cobranza y remates judiciales... Valdivia viene comprando medio barrio."
+    }
+  ],
+  "periodicos_lore_2": [
+    {
+      "speaker": "SAMUEL",
+      "text": "Clasificados: edictos de remates de vehículos en mora técnica... Aquí saldrá la 131 si no consigo anular los pagarés."
+    }
+  ],
+  "periodicos_lore_3": [
+    {
+      "speaker": "SAMUEL",
+      "text": "Puras malas noticias y deudas ajenas. Ya fue suficiente lectura por hoy."
+    }
+  ],
+  "lavamanos_fresco": [
+    {
+      "speaker": "SAMUEL",
+      "text": "El agua fría de la palangana me despabila. Mente fría y pulso firme para lo que se viene."
     }
   ],
   "puerta_bloqueada_falta": [
@@ -106,35 +274,111 @@
   "puerta_bloqueada_lista": [
     {
       "speaker": "SAMUEL",
-      "text": "Ya tengo todo listo para el martes. Toca acostarme en la cama para madrugar mañana."
+      "text": "Ya revisé todo lo necesario. Ahora toca acostarme en la cama para madrugar mañana."
+    }
+  ],
+  "puerta_martes_bloqueada_sin_chamarra": [
+    {
+      "speaker": "SAMUEL",
+      "text": "No puedo salir al frío de la madrugada sin ponerme la chamarra. Está colgada en el perchero."
+    }
+  ],
+  "cama_demasiado_temprano": [
+    {
+      "speaker": "SAMUEL",
+      "text": "Todavía es temprano para dormir. Con la cabeza llena de pensamientos sobre el embargo no voy a pegar un ojo."
+    },
+    {
+      "speaker": "SAMUEL",
+      "text": "Mejor reviso el cuarto, me sirvo algo caliente y ordeno mis ideas antes de descansar."
     }
   ],
   "cama_incompleta_chamarra": [
     {
       "speaker": "SAMUEL",
-      "text": "Antes de dormir voy a recoger mi chamarra para dejarla lista para mañana."
+      "text": "Antes de dormir voy a revisar que la chamarra en el perchero esté lista con mis cosas."
     }
   ],
   "cama_incompleta_embargo": [
     {
       "speaker": "SAMUEL",
-      "text": "Antes de dormir tengo que leer el aviso de embargo que dejaron sobre el escritorio."
+      "text": "Antes de dormir tengo que leer con calma el aviso de embargo que dejaron sobre el escritorio."
     }
   ],
   "cama_incompleta_ambos": [
     {
       "speaker": "SAMUEL",
-      "text": "Todavía no puedo acostarme: falta recoger mi chamarra y leer el aviso de embargo en la mesa."
+      "text": "Todavía no puedo acostarme: falta leer el aviso de embargo y revisar mis cosas en el cuarto."
     }
   ],
   "cama_dormir": [
     {
       "speaker": "SAMUEL",
-      "text": "Chamarra lista, datos guardados. Mañana a las 06:00 AM empieza todo en San Pedro..."
+      "text": "Pasan de las diez de la noche... El aviso está revisado y la mente clara."
     },
     {
       "speaker": "SAMUEL",
-      "text": "Aguantaremos este remate, padrino. Buenas noches."
+      "text": "Mañana a las 05:30 suena la alarma y a las 06:00 nos vemos en San Pedro. A descansar."
+    }
+  ],
+  "martes_despertar": [
+    {
+      "speaker": "SAN PEDRO · MARTES 05:30",
+      "text": "El zumbido del despertador corta el silencio. La luz fría del alba entra por el ventanal."
+    },
+    {
+      "speaker": "SAMUEL",
+      "text": "Cinco y media... Es hora. Un tecito de sultana caliente, me pongo la chamarra y salgo rumbo a la plaza San Pedro."
+    }
+  ],
+  "radio_martes_manana": [
+    {
+      "speaker": "RADIO PANAMERICANA (05:35 AM)",
+      "text": "¡Muy buenos días, La Paz! Cinco con treinta y cinco. Helada blanca en la hoyada y cuatro bajo cero en El Alto. El transporte público inicia sus recorridos... ¡A ponerle el pecho al frío, hermanos paceños!"
+    },
+    {
+      "speaker": "SAMUEL",
+      "text": "Cinco y media pasadas... Don Torrico ya debe estar calentando el motor de la 131 en la plaza. No puedo llegar tarde."
+    }
+  ],
+  "radio_martes_manana_2": [
+    {
+      "speaker": "RADIO FIDES (05:37 AM)",
+      "text": "Radio Fides: Primera edición de La Hora del País... Saludos a los gremiales, voceadores y canillitas que ya están en las calles."
+    },
+    {
+      "speaker": "SAMUEL",
+      "text": "Mejor apago la radio para ahorrar pilas. Torrico me espera a las seis en punto en la plaza."
+    }
+  ],
+  "caldera_sultana_martes": [
+    {
+      "speaker": "SAMUEL",
+      "text": "¡Ahhh! Té de sultana con clavo y canela bien caliente... El mejor combustible para la helada de las seis de la mañana en San Pedro. Ahora sí: pecho caliente y listo para ayudar a don Torrico."
+    }
+  ],
+  "caldera_sultana_martes_repetir": [
+    {
+      "speaker": "SAMUEL",
+      "text": "Ya me tomé mi taza de sultana bien caliente. Don Torrico debe estar esperándome en la 131."
+    }
+  ],
+  "puerta_martes_bloqueada_sin_te": [
+    {
+      "speaker": "SAMUEL",
+      "text": "¡Momento! Con la helada que hace en la plaza no puedo salir sin tomarme un tecito de sultana caliente para calentar el pecho."
+    }
+  ],
+  "ventana_martes_manana": [
+    {
+      "speaker": "SAMUEL",
+      "text": "La luz azul del alba cubre los techos de calamina de San Pedro. Las palomas despiertan en la plaza y el humo de los primeros micros sube por la ladera."
+    }
+  ],
+  "croquis_martes_manana": [
+    {
+      "speaker": "SAMUEL",
+      "text": "El primer tramo es Plaza San Pedro: ganarme la confianza de Don Torrico voceando para juntar la cuota antes de bajar hacia el Obelisco."
     }
   ]
 }

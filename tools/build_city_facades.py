@@ -422,6 +422,553 @@ def ferreteria():
     return outline(img)
 
 
+# ---------------------------------------------------------------- EL PRADO
+
+def casa_prado():
+    """Casona señorial ecléctica de principios s. XX (estilo Machicado / Núñez del Arco)."""
+    img = new(224, 192)
+    wall = ramp("f0dcd4", "dcc0b6", "b6968c", "7c625a")
+    plaster(img, 0, 14, 223, 191, wall, seed=131, stains=0.04)
+    # Remate republicano con frontón central y balaustrada
+    rect(img, 0, 6, 223, 14, WHITE_PAINT.base)
+    cornice(img, 14, WHITE_PAINT, 4)
+    for x in range(8, 218, 12):
+        rect(img, x, 8, x + 5, 13, wall.shadow)
+    bevel(img, 76, 2, 147, 13, WHITE_PAINT)
+    text(img, 88, 4, "CASA 1918", CREAM.dark)
+    pilasters(img, [0, 70, 150, 220], 18, 184, WHITE_PAINT, 4)
+    # Piso superior: ventanales franceses y balcones de fierro forjado
+    for x in (18, 92, 168):
+        window(img, x, 26, 38, 44, GLASS, WHITE_PAINT, panes=4, curtain=rgb("e8dcc4"))
+        iron_balcony(img, x - 2, 62, 42)
+    cornice(img, 84, WHITE_PAINT, 4)
+    # Planta baja: Café Literario tradicional y zaguán señorial
+    sign(img, 14, 96, 128, 14, "CAFÉ LITERARIO", ramp("4a3228", "36221a", "241610", "160c08"), rgb("f6df98"))
+    awning(img, 12, 112, 132, 9, rgb("7e2830"), rgb("f0e4cc"), stripe=8)
+    window(img, 16, 126, 54, 42, GLASS, WOOD, panes=4, lit=True)
+    door(img, 86, 124, 44, 60, WOOD_DARK, arch=True, glass_top=True)
+    window(img, 164, 110, 40, 48, GLASS, WHITE_PAINT, panes=4, curtain=rgb("d6a498"))
+    zocalo(img, 8, STONE)
+    return outline(img)
+
+
+def cine_monje():
+    """Homenaje al histórico Cine Monje Campero (Art Déco 1941, El Prado)."""
+    img = new(256, 192)
+    cream = ramp("f6ecd4", "e4d4b4", "beaa88", "847256")
+    burgundy = ramp("9a2c38", "78202a", "56141c", "380a10")
+    gold_t = ramp("f4d068", "d6a838", "a07820", "684c10")
+    plaster(img, 0, 12, 255, 191, cream, seed=141, stains=0.03, cracks=False)
+    # Corona Art Déco escalonada en tonos crema y borgoña
+    rect(img, 0, 10, 255, 18, burgundy.base)
+    rect(img, 64, 3, 191, 14, burgundy.hl)
+    rect(img, 96, 0, 159, 10, gold_t.base)
+    tw, _ = text_size("1941")
+    text(img, 128 - tw // 2, 2, "1941", burgundy.dark)
+    pilasters(img, [0, 48, 204, 252], 18, 184, cream, 4)
+    # Ventanales verticales Art Déco laterales
+    for x in (14, 18, 220, 224):
+        window(img, x if x in (14, 220) else x + 10, 26, 14, 52, GLASS, burgundy, panes=2, lit=True)
+    # Marquesina luminosa central
+    bevel(img, 42, 74, 213, 104, burgundy)
+    frame(img, 44, 76, 211, 102, gold_t.base)
+    for bx in range(46, 210, 8):
+        px(img, bx, 76, gold_t.hl)
+        px(img, bx, 102, gold_t.hl)
+    rect(img, 48, 80, 207, 98, rgb("fff6de"))
+    tw1, _ = text_size("CINE MONJE")
+    text(img, 128 - tw1 // 2, 81, "CINE MONJE", burgundy.dark)
+    tw2, _ = text_size("HOY ESTRENO")
+    text(img, 128 - tw2 // 2, 90, "HOY ESTRENO", rgb("a03228"))
+    # Carteleras de estreno iluminadas a ambos lados
+    for cx, title in ((12, "HOY"), (208, "18h")):
+        bevel(img, cx, 114, cx + 35, 168, gold_t)
+        rect(img, cx + 3, 118, cx + 32, 164, rgb("2a3a58"))
+        rect(img, cx + 6, 122, cx + 29, 146, rgb("d87a48") if cx < 100 else rgb("5a9ab8"))
+        twc, _ = text_size(title)
+        text(img, cx + 18 - twc // 2, 152, title, gold_t.hl)
+    # Lobby oscuro, boletería central y doble puerta de bronce
+    rect(img, 54, 114, 201, 184, rgb("2a1a1c"))
+    door(img, 62, 126, 38, 58, burgundy, glass_top=True)
+    door(img, 156, 126, 38, 58, burgundy, glass_top=True)
+    bevel(img, 106, 122, 149, 184, gold_t)
+    rect(img, 112, 128, 143, 148, GLASS.hl)
+    twb, _ = text_size("BOLETERÍA")
+    text(img, 128 - twb // 2, 112, "BOLETERÍA", rgb("fff0c8"))
+    zocalo(img, 7, burgundy)
+    return outline(img)
+
+
+def edif_valdivia():
+    """Torre corporativa ~1980 (Inversiones Valdivia S.A.) con cámara y portón de carga."""
+    img = new(288, 256)
+    plaster(img, 0, 0, 287, 255, DARK_CONCRETE, seed=151, stains=0.02, cracks=False)
+    # Muro cortina vidriado azul oscuro en los pisos superiores (sobresale por limit_top=0)
+    for fy in range(10, 150, 34):
+        hline(img, 0, 287, fy - 2, CONCRETE.hl)
+        for x in range(10, 276, 34):
+            rect(img, x, fy, x + 28, fy + 24, GLASS_DARK.base)
+            rect(img, x, fy + 12, x + 28, fy + 24, GLASS_DARK.shadow)
+            for i in range(0, 18, 6):
+                px(img, x + 3 + i // 2, fy + 2 + i // 3, GLASS.hl)
+            frame(img, x - 1, fy - 1, x + 29, fy + 25, OUT)
+    # Friso corporativo bien visible en los 180 px inferiores
+    cornice(img, 148, CONCRETE, 6)
+    sign(img, 26, 158, 178, 16, "INVERSIONES VALDIVIA S.A.", ramp("182840", "121e30", "0c1422", "060a12"), rgb("f0cf70"), border=rgb("9c7c32"))
+    # Planta baja con columnas de hormigón visto
+    rect(img, 0, 180, 287, 255, CONCRETE.base)
+    for x in (0, 56, 168, 214, 280):
+        rect(img, x, 180, x + 7, 255, CONCRETE.hl)
+        vline(img, x + 7, 180, 255, CONCRETE.shadow)
+    # Lobby de cristal polarizado + doble puerta + CCTV de seguridad
+    rect(img, 68, 192, 162, 249, GLASS_DARK.shadow)
+    door(img, 90, 196, 50, 53, ramp("b8c0c8", "929aa4", "68707a", "40464e"), glass_top=True)
+    frame(img, 67, 191, 163, 250, OUT)
+    # Cámara CCTV sobre el acceso
+    bevel(img, 146, 182, 159, 188, SILVER)
+    px(img, 148, 185, RED.base)  # LED rojo de vigilancia
+    # Portón vehicular lateral derecho (rampa/acceso de carga donde descarga la vagoneta)
+    bevel(img, 222, 168, 276, 180, ramp("d8a030", "b88220", "885e14", "52360a"))
+    text(img, 232, 170, "CARGA", rgb("201810"))
+    rolling_shutter(img, 224, 186, 52, 64, open_frac=0.35, r=METAL, interior=(24, 26, 32, 255))
+    zocalo(img, 6, DARK_CONCRETE)
+    return outline(img)
+
+
+def galeria_prado():
+    """Galería comercial de El Prado junto al quiosco, con pasaje al baño trasero."""
+    img = new(224, 192)
+    wall = ramp("eee2c8", "d8c8a4", "b4a27e", "7e6e52")
+    teal_tr = ramp("468078", "32645e", "224844", "142e2c")
+    plaster(img, 0, 12, 223, 191, wall, seed=161, stains=0.04)
+    rect(img, 0, 0, 223, 12, teal_tr.base)
+    cornice(img, 12, WHITE_PAINT, 4)
+    for x in (16, 70, 124, 178):
+        window(img, x, 28, 30, 34, GLASS, WHITE_PAINT, panes=4, curtain=rgb("e4d0b0"))
+    cornice(img, 72, WHITE_PAINT, 3)
+    sign(img, 24, 78, 176, 15, "GALERÍA EL PRADO", teal_tr, rgb("f8ecd0"), border=rgb("c8a85a"))
+    # Izquierda: Sastrería y Librería clásica con vitrina iluminada
+    rect(img, 10, 102, 114, 184, rgb("322a26"))
+    frame(img, 9, 101, 115, 185, OUT)
+    goods(img, 14, 106, 74, 144, seed=162, palette=[rgb("f4f0e0"), rgb("4878a8"), rgb("b84848"), rgb("d8b058"), rgb("588858")])
+    door(img, 78, 114, 32, 70, WOOD, glass_top=True)
+    text(img, 14, 152, "SASTRERÍA", rgb("f6e4b8"))
+    text(img, 14, 162, "LIBRERÍA", rgb("a8d8d0"))
+    # Derecha: Pasillo oscuro interior hacia el baño trasero (clave del plan del Viernes)
+    rect(img, 134, 102, 198, 191, rgb("222026"))
+    rect(img, 140, 108, 192, 188, rgb("18161c"))
+    for y in range(118, 188, 12):
+        hline(img, 142, 190, y, rgb("363440"))
+    frame(img, 133, 101, 199, 191, teal_tr.shadow)
+    sign(img, 138, 106, 56, 13, "BAÑOS ->", ramp("f0e8c8", "dcd2aa", "b0a680", "766e52"), rgb("262018"))
+    zocalo(img, 6, STONE)
+    return outline(img)
+
+
+# ------------------------------------------- MEGA EL PRADO: EDIFICIOS REALES LA PAZ
+
+def edif_alameda():
+    """Edificio Alameda (1967): torre icónica blanca con columnas verticales naranja-terracota."""
+    img = new(256, 216)
+    plaster(img, 0, 0, 255, 215, WHITE_PAINT, seed=201, stains=0.02, cracks=False)
+    # Bandas verticales características naranja-terracota entre nervaduras blancas
+    for bx in (14, 54, 108, 148, 202):
+        rect(img, bx, 12, bx + 28, 146, TERRACOTTA.base)
+        vline(img, bx, 12, 146, TERRACOTTA.hl)
+        vline(img, bx + 28, 12, 146, TERRACOTTA.shadow)
+        for fy in range(18, 142, 22):
+            window(img, bx + 3, fy, 22, 14, GLASS_DARK, WHITE_PAINT, panes=2, lit=(fy + bx) % 44 == 0)
+    cornice(img, 148, CONCRETE, 6)
+    sign(img, 58, 156, 140, 14, "EDIF. ALAMEDA", ramp("382622", "241816", "18100e", "0e0806"), rgb("f6e4b8"), border=TERRACOTTA.hl)
+    # Planta baja comercial moderna
+    rect(img, 0, 174, 255, 215, CONCRETE.base)
+    goods(img, 12, 180, 92, 208, seed=202, palette=[ORANGE.base, WHITE_PAINT.hl, BLUE.base, YELLOW.base])
+    door(img, 104, 178, 46, 36, GLASS_DARK, glass_top=True)
+    goods(img, 162, 180, 242, 208, seed=203, palette=[TEAL.base, CREAM.hl, RED.base])
+    zocalo(img, 6, DARK_CONCRETE)
+    return outline(img)
+
+
+def edif_multicentro():
+    """Torre moderna de cristal turquesa/espejo sobre zócalo comercial (sector Obelisco-Alameda)."""
+    img = new(288, 208)
+    plaster(img, 0, 0, 287, 207, CONCRETE, seed=211, stains=0.02, cracks=False)
+    for fy in range(8, 142, 26):
+        hline(img, 0, 287, fy - 2, DARK_CONCRETE.hl)
+        for x in range(8, 278, 34):
+            rect(img, x, fy, x + 28, fy + 20, TEAL.shadow)
+            rect(img, x, fy, x + 28, fy + 10, TEAL.base)
+            for i in range(0, 16, 5):
+                px(img, x + 3 + i, fy + 2 + i // 2, TEAL.hl)
+            frame(img, x - 1, fy - 1, x + 29, fy + 21, OUT)
+    cornice(img, 142, WHITE_PAINT, 5)
+    sign(img, 18, 150, 118, 14, "FARMACIA PRADO", GREEN, rgb("ffffff"))
+    sign(img, 152, 150, 118, 14, "MULTICENTRO", BLUE, rgb("f6e8b8"))
+    rect(img, 10, 168, 134, 202, rgb("243038"))
+    goods(img, 14, 172, 82, 198, seed=212, palette=[WHITE_PAINT.hl, GREEN.hl, RED.base, BLUE.hl])
+    door(img, 88, 172, 42, 30, METAL, glass_top=True)
+    rect(img, 150, 168, 278, 202, rgb("242a34"))
+    door(img, 160, 172, 42, 30, GLASS_DARK, glass_top=True)
+    goods(img, 208, 172, 272, 198, seed=213, palette=[YELLOW.base, ORANGE.base, WHITE_PAINT.hl])
+    zocalo(img, 6, DARK_CONCRETE)
+    return outline(img)
+
+
+def edif_16julio_discolandia():
+    """Edificio 16 de Julio con nervaduras amarillo-ocre y marquesina de DISCOLANDIA en planta baja."""
+    img = new(288, 204)
+    plaster(img, 0, 0, 287, 203, CREAM, seed=221, stains=0.02, cracks=False)
+    # Nervaduras verticales amarillo ocre características de la foto aérea
+    for bx in range(10, 270, 28):
+        rect(img, bx, 8, bx + 18, 136, OCHRE.base)
+        vline(img, bx, 8, 136, OCHRE.hl)
+        for fy in range(14, 132, 24):
+            window(img, bx + 2, fy, 14, 16, GLASS_DARK, WHITE_PAINT, panes=1, lit=(bx + fy) % 36 == 0)
+    cornice(img, 138, DARK_CONCRETE, 5)
+    # Marquesina negra clásica de DISCOLANDIA
+    rect(img, 4, 144, 283, 162, BLACK_PAINT.base)
+    frame(img, 4, 144, 283, 162, GOLD_BAR if False else rgb("d8a840"))
+    sign(img, 16, 146, 132, 14, "DISCOLANDIA", BLACK_PAINT, rgb("f8e278"), border=rgb("d8a840"))
+    sign(img, 164, 146, 108, 14, "EDIF. 16 DE JULIO", ramp("58462c", "3e301e", "2a2014", "18120a"), rgb("f6ecd0"))
+    # Vidriera de discos LPs / folklore + entrada comercial
+    rect(img, 12, 166, 146, 198, rgb("221c20"))
+    for dx in range(18, 108, 14):
+        rect(img, dx, 171, dx + 10, 181, [RED.base, BLUE.base, YELLOW.base, GREEN.base][(dx // 14) % 4])
+        rect(img, dx + 3, 174, dx + 7, 178, BLACK_PAINT.base)
+        rect(img, dx, 184, dx + 10, 194, [ORANGE.base, WHITE_PAINT.hl, TEAL.base][(dx // 14) % 3])
+    door(img, 114, 168, 30, 30, WOOD_DARK, glass_top=True)
+    door(img, 176, 168, 44, 30, GLASS_DARK, glass_top=True)
+    goods(img, 226, 168, 276, 196, seed=222, palette=[YELLOW.base, CREAM.hl, RED.base])
+    zocalo(img, 6, STONE)
+    return outline(img)
+
+
+def casa_machicado():
+    """Casa Machicado (1915): casona señorial Belle Époque con techo rojo y balcones."""
+    img = new(256, 180)
+    tiles_roof(img, 0, 0, 255, 22, TILE_ROOF, seed=231)
+    plaster(img, 0, 24, 255, 179, CREAM, seed=232, stains=0.05)
+    cornice(img, 24, WHITE_PAINT, 4)
+    pilasters(img, [6, 84, 168, 246], 28, 174, WHITE_PAINT, 6)
+    for x in (24, 104, 194):
+        window(img, x, 40, 32, 42, GLASS, WHITE_PAINT, panes=4, curtain=rgb("e8c8b0"))
+        iron_balcony(img, x - 3, 74, 38)
+    cornice(img, 96, WHITE_PAINT, 4)
+    for x in (22, 192):
+        window(img, x, 112, 36, 46, GLASS, WHITE_PAINT, panes=4, lit=True)
+    door(img, 104, 110, 48, 64, WOOD_DARK, glass_top=True)
+    sign(img, 84, 98, 88, 12, "CASA MACHICADO", STONE, rgb("241e18"))
+    zocalo(img, 6, STONE)
+    return outline(img)
+
+
+def galeria_prado_256():
+    """Galería El Prado (256 px): sastrería, librería y pasaje 'BAÑOS ->'."""
+    img = new(256, 192)
+    wall = ramp("eee2c8", "d8c8a4", "b4a27e", "7e6e52")
+    teal_tr = ramp("468078", "32645e", "224844", "142e2c")
+    plaster(img, 0, 12, 255, 191, wall, seed=161, stains=0.04)
+    rect(img, 0, 0, 255, 12, teal_tr.base)
+    cornice(img, 12, WHITE_PAINT, 4)
+    for x in (18, 78, 138, 198):
+        window(img, x, 28, 32, 34, GLASS, WHITE_PAINT, panes=4, curtain=rgb("e4d0b0"))
+    cornice(img, 72, WHITE_PAINT, 3)
+    sign(img, 36, 78, 184, 15, "GALERÍA EL PRADO", teal_tr, rgb("f8ecd0"), border=rgb("c8a85a"))
+    rect(img, 12, 102, 128, 184, rgb("322a26"))
+    frame(img, 11, 101, 129, 185, OUT)
+    goods(img, 16, 106, 82, 144, seed=162, palette=[rgb("f4f0e0"), rgb("4878a8"), rgb("b84848"), rgb("d8b058"), rgb("588858")])
+    door(img, 88, 114, 34, 70, WOOD, glass_top=True)
+    text(img, 16, 152, "SASTRERÍA", rgb("f6e4b8"))
+    text(img, 16, 162, "LIBRERÍA", rgb("a8d8d0"))
+    rect(img, 152, 102, 232, 191, rgb("222026"))
+    rect(img, 158, 108, 226, 188, rgb("18161c"))
+    for y in range(118, 188, 12):
+        hline(img, 160, 224, y, rgb("363440"))
+    frame(img, 151, 101, 233, 191, teal_tr.shadow)
+    sign(img, 160, 106, 64, 13, "BAÑOS ->", ramp("f0e8c8", "dcd2aa", "b0a680", "766e52"), rgb("262018"))
+    zocalo(img, 6, STONE)
+    return outline(img)
+
+
+def banco_bisa():
+    """Edificio Banco BISA (Av. 16 de Julio 1628): cristal azul petróleo y pilares de hormigón."""
+    img = new(256, 204)
+    plaster(img, 0, 0, 255, 203, CONCRETE, seed=241, stains=0.02, cracks=False)
+    for fy in range(10, 124, 30):
+        hline(img, 0, 255, fy - 2, DARK_CONCRETE.hl)
+        for x in range(12, 240, 38):
+            rect(img, x, fy, x + 30, fy + 22, COLONIAL_BLUE.dark)
+            rect(img, x, fy, x + 30, fy + 10, COLONIAL_BLUE.shadow)
+            px(img, x + 4, fy + 3, GLASS.hl)
+            frame(img, x - 1, fy - 1, x + 31, fy + 23, OUT)
+    cornice(img, 138, DARK_CONCRETE, 5)
+    bisa_tr = ramp("2a588a", "1c3e66", "122a48", "0a1a2e")
+    sign(img, 36, 146, 184, 15, "BANCO BISA · 1628", bisa_tr, rgb("f8e27a"), border=rgb("88b4e8"))
+    rect(img, 0, 164, 255, 203, DARK_CONCRETE.base)
+    door(img, 88, 168, 76, 34, METAL, glass_top=True)
+    # Cajero automático iluminado a la izquierda
+    bevel(img, 24, 170, 56, 196, SILVER)
+    rect(img, 30, 174, 50, 184, GLASS.hl)
+    text(img, 28, 187, "ATM", bisa_tr.base)
+    zocalo(img, 6, DARK_CONCRETE)
+    return outline(img)
+
+
+def pollo_copacabana():
+    """Pollo Copacabana (El Prado): toldo rojo/amarillo vibrante y salón luminoso (<= 176 px)."""
+    img = new(256, 176)
+    plaster(img, 0, 6, 255, 175, CREAM, seed=251, stains=0.03)
+    for x in (16, 74, 146, 204):
+        window(img, x, 16, 34, 34, GLASS, WHITE_PAINT, panes=4, lit=True)
+    cornice(img, 62, WHITE_PAINT, 4)
+    sign(img, 32, 70, 192, 16, "POLLO COPACABANA", RED, rgb("ffe870"), border=YELLOW.hl)
+    awning(img, 8, 90, 240, 10, RED.base, YELLOW.base, stripe=10)
+    # Ventanal luminoso de atención al cliente
+    rect(img, 16, 106, 168, 168, rgb("fff2cc"))
+    frame(img, 15, 105, 169, 169, OUT)
+    for px_x in range(28, 156, 28):
+        rect(img, px_x, 136, px_x + 16, 162, rgb("d88a3a"))
+        rect(img, px_x + 2, 122, px_x + 12, 134, rgb("425068"))
+    door(img, 184, 110, 54, 58, RED, glass_top=True)
+    text(img, 32, 110, "POLLO · PAPAS", RED.dark)
+    zocalo(img, 6, STONE)
+    return outline(img)
+
+
+def hotel_plaza():
+    """Hotel Plaza (1979): torre hotelera crema con franjas horizontales y marquesina."""
+    img = new(256, 210)
+    plaster(img, 0, 0, 255, 209, CREAM, seed=261, stains=0.02, cracks=False)
+    for fy in range(10, 142, 22):
+        bevel(img, 8, fy, 247, fy + 16, WHITE_PAINT)
+        for wx in range(14, 240, 22):
+            rect(img, wx, fy + 3, wx + 14, fy + 13, OCHRE.dark if (wx + fy) % 44 else rgb("f2d896"))
+    cornice(img, 144, STONE, 5)
+    # Marquesina saliente de recepción hotelera
+    bevel(img, 42, 150, 213, 168, ramp("4a3228", "34221a", "241610", "140c08"))
+    sign(img, 60, 152, 136, 14, "HOTEL PLAZA", ramp("4a3228", "34221a", "241610", "140c08"), rgb("f8e27c"))
+    door(img, 88, 170, 80, 38, GOLD_BAR if False else WOOD_DARK, glass_top=True)
+    for sx in (20, 188):
+        window(img, sx, 172, 48, 30, GLASS_DARK, STONE, panes=2, lit=True)
+    zocalo(img, 6, STONE)
+    return outline(img)
+
+
+def basilica_maria_aux():
+    """Basílica de María Auxiliadora (1945): doble torre, rosetón, cruz y triple arco."""
+    img = new(288, 216)
+    brick_p = ramp("e0a484", "c88868", "a0644a", "6e4230")
+    # Dos torres campanario simétricas
+    for tx in (12, 220):
+        plaster(img, tx, 18, tx + 55, 215, brick_p, seed=270 + tx, stains=0.03)
+        rect(img, tx + 16, 4, tx + 39, 18, STONE.base)
+        # Cruz en la cima de cada torre
+        vline(img, tx + 27, 0, 12, STONE.hl)
+        hline(img, tx + 23, tx + 31, 4, STONE.hl)
+        window(img, tx + 16, 36, 24, 34, GLASS_DARK, CREAM, panes=2)
+        window(img, tx + 16, 90, 24, 30, GLASS, CREAM, panes=2)
+    # Cuerpo central de la nave y frontón triangular
+    plaster(img, 68, 46, 219, 215, brick_p, seed=275, stains=0.03)
+    for y in range(28, 48):
+        span = int((y - 28) * 76 / 20)
+        hline(img, 144 - span, 144 + span, y, CREAM.base)
+    rect(img, 68, 48, 219, 51, CREAM.hl)
+    hline(img, 68, 219, 51, CREAM.shadow)
+    # Rosetón circular vitral
+    for y in range(62, 102):
+        for x in range(124, 164):
+            d2 = (x - 144) ** 2 + (y - 82) ** 2
+            if d2 <= 18 ** 2:
+                px(img, x, y, YELLOW.hl if (x + y) % 5 == 0 else (BLUE.base if (x - y) % 3 == 0 else RED.base))
+            elif d2 <= 21 ** 2:
+                px(img, x, y, CREAM.hl)
+    sign(img, 76, 112, 136, 13, "MARÍA AUXILIADORA", STONE, rgb("fff2c8"))
+    # Tres arcos de ingreso
+    for ax in (80, 124, 168):
+        door(img, ax, 140, 38, 70, WOOD_DARK, glass_top=False)
+    zocalo(img, 8, STONE)
+    return outline(img)
+
+
+def esquina_cultura_128():
+    """Remate este (128 px): librería y rincón cultural camino a Plaza del Estudiante."""
+    img = new(128, 184)
+    plaster(img, 0, 8, 127, 183, COLONIAL_BLUE, seed=281, stains=0.04)
+    cornice(img, 8, WHITE_PAINT, 4)
+    window(img, 16, 26, 36, 40, GLASS, WHITE_PAINT, panes=4)
+    window(img, 76, 26, 36, 40, GLASS, WHITE_PAINT, panes=4)
+    cornice(img, 82, WHITE_PAINT, 3)
+    sign(img, 12, 90, 104, 14, "LIBRERÍA UMSA", ramp("264a78", "1a365a", "10243e", "081426"), rgb("f6e8b8"))
+    goods(img, 14, 112, 68, 168, seed=282, palette=[RED.base, YELLOW.base, BLUE.base, WHITE_PAINT.hl, GREEN.base])
+    door(img, 76, 112, 38, 66, WOOD_DARK, glass_top=True)
+    zocalo(img, 6, STONE)
+    return outline(img)
+
+
+def edif_herrmann_sur():
+    """Edificio Herrmann (1980, Acera Sur): torre roja terracota con nervios blancos (altura <= 178 px)."""
+    img = new(288, 178)
+    plaster(img, 0, 0, 287, 177, TERRACOTTA, seed=301, stains=0.02, cracks=False)
+    for px_x in (0, 68, 140, 212, 282):
+        rect(img, px_x, 0, px_x + 5, 118, WHITE_PAINT.base)
+    for fy in range(10, 110, 30):
+        for wx in (14, 80, 152, 224):
+            window(img, wx, fy, 46, 20, GLASS_DARK, CONCRETE, panes=2, lit=(wx + fy) % 60 == 0)
+    cornice(img, 118, WHITE_PAINT, 4)
+    sign(img, 54, 125, 180, 14, "EDIF. HERRMANN", ramp("582420", "401a16", "2c100e", "180806"), rgb("fff0c0"))
+    rect(img, 0, 142, 287, 177, DARK_CONCRETE.base)
+    door(img, 118, 144, 52, 32, GLASS_DARK, glass_top=True)
+    goods(img, 16, 146, 102, 170, seed=302, palette=[CREAM.hl, RED.base, BLUE.base, YELLOW.base])
+    goods(img, 184, 146, 270, 170, seed=303, palette=[TEAL.hl, ORANGE.base, WHITE_PAINT.hl])
+    zocalo(img, 5, STONE)
+    return outline(img)
+
+
+def hotel_sucre_sur():
+    """Hotel Sucre (1936, Acera Sur): fachada histórica crema con balcones (altura <= 176 px)."""
+    img = new(288, 176)
+    plaster(img, 0, 8, 287, 175, CREAM, seed=311, stains=0.03)
+    cornice(img, 8, WHITE_PAINT, 4)
+    for wx in range(18, 260, 44):
+        window(img, wx, 24, 28, 36, GLASS, WHITE_PAINT, panes=4, curtain=rgb("e4d4b4"))
+        iron_balcony(img, wx - 2, 54, 32)
+    cornice(img, 76, WHITE_PAINT, 4)
+    sign(img, 64, 86, 160, 15, "HOTEL SUCRE (1936)", ramp("44382c", "30261e", "201812", "120c08"), rgb("f8e6b4"))
+    for wx in (22, 218):
+        window(img, wx, 112, 48, 44, GLASS_DARK, STONE, panes=4, lit=True)
+    door(img, 112, 110, 64, 62, WOOD_DARK, glass_top=True)
+    zocalo(img, 6, STONE)
+    return outline(img)
+
+
+def confiteria_prado_sur():
+    """Confitería & Casa de Cambio (Acera Sur, <= 168 px)."""
+    img = new(256, 168)
+    plaster(img, 0, 10, 255, 167, OCHRE, seed=321, stains=0.04)
+    cornice(img, 10, WHITE_PAINT, 4)
+    for wx in (22, 86, 150, 206):
+        window(img, wx, 24, 30, 34, GLASS, WHITE_PAINT, panes=2, lit=True)
+    cornice(img, 72, WHITE_PAINT, 3)
+    sign(img, 24, 80, 208, 14, "CONFITERÍA EL PRADO", ramp("6c242e", "501a22", "381016", "20080a"), rgb("fff0c8"))
+    awning(img, 10, 96, 236, 8, rgb("a83844"), rgb("f6ecd8"), stripe=10)
+    rect(img, 16, 112, 156, 160, rgb("fff0d4"))
+    goods(img, 22, 118, 148, 154, seed=322, palette=[rgb("d88a3a"), rgb("f4b0c0"), rgb("e8d080"), rgb("ffffff")])
+    door(img, 178, 112, 52, 52, WOOD_DARK, glass_top=True)
+    zocalo(img, 6, STONE)
+    return outline(img)
+
+
+def casa_camponovo_sur():
+    """Casa Camponovo (1907, Acera Sur, <= 168 px)."""
+    img = new(256, 168)
+    tiles_roof(img, 0, 0, 255, 16, TILE_ROOF, seed=331)
+    plaster(img, 0, 18, 255, 167, WHITE_PAINT, seed=332, stains=0.04)
+    cornice(img, 18, CREAM, 3)
+    for wx in (24, 106, 192):
+        window(img, wx, 32, 34, 38, GLASS, WOOD, panes=4)
+        shutters(img, wx, 32, 34, 38, COLONIAL_GREEN)
+    cornice(img, 84, CREAM, 3)
+    sign(img, 48, 92, 160, 12, "CASA CAMPONOVO · 1907", WOOD_DARK, rgb("f6ebd0"))
+    door(img, 102, 110, 52, 54, WOOD_DARK, glass_top=False)
+    for wx in (24, 192):
+        window(img, wx, 114, 38, 40, GLASS, WOOD, panes=4, lit=True)
+    zocalo(img, 6, STONE)
+    return outline(img)
+
+
+def edif_petrolero_sur():
+    """Edificio Petrolero (1969, Acera Sur): grilla de concreto y vidrio oscuro (<= 178 px)."""
+    img = new(288, 178)
+    plaster(img, 0, 0, 287, 177, CONCRETE, seed=341, stains=0.02, cracks=False)
+    for fy in range(8, 114, 28):
+        hline(img, 0, 287, fy - 2, CONCRETE.hl)
+        for wx in range(10, 274, 34):
+            rect(img, wx, fy, wx + 28, fy + 20, GLASS_DARK.shadow)
+            rect(img, wx, fy, wx + 28, fy + 9, GLASS_DARK.base)
+            frame(img, wx - 1, fy - 1, wx + 29, fy + 21, OUT)
+    cornice(img, 116, DARK_CONCRETE, 5)
+    sign(img, 54, 124, 180, 14, "EDIF. PETROLERO", DARK_CONCRETE, rgb("ffe888"), border=OCHRE.base)
+    rect(img, 0, 140, 287, 177, DARK_CONCRETE.base)
+    door(img, 114, 142, 60, 34, METAL, glass_top=True)
+    window(img, 20, 144, 72, 26, GLASS_DARK, CONCRETE, panes=4)
+    window(img, 196, 144, 72, 26, GLASS_DARK, CONCRETE, panes=4)
+    zocalo(img, 6, DARK_CONCRETE)
+    return outline(img)
+
+
+def club_social_sur():
+    """Club Social 16 de Julio + Librería (Acera Sur, <= 172 px)."""
+    img = new(256, 172)
+    plaster(img, 0, 8, 255, 171, STONE, seed=351, stains=0.04)
+    cornice(img, 8, WHITE_PAINT, 4)
+    for wx in (20, 82, 144, 204):
+        window(img, wx, 24, 32, 36, GLASS, WHITE_PAINT, panes=4, lit=True)
+    cornice(img, 76, WHITE_PAINT, 4)
+    sign(img, 28, 84, 200, 14, "CLUB SOCIAL 16 DE JULIO", ramp("382820", "281c16", "1a120e", "100a08"), rgb("f6d884"))
+    door(img, 96, 108, 64, 60, WOOD_DARK, glass_top=True)
+    goods(img, 16, 114, 80, 160, seed=352, palette=[BLUE.base, CREAM.hl, RED.base, OCHRE.base])
+    goods(img, 176, 114, 240, 160, seed=353, palette=[GREEN.base, CREAM.hl, ORANGE.base])
+    zocalo(img, 6, DARK_CONCRETE)
+    return outline(img)
+
+
+def cine_16_julio_sur():
+    """Cine Teatro 16 de Julio (Av. 16 de Julio 1807, Acera Sur, <= 176 px)."""
+    img = new(288, 176)
+    plaster(img, 0, 8, 287, 175, DARK_CONCRETE, seed=361, stains=0.02)
+    cornice(img, 8, GOLD_T if False else OCHRE, 4)
+    bevel(img, 26, 22, 261, 56, ramp("7a242c", "581820", "3e1016", "24080a"))
+    rect(img, 32, 28, 255, 50, rgb("fff4d4"))
+    tw1, _ = text_size("CINE TEATRO 16 DE JULIO")
+    text(img, 144 - tw1 // 2, 30, "CINE TEATRO 16 DE JULIO", rgb("7a1820"))
+    tw2, _ = text_size("RECITALES · ESTRENOS")
+    text(img, 144 - tw2 // 2, 40, "RECITALES · ESTRENOS", rgb("203050"))
+    cornice(img, 68, OCHRE, 3)
+    for px_x, label in ((20, "HOY"), (224, "20h")):
+        bevel(img, px_x, 82, px_x + 42, 152, OCHRE)
+        rect(img, px_x + 4, 86, px_x + 38, 134, rgb("243652"))
+        twc, _ = text_size(label)
+        text(img, px_x + 21 - twc // 2, 139, label, rgb("ffe888"))
+    rect(img, 76, 84, 211, 168, rgb("241a1e"))
+    door(img, 84, 98, 44, 70, RED, glass_top=True)
+    door(img, 160, 98, 44, 70, RED, glass_top=True)
+    zocalo(img, 6, DARK_CONCRETE)
+    return outline(img)
+
+
+def edificio_san_pablo_sur():
+    """Edificio San Pablo / Salida hacia Plaza del Estudiante y Monoblock UMSA (<= 178 px)."""
+    img = new(384, 178)
+    plaster(img, 0, 8, 383, 177, CONCRETE, seed=371, stains=0.03)
+    for fy in range(16, 94, 34):
+        for wx in range(14, 360, 44):
+            window(img, wx, fy, 32, 22, GLASS_DARK, WHITE_PAINT, panes=2, lit=(wx + fy) % 88 == 0)
+    cornice(img, 96, WHITE_PAINT, 5)
+    sign(img, 24, 106, 152, 14, "EDIF. SAN PABLO", DARK_CONCRETE, rgb("f4e8c0"))
+    sign(img, 200, 106, 164, 14, "PLAZA ESTUDIANTE ->", ramp("2a588a", "1e4066", "142c46", "0c1a2a"), rgb("ffffff"))
+    for x in (20, 140, 270):
+        goods(img, x, 126, x + 76, 168, seed=372 + x, palette=[RED.base, BLUE.base, YELLOW.base, WHITE_PAINT.hl])
+    door(img, 216, 128, 44, 44, METAL, glass_top=True)
+    zocalo(img, 6, STONE)
+    return outline(img)
+
+
+def galeria_sur_256():
+    """Pasaje / Galería comercial de la Acera Sur (frente a Multicentro, <= 172 px)."""
+    img = new(256, 172)
+    plaster(img, 0, 8, 255, 171, PINK, seed=381, stains=0.04)
+    cornice(img, 8, WHITE_PAINT, 4)
+    for wx in (20, 82, 144, 204):
+        window(img, wx, 22, 32, 34, GLASS, WHITE_PAINT, panes=4, lit=True)
+    cornice(img, 72, WHITE_PAINT, 3)
+    sign(img, 36, 80, 184, 14, "GALERÍA 16 DE JULIO", ramp("582c38", "3e1e28", "2a121a", "180a0e"), rgb("fff0c8"))
+    goods(img, 16, 108, 86, 162, seed=382, palette=[ORANGE.base, TEAL.hl, WHITE_PAINT.hl, RED.base])
+    door(img, 104, 106, 48, 60, WOOD_DARK, glass_top=True)
+    goods(img, 168, 108, 240, 162, seed=383, palette=[YELLOW.base, BLUE.base, CREAM.hl])
+    zocalo(img, 6, STONE)
+    return outline(img)
+
+
 # ---------------------------------------------------------------- FONDO DE LADERA
 
 def fondo_ladera():
@@ -486,6 +1033,18 @@ def main():
         "abarrotes": abarrotes, "edificio_oficinas": edificio_oficinas, "casa_cambio": casa_cambio,
         "banco": banco, "hotel": hotel, "galeria": galeria, "celulares": celulares, "pension": pension,
         "ferreteria": ferreteria,
+        "casa_prado": casa_prado, "cine_monje": cine_monje, "edif_valdivia": edif_valdivia,
+        "galeria_prado": galeria_prado,
+        "edif_alameda": edif_alameda, "edif_multicentro": edif_multicentro,
+        "edif_16julio_discolandia": edif_16julio_discolandia, "casa_machicado": casa_machicado,
+        "galeria_prado_256": galeria_prado_256, "banco_bisa": banco_bisa,
+        "pollo_copacabana": pollo_copacabana, "hotel_plaza": hotel_plaza,
+        "basilica_maria_aux": basilica_maria_aux, "esquina_cultura_128": esquina_cultura_128,
+        "edif_herrmann_sur": edif_herrmann_sur, "hotel_sucre_sur": hotel_sucre_sur,
+        "confiteria_prado_sur": confiteria_prado_sur, "casa_camponovo_sur": casa_camponovo_sur,
+        "edif_petrolero_sur": edif_petrolero_sur, "club_social_sur": club_social_sur,
+        "cine_16_julio_sur": cine_16_julio_sur, "edificio_san_pablo_sur": edificio_san_pablo_sur,
+        "galeria_sur_256": galeria_sur_256,
     }
     for name, fn in items.items():
         save(fn(), D + name + ".png", 2)

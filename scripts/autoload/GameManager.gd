@@ -70,6 +70,7 @@ func _reset_inventory() -> void:
 		"chamarra": false,
 		"aviso_embargo": false,
 		"has_mm_template": false,
+		"saw_contador_key": false,
 		"has_photo_key": false,
 		"has_master_key": false,
 		"has_lockpicks": false,
