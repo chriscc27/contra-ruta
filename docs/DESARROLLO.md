@@ -109,16 +109,18 @@ Reemplaza las antiguas variables sueltas del Acto 1 por un estado persistente de
 
 ---
 
-### DÍA 1: LUNES (Mañana) — Prólogo *"El Ultimátum"*
-* **Escena:** `scenes/levels/Prologo.tscn` (Cuarto de Samuel en San Pedro, `640×360` fijo).
-* **Actores en escena:** Samuel (`Player`), **Don Torrico** y **Doña Julia** (ambos con sprites animados `32×48`). *Eliminar por completo al Fiscal Valdivia y la placa policial del escritorio.*
+### DÍA 1: LUNES (18:00 PM · Tarde → Noche) — Prólogo *"El Ultimátum"*
+* **Escena:** `scenes/levels/Prologo.tscn` (Cuarto de Sam en San Pedro, `640×360` fijo, iluminado con luz cálida de atardecer `18:00 PM`).
+* **Actores en escena:** Samuel (**Sam**, `Player`), **Don Torrico** y **Doña Julia** (`vendedora_32x48.png`, ambos `128×384`). *Se elimina por completo al Fiscal Valdivia y la placa policial del escritorio.*
 * **Flujo y Mecánicas:**
-  1. **Despertar POV corto (`cuarto_samuel_pov.png`):** 2 segundos de parpadeo con alarma suave → golpes secos en la puerta → transición a vista ortográfica del cuarto (`cuarto_samuel_ortografico.png`).
-  2. **Escena narrativa ágil (máx. 8–10 líneas):** Entran Don Torrico (padrino) y Doña Julia (comadre). Muestran la notificación de embargo de *Inversiones Valdivia S.A.* para el **domingo a las 07:00 AM**. Torrico intenta disuadir a Samuel para que no arruine su futuro, pero Samuel toma la iniciativa propia: *"En siete días no ganamos un juicio. Vamos a entrar por los papeles originales."*
-  3. **Mini-tutorial interactivo (20 seg):** El jugador ya tiene el control (`can_move = true`):
-     - Camina al respaldo/silla para ponerse la chamarra de voceador (`E`).
-     - Pasa por el escritorio para clavar/leer el aviso del domingo y abrir la libreta (`Esc`/`P`).
-     - Sale por la puerta superior derecha (`E`) → transición a `MARTES`.
+  1. **Llegada de tarde (`18:00 PM`):** Sam entra tras su jornada frente a la caldera sirviéndose un té → 3 golpes secos sacuden la puerta (`knock`) → Don Torrico y Doña Julia llaman a **Sam** desde afuera → Sam camina a abrirles.
+  2. **Escena narrativa:** Entran Don Torrico (padrino) y Doña Julia (comadre). Muestran la notificación de embargo de *Inversiones Valdivia S.A.* para el **domingo a las 07:00 AM** y la dejan en el escritorio. Torrico intenta disuadir a **Sam** para que no arruine su futuro, pero **Sam** toma la iniciativa propia y acuerdan verse **mañana martes 06:00 AM en Plaza San Pedro**.
+  3. **Exploración y preparación en el cuarto (`can_move = true`):**
+     - Colisiones físicas reales con paredes, cama y escritorio + inspecciones opcionales (caldera, periódicos, foto volteada).
+     - Recoger la **chamarra** (`E`).
+     - Leer el **aviso de embargo** sobre el escritorio (`DocumentViewer` legible → anota entrada en Libreta `Esc`/`P`).
+     - La **puerta** (`E`) queda bloqueada en Lunes recordando que primero debe descansar para madrugar el martes.
+     - Al interactuar con la **cama** (`E`) tras completar ambos requisitos, **Sam se acuesta a dormir**, oscurece el cuarto, funde a **negro** y muestra la transición **`DÍA 2 · MARTES`** antes de abrir [`SanPedro.tscn`](../scenes/levels/SanPedro.tscn).
 
 ---
 

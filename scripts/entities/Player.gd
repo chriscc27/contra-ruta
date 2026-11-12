@@ -8,6 +8,8 @@ extends CharacterBody2D
 ## El lado se dibuja mirando a la derecha; a la izquierda se voltea con flip_h.
 ## Los pies están en la fila 45 de cada celda (el nodo se coloca en los pies).
 
+signal step_taken
+
 enum Facing { DOWN, UP, SIDE }
 
 const COLUMNS := 4
@@ -30,6 +32,7 @@ var facing: Facing = Facing.DOWN
 
 var _anim_time := 0.0
 var _was_moving := false
+var _last_step_col := -1
 const SIX_SEVEN_WINDOW := 0.8
 const SIX_SEVEN_DURATION := 1.4
 var _six_window := 0.0
@@ -81,7 +84,8 @@ func _physics_process(delta: float) -> void:
 	var moving := input != Vector2.ZERO or scripted_moving
 	if input != Vector2.ZERO:
 		_update_facing(input)
-	_update_animation(delta, moving)
+	var displaced := scripted_moving or (input != Vector2.ZERO and get_real_velocity().length() > 8.0)
+	_update_animation(delta, moving, displaced)
 
 
 func _finish_six_seven() -> void:
@@ -108,16 +112,22 @@ func _update_facing(input: Vector2) -> void:
 		sprite.flip_h = false
 
 
-func _update_animation(delta: float, moving: bool) -> void:
+func _update_animation(delta: float, moving: bool, displaced: bool = true) -> void:
 	if moving != _was_moving:
 		_anim_time = 0.0
 		_was_moving = moving
+		_last_step_col = -1
 	_anim_time += delta
 
 	var row: int = ROW_WALK[facing] if moving else ROW_IDLE[facing]
 	var fps := walk_fps if moving else idle_fps
 	var column := int(_anim_time * fps) % COLUMNS
 	sprite.frame = row * COLUMNS + column
+	if moving and displaced and (column == 1 or column == 3) and column != _last_step_col:
+		_last_step_col = column
+		step_taken.emit()
+	elif not moving:
+		_last_step_col = -1
 
 
 ## Para cinemáticas: mira en una dirección sin moverse.

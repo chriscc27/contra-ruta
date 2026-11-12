@@ -3,6 +3,9 @@ extends Node
 const STREETS := [preload("res://scenes/levels/SanPedro.tscn"), preload("res://scenes/levels/Obelisco.tscn"), preload("res://scenes/levels/PerezVelasco.tscn")]
 const ROOM := preload("res://scenes/levels/Prologo.tscn")
 const DIALOGUE := preload("res://scripts/ui/DialogueBox.gd")
+const DOC_VIEWER := preload("res://scripts/ui/DocumentViewer.gd")
+const DAY_TRANSITION := preload("res://scripts/ui/DayTransition.gd")
+const DIALOGUES_LUNES := "res://data/dialogues/lunes.json"
 const STOP_NAMES := ["SAN PEDRO", "OBELISCO", "PÉREZ VELASCO"]
 const INTERACTION_RANGE := 48.0
 enum Stage { TITLE, PROLOGUE, STREET, TRANSITION, CHOICE, CAUGHT, DEPARTURE, SPLASH }
@@ -12,13 +15,16 @@ var world: Node2D
 var player: Player
 var ui: Control
 var dialogue: DialogueBox
+var doc_viewer: DocumentViewer
 var objective: Label
+var lunes_day_lbl: Label
 var prompt: Label
 var status: Label
 var notes: Label
 var suspicion_bar: ProgressBar
 var pause_panel: ColorRect
 var pause_notes: Label
+var day_transition: DayTransition
 var paused := false
 var data: Dictionary
 var conversation := ""
@@ -55,7 +61,7 @@ func _ready() -> void:
 	ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(ui)
 	GameManager.caught.connect(_caught)
-	if DisplayServer.get_name() == "headless" or "--skip-splash" in OS.get_cmdline_args():
+	if DisplayServer.get_name() == "headless" or "--skip-splash" in OS.get_cmdline_args() or "--skip-splash" in OS.get_cmdline_user_args():
 		_show_title()
 	else:
 		_show_splash()
@@ -95,6 +101,12 @@ func _clear() -> void:
 	world = null
 	player = null
 	selected = null
+	if is_instance_valid(day_transition):
+		day_transition.queue_free()
+	day_transition = null
+	doc_viewer = null
+	lunes_day_lbl = null
+	objective = null
 	for child in ui.get_children():
 		if child is VideoStreamPlayer:
 			child.stop()
@@ -318,7 +330,7 @@ func _show_controls() -> void:
 	ui.add_child(panel)
 
 	var text := Label.new()
-	text.text = "WASD / Flechas: Mover\nE / Z: Hablar o subir al minibús\nX / Espacio: Vocear (tapadera)\nEsc / P: Pausa y libreta"
+	text.text = "WASD / Flechas: Mover\nE / Z: Interactuar o hablar\nEsc / P: Pausa y libreta\nX / Espacio: Acción de ruta"
 	text.position = Vector2(14, 11)
 	text.size = Vector2(342, 64)
 	text.add_theme_font_size_override("font_size", 16)
@@ -329,6 +341,7 @@ func _show_controls() -> void:
 func _start_game() -> void:
 	_clear()
 	GameManager.new_game()
+	data = JSON.parse_string(FileAccess.get_file_as_string(DIALOGUES_LUNES))
 	stop_index = 0
 	met_torrico = false
 	called_route = false
@@ -339,12 +352,50 @@ func _start_game() -> void:
 	world = ROOM.instantiate()
 	add_child(world)
 	player = world.samuel
-	_rect(Vector2.ZERO, Vector2(640, 35), Color(0.04, 0.06, 0.08, 0.9))
-	_label("PRÓLOGO  /  EL PACTO EN SAN PEDRO", Vector2(16, 7), Vector2(600, 22), 16, Color("dfba78"))
+	player.step_taken.connect(func():
+		if (stage == Stage.PROLOGUE or stage == Stage.TRANSITION) and is_instance_valid(audio):
+			audio.play("footstep", 0.10)
+	)
+	var lunes_hud := Control.new()
+	lunes_hud.name = "LunesHUD"
+	lunes_hud.size = Vector2(640, 50)
+	lunes_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(lunes_hud)
+	var hud_bg := _rect(Vector2.ZERO, Vector2(640, 50), Color(0.04, 0.06, 0.08, 0.90))
+	hud_bg.reparent(lunes_hud)
+	var day_lbl := _label("DÍA 1 · LUNES · 18:00  /  CUARTO DE SAM", Vector2(14, 5), Vector2(360, 20), 16, Color("dfba78"))
+	day_lbl.reparent(lunes_hud)
+	lunes_day_lbl = day_lbl
+	world.clock_changed.connect(func(clock_str: String):
+		if is_instance_valid(lunes_day_lbl):
+			lunes_day_lbl.text = "DÍA 1 · LUNES · %s  /  CUARTO DE SAM" % clock_str
+	)
+	var countdown := _label("FALTAN 6 DÍAS PARA EL REMATE", Vector2(376, 5), Vector2(250, 20), 16, Color("d7a582"))
+	countdown.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	countdown.reparent(lunes_hud)
+	objective = _label("", Vector2(14, 26), Vector2(612, 22), 16, Color("eee4d1"))
+	objective.reparent(lunes_hud)
+
+	var intro_fade := _rect(Vector2.ZERO, Vector2(640, 360), Color(0.03, 0.04, 0.06, 1.0))
+	var fade_tw := create_tween()
+	fade_tw.tween_property(intro_fade, "color:a", 0.0, 0.55)
+	fade_tw.tween_callback(intro_fade.queue_free)
+
+	var prompt_bg := _rect(Vector2(62, 306), Vector2(516, 25), Color(0.06, 0.09, 0.12, 0.94))
+	prompt_bg.name = "PromptBackground"
+	prompt_bg.hide()
+	prompt = _label("", Vector2(66, 308), Vector2(508, 23), 16, Color("ffe1a1"))
+	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
 	_add_dialogue()
+	doc_viewer = DOC_VIEWER.new()
+	ui.add_child(doc_viewer)
+	doc_viewer.hide()
+	doc_viewer.closed.connect(_on_document_closed)
 	_build_pause()
-	audio.play("alarm")
-	_start_conversation("prologo")
+	audio.play("ceramic")
+	_start_conversation("intro_tarde")
+	_update_lunes_objective()
 
 func _add_dialogue() -> void:
 	dialogue = DIALOGUE.new()
@@ -358,19 +409,30 @@ func _dialogue_blip() -> void:
 
 func _line_changed(index: int) -> void:
 	audio.play("blip")
-	if stage == Stage.PROLOGUE:
-		if index == 0:
-			audio.play("alarm")
-		elif index == 2:
-			audio.play("knock")
-		elif index == 6:
-			world.transition_to_room_and_enter_valdivia()
+	if stage == Stage.PROLOGUE and is_instance_valid(world):
+		if conversation == "intro_tarde":
+			if index == 1:
+				audio.play("knock")
+				world.shake_room_knock()
+				_update_lunes_objective()
+		elif conversation == "visita_ultimatum":
+			if index < dialogue.lines.size():
+				world.focus_speaker(str(dialogue.lines[index].get("speaker", "")))
+			if index == 2:
+				world.place_embargo_on_desk(audio)
 
 func _start_conversation(key: String, content: Array = []) -> void:
 	conversation = key
 	if is_instance_valid(player):
 		player.can_move = false
 		player.velocity = Vector2.ZERO
+	if is_instance_valid(world) and world.get("exploration_active") != null:
+		world.exploration_active = false
+	var prompt_bg := ui.get_node_or_null("PromptBackground")
+	if prompt_bg:
+		prompt_bg.hide()
+	if is_instance_valid(prompt):
+		prompt.text = ""
 	chat_exposed = stage == Stage.STREET and is_instance_valid(world.cone) and world.cone.sees(player)
 	if stage == Stage.STREET:
 		world.process_mode = Node.PROCESS_MODE_DISABLED
@@ -379,11 +441,20 @@ func _start_conversation(key: String, content: Array = []) -> void:
 func _conversation_finished() -> void:
 	chat_exposed = false
 	match conversation:
-		"prologo":
-			_after_fiscal_talk()
+		"intro_tarde":
+			_after_intro_knock()
 			return
-		"prologo_salida":
-			_after_samuel_departure()
+		"visita_ultimatum":
+			_after_visitors_talk()
+			return
+		"despedida_lunes", "chamarra_recogida", "caldera_lore", "foto_lore", "periodicos_lore", "puerta_bloqueada_falta", "puerta_bloqueada_lista", "cama_incompleta_chamarra", "cama_incompleta_embargo", "cama_incompleta_ambos":
+			if stage == Stage.PROLOGUE and is_instance_valid(world):
+				world.exploration_active = true
+				player.can_move = true
+				_update_lunes_objective()
+			return
+		"cama_dormir":
+			_finish_sleep_and_show_tuesday()
 			return
 		"torrico":
 			met_torrico = true
@@ -406,32 +477,235 @@ func _conversation_finished() -> void:
 		world.process_mode = Node.PROCESS_MODE_INHERIT
 		_update_objective()
 
-func _after_fiscal_talk() -> void:
+func _after_intro_knock() -> void:
 	stage = Stage.TRANSITION
-	# 1. Aparece pantalla en negro mientras suena la puerta abrirse
-	var black := _rect(Vector2.ZERO, Vector2(640, 360), Color(0.04, 0.05, 0.07, 1.0))
-	audio.play("door")
 	if is_instance_valid(world):
-		world.dismiss_valdivia()
-		world.reveal_badge()
-	await get_tree().create_timer(1.0).timeout
-	var fade := create_tween()
-	fade.tween_property(black, "color:a", 0.0, 0.4)
-	await fade.finished
-	black.queue_free()
+		world.advance_time_of_day(0.32, 3.2)
+		await world.transition_to_room_and_welcome_visitors(audio)
+	if not is_instance_valid(world):
+		return
 	stage = Stage.PROLOGUE
-	# 2. Samuel dice algo
-	_start_conversation("prologo_salida")
+	_start_conversation("visita_ultimatum")
+	_update_lunes_objective()
 
-func _after_samuel_departure() -> void:
+func _after_visitors_talk() -> void:
 	stage = Stage.TRANSITION
-	# 3. Samuel se dirige a la puerta y sale
 	if is_instance_valid(world):
-		await world.samuel_exit()
-	audio.play("door")
+		world.advance_time_of_day(0.58, 3.0)
+		await world.visitors_depart(audio)
+	if not is_instance_valid(world):
+		return
+	GameManager.add_notebook_entry("cita_martes", "Cita Martes 06:00 AM", "Encontrarme con Don Torrico y la 131 en Plaza San Pedro.")
 	stage = Stage.PROLOGUE
-	# 4. Aparece en San Pedro
-	_travel(0)
+	_start_conversation("despedida_lunes")
+	_update_lunes_objective()
+
+func _sync_lunes_evening_progress() -> void:
+	if stage != Stage.PROLOGUE or not is_instance_valid(world) or not world.has_method("advance_time_of_day"):
+		return
+	var has_j := GameManager.has_item("chamarra")
+	var has_e := GameManager.has_item("aviso_embargo")
+	if has_j and has_e:
+		world.advance_time_of_day(1.0, 2.4)
+	elif has_j or has_e:
+		world.advance_time_of_day(0.82, 2.8)
+
+func _update_lunes_objective() -> void:
+	if not is_instance_valid(objective):
+		return
+	if not is_instance_valid(world) or world.in_intro:
+		if conversation == "intro_tarde" and is_instance_valid(dialogue) and dialogue.line_index >= 1:
+			objective.text = "Alguien llama a la puerta..."
+		else:
+			objective.text = "Tarde en casa · 18:00 PM"
+		return
+	if not world.exploration_active and conversation == "visita_ultimatum":
+		objective.text = "Escucha a Don Torrico y Doña Julia"
+		return
+	var j_mark := "[x]" if GameManager.has_item("chamarra") else "[ ]"
+	var e_mark := "[x]" if GameManager.has_item("aviso_embargo") else "[ ]"
+	if GameManager.has_item("chamarra") and GameManager.has_item("aviso_embargo"):
+		objective.text = "Todo listo para mañana · Acuéstate en tu cama (E) para dormir"
+	else:
+		objective.text = "Alístate: %s Chamarra   %s Aviso de embargo   ·   Esc: Libreta" % [j_mark, e_mark]
+
+func _interact_lunes_hotspot(spot: Dictionary) -> void:
+	if spot.is_empty():
+		return
+	player.face(spot["face"])
+	match spot["id"]:
+		"chamarra":
+			world.pickup_chamarra(audio)
+			GameManager.set_item("chamarra", true)
+			_sync_lunes_evening_progress()
+			_update_lunes_objective()
+			_start_conversation("chamarra_recogida")
+		"aviso_embargo":
+			audio.play("paper")
+			world.exploration_active = false
+			player.can_move = false
+			var pbg := ui.get_node_or_null("PromptBackground")
+			if pbg:
+				pbg.hide()
+			prompt.text = ""
+			var lines: Array[String] = [
+				"ACREEDOR: Inversiones Valdivia S.A.",
+				"DEUDORES: E. Torrico (Línea 131), J. Mamani y vecinos del pasaje San Pedro.",
+				"BIENES AFECTADOS: Vehículo Minibús Línea 131, ahorros familiares y títulos hipotecarios del barrio.",
+				"MOTIVO: Ejecución automática por cláusula 14-B de mora técnica sin prórroga ni apelación previa.",
+				"FECHA Y HORA FATAL DEL REMATE JUDICIAL: DOMINGO · 07:00 AM.",
+			]
+			doc_viewer.show_document("NOTIFICACIÓN DE REMATE", "VALDIVIA S.A.", lines, "E / Esc / clic · guardar en libreta")
+		"puerta":
+			audio.play("door_locked", 0.05)
+			var ready := GameManager.has_item("chamarra") and GameManager.has_item("aviso_embargo")
+			_start_conversation("puerta_bloqueada_lista" if ready else "puerta_bloqueada_falta")
+		"cama":
+			var has_j := GameManager.has_item("chamarra")
+			var has_e := GameManager.has_item("aviso_embargo")
+			if not has_j and not has_e:
+				_start_conversation("cama_incompleta_ambos")
+			elif not has_j:
+				_start_conversation("cama_incompleta_chamarra")
+			elif not has_e:
+				_start_conversation("cama_incompleta_embargo")
+			else:
+				audio.play("blip")
+				_show_sleep_choice()
+		"caldera":
+			audio.play("ceramic", 0.05)
+			_start_conversation("caldera_lore")
+		"periodicos":
+			audio.play("paper", 0.08, -2.0)
+			_start_conversation("periodicos_lore")
+		"foto":
+			audio.play("wood_tap", 0.05)
+			_start_conversation("foto_lore")
+
+func _on_document_closed() -> void:
+	audio.play("paper")
+	GameManager.set_item("aviso_embargo", true)
+	GameManager.add_notebook_entry("embargo_valdivia", "Aviso de Embargo", "Valdivia S.A. remata la 131 y casas de San Pedro el Domingo 07:00 AM.")
+	if is_instance_valid(world) and stage == Stage.PROLOGUE:
+		_sync_lunes_evening_progress()
+		world.exploration_active = true
+		player.can_move = true
+		_update_lunes_objective()
+
+func _clear_sleep_choice_nodes() -> void:
+	for node in choice_nodes:
+		if is_instance_valid(node):
+			node.queue_free()
+	choice_nodes.clear()
+	get_viewport().gui_release_focus()
+
+func _show_sleep_choice() -> void:
+	_clear_sleep_choice_nodes()
+	stage = Stage.CHOICE
+	if is_instance_valid(world):
+		world.exploration_active = false
+	if is_instance_valid(player):
+		player.can_move = false
+		player.velocity = Vector2.ZERO
+	var pbg := ui.get_node_or_null("PromptBackground")
+	if pbg:
+		pbg.hide()
+	if is_instance_valid(prompt):
+		prompt.text = ""
+
+	var shade := _rect(Vector2.ZERO, Vector2(640, 360), Color(0.03, 0.04, 0.06, 0.86))
+	shade.mouse_filter = Control.MOUSE_FILTER_STOP
+	var card_border := _rect(Vector2(94, 84), Vector2(452, 192), Color("c7a368"))
+	var card_bg := _rect(Vector2(96, 86), Vector2(448, 188), Color("121821"))
+	var title := _label("HORA DE DESCANSAR", Vector2(116, 98), Vector2(408, 34), 32, Color("dfba78"))
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var detail := _label("Chamarra y aviso listos para mañana.\n¿Acostarse a dormir hasta el martes 06:00 AM?", Vector2(116, 140), Vector2(408, 46), 16, Color("eee4d1"))
+	detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var sleep_btn := _button("Dormir hasta el martes", Vector2(118, 212), Vector2(198, 38), _confirm_sleep)
+	var stay_btn := _button("Seguir en el cuarto", Vector2(330, 212), Vector2(192, 38), _cancel_sleep_choice)
+	choice_nodes.assign([shade, card_border, card_bg, title, detail, sleep_btn, stay_btn])
+	sleep_btn.grab_focus()
+
+func _cancel_sleep_choice() -> void:
+	if stage != Stage.CHOICE:
+		return
+	audio.play("blip")
+	_clear_sleep_choice_nodes()
+	stage = Stage.PROLOGUE
+	if is_instance_valid(world):
+		world.exploration_active = true
+	if is_instance_valid(player):
+		player.can_move = true
+
+func _confirm_sleep() -> void:
+	if stage != Stage.CHOICE:
+		return
+	audio.play("blip")
+	_clear_sleep_choice_nodes()
+	_start_sleep_sequence()
+
+func _start_sleep_sequence() -> void:
+	stage = Stage.TRANSITION
+	if is_instance_valid(world):
+		world.exploration_active = false
+	if is_instance_valid(player):
+		player.can_move = false
+		player.velocity = Vector2.ZERO
+	var pbg := ui.get_node_or_null("PromptBackground")
+	if pbg:
+		pbg.hide()
+	if is_instance_valid(prompt):
+		prompt.text = ""
+	if is_instance_valid(world):
+		await world.walk_samuel_to_bed()
+	if not is_instance_valid(world):
+		return
+	await world.tuck_samuel_into_bed(audio)
+	if not is_instance_valid(world):
+		return
+	var lunes_hud := ui.get_node_or_null("LunesHUD")
+	if is_instance_valid(lunes_hud):
+		var hud_tw := create_tween()
+		hud_tw.tween_property(lunes_hud, "modulate:a", 0.0, 0.35)
+	await world.turn_off_lights_for_night(audio)
+	if not is_instance_valid(world):
+		return
+	if is_instance_valid(lunes_hud):
+		lunes_hud.hide()
+		lunes_hud.modulate.a = 1.0
+	stage = Stage.PROLOGUE
+	_start_conversation("cama_dormir")
+
+func _finish_sleep_and_show_tuesday() -> void:
+	stage = Stage.TRANSITION
+	var lunes_hud := ui.get_node_or_null("LunesHUD")
+	if lunes_hud:
+		lunes_hud.hide()
+	audio.play("sleep_chime")
+	if is_instance_valid(world):
+		await world.close_eyelids_to_sleep()
+	if not is_instance_valid(world):
+		return
+	day_transition = DAY_TRANSITION.new()
+	add_child(day_transition)
+	await day_transition.show_day("DÍA 2 · MARTES", "FALTAN 5 DÍAS PARA EL REMATE", "PLAZA SAN PEDRO · 06:00 AM", false)
+	if not is_instance_valid(self):
+		return
+	GameManager.set_day(GameManager.Day.MARTES)
+	_show_lunes_complete()
+
+func _show_lunes_complete() -> void:
+	_clear()
+	stage = Stage.DEPARTURE
+	_rect(Vector2.ZERO, Vector2(640, 360), Color("121821"))
+	_rect(Vector2(46, 56), Vector2(3, 247), Color("c7a368"))
+	_label("DÍA 1 COMPLETADO  /  EL ULTIMÁTUM", Vector2(66, 57), Vector2(540, 24), 16, Color("dfba78"))
+	_label("Rumbo a San Pedro", Vector2(63, 96), Vector2(540, 44), 32, Color("f6ecd5"))
+	_label("Sam ya preparó su chamarra, guardó los datos del embargo y descansó\npara encontrarse con Don Torrico a las 06:00 AM.", Vector2(66, 156), Vector2(520, 56), 16, Color("eee4d1"))
+	_label("Día 2 (Martes) en desarrollo · Lunes listo al 100%.", Vector2(66, 232), Vector2(520, 24), 16, Color("d7a582"))
+	_button("Repetir Día Lunes", Vector2(66, 286), Vector2(180, 38), _start_game).grab_focus()
+	_button("Menú Principal", Vector2(262, 286), Vector2(165, 38), _show_title)
 
 func _add_trait(value: String) -> void:
 	if not traits.has(value):
@@ -516,7 +790,12 @@ func _update_objective() -> void:
 	notes.text = "EL CHOCO · %d rasgos anotados\nEsc / P · abrir libreta" % traits.size()
 
 func _process(delta: float) -> void:
-	if stage != Stage.STREET or paused:
+	if paused:
+		return
+	if stage == Stage.PROLOGUE:
+		_process_lunes_prompt()
+		return
+	if stage != Stage.STREET:
 		return
 	if dialogue.active:
 		if chat_exposed:
@@ -553,6 +832,21 @@ func _process(delta: float) -> void:
 		else:
 			_caught("La 131 no puede esperar. Vuelve a buscar al mensajero.")
 
+func _process_lunes_prompt() -> void:
+	var prompt_bg := ui.get_node_or_null("PromptBackground")
+	if not is_instance_valid(world) or not is_instance_valid(prompt):
+		return
+	var doc_open := is_instance_valid(doc_viewer) and doc_viewer.visible
+	if world.exploration_active and not dialogue.active and not doc_open and is_instance_valid(player) and player.can_move:
+		var spot: Dictionary = world.nearest_hotspot()
+		prompt.text = str(spot.get("prompt", ""))
+		if prompt_bg:
+			prompt_bg.visible = not prompt.text.is_empty()
+	else:
+		prompt.text = ""
+		if prompt_bg:
+			prompt_bg.hide()
+
 func _can_board() -> bool:
 	return stop_index == 1 or (stop_index == 0 and met_torrico and called_route and heard_tip)
 
@@ -562,9 +856,30 @@ func _unhandled_input(event: InputEvent) -> void:
 			_finish_splash()
 			get_viewport().set_input_as_handled()
 			return
-	if event.is_action_pressed("pause") and stage in [Stage.PROLOGUE, Stage.STREET]:
+	if stage == Stage.CHOICE and GameManager.current_day == GameManager.Day.LUNES:
+		if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
+			_cancel_sleep_choice()
+			get_viewport().set_input_as_handled()
+			return
+		if event.is_action_pressed("interact"):
+			var focus_owner := get_viewport().gui_get_focus_owner()
+			if focus_owner is Button and focus_owner in choice_nodes:
+				(focus_owner as Button).pressed.emit()
+				get_viewport().set_input_as_handled()
+				return
+	var doc_open := is_instance_valid(doc_viewer) and doc_viewer.visible
+	var tucked_in_bed: bool = stage == Stage.PROLOGUE and is_instance_valid(world) and world.get("sleeping_sprite") != null and world.sleeping_sprite.visible
+	if event.is_action_pressed("pause") and stage in [Stage.PROLOGUE, Stage.STREET] and not doc_open and not tucked_in_bed:
 		_toggle_pause()
 		get_viewport().set_input_as_handled()
+		return
+	if stage == Stage.PROLOGUE:
+		if not paused and not doc_open and is_instance_valid(dialogue) and not dialogue.active and is_instance_valid(world) and world.exploration_active:
+			if event.is_action_pressed("interact"):
+				var spot: Dictionary = world.nearest_hotspot()
+				if not spot.is_empty():
+					get_viewport().set_input_as_handled()
+					_interact_lunes_hotspot(spot)
 		return
 	if stage != Stage.STREET or paused or dialogue.active:
 		return
@@ -675,11 +990,12 @@ func _meet_choco() -> void:
 	_start_conversation("choco")
 
 func _build_pause() -> void:
-	pause_panel = _rect(Vector2.ZERO, Vector2(640, 360), Color(0.03, 0.04, 0.06, 0.95))
+	pause_panel = _rect(Vector2.ZERO, Vector2(640, 360), Color(0.03, 0.04, 0.06, 0.99))
 	pause_panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	var title := _label("LIBRETA DE VILLCA", Vector2(50, 28), Vector2(540, 40), 32, Color("dfba78"))
+	var title := _label("LIBRETA DE SAM", Vector2(50, 28), Vector2(540, 40), 32, Color("dfba78"))
 	title.reparent(pause_panel)
-	pause_notes = _label("", Vector2(52, 84), Vector2(540, 166), 16)
+	pause_notes = _label("", Vector2(52, 78), Vector2(536, 192), 16)
+	pause_notes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pause_notes.reparent(pause_panel)
 	_button("Continuar", Vector2(50, 286), Vector2(170, 38), _toggle_pause).reparent(pause_panel)
 	_button("Menú", Vector2(232, 286), Vector2(120, 38), _show_title).reparent(pause_panel)
@@ -691,17 +1007,39 @@ func _toggle_sound() -> void:
 
 func _toggle_pause() -> void:
 	paused = not paused
+	if is_instance_valid(audio):
+		audio.play("notebook", 0.06)
 	pause_panel.visible = paused
+	var lunes_hud := ui.get_node_or_null("LunesHUD")
+	if lunes_hud:
+		lunes_hud.visible = not paused
+	var pbg := ui.get_node_or_null("PromptBackground")
+	if pbg and paused:
+		pbg.hide()
+	if is_instance_valid(prompt):
+		prompt.visible = not paused
 	dialogue.visible = dialogue.active and not paused
 	dialogue.set_process(not paused)
+	var exploring_lunes: bool = stage == Stage.PROLOGUE and is_instance_valid(world) and bool(world.get("exploration_active"))
 	world.process_mode = Node.PROCESS_MODE_DISABLED if paused or (stage == Stage.STREET and dialogue.active) else Node.PROCESS_MODE_INHERIT
 	if is_instance_valid(player):
-		player.can_move = not paused and not dialogue.active and stage == Stage.STREET
-	pause_notes.text = "EL CHOCO\n"
-	for clue_text in traits:
-		pause_notes.text += "  • " + clue_text + "\n"
-	if GameManager.clues.has(&"radio_131"):
-		pause_notes.text += "\nRADIO · Valdivia ordenó que no paren a la 131."
+		player.can_move = not paused and not dialogue.active and (stage == Stage.STREET or exploring_lunes)
+	if GameManager.current_day == GameManager.Day.LUNES:
+		var lines := "DÍA 1 · LUNES  /  OBJETIVO\n"
+		lines += "  [%s] Recoger chamarra en el cuarto\n" % ("x" if GameManager.has_item("chamarra") else " ")
+		lines += "  [%s] Leer aviso de embargo en el escritorio\n" % ("x" if GameManager.has_item("aviso_embargo") else " ")
+		lines += "  [ ] Acostarse en la cama para el martes\n"
+		if not GameManager.notebook_entries.is_empty():
+			lines += "\nANOTACIONES\n"
+			for entry in GameManager.notebook_entries:
+				lines += "  - %s: %s\n" % [entry.get("title", ""), entry.get("detail", "")]
+		pause_notes.text = lines
+	else:
+		pause_notes.text = "EL CHOCO\n"
+		for clue_text in traits:
+			pause_notes.text += "  - " + clue_text + "\n"
+		if GameManager.clues.has(&"radio_131"):
+			pause_notes.text += "\nRADIO · Valdivia ordenó que no paren a la 131."
 	if paused:
 		pause_panel.get_child(2).grab_focus()
 	else:

@@ -42,13 +42,13 @@ El financista privado **Dr. Valdivia** estafó a **Don Torrico** y a las familia
 
 La historia transcurre a lo largo de **una semana completa**. Entre cada jornada se muestra una transición de calendario (*"DÍA X · FALTAN Y DÍAS PARA EL REMATE"*). El dinero (`Bs.`) y datos conseguidos durante la semana se conservan para preparar el asalto del sábado.
 
-### Lunes (Mañana) — Prólogo: "El Ultimátum"
-* **Escenario:** Cuarto arrendado de Samuel en San Pedro.
+### Lunes (18:00 PM · Tarde → Noche) — Prólogo: "El Ultimátum"
+* **Escenario:** Cuarto arrendado de Samuel (**Sam**) en San Pedro al caer la tarde (`18:00 PM`).
 * **Desarrollo:**
-  1. Tocan la puerta **Don Torrico** y **Doña Julia**. No vienen a pedirle que cometa ningún delito: vienen desesperados a desahogarse y contarle su preocupación.
+  1. Sam regresa a su cuarto tras el turno de la tarde y se sirve un té caliente junto a la caldera cuando **Don Torrico** y **Doña Julia** tocan con urgencia la puerta. No vienen a pedirle que cometa ningún delito: acaban de salir del abogado y vienen desesperados a desahogarse.
   2. Muestran la orden de embargo de **Inversiones Valdivia S.A.**: por letras chicas ocultas en sus préstamos, el **domingo a las 07:00 AM** rematarán las casas del barrio y la línea de minibús 131 de Torrico. Los abogados les dijeron que impugnarlo llevará años.
-  3. Torrico se resigna e insiste en que Samuel no se meta en problemas. **Por iniciativa propia y gratitud hacia su padrino**, Samuel clava la notificación en la pared y decide recuperar los pagarés originales y los contratos alterados dentro del depósito de Valdivia antes del domingo.
-* **Objetivo:** Recoger tu chamarra en el cuarto, revisar la mesa y salir a la ruta con Torrico.
+  3. Torrico se resigna e insiste en que **Sam** no se meta en problemas. **Por iniciativa propia y gratitud hacia su padrino**, Sam decide recuperar los pagarés originales y los contratos alterados dentro del depósito de Valdivia antes del domingo, y acuerda encontrarse con Don Torrico **mañana martes a las 06:00 AM en la Plaza San Pedro**.
+* **Objetivo:** Recoger tu chamarra en el cuarto, revisar el aviso de embargo sobre el escritorio (con inspecciones opcionales de entorno) y **acostarte a dormir en tu cama** para descansar y pasar al **Martes** (la puerta no permite salir directo al día siguiente).
 
 ---
 
