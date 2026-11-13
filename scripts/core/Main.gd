@@ -27,7 +27,8 @@ var DAY_STAGES := {
 		{"scene": "res://scenes/levels/JuevesPrado.tscn", "caption": "EL PRADO  ·  AV. 16 DE JULIO"},
 	],
 	GameManager.Day.VIERNES: [
-		{"scene": "res://scenes/levels/CalleLinaresNoche.tscn", "caption": "CALLE LINARES  ·  MERCADO DE LAS BRUJAS"},
+		{"scene": "res://scenes/levels/ViernesPrado.tscn", "caption": "EL PRADO  ·  AV. 16 DE JULIO  ·  16:45"},
+		{"scene": "res://scenes/levels/CalleLinaresNoche.tscn", "caption": "CALLE LINARES  ·  MERCADO DE LAS BRUJAS  ·  20:30"},
 	],
 }
 
@@ -429,7 +430,7 @@ func _show_chapters() -> void:
 		panel.queue_free()
 		start_day_from_menu(GameManager.Day.JUEVES)
 	)
-	var _b_vie := UIKit.button(panel, "Viernes · Calle Linares", Vector2(16, 148), Vector2(288, 30), func():
+	var _b_vie := UIKit.button(panel, "Viernes · El Prado y Calle Linares", Vector2(16, 148), Vector2(288, 30), func():
 		panel.queue_free()
 		start_day_from_menu(GameManager.Day.VIERNES)
 	)

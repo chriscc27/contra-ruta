@@ -218,6 +218,11 @@ func load_checkpoint(day: Day) -> void:
 		inventory["has_mm_template"] = true
 		complete_plan(&"trato_choco")
 		add_note(&"choco_trato", "Trato con El Choco: 40 Bs. con foto sobre plantilla milimetrada.", "plan", "El Choco")
+	if day >= Day.VIERNES:
+		money_bs = 70
+		inventory["saw_contador_key"] = true
+		add_note(&"llavero_contador", "Lic. Méndez lleva el llavero dorado con llave maestra en el bolsillo derecho del saco.", "plan", "Observado en la confitería")
+		add_note(&"rutina_contador", "Viernes 17:00 en punto pasa por su café en El Prado antes de subir al depósito de Pura Pura.", "plan", "Lic. Méndez")
 	current_day = day
 
 
