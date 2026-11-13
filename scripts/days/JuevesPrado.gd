@@ -36,7 +36,7 @@ const PRADO_S_ROAD_TOP := 640.0
 const PRADO_S_ROAD_BOT := 768.0
 const S_LANE_FAST := 668.0
 const S_LANE_MID := 704.0
-const S_LANE_SLOW := 740.0
+const S_LANE_SLOW := 744.0
 
 const PRADO_SOUTH_WALK_Y := 850.0
 
@@ -288,53 +288,96 @@ func add_facade(sprite_name: String, center_x: float) -> Node2D:
 	return p
 
 
-func add_stopped_transit(vehicle_sprite: String, at: Vector2, route_text: String) -> Prop:
+class StoppedTransit extends StaticBody2D:
+	var move_direction := Vector2.RIGHT
+	var solid: bool = true:
+		set(val):
+			solid = val
+			if is_instance_valid(col_shape):
+				col_shape.disabled = not val
+	var col_shape: CollisionShape2D
+	var sprite: Sprite2D
+	var blink: Node2D
+
+
+func add_stopped_transit(vehicle_sprite: String, at: Vector2, route_text: String) -> StoppedTransit:
 	var path := "res://assets/sprites/vehicles/v2/%s.png" % vehicle_sprite
 	var tex: Texture2D = load(path)
 	if tex == null:
 		push_warning("Falta sprite de transporte detenido: %s" % path)
 		return null
-	var p: Prop = PROP_SCRIPT.new()
-	p.texture = tex
-	p.position = at
-	p.solid = true
-	p.collision_size = Vector2(tex.get_width() - 8, 16)
-	p.add_to_group("traffic_obstacle")
-	world.add_child(p)
+
+	var st := StoppedTransit.new()
+	st.name = "StoppedTransit_" + vehicle_sprite
+	st.position = at
+	st.collision_layer = 1
+	st.collision_mask = 0
+	st.move_direction = Vector2.RIGHT
+	st.set_meta("vehicle_variant", vehicle_sprite)
+	st.add_to_group("traffic")
+	st.add_to_group("traffic_obstacle")
+
+	var w := tex.get_width() / 2.0
+	var h := float(tex.get_height())
+	st.set_meta("half_length", w * 0.5)
+
+	var spr := Sprite2D.new()
+	spr.name = "Sprite2D"
+	spr.texture = tex
+	spr.hframes = 2
+	spr.frame = 0
+	spr.offset = Vector2(0, -h * 0.5 + 1.0)
+	spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	st.add_child(spr)
+	st.sprite = spr
+
+	var col := CollisionShape2D.new()
+	col.name = "CollisionShape2D"
+	var shape := RectangleShape2D.new()
+	shape.size = Vector2(w - 8.0, 16.0)
+	col.shape = shape
+	col.position = Vector2(0, -9.0)
+	st.add_child(col)
+	st.col_shape = col
 
 	# Letrero de ruta en el parabrisas
 	var lbl := Label.new()
+	lbl.name = "RouteLabel"
 	lbl.text = route_text
-	lbl.position = Vector2(-tex.get_width() * 0.5 + 4, -tex.get_height() + 4)
+	lbl.position = Vector2(-w * 0.5 + 6.0, -h + 2.0)
 	lbl.add_theme_font_size_override("font_size", 8)
 	lbl.add_theme_color_override("font_color", Color(1.0, 0.92, 0.2, 1.0))
 	lbl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
 	lbl.add_theme_constant_override("shadow_offset_x", 1)
 	lbl.add_theme_constant_override("shadow_offset_y", 1)
-	p.add_child(lbl)
+	st.add_child(lbl)
 
 	# Luces intermitentes de parada (hazard blinkers)
 	var blink := Node2D.new()
-	p.add_child(blink)
+	blink.name = "HazardBlinkers"
+	st.add_child(blink)
+	st.blink = blink
+
 	var timer := Timer.new()
 	timer.wait_time = 0.5
 	timer.autostart = true
-	timer.timeout.connect(func(): blink.visible = not blink.visible)
-	p.add_child(timer)
+	timer.timeout.connect(func(): if is_instance_valid(blink): blink.visible = not blink.visible)
+	st.add_child(timer)
 
 	var lamp_front := ColorRect.new()
 	lamp_front.color = Color(1.0, 0.65, 0.0, 0.95)
 	lamp_front.size = Vector2(4, 4)
-	lamp_front.position = Vector2(tex.get_width() * 0.5 - 6, -14)
+	lamp_front.position = Vector2(w * 0.5 - 6.0, -14.0)
 	blink.add_child(lamp_front)
 
 	var lamp_rear := ColorRect.new()
 	lamp_rear.color = Color(1.0, 0.65, 0.0, 0.95)
 	lamp_rear.size = Vector2(4, 4)
-	lamp_rear.position = Vector2(-tex.get_width() * 0.5 + 2, -14)
+	lamp_rear.position = Vector2(-w * 0.5 + 2.0, -14.0)
 	blink.add_child(lamp_rear)
 
-	return p
+	world.add_child(st)
+	return st
 
 
 func build_level() -> void:
@@ -1267,9 +1310,14 @@ func _add_traffic_system(north_lanes: Array[float], south_lanes: Array[float]) -
 	add_traffic_lane(north_lanes[2], -1, ["minibus_131", "minibus_celeste", "minibus_rojo", "minibus_verde", "pumakatari", "micro_azul"], Vector2(3.0, 5.2), N_LANE_MID)
 
 	# Calzada Sur: 3 carriles de bajada (+1, hacia Plaza del Estudiante)
-	add_traffic_lane(south_lanes[0], 1, ["auto_verde", "auto_rojo", "vagoneta_valdivia", "vagoneta_plata", "taxi_radio", "taxi_blanco"], Vector2(3.0, 5.0), S_LANE_MID)
-	add_traffic_lane(south_lanes[1], 1, ["minibus_celeste", "minibus_verde", "minibus_131", "minibus_rojo", "auto_gris", "taxi_blanco", "minibus_rojo"], Vector2(2.4, 4.2), S_LANE_FAST)
-	add_traffic_lane(south_lanes[2], 1, ["minibus_131", "minibus_rojo", "minibus_verde", "pumakatari", "micro_rojo", "minibus_celeste"], Vector2(3.0, 5.2), S_LANE_MID)
+	# Carril 0 (Rápido, superior): Tráfico continuo fluido (autos particulares, taxis, vagonetas, minibuses)
+	add_traffic_lane(south_lanes[0], 1, ["auto_verde", "auto_rojo", "auto_gris", "vagoneta_valdivia", "vagoneta_plata", "taxi_radio", "taxi_blanco", "minibus_131", "minibus_verde"], Vector2(2.8, 4.4), S_LANE_MID)
+	# Carril 1 (Medio): Gran flota paceña (minibuses variados con alta frecuencia, micros tradicionales Ford y PumaKatari)
+	add_traffic_lane(south_lanes[1], 1, ["minibus_celeste", "minibus_verde", "minibus_131", "minibus_rojo", "minibus_celeste", "micro_rojo", "micro_azul", "pumakatari", "taxi_blanco", "auto_beige", "minibus_131"], Vector2(2.2, 3.6), S_LANE_FAST)
+	# Carril 2 (Lento / south_lanes[2] = S_LANE_SLOW): ¡CARRIL EXCLUSIVO DE PARADAS!
+	# No se añade add_traffic_lane continuo aquí para evitar que el tráfico pasante choque y forme trancaderas
+	# detrás de los vehículos detenidos. Este carril es de uso exclusivo para las bahías de parada
+	# (Sopocachi, Miraflores, Calacoto, Plaza Estudiante), las llegadas frenando y las salidas de abordaje.
 
 
 ## Sobrescribe la respuesta al impacto de vehículos: Samuel tropieza en el sitio y retrocede
@@ -1420,31 +1468,40 @@ func _cycle_transit_vehicle(stop: Dictionary) -> void:
 	stop["is_transitioning"] = true
 	stop["boarded_count"] = 0
 	var old_veh = stop.get("vehicle")
+	var bay_pos: Vector2 = stop["bay_pos"]
+	var variant: String = "minibus_verde"
 	if is_instance_valid(old_veh):
-		audio.play("horn")
-		old_veh.solid = false
-		old_veh.remove_from_group("traffic_obstacle")
-		var bay_pos: Vector2 = stop["bay_pos"]
-		var tw := create_tween()
-		tw.tween_property(old_veh, "position:x", bay_pos.x + 360.0, 3.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tw.tween_callback(old_veh.queue_free)
+		variant = old_veh.get_meta("vehicle_variant", stop.get("variants", ["minibus_verde"])[0])
+		old_veh.queue_free()
+		stop["vehicle"] = null
 
-	get_tree().create_timer(4.5).timeout.connect(func():
+	# Instanciar un vehículo de tráfico real autónomo que se incorpora y recorre toda la avenida sin desaparecer
+	audio.play("horn")
+	var tv := add_vehicle(variant, bay_pos.y, bay_pos.x, 1, S_LANE_FAST)
+	if is_instance_valid(tv):
+		tv.current_speed = 36.0
+		# Animación suave de incorporación desde el carril exclusivo al carril medio
+		var merge := create_tween()
+		merge.tween_property(tv, "position:y", S_LANE_MID, 1.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+	# El siguiente transporte llega tras una pausa razonable (5.0s) por el carril exclusivo de paradas
+	get_tree().create_timer(5.0).timeout.connect(func():
 		if is_inside_shop or not is_instance_valid(world):
 			stop["is_transitioning"] = false
 			return
 		var variants: Array = stop.get("variants", ["minibus_verde"])
 		var chosen_var: String = variants.pick_random()
-		var bay_pos: Vector2 = stop["bay_pos"]
-		var start_x := bay_pos.x - 240.0
+		var start_x := bay_pos.x - 260.0
 		var new_v := add_stopped_transit(chosen_var, Vector2(start_x, bay_pos.y), stop["route_text"])
 		if new_v:
 			new_v.solid = false
+			new_v.remove_from_group("traffic_obstacle")
 			var arr_tw := create_tween()
-			arr_tw.tween_property(new_v, "position:x", bay_pos.x, 3.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			arr_tw.tween_property(new_v, "position:x", bay_pos.x, 3.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 			arr_tw.tween_callback(func():
 				if is_instance_valid(new_v):
 					new_v.solid = true
+					new_v.add_to_group("traffic_obstacle")
 					stop["vehicle"] = new_v
 				stop["is_transitioning"] = false
 			)
