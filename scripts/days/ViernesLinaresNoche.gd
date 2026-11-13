@@ -275,17 +275,55 @@ func _setup_interactions() -> void:
 
 func _on_choco_door_interacted() -> void:
 	say("puerta_choco_secreta", func():
+		_play_cutting_sparks_effect()
 		say("choco_taller_duplicado", _on_choco_duplication_complete)
+	)
+
+
+func _play_cutting_sparks_effect() -> void:
+	if not choco_door:
+		return
+	
+	var sparks := CPUParticles2D.new()
+	sparks.name = "ChispasCerrajería"
+	sparks.emitting = true
+	sparks.one_shot = true
+	sparks.explosiveness = 0.8
+	sparks.lifetime = 1.2
+	sparks.amount = 35
+	sparks.direction = Vector2(-0.8, -1.0).normalized()
+	sparks.spread = 45.0
+	sparks.gravity = Vector2(0, 320)
+	sparks.initial_velocity_min = 120.0
+	sparks.initial_velocity_max = 240.0
+	sparks.color = Color(1.0, 0.9, 0.3, 1.0) # Chispas doradas de torno
+	sparks.position = Vector2(0, -16)
+	choco_door.add_child(sparks)
+	
+	# Sonido metálico de corte
+	audio.play("clink")
+	get_tree().create_timer(1.4).timeout.connect(func():
+		if is_instance_valid(sparks):
+			sparks.queue_free()
 	)
 
 
 func _on_choco_duplication_complete() -> void:
 	key_duplicated = true
-	GameManager.inventory["has_master_key"] = true
-	GameManager.inventory["has_lockpicks"] = true
-	GameManager.notebook_entries.append("Llave maestra de Pura Pura duplicada con éxito.")
+	
+	# Cobro del saldo acordado (30 Bs.) con regla anti-softlock
+	if GameManager.money_bs >= 30:
+		GameManager.spend_money(30)
+	else:
+		GameManager.money_bs = 0 # El Choco lo fía por solidaridad barrial
+	
+	GameManager.set_item("has_master_key", true)
+	GameManager.set_item("has_lockpicks", true)
+	GameManager.complete_plan(&"llave_maestra")
+	GameManager.add_note(&"llave_pura_pura", "El Choco duplicó la Llave Maestra física de Pura Pura y entregó estuche de ganzúas.", "plan", "El Choco")
+	
 	audio.play("clink")
-	hud.toast("¡Obtuviste la Llave Maestra y Ganzúas!", UIKit.GOLD)
+	hud.toast("¡Conseguiste la Llave Maestra y las Ganzúas!", UIKit.GOLD)
 
 
 func _on_ferreteria_interacted() -> void:
