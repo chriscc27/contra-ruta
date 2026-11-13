@@ -42,10 +42,10 @@ const PRADO_SOUTH_WALK_Y := 850.0
 
 ## Coordenadas del interior de la tienda (sub-área aislada)
 const SHOP_ORIGIN := Vector2(1600, -400)
-const SHOP_DOOR_INSIDE := Vector2(1640, -145)
+const SHOP_DOOR_INSIDE := Vector2(1640, -135)
 const SHOP_DOOR_OUTSIDE := Vector2(1930, 235)
-const SHOP_COUNTER_DELIVERY := Vector2(1860, -250)
-const SHOP_COUNTER_CUSTOMER := Vector2(1860, -195)
+const SHOP_COUNTER_DELIVERY := Vector2(1880, -225)
+const SHOP_COUNTER_CUSTOMER := Vector2(1880, -165)
 
 const CROSS_STREETS := [
 	{
@@ -932,14 +932,14 @@ func _build_shop_interior() -> void:
 	walls.name = "ParedesInterior"
 	world.add_child(walls)
 
-	# 1. Pared Norte SÓLIDA: Cubre desde el techo (-400) hasta la base del zócalo de madera (-292)
-	_add_wall_shape(walls, Vector2(1840, -346), Vector2(480, 108))
+	# 1. Pared Norte SÓLIDA: Cubre desde el techo (-400) hasta la base del zócalo de madera (-296)
+	_add_wall_shape(walls, Vector2(1840, -348), Vector2(480, 104))
 	# 2. Pared Oeste: Borde izquierdo del local
 	_add_wall_shape(walls, Vector2(1606, -256), Vector2(16, 288))
 	# 3. Pared Este: Borde derecho del local
 	_add_wall_shape(walls, Vector2(2074, -256), Vector2(16, 288))
 	# 4. Pared Sur: Borde inferior del local
-	_add_wall_shape(walls, Vector2(1612, -108), Vector2(26, 24))  # Izquierda puerta
+	_add_wall_shape(walls, Vector2(1612, -108), Vector2(24, 24))  # Izquierda puerta
 	_add_wall_shape(walls, Vector2(1870, -108), Vector2(410, 24)) # Derecha puerta
 
 	# Puerta de salida a El Prado
@@ -951,30 +951,32 @@ func _build_shop_interior() -> void:
 
 	# PROPS DEL LOCAL (con Y-Sort en world):
 	# 1. Mostrador principal (madera caoba con tapa de mármol, caja y platillo)
-	var mostrador := add_city_prop("tienda_mostrador", Vector2(1890, -220), Vector2(240, 18))
+	var mostrador := add_city_prop("tienda_mostrador", Vector2(1890, -180), Vector2(240, 16))
 	mostrador.name = "MostradorMadera"
 	register(mostrador, "Abrir turno en el mostrador", _start_shift, func(): return is_inside_shop and phase == Phase.EXPLORE, 48.0)
 
-	# 2. Vitrina térmica de empanadas (x=1820, y=-265)
-	var vitrina := add_city_prop("tienda_vitrina", Vector2(1820, -265), Vector2(50, 16))
+	# 2. Vitrina térmica de empanadas (apoyada en la pared trasera)
+	var vitrina := add_city_prop("tienda_vitrina", Vector2(1810, -276), Vector2(50, 16))
 	vitrina.name = "EstacionEmpanadas"
 	register(vitrina, "Tomar Salteña o Llaucha de la vitrina", _open_pastry_selection, func(): return is_inside_shop and (phase == Phase.SHIFT or phase == Phase.CONTADOR), 42.0)
 
-	# 3. Cafetera de cobre / caldera (x=1900, y=-265)
-	var cafetera := add_city_prop("tienda_cafetera", Vector2(1900, -265), Vector2(36, 16))
+	# 3. Cafetera de cobre / caldera (apoyada en la pared trasera)
+	var cafetera := add_city_prop("tienda_cafetera", Vector2(1880, -276), Vector2(36, 16))
 	cafetera.name = "EstacionCafetera"
 	register(cafetera, "Servir Café caliente en la cafetera", _open_coffee_minigame, func(): return is_inside_shop and (phase == Phase.SHIFT or phase == Phase.CONTADOR), 42.0)
 
-	# 4. Estante de Periódicos Presencia / El Diario (x=1980, y=-265)
-	var diarios := add_city_prop("tienda_diarios", Vector2(1980, -265), Vector2(30, 16))
+	# 4. Estante de Periódicos Presencia / El Diario (apoyado en la pared trasera)
+	var diarios := add_city_prop("tienda_diarios", Vector2(1950, -276), Vector2(30, 16))
 	diarios.name = "EstacionDiarios"
 	register(diarios, "Tomar Periódico Presencia", _pick_up_paper, func(): return is_inside_shop and (phase == Phase.SHIFT or phase == Phase.CONTADOR), 42.0)
 
 	# 5. Mesas de café para clientes en el salón
-	var mesa1 := add_city_prop("tienda_mesa", Vector2(1670, -180), Vector2(36, 16))
+	var mesa1 := add_city_prop("tienda_mesa", Vector2(1670, -220), Vector2(36, 16))
 	mesa1.name = "MesaCafe1"
-	var mesa2 := add_city_prop("tienda_mesa", Vector2(1730, -145), Vector2(36, 16))
+	var mesa2 := add_city_prop("tienda_mesa", Vector2(1730, -180), Vector2(36, 16))
 	mesa2.name = "MesaCafe2"
+	var mesa3 := add_city_prop("tienda_mesa", Vector2(1680, -140), Vector2(36, 16))
+	mesa3.name = "MesaCafe3"
 
 	# 6. Punto de entrega en el mostrador
 	var delivery := Node2D.new()
@@ -986,13 +988,13 @@ func _build_shop_interior() -> void:
 	# 7. Platillo de Monedas / Caja Registradora para cobrar
 	var caja := Node2D.new()
 	caja.name = "CajaRegistradora"
-	caja.position = Vector2(1980, -240)
+	caja.position = Vector2(1975, -210)
 	world.add_child(caja)
 	cash_dish_prop = caja
 	register(caja, func(): return "Cobrar platillo de monedas (+%d Bs.) [E]" % pending_cash if pending_cash > 0 else "Caja Registradora", _collect_cash, func(): return is_inside_shop and pending_cash > 0, 55.0)
 
-	# Doña Julia atendiendo adentro
-	julia = add_street_npc("julia", "Doña Julia", "julia", Vector2(2025, -265))
+	# Doña Julia supervisando cerca de la trastienda
+	julia = add_street_npc("julia", "Doña Julia", "julia", Vector2(2025, -254))
 	julia.set_facing(CharacterNPC.Facing.DOWN)
 	register(julia, func(): return "Hablar con Doña Julia (Tutorial/Turno)" if phase == Phase.EXPLORE else ("Doña Julia (en la cocina)" if phase == Phase.SHIFT else "Cerrar el día con Doña Julia"), _talk_julia, func(): return is_inside_shop, 50.0)
 
@@ -1078,7 +1080,7 @@ func _start_shift() -> void:
 	_shift_started = true
 	if not is_inside_shop:
 		enter_shop()
-	player.position = Vector2(1860, -255)
+	player.position = Vector2(1880, -254)
 	player.face(Vector2.DOWN)
 	phase = Phase.SHIFT
 	_update_objective()
@@ -1129,9 +1131,9 @@ func _spawn_shop_customer(idx: int) -> void:
 
 func _open_pastry_selection() -> void:
 	choose("¿Qué empanada sacas de la vitrina?", [
-		"Salteña de Carne Picante",
-		"Salteña de Pollo Dulce",
-		"Llaucha de Queso",
+		"Salteña de Carne Picante (7 Bs.)",
+		"Salteña de Pollo Dulce (7 Bs.)",
+		"Llaucha de Queso Caliente (5 Bs.)",
 	] as Array[String], func(choice: int):
 		var item := "saltena_carne" if choice == 0 else ("saltena_pollo" if choice == 1 else "llaucha")
 		if tray_hud.add_item(item):

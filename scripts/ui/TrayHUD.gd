@@ -79,6 +79,7 @@ func _ready() -> void:
 		var slot := TextureRect.new()
 		slot.position = Vector2(11 + i * 44, 22)
 		slot.size = Vector2(36, 24)
+		slot.pivot_offset = Vector2(18, 12)
 		slot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		slot.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 		add_child(slot)

@@ -302,7 +302,10 @@ func _run() -> void:
 
 	# Probar alerta de Escolta privado
 	jp.player.position = jp.escolta_lobby.position + Vector2(0, 22)
-	await wait(0.05)
+	await wait(0.1)
+	for f in 5:
+		await get_tree().physics_frame
+		await get_tree().process_frame
 	check(gm.suspicion >= 10.0, "Escolta de Valdivia detecta y suma sospecha sin bloquear")
 	await finish_dialogue()
 
