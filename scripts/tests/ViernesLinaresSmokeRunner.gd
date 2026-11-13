@@ -86,6 +86,17 @@ func _run() -> void:
 	check(is_instance_valid(level.npc_mochilero), "Mochileros presentes con interacción realista")
 	check(is_instance_valid(level.npc_viajero), "Turista en vitrina presente con interacción realista")
 
+	# Probar reducción de sospecha y ritual del Yatiri
+	print("\n--- Probando reducción de sospecha (Yatiri / Typica) ---")
+	gm.add_suspicion(25.0)
+	check(gm.suspicion == 25.0, "Sospecha inicial en 25.0")
+	gm.reduce_suspicion(10.0)
+	check(gm.suspicion == 15.0, "GameManager.reduce_suspicion(10.0) reduce sospecha a 15.0")
+	gm.reduce_suspicion(8.0)
+	check(gm.suspicion == 7.0, "GameManager.reduce_suspicion(8.0) reduce sospecha a 7.0")
+	gm.reduce_suspicion(15.0)
+	check(gm.suspicion == 0.0, "GameManager.reduce_suspicion con límite inferior 0.0")
+
 	# 7. Grupo Folklórico Andino "Los Masis"
 	print("\n--- Probando Grupo Folklórico Los Masis ---")
 	check(is_instance_valid(level.folk_group), "Grupo Folklórico Los Masis presente en el escenario")
