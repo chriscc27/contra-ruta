@@ -30,75 +30,103 @@ def cell_origin(cx: int, cy: int):
 
 
 def draw_paseo_tiles(img):
-    granite_a = rgb("c2beb6")
-    granite_b = rgb("b2ada4")
-    rose_a = rgb("caa29a")
-    rose_b = rgb("b88e86")
-    grout = rgb("827c76")
+    """Losetas bicolores republicanas de La Alameda: granito crema y piedra rosada paceña."""
+    granite_base = rgb("d4cfc7")
+    granite_hl = rgb("e8e4dc")
+    granite_sh = rgb("b8b2a8")
+    rose_base = rgb("c89890")
+    rose_hl = rgb("dcaba4")
+    rose_sh = rgb("b08078")
+    grout = rgb("6e665e")
     for variant, ox in ((0, 0), (1, 32)):
         oy = 0
         for ty in range(0, 32, 16):
             for tx in range(0, 32, 16):
                 bx, by = ox + tx, oy + ty
                 is_rose = ((tx // 16) + (ty // 16) + variant) % 2 == 1
-                base = rose_a if is_rose else granite_a
-                alt = rose_b if is_rose else granite_b
+                base = rose_base if is_rose else granite_base
+                hl = rose_hl if is_rose else granite_hl
+                sh = rose_sh if is_rose else granite_sh
+
                 rect(img, bx, by, bx + 15, by + 15, base)
-                px(img, bx + 3, by + 4, alt)
-                px(img, bx + 10, by + 8, alt)
-                px(img, bx + 6, by + 12, alt)
+                # Bisel superior e izquierdo
+                hline(img, bx + 1, bx + 14, by + 1, hl)
+                vline(img, bx + 1, by + 1, by + 14, hl)
+                # Sombra inferior y derecha interior
+                hline(img, bx + 2, bx + 14, by + 14, sh)
+                vline(img, bx + 14, by + 2, by + 14, sh)
+                # Grano de piedra
+                px(img, bx + 4, by + 5, sh)
+                px(img, bx + 11, by + 9, sh)
+                px(img, bx + 7, by + 12, hl)
+                # Junta de mortero
                 hline(img, bx, bx + 15, by + 15, grout)
                 vline(img, bx + 15, by, by + 15, grout)
 
 
 def draw_sidewalk(img, cx, cy, worn=False):
+    """Baldosas de acera urbana paceña con bisel 3D y juntas nítidas."""
     ox, oy = cell_origin(cx, cy)
     rng = random.Random(100 + cx * 7 + cy)
-    base = rgb("9e9892")
-    hl = rgb("b2aca6")
-    sh = rgb("86807a")
-    grout = rgb("5c5854")
+    base = rgb("aba49c")
+    hl = rgb("c4beba")
+    sh = rgb("8c847c")
+    grout = rgb("504a44")
     rect(img, ox, oy, ox + 31, oy + 31, base)
     for gy in (0, 16):
         for gx in (0, 16):
-            rect(img, ox + gx + 1, oy + gy + 1, ox + gx + 14, oy + gy + 14, base if (gx + gy) % 32 == 0 else hl)
+            rect(img, ox + gx, oy + gy, ox + gx + 15, oy + gy + 15, base)
+            # Bisel de cada loseta
+            hline(img, ox + gx + 1, ox + gx + 14, oy + gy + 1, hl)
+            vline(img, ox + gx + 1, oy + gy + 1, oy + gy + 14, hl)
+            hline(img, ox + gx + 2, ox + gx + 14, oy + gy + 14, sh)
+            vline(img, ox + gx + 14, oy + gy + 2, oy + gy + 14, sh)
+            # Junta oscura
             hline(img, ox + gx, ox + gx + 15, oy + gy + 15, grout)
             vline(img, ox + gx + 15, oy + gy, oy + gy + 15, grout)
-    for _ in range(18 if not worn else 28):
-        px(img, ox + rng.randint(1, 30), oy + rng.randint(1, 30), sh)
+
+    for _ in range(16 if not worn else 26):
+        px(img, ox + rng.randint(2, 29), oy + rng.randint(2, 29), sh)
     if worn:
-        hline(img, ox + 6, ox + 12, oy + 9, grout)
+        # Grieta urbana sutil
+        hline(img, ox + 5, ox + 11, oy + 8, grout)
+        px(img, ox + 11, oy + 9, grout)
         px(img, ox + 12, oy + 10, grout)
 
 
 def draw_cobble(img, cx, cy):
     ox, oy = cell_origin(cx, cy)
     rng = random.Random(211)
-    rect(img, ox, oy, ox + 31, oy + 31, rgb("42444c"))
+    rect(img, ox, oy, ox + 31, oy + 31, rgb("3a3c44"))
     for y in range(0, 32, 8):
         off = 4 if (y // 8) % 2 else 0
         for x in range(-off, 32, 8):
-            c = rgb("4e505a") if rng.random() < 0.6 else rgb("5a5c66")
+            c = rgb("464852") if rng.random() < 0.6 else rgb("525460")
             rect(img, max(ox, ox + x), oy + y, min(ox + 31, ox + x + 6), oy + y + 6, c)
-            hline(img, max(ox, ox + x), min(ox + 31, ox + x + 7), oy + y + 7, rgb("32343a"))
+            hline(img, max(ox, ox + x), min(ox + 31, ox + x + 7), oy + y + 7, rgb("26282e"))
             if 0 <= x + 7 < 32:
-                vline(img, ox + x + 7, oy + y, oy + y + 6, rgb("32343a"))
+                vline(img, ox + x + 7, oy + y, oy + y + 6, rgb("26282e"))
 
 
 def draw_asphalt(img, cx, cy, manhole=False, darker_box=False):
+    """Asfalto urbano denso y oscuro con grano mineral y desgaste de tráfico."""
     ox, oy = cell_origin(cx, cy)
     rng = random.Random(300 + cx * 13 + cy)
-    base = rgb("363942") if darker_box else rgb("40444e")
-    speck1 = rgb("4c505c")
-    speck2 = rgb("2e3138")
+    base = rgb("2a2d36") if darker_box else rgb("323640")
+    speck1 = rgb("3e424e")
+    speck2 = rgb("22242a")
+    speck3 = rgb("484d5a")
     rect(img, ox, oy, ox + 31, oy + 31, base)
-    for _ in range(44):
-        px(img, ox + rng.randint(0, 31), oy + rng.randint(0, 31), speck1 if rng.random() < 0.5 else speck2)
+    for _ in range(55):
+        r = rng.random()
+        col = speck1 if r < 0.5 else (speck2 if r < 0.85 else speck3)
+        px(img, ox + rng.randint(0, 31), oy + rng.randint(0, 31), col)
     if manhole:
-        rect(img, ox + 10, oy + 10, ox + 21, oy + 21, rgb("2b2e34"))
-        rect(img, ox + 12, oy + 12, ox + 19, oy + 19, rgb("525660"))
-        for y in range(oy + 13, oy + 20, 2):
-            hline(img, ox + 13, ox + 18, y, rgb("2b2e34"))
+        # Tapa de alcantarilla redonda de hierro fundido
+        rect(img, ox + 9, oy + 9, ox + 22, oy + 22, rgb("1c1e22"))
+        rect(img, ox + 11, oy + 11, ox + 20, oy + 20, rgb("484c56"))
+        for y in range(oy + 12, oy + 20, 2):
+            hline(img, ox + 12, ox + 19, y, rgb("222428"))
 
 
 def draw_lane_dash_h(img, cx, cy):
@@ -226,26 +254,56 @@ def draw_grass(img, cx, cy, flowers=False, hedge=False):
 
 
 def draw_curbs(img):
-    for cx in range(4):
-        ox, oy = cell_origin(cx, 1)
-        rect(img, ox, oy, ox + 31, oy + 31, rgb("9e9892"))
-        if cx == 0:
-            rect(img, ox, oy, ox + 31, oy + 2, OUT)
-            rect(img, ox, oy + 3, ox + 31, oy + 7, rgb("d2ccc2"))
-            hline(img, ox, ox + 31, oy + 8, rgb("7a746c"))
-        elif cx == 1:
-            rect(img, ox, oy + 22, ox + 31, oy + 26, rgb("d2ccc2"))
-            rect(img, ox, oy + 27, ox + 31, oy + 30, rgb("66605a"))
-            hline(img, ox, ox + 31, oy + 31, OUT)
-        elif cx == 2:
-            rect(img, ox, oy, ox + 2, oy + 31, OUT)
-            rect(img, ox + 3, oy, ox + 7, oy + 31, rgb("d2ccc2"))
-            vline(img, ox + 8, oy, oy + 31, rgb("7a746c"))
-        else:
-            rect(img, ox + 24, oy, ox + 28, oy + 31, rgb("d2ccc2"))
-            vline(img, ox + 29, oy, oy + 31, rgb("66605a"))
-            rect(img, ox + 30, oy, ox + 31, oy + 31, OUT)
+    """Cordones de acera 3D con piedra labrada, bisel claro y sombra proyectada (drop shadow)."""
+    # cx = 0: Cordón Norte (Vereda arriba Y=0..12, Cordón Y=13..18, Sombra + Asfalto Y=19..31)
+    ox0, oy0 = cell_origin(0, 1)
+    # Vereda superior
+    rect(img, ox0, oy0, ox0 + 31, oy0 + 11, rgb("aba49c"))
+    hline(img, ox0, ox0 + 31, oy0 + 11, rgb("8c847c"))
+    # Piedra del cordón con bisel
+    rect(img, ox0, oy0 + 12, ox0 + 31, oy0 + 14, rgb("ece8e2"))  # Resalte blanco piedra
+    rect(img, ox0, oy0 + 15, ox0 + 31, oy0 + 17, rgb("b8b2a8"))  # Cara frontal
+    hline(img, ox0, ox0 + 31, oy0 + 18, rgb("58524a"))            # Filo inferior
+    # Asfalto con sombra proyectada profunda
+    rect(img, ox0, oy0 + 19, ox0 + 31, oy0 + 22, rgb("12141a"))  # Sombra negra profunda de la vereda
+    rect(img, ox0, oy0 + 23, ox0 + 31, oy0 + 26, rgb("1c1e26"))  # Penumbra difusa
+    rect(img, ox0, oy0 + 27, ox0 + 31, oy0 + 31, rgb("323640"))  # Asfalto calzada
+    for x in range(ox0 + 2, ox0 + 30, 4):
+        px(img, x, oy0 + 29, rgb("424652"))
 
+    # cx = 1: Cordón Sur (Asfalto arriba Y=0..13, Cuneta Y=14..16, Cordón Y=17..22, Vereda Y=23..31)
+    ox1, oy1 = cell_origin(1, 1)
+    rect(img, ox1, oy1, ox1 + 31, oy1 + 13, rgb("323640"))        # Asfalto calzada
+    rect(img, ox1, oy1 + 14, ox1 + 31, oy1 + 16, rgb("181a22"))  # Cuneta profunda
+    # Cordón visto desde la calzada
+    rect(img, ox1, oy1 + 17, ox1 + 31, oy1 + 19, rgb("8c847c"))  # Cara vertical
+    rect(img, ox1, oy1 + 20, ox1 + 31, oy1 + 22, rgb("ece8e2"))  # Bisel superior piedra
+    hline(img, ox1, ox1 + 31, oy1 + 22, rgb("6e665e"))
+    # Vereda o paseo inferior
+    rect(img, ox1, oy1 + 23, ox1 + 31, oy1 + 31, rgb("aba49c"))
+    hline(img, ox1, ox1 + 31, oy1 + 27, rgb("8c847c"))
+    for x in range(ox1 + 3, ox1 + 30, 5):
+        px(img, x, oy1 + 29, rgb("c4beba"))
+
+    # cx = 2: Cordón Oeste (Vertical)
+    ox2, oy2 = cell_origin(2, 1)
+    rect(img, ox2, oy2, ox2 + 11, oy2 + 31, rgb("aba49c"))
+    vline(img, ox2 + 12, oy2, oy2 + 31, rgb("ece8e2"))
+    rect(img, ox2 + 13, oy2, ox2 + 15, oy2 + 31, rgb("b8b2a8"))
+    vline(img, ox2 + 16, oy2, oy2 + 31, rgb("58524a"))
+    rect(img, ox2 + 17, oy2, ox2 + 20, oy2 + 31, rgb("14161c"))
+    rect(img, ox2 + 21, oy2, ox2 + 31, oy2 + 31, rgb("323640"))
+
+    # cx = 3: Cordón Este (Vertical)
+    ox3, oy3 = cell_origin(3, 1)
+    rect(img, ox3, oy3, ox3 + 10, oy3 + 31, rgb("323640"))
+    rect(img, ox3 + 11, oy3, ox3 + 13, oy3 + 31, rgb("14161c"))
+    vline(img, ox3 + 14, oy3, oy3 + 31, rgb("58524a"))
+    rect(img, ox3 + 15, oy3, ox3 + 17, oy3 + 31, rgb("b8b2a8"))
+    vline(img, ox3 + 18, oy3, oy3 + 31, rgb("ece8e2"))
+    rect(img, ox3 + 19, oy3, ox3 + 31, oy3 + 31, rgb("aba49c"))
+
+    # Tiles decorativos de plaza
     ox, oy = cell_origin(1, 2)
     rect(img, ox, oy, ox + 31, oy + 31, rgb("d8d0be"))
     for d in range(32):

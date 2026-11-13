@@ -22,23 +22,23 @@ const ESCOLTA_PENALTY := 12.0
 const JAYWALK_PENALTY := 10.0
 
 ## Coordenadas Y del perfil transversal (30 filas × 32 px = 960 px)
-const PRADO_NORTH_WALK_Y := 230.0
-const PRADO_N_ROAD_TOP := 256.0
-const PRADO_N_ROAD_BOT := 384.0
-const N_LANE_FAST := 284.0
-const N_LANE_MID := 322.0
-const N_LANE_SLOW := 360.0
+const PRADO_NORTH_WALK_Y := 236.0
+const PRADO_N_ROAD_TOP := 288.0
+const PRADO_N_ROAD_BOT := 416.0
+const N_LANE_FAST := 316.0
+const N_LANE_MID := 352.0
+const N_LANE_SLOW := 388.0
 
-const PRADO_PASEO_NORTH_Y := 414.0
-const PRADO_PASEO_SOUTH_Y := 550.0
+const PRADO_PASEO_NORTH_Y := 480.0
+const PRADO_PASEO_SOUTH_Y := 580.0
 
-const PRADO_S_ROAD_TOP := 576.0
-const PRADO_S_ROAD_BOT := 704.0
-const S_LANE_FAST := 604.0
-const S_LANE_MID := 642.0
-const S_LANE_SLOW := 680.0
+const PRADO_S_ROAD_TOP := 640.0
+const PRADO_S_ROAD_BOT := 768.0
+const S_LANE_FAST := 668.0
+const S_LANE_MID := 704.0
+const S_LANE_SLOW := 740.0
 
-const PRADO_SOUTH_WALK_Y := 742.0
+const PRADO_SOUTH_WALK_Y := 850.0
 
 ## Coordenadas del interior de la tienda (sub-área aislada)
 const SHOP_ORIGIN := Vector2(1600, -400)
@@ -87,7 +87,7 @@ const SHOP_CUSTOMERS := [
 	{
 		"id": "cajera_bisa",
 		"name": "Mariana",
-		"title": "Cajera del Banco BISA",
+		"title": "Cajera de la Zona Comercial",
 		"sheet": "senora",
 		"line": "Una llauchita caliente recién salida y el diario de hoy, por favor.",
 		"order": ["llaucha", "diario"],
@@ -185,38 +185,38 @@ func _build_floor() -> void:
 			var atlas: Vector2i
 			if in_cross:
 				var tiles_count: int = int(cs.get("tiles", 5))
-				if y <= 7:
+				if y <= 8:
 					atlas = Vector2i(4, 0)
-				elif y >= 8 and y <= 11:
+				elif y >= 9 and y <= 12:
 					if cc == 0:
 						atlas = Vector2i(6, 1)
 					elif cc == tiles_count - 1:
 						atlas = Vector2i(7, 2)
 					else:
 						atlas = Vector2i(5, 1)
-				elif y == 12:
+				elif y == 13:
 					atlas = Vector2i(4, 0)
-				elif y >= 13 and y <= 17:
+				elif y >= 14 and y <= 18:
 					atlas = Vector2i(0, 0) if (x + y) % 2 == 0 else Vector2i(1, 0)
-				elif y == 18:
+				elif y == 19:
 					atlas = Vector2i(4, 0)
-				elif y >= 19 and y <= 22:
+				elif y >= 20 and y <= 23:
 					if cc == 0:
 						atlas = Vector2i(6, 1)
 					elif cc == tiles_count - 1:
 						atlas = Vector2i(7, 2)
 					else:
 						atlas = Vector2i(5, 1)
-				elif y == 23:
+				elif y == 24:
 					atlas = Vector2i(4, 0)
 				else:
 					atlas = Vector2i(2, 0) if rng.randf() < 0.75 else Vector2i(3, 0)
 			else:
-				if y <= 6:
+				if y <= 7:
 					atlas = Vector2i(2, 0) if rng.randf() < 0.8 else Vector2i(3, 0)
-				elif y == 7:
+				elif y == 8:
 					atlas = Vector2i(0, 1)
-				elif y >= 8 and y <= 11:
+				elif y >= 9 and y <= 12:
 					var is_stop := false
 					for c_item in CROSS_STREETS:
 						if x == int(c_item["col"]) + int(c_item["tiles"]):
@@ -224,17 +224,17 @@ func _build_floor() -> void:
 							break
 					if is_stop:
 						atlas = Vector2i(5, 2)
-					elif y == 9 or y == 10:
+					elif y == 10 or y == 11:
 						atlas = Vector2i(4, 1)
 					else:
 						atlas = Vector2i(6, 0) if rng.randf() < 0.04 else Vector2i(5, 0)
-				elif y == 12:
+				elif y == 13:
 					atlas = Vector2i(1, 1)
-				elif y >= 13 and y <= 17:
+				elif y >= 14 and y <= 18:
 					atlas = Vector2i(0, 0) if (x + y) % 2 == 0 else Vector2i(1, 0)
-				elif y == 18:
+				elif y == 19:
 					atlas = Vector2i(0, 1)
-				elif y >= 19 and y <= 22:
+				elif y >= 20 and y <= 23:
 					var is_stop := false
 					for c_item in CROSS_STREETS:
 						if x == int(c_item["col"]) - 1:
@@ -242,11 +242,11 @@ func _build_floor() -> void:
 							break
 					if is_stop:
 						atlas = Vector2i(4, 2)
-					elif y == 20 or y == 21:
+					elif y == 21 or y == 22:
 						atlas = Vector2i(4, 1)
 					else:
 						atlas = Vector2i(6, 0) if rng.randf() < 0.04 else Vector2i(5, 0)
-				elif y == 23:
+				elif y == 24:
 					atlas = Vector2i(1, 1)
 				else:
 					atlas = Vector2i(2, 0) if rng.randf() < 0.8 else Vector2i(3, 0)
@@ -302,12 +302,11 @@ func build_level() -> void:
 	add_facade("galeria_prado_128", 1760)          # 1696..1824 (128 px, Galería El Prado + BAÑOS ->)
 	add_facade("tienda_julia_facade", 1896)        # 1824..1968 (144 px, Snack & Confitería Doña Julia)
 	add_facade("edif_valdivia_208", 2072)          # 1968..2176 (208 px, Inversiones Valdivia S.A. + CARGA)
-	add_facade("banco_bisa_128", 2240)             # 2176..2304 (128 px, Banco BISA)
-	add_facade("heladeria_bits_and_ice_96", 2352)  # 2304..2400 (96 px, Bits & Ice)
-	add_facade("fastfood_burger_queen_96", 2448)   # 2400..2496 (96 px, Burger Queen)
+	add_facade("heladeria_bits_and_ice_160", 2256) # 2176..2336 (160 px, Bits & Ice)
+	add_facade("fastfood_burger_queen_160", 2416)  # 2336..2496 (160 px, Burger Queen)
 	# Cruce 3: Calle Reyes Ortiz (2496..2656 = 160 px)
 	add_city_prop("bocacalle_reyes", Vector2(2576, 192), Vector2.ZERO)
-	add_facade("hotel_plaza", 2784)                # 2656..2912 (Hotel Plaza 1979)
+	add_facade("hotel_plaza", 2784)                # 2656..2912 (Hotel Plaza con Pizza Cono en PB)
 	add_facade("basilica_maria_aux", 3056)         # 2912..3200 (Basílica María Auxiliadora 1945)
 
 	# Puerta exterior de la tienda de Doña Julia
@@ -317,9 +316,11 @@ func build_level() -> void:
 	world.add_child(door_out)
 	register(door_out, "Entrar a la Confitería de Doña Julia", enter_shop, func(): return not is_inside_shop, 48.0)
 
-	# Puesto Pizza Cono Puerquito en Hotel Plaza (x=2840)
-	var pizzacono := add_city_prop("puesto_pizzacono", Vector2(2840, 218), Vector2(48, 12))
-	register(pizzacono, "Comprar Pizza Cono de Puerquito (5 Bs.)", func():
+	# Vendedor NPC de Pizza Cono integrado en la planta baja del Hotel Plaza (x = 2724, y = 202)
+	var pizzero_cono := add_street_npc("vendedor_pizzacono", "Pizzero de Pizza Cono", "pizzero", Vector2(2724, 202))
+	pizzero_cono.set_facing(CharacterNPC.Facing.DOWN)
+	pizzero_cono.collision_layer = 1
+	register(pizzero_cono, "Comprar Pizza Cono de Puerquito (5 Bs.)", func():
 		if GameManager.money_bs >= 5:
 			GameManager.add_money(-5)
 			GameManager.add_suspicion(-8.0)
@@ -329,23 +330,19 @@ func build_level() -> void:
 			hud.toast("Cuesta 5 Bs. el pizza cono.", UIKit.MUTED),
 		Callable(), 52.0)
 
-	# --- 2. ACERA SUR CONTINUA (3200 px) ---
-	add_city_prop("edif_herrmann_sur", Vector2(144, 956), Vector2.ZERO)
-	add_city_prop("galeria_sur_256", Vector2(416, 956), Vector2.ZERO)
-	add_city_prop("plazoleta_loayza_sur", Vector2(624, 956), Vector2.ZERO)
-	add_city_prop("hotel_sucre_sur", Vector2(848, 956), Vector2.ZERO)
-	add_city_prop("confiteria_prado_sur", Vector2(1120, 956), Vector2.ZERO)
-	add_city_prop("casa_camponovo_sur", Vector2(1376, 956), Vector2.ZERO)
-	add_city_prop("plazoleta_bueno_sur", Vector2(1600, 956), Vector2.ZERO)
-	add_city_prop("edif_petrolero_sur", Vector2(1840, 956), Vector2.ZERO)
-	add_city_prop("pollo_copacabana", Vector2(2112, 956), Vector2.ZERO)
-	add_city_prop("club_social_sur", Vector2(2368, 956), Vector2.ZERO)
-	add_city_prop("plazoleta_reyes_sur", Vector2(2576, 956), Vector2.ZERO)
-	add_city_prop("cine_16_julio_sur", Vector2(2784, 956), Vector2.ZERO)
-	add_city_prop("edificio_san_pablo_sur", Vector2(3056, 956), Vector2.ZERO)
+	# --- 2. ACERA SUR CONTINUA (3200 px con Balaustrada Republicana y Faroles) ---
+	for bx in range(64, 3200, 128):
+		add_city_prop("balaustrada_sur", Vector2(bx, 940), Vector2.ZERO)
 
-	for x in [248, 520, 740, 1180, 1440, 1720, 2180, 2376, 2680, 3050]:
-		add_prop("res://scenes/props/Poste.tscn", Vector2(x, 224))
+	# Muro perimetral sur para no salir del mapa
+	var walls_sur := StaticBody2D.new()
+	walls_sur.name = "ParedBalaustradaSur"
+	world.add_child(walls_sur)
+	_add_wall_shape(walls_sur, Vector2(1600, 952), Vector2(3200, 24))
+
+	# Faroles coloniales en la acera sur
+	for x in [248, 520, 780, 1180, 1480, 1780, 2180, 2480, 2780, 3080]:
+		add_prop("res://scenes/props/Poste.tscn", Vector2(x, 820))
 
 	# --- 3. CALZADA NORTE Y CALZADA SUR ---
 	var north_lanes: Array[float] = [N_LANE_FAST, N_LANE_MID, N_LANE_SLOW]
@@ -385,10 +382,10 @@ func build_level() -> void:
 	escolta_lobby.add_child(escolta_lobby.cone)
 	register(escolta_lobby, "Hablar con el escolta", func(): say("ju_escolta_hablar"))
 
-	# Bits and Ice
+	# Bits and Ice (160 px, centro 2256)
 	var bits_anchor := Node2D.new()
 	bits_anchor.name = "BitsAndIceAnchor"
-	bits_anchor.position = Vector2(2352, 212)
+	bits_anchor.position = Vector2(2256, 212)
 	world.add_child(bits_anchor)
 	register(bits_anchor, "Comprar Paleta Bits & Ice (3 Bs.)", func():
 		if GameManager.money_bs >= 3:
@@ -400,10 +397,10 @@ func build_level() -> void:
 			hud.toast("Cuesta 3 Bs. la paleta de helado.", UIKit.MUTED),
 		Callable(), 46.0)
 
-	# Burger Queen
+	# Burger Queen (160 px, centro 2416)
 	var queen_anchor := Node2D.new()
 	queen_anchor.name = "BurgerQueenAnchor"
-	queen_anchor.position = Vector2(2448, 212)
+	queen_anchor.position = Vector2(2416, 212)
 	world.add_child(queen_anchor)
 	register(queen_anchor, "Comprar Combo Queen Doble (6 Bs.)", func():
 		if GameManager.money_bs >= 6:
@@ -417,39 +414,39 @@ func build_level() -> void:
 
 	# --- 6. PASEO PEATONAL CENTRAL ("LA ALAMEDA") ---
 	# Monumentos, Fuentes, Jardineras Republicanas y Árboles Frondosos
-	add_city_prop("obelisco_grande", Vector2(128, 488), Vector2(72, 16))
-	add_city_prop("fuente", Vector2(880, 492), Vector2(104, 16))
-	add_city_prop("monumento_colon", Vector2(1248, 492), Vector2(68, 16))
-	add_city_prop("monumento", Vector2(2160, 492), Vector2(54, 12))
-	add_city_prop("fuente", Vector2(2848, 494), Vector2(104, 16))
+	add_city_prop("obelisco_grande", Vector2(128, 544), Vector2(72, 16))
+	add_city_prop("fuente", Vector2(880, 544), Vector2(104, 16))
+	add_city_prop("monumento_colon", Vector2(1248, 544), Vector2(68, 16))
+	add_city_prop("monumento", Vector2(2160, 544), Vector2(54, 12))
+	add_city_prop("fuente", Vector2(2848, 544), Vector2(104, 16))
 
 	for jx in [260, 430, 740, 1040, 1380, 1720, 2020, 2300, 2680, 3020]:
-		add_city_prop("jardinera_alameda_rejas", Vector2(jx, 492), Vector2(120, 16))
+		add_city_prop("jardinera_alameda_rejas", Vector2(jx, 544), Vector2(120, 16))
 
 	for ax in [180, 350, 520, 840, 1140, 1340, 1500, 1860, 2180, 2460, 2760, 3080]:
-		add_city_prop("arbol_prado_frondoso", Vector2(ax, 470), Vector2(16, 8))
+		add_city_prop("arbol_prado_frondoso", Vector2(ax, 520), Vector2(16, 8))
 
 	for px in [210, 480, 800, 1136, 1660, 2096, 2600, 2944]:
-		add_city_prop("palmera_prado", Vector2(px, 476), Vector2(16, 8))
+		add_city_prop("palmera_prado", Vector2(px, 526), Vector2(16, 8))
 	for px in [340, 960, 1312, 1940, 2224, 2760, 3100]:
-		add_city_prop("pino_prado", Vector2(px, 480), Vector2(18, 8))
+		add_city_prop("pino_prado", Vector2(px, 530), Vector2(18, 8))
 
 	for fx in [200, 460, 710, 1060, 1410, 1676, 1948, 2256, 2580, 2890, 3140]:
-		add_city_prop("farol_prado_5globos", Vector2(fx, 404), Vector2(8, 4))
-		add_city_prop("farol_prado_5globos", Vector2(fx, 566), Vector2(8, 4))
+		add_city_prop("farol_prado_5globos", Vector2(fx, 456), Vector2(8, 4))
+		add_city_prop("farol_prado_5globos", Vector2(fx, 596), Vector2(8, 4))
 
 	# Bancas interactivas
 	for bx in [320, 740, 1080, 1380, 1716, 2040, 2320, 2700, 3020]:
-		var b := add_bench(Vector2(bx, 434 if (bx / 100) % 2 == 0 else 544))
+		var b := add_bench(Vector2(bx, 484 if (bx / 100) % 2 == 0 else 574))
 		b.texture = load("res://assets/sprites/props/city/banca_alameda.png")
 		b.collision_size = Vector2(40, 8)
 
 	# Bandadas de palomas urbanas
 	var pigeon_coords := [
-		Vector2(840, 480), Vector2(860, 495), Vector2(890, 475), Vector2(910, 490),
-		Vector2(930, 482), Vector2(950, 495), Vector2(1180, 485), Vector2(1220, 490),
-		Vector2(1260, 480), Vector2(1440, 488), Vector2(1470, 492), Vector2(1760, 480),
-		Vector2(1880, 490), Vector2(2120, 485), Vector2(2640, 490), Vector2(2860, 482)
+		Vector2(840, 520), Vector2(860, 535), Vector2(890, 515), Vector2(910, 530),
+		Vector2(930, 522), Vector2(950, 535), Vector2(1180, 525), Vector2(1220, 530),
+		Vector2(1260, 520), Vector2(1440, 528), Vector2(1470, 532), Vector2(1760, 520),
+		Vector2(1880, 530), Vector2(2120, 525), Vector2(2640, 530), Vector2(2860, 522)
 	]
 	for p_pos in pigeon_coords:
 		var paloma := PalomaPrado.new()
@@ -492,7 +489,11 @@ func build_level() -> void:
 			hud.toast("Cuesta 4 Bs. la porción.", UIKit.MUTED),
 		Callable(), 46.0)
 
-	var cambista := add_street_npc("cambista", "Cambista del BISA", "cambista", Vector2(2200, 236))
+	var cambista := add_street_npc("cambista", "Cambista del Prado", "cambista", Vector2(2190, 236))
+	cambista.set_facing(CharacterNPC.Facing.DOWN)
+	register(cambista, "Comprar dólares o escuchar rumores", func():
+		note(&"cambista_rumor", "Los ejecutivos de Valdivia mueven maletines en vagoneta blindada con escolta armada.", "prado", "Cambista")
+		say("ju_cambista"))
 	cambista.set_facing(CharacterNPC.Facing.DOWN)
 	register(cambista, "Comprar dólares o escuchar rumores", func():
 		note(&"cambista_rumor", "Los ejecutivos de Valdivia mueven maletines en vagoneta blindada con escolta armada.", "prado", "Cambista")
@@ -521,7 +522,7 @@ func build_level() -> void:
 		else:
 			hud.toast("Cuesta 2 Bs. la lustrada.", UIKit.MUTED))
 
-	var yatiri := add_street_npc("yatiri", "Yatiri del Prado", "yatiri", Vector2(1460, 480))
+	var yatiri := add_street_npc("yatiri", "Yatiri del Prado", "yatiri", Vector2(1460, 520))
 	register(yatiri, "Pedir lectura de coca (3 Bs.)", func():
 		if GameManager.money_bs >= 3:
 			GameManager.add_money(-3)
@@ -533,7 +534,7 @@ func build_level() -> void:
 	varita = add_street_npc("varita", "Varita de Tránsito", "policia_transito", Vector2(1560, 430))
 	register(varita, "Hablar con el Varita de Tránsito", func(): say("ju_varita"))
 
-	var anticuchera := add_street_npc("anticuchera", "Anticuchera", "anticuchera", Vector2(1340, 750))
+	var anticuchera := add_street_npc("anticuchera", "Anticuchera", "anticuchera", Vector2(1360, 860))
 	register(anticuchera, "Comprar anticucho al paso (4 Bs.)", func():
 		if GameManager.money_bs >= 4:
 			GameManager.add_money(-4)
@@ -543,7 +544,7 @@ func build_level() -> void:
 		else:
 			hud.toast("Cuesta 4 Bs. el anticucho.", UIKit.MUTED))
 
-	var voceador := add_street_npc("voceador", "Voceador de Minibús", "obrero", Vector2(1390, 735))
+	var voceador := add_street_npc("voceador", "Voceador de Minibús", "obrero", Vector2(1580, 850))
 	register(voceador, "Preguntar rutas de minibús", func(): say("ju_voceador"))
 
 	# Transeúntes paseando por las aceras y La Alameda
@@ -958,15 +959,42 @@ func _update_objective() -> void:
 
 
 func _add_traffic_system(north_lanes: Array[float], south_lanes: Array[float]) -> void:
-	# Calzada Norte: 3 carriles de subida (-1)
-	add_traffic_lane(north_lanes[0], -1, ["auto", "taxi", "minibus"], Vector2(3.5, 6.0), N_LANE_MID)
-	add_traffic_lane(north_lanes[1], -1, ["auto", "taxi", "minibus", "trufi"], Vector2(3.8, 6.5), N_LANE_FAST)
-	add_traffic_lane(north_lanes[2], -1, ["minibus", "pumakatari", "taxi"], Vector2(4.5, 7.5), N_LANE_MID)
+	# Calzada Norte: 3 carriles de subida (-1, hacia Obelisco)
+	# Variedad rica con alta frecuencia de minibuses paceños (líneas 131, verde, celeste, rojo),
+	# autos particulares (rojo, gris, verde, beige), vagonetas, taxis de radio y PumaKatari.
+	add_traffic_lane(north_lanes[0], -1, ["auto_rojo", "auto_gris", "auto_verde", "taxi_radio", "taxi_blanco", "vagoneta_plata", "minibus_131"], Vector2(3.0, 5.0), N_LANE_MID)
+	add_traffic_lane(north_lanes[1], -1, ["minibus_verde", "minibus_celeste", "minibus_131", "minibus_rojo", "auto_beige", "taxi_blanco", "minibus_celeste"], Vector2(2.4, 4.2), N_LANE_FAST)
+	add_traffic_lane(north_lanes[2], -1, ["minibus_131", "minibus_celeste", "minibus_rojo", "minibus_verde", "pumakatari", "micro_azul"], Vector2(3.0, 5.2), N_LANE_MID)
 
-	# Calzada Sur: 3 carriles de bajada (+1)
-	add_traffic_lane(south_lanes[0], 1, ["auto", "taxi"], Vector2(3.5, 6.0), S_LANE_MID)
-	add_traffic_lane(south_lanes[1], 1, ["auto", "trufi", "minibus"], Vector2(3.8, 6.5), S_LANE_FAST)
-	add_traffic_lane(south_lanes[2], 1, ["pumakatari", "minibus", "camioneta"], Vector2(4.5, 7.5), S_LANE_MID)
+	# Calzada Sur: 3 carriles de bajada (+1, hacia Plaza del Estudiante)
+	add_traffic_lane(south_lanes[0], 1, ["auto_verde", "auto_rojo", "vagoneta_valdivia", "vagoneta_plata", "taxi_radio", "taxi_blanco"], Vector2(3.0, 5.0), S_LANE_MID)
+	add_traffic_lane(south_lanes[1], 1, ["minibus_celeste", "minibus_verde", "minibus_131", "minibus_rojo", "auto_gris", "taxi_blanco", "minibus_rojo"], Vector2(2.4, 4.2), S_LANE_FAST)
+	add_traffic_lane(south_lanes[2], 1, ["minibus_131", "minibus_rojo", "minibus_verde", "pumakatari", "micro_rojo", "minibus_celeste"], Vector2(3.0, 5.2), S_LANE_MID)
+
+
+## Sobrescribe la respuesta al impacto de vehículos: Samuel tropieza en el sitio y retrocede
+## suavemente hacia la vereda más cercana, sin salir disparado ni teletransportarse a otra calle.
+func _on_vehicle_hit(_vehicle: TrafficVehicle) -> void:
+	if finished or not is_instance_valid(player) or is_busy():
+		return
+	var py := player.position.y
+	var safe_y: float
+	if py < 448.0:
+		safe_y = PRADO_NORTH_WALK_Y if py < 352.0 else 456.0
+	else:
+		safe_y = 600.0 if py < 704.0 else PRADO_SOUTH_WALK_Y
+
+	player.stumble(0.7)
+	var push := create_tween()
+	var target_y := clampf(safe_y, py - 20.0, py + 20.0)
+	push.tween_property(player, "position:y", target_y, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	audio.play("horn")
+	hud.toast("¡Cuidado con los minibuses! Cruza por el paso de cebra o espera el semáforo.", UIKit.RED)
+	on_reckless_crossing()
+
+
+func is_on_road(point: Vector2) -> bool:
+	return (point.y > PRADO_N_ROAD_TOP and point.y < PRADO_N_ROAD_BOT) or (point.y > PRADO_S_ROAD_TOP and point.y < PRADO_S_ROAD_BOT)
 
 
 func _build_intersections() -> void:

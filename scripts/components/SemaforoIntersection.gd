@@ -16,9 +16,9 @@ const PED_GREEN_DUR := 8.0
 var street_name := "C. BUENO"
 var center_x := 1536.0
 var half_width := 64.0
-var north_road_y := 320.0
-var south_road_y := 640.0
-var road_half_h := 66.0
+var north_road_y := 352.0
+var south_road_y := 704.0
+var road_half_h := 64.0
 
 var phase: Phase = Phase.AV_GREEN
 var _timer := AV_GREEN_DUR
@@ -57,10 +57,10 @@ func setup(world_parent: Node2D, overlay_parent: DayLevel, offset_sec: float) ->
 
 	# 4 postes de semáforo en las 4 esquinas del cruce (dentro de los límites de la cebra, sin tapar letreros)
 	var pole_positions := [
-		Vector2(center_x - half_width + 12.0, 246),
-		Vector2(center_x + half_width - 12.0, 396),
-		Vector2(center_x - half_width + 12.0, 574),
-		Vector2(center_x + half_width - 12.0, 718),
+		Vector2(center_x - half_width + 12.0, 278),
+		Vector2(center_x + half_width - 12.0, 428),
+		Vector2(center_x - half_width + 12.0, 628),
+		Vector2(center_x + half_width - 12.0, 780),
 	]
 	for p_pos in pole_positions:
 		var sp := Sprite2D.new()
