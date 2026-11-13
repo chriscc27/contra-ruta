@@ -19,6 +19,9 @@ var ferreteria_counter: Node2D
 var yatiri_stall: Node2D
 var cafe_table: Node2D
 
+var canopy: UmbrellaCanopy
+var night_modulate: CanvasModulate
+
 var choco_contacted := false
 var key_duplicated := false
 var supplies_bought := false
@@ -74,6 +77,12 @@ func build_level() -> void:
 	# Samuel entra caminando desde la esquina baja (Sagárnaga / San Francisco)
 	player.position = Vector2(80, 260)
 	
+	# Iluminación ambiental nocturna azul andino profundo
+	night_modulate = CanvasModulate.new()
+	night_modulate.name = "NocheModulate"
+	night_modulate.color = Color(0.14, 0.16, 0.26, 1.0)
+	add_child(night_modulate)
+	
 	_build_north_facades()
 	_build_south_facades()
 	_build_murals()
@@ -81,6 +90,11 @@ func build_level() -> void:
 	_setup_npcs()
 	_setup_pedestrians()
 	_setup_interactions()
+	
+	# Canopia aérea suspendida con 72 luces LED multicolores sobre el jugador (z_index = 12)
+	canopy = UmbrellaCanopy.new()
+	canopy.name = "UmbrellaCanopy"
+	add_child(canopy)
 
 
 func _build_north_facades() -> void:
