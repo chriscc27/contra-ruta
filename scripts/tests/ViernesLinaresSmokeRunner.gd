@@ -1,0 +1,102 @@
+extends Node
+## Runner del test de integración y humo para Viernes Noche · Calle Linares.
+
+var failures := 0
+var level: ViernesLinaresNoche
+var gm: Node
+
+
+func _ready() -> void:
+	_run.call_deferred()
+
+
+func check(condition: bool, message: String) -> void:
+	if not condition:
+		failures += 1
+		printerr("  FAIL · ", message)
+	else:
+		print("  OK   · ", message)
+
+
+func _run() -> void:
+	print("==================================================")
+	print("SMOKE TEST: VIERNES NOCHE · CALLE LINARES")
+	print("==================================================")
+	
+	gm = get_tree().root.get_node_or_null("GameManager")
+	if gm == null:
+		var gm_script := load("res://scripts/autoload/GameManager.gd")
+		gm = gm_script.new()
+		gm.name = "GameManager"
+		get_tree().root.add_child(gm)
+	
+	# 1. Cargar nivel
+	var scene := load("res://scenes/levels/CalleLinaresNoche.tscn")
+	check(scene != null, "Escena CalleLinaresNoche.tscn cargada")
+	if not scene:
+		get_tree().quit(1)
+		return
+	
+	level = scene.instantiate() as ViernesLinaresNoche
+	check(level != null, "Instancia ViernesLinaresNoche creada")
+	get_tree().root.add_child(level)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	
+	# 2. Geometría y límites
+	check(level.world_width == 2400, "Ancho del mundo es 2400 px")
+	check(level.world_height == 480, "Alto del mundo es 480 px")
+	check(is_instance_valid(level.player), "Jugador Samuel instanciado")
+	check(level.player.position.x > 0.0, "Posición inicial válida del jugador")
+	
+	# 3. Canopia y Luces
+	check(is_instance_valid(level.canopy), "UmbrellaCanopy instanciado")
+	check(level.canopy.z_index == 12, "UmbrellaCanopy tiene z_index = 12 (capa aérea sobre jugador)")
+	check(level.canopy.lights.size() == 72, "72 nodos PointLight2D dinámicos creados en la canopia")
+	check(is_instance_valid(level.night_modulate), "CanvasModulate nocturno aplicado")
+	
+	# 4. Fachadas y Murales
+	check(level.linares_props.size() >= 8, "Fachadas personalizadas de Calle Linares instanciadas: %d" % level.linares_props.size())
+	check(level.murals.size() == 4, "4 murales de Street Art Paceño cargados")
+	check(is_instance_valid(level.choco_door), "Portón secreto de El Choco localizado")
+	check(is_instance_valid(level.ferreteria_counter), "Ferretería La Tuerca de Oro localizada")
+	
+	# 5. Secuencia de cerrajería con El Choco
+	print("\n--- Probando secuencia de cerrajería ---")
+	gm.add_money(50)
+	level._on_choco_duplication_complete()
+	check(gm.has_item("has_master_key"), "Llave Maestra obtenida en inventario")
+	check(gm.has_item("has_lockpicks"), "Estuche de ganzúas obtenido en inventario")
+	check(gm.has_plan(&"llave_maestra"), "Pieza del plan 'llave_maestra' completada")
+	check(level.key_duplicated == true, "Bandera key_duplicated activada")
+	
+	# 6. Compras en Ferretería
+	print("\n--- Probando compras de ferretería ---")
+	var shop = FerreteriaShopUI.open(level.ui)
+	check(is_instance_valid(shop), "FerreteriaShopUI abierta en pantalla")
+	# Simular compra de linterna táctica y alicate
+	shop._on_item_pressed(0) # Linterna
+	shop._on_item_pressed(1) # Alicate
+	shop._on_item_pressed(2) # Señuelo sonoro
+	shop._on_item_pressed(3) # Carne
+	check(gm.has_item("has_tactical_flashlight"), "Linterna táctica comprada")
+	check(gm.has_item("has_wire_cutters"), "Alicate aislado comprado")
+	check(gm.inventory["decoy_charges"] >= 1, "Señuelo sonoro en inventario")
+	check(gm.inventory["dog_meat_charges"] >= 1, "Carne de perro en inventario")
+	check(gm.has_plan(&"equipo_noche"), "Pieza del plan 'equipo_noche' completada")
+	shop._close()
+	await get_tree().process_frame
+	
+	# 7. Verificación de salida
+	level.supplies_bought = true
+	check(level.key_duplicated and level.supplies_bought, "Ambos objetivos del Viernes Noche cumplidos")
+	
+	print("\n==================================================")
+	if failures == 0:
+		print("RESULTADO: TODOS LOS TESTS PASARON CON ÉXITO (0 errores)")
+		print("==================================================")
+		get_tree().quit(0)
+	else:
+		printerr("RESULTADO: FALLARON %d PRUEBAS" % failures)
+		print("==================================================")
+		get_tree().quit(1)

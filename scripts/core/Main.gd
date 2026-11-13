@@ -26,6 +26,9 @@ var DAY_STAGES := {
 	GameManager.Day.JUEVES: [
 		{"scene": "res://scenes/levels/JuevesPrado.tscn", "caption": "EL PRADO  ·  AV. 16 DE JULIO"},
 	],
+	GameManager.Day.VIERNES: [
+		{"scene": "res://scenes/levels/CalleLinaresNoche.tscn", "caption": "CALLE LINARES  ·  MERCADO DE LAS BRUJAS"},
+	],
 }
 
 enum Stage { TITLE, PROLOGUE, STREET, TRANSITION, CHOICE, CAUGHT, DEPARTURE, DAY, DAY_TRANSITION, TO_BE_CONTINUED, SPLASH }
@@ -402,8 +405,8 @@ func _show_controls() -> void:
 func _show_chapters() -> void:
 	var panel := Panel.new()
 	panel.name = "ChaptersPanel"
-	panel.position = Vector2(38, 130)
-	panel.size = Vector2(320, 186)
+	panel.position = Vector2(38, 100)
+	panel.size = Vector2(320, 224)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.08, 0.08, 0.11, 0.98)
 	style.border_color = Color("ffd685")
@@ -426,7 +429,11 @@ func _show_chapters() -> void:
 		panel.queue_free()
 		start_day_from_menu(GameManager.Day.JUEVES)
 	)
-	var _b_close := UIKit.button(panel, "Cerrar", Vector2(16, 148), Vector2(288, 26), func(): panel.queue_free())
+	var _b_vie := UIKit.button(panel, "Viernes · Calle Linares", Vector2(16, 148), Vector2(288, 30), func():
+		panel.queue_free()
+		start_day_from_menu(GameManager.Day.VIERNES)
+	)
+	var _b_close := UIKit.button(panel, "Cerrar", Vector2(16, 184), Vector2(288, 26), func(): panel.queue_free())
 	b_mar.grab_focus()
 
 

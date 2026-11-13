@@ -364,8 +364,11 @@ func _run() -> void:
 	for c in game.ui.get_children():
 		if c is DayTransition:
 			c.close()
-	await wait(0.5)
-	check(game.stage == game.Stage.TO_BE_CONTINUED, "Viernes muestra pantalla de 'Próximamente'")
+	guard = 0
+	while game.stage != game.Stage.TO_BE_CONTINUED and game.stage != game.Stage.DAY and guard < 40:
+		await wait(0.05)
+		guard += 1
+	check(game.stage == game.Stage.TO_BE_CONTINUED or (game.stage == game.Stage.DAY and GameManager.current_day == GameManager.Day.VIERNES), "Jueves avanza hacia Viernes")
 	await screenshot("08_continuara_viernes")
 
 	# 8. Validar que todas las líneas de jueves.json caben en DialogueBox
