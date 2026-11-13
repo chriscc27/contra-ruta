@@ -41,6 +41,7 @@ var canopy: UmbrellaCanopy
 var night_modulate: CanvasModulate
 
 var choco_contacted := false
+var choco_code_known := false
 var key_duplicated := false
 var supplies_bought := false
 var _intro_triggered := false
@@ -588,69 +589,67 @@ func _setup_objective_beacon() -> void:
 	var bg := ColorRect.new()
 	bg.name = "Fondo"
 	bg.color = Color(0.06, 0.05, 0.10, 0.94)
-	bg.position = Vector2(-60, -32)
-	bg.size = Vector2(120, 24)
+	bg.position = Vector2(-72, -34)
+	bg.size = Vector2(144, 26)
 	objective_beacon.add_child(bg)
 	
 	# Borde superior brillante
 	var border_top := ColorRect.new()
 	border_top.color = Color(1.0, 0.88, 0.30, 1.0)
-	border_top.position = Vector2(-60, -32)
-	border_top.size = Vector2(120, 2)
+	border_top.position = Vector2(-72, -34)
+	border_top.size = Vector2(144, 2)
 	objective_beacon.add_child(border_top)
 	
 	# Borde inferior
 	var border_bot := ColorRect.new()
 	border_bot.color = Color(0.70, 0.55, 0.20, 0.85)
-	border_bot.position = Vector2(-60, -9)
-	border_bot.size = Vector2(120, 1)
+	border_bot.position = Vector2(-72, -9)
+	border_bot.size = Vector2(144, 1)
 	objective_beacon.add_child(border_bot)
 	
 	# Bordes laterales
 	var border_l := ColorRect.new()
 	border_l.color = Color(0.70, 0.55, 0.20, 0.85)
-	border_l.position = Vector2(-60, -32)
-	border_l.size = Vector2(1, 24)
+	border_l.position = Vector2(-72, -34)
+	border_l.size = Vector2(1, 26)
 	objective_beacon.add_child(border_l)
 	
 	var border_r := ColorRect.new()
 	border_r.color = Color(0.70, 0.55, 0.20, 0.85)
-	border_r.position = Vector2(59, -32)
-	border_r.size = Vector2(1, 24)
+	border_r.position = Vector2(71, -34)
+	border_r.size = Vector2(1, 26)
 	objective_beacon.add_child(border_r)
 	
-	# 2. Ícono temático a la izquierda
+	# 2. Ícono temático a la izquierda (fuente nativa 16, nítida)
 	var icon := Label.new()
 	icon.name = "Icono"
 	icon.text = "🎯"
-	icon.add_theme_font_size_override("font_size", 10)
-	icon.position = Vector2(-54, -28)
+	icon.add_theme_font_size_override("font_size", 16)
+	icon.position = Vector2(-66, -34)
+	icon.size = Vector2(18, 24)
+	icon.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	objective_beacon.add_child(icon)
 	
-	# 3. Texto del objetivo (alta legibilidad, outline oscuro, tamaño 11)
+	# 3. Texto del objetivo (fuente nativa 16 para m5x7, sin contorno que deforme píxeles)
 	var lbl := Label.new()
 	lbl.name = "Texto"
 	lbl.text = "EL CHOCO"
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lbl.add_theme_font_size_override("font_size", 11)
+	lbl.add_theme_font_size_override("font_size", 16)
 	lbl.add_theme_color_override("font_color", Color(1.0, 0.96, 0.75, 1.0))
-	lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.03, 0.06, 1.0))
-	lbl.add_theme_constant_override("outline_size", 4)
-	lbl.position = Vector2(-42, -31)
-	lbl.size = Vector2(98, 22)
+	lbl.position = Vector2(-46, -34)
+	lbl.size = Vector2(112, 24)
 	objective_beacon.add_child(lbl)
 	
-	# 4. Flecha animada apuntando hacia abajo
+	# 4. Flecha animada apuntando hacia abajo (fuente nativa 16)
 	var arrow := Label.new()
 	arrow.name = "Flecha"
 	arrow.text = "▼"
 	arrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	arrow.add_theme_font_size_override("font_size", 14)
+	arrow.add_theme_font_size_override("font_size", 16)
 	arrow.add_theme_color_override("font_color", Color(1.0, 0.88, 0.25, 1.0))
-	arrow.add_theme_color_override("font_outline_color", Color(0.04, 0.03, 0.06, 1.0))
-	arrow.add_theme_constant_override("outline_size", 4)
-	arrow.position = Vector2(-10, -8)
+	arrow.position = Vector2(-10, -9)
 	arrow.size = Vector2(20, 16)
 	objective_beacon.add_child(arrow)
 	
@@ -674,13 +673,13 @@ func _setup_compass_hud() -> void:
 	compass_pill = Control.new()
 	compass_pill.name = "BrujulaObjetivo"
 	compass_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	compass_pill.size = Vector2(150, 24)
+	compass_pill.size = Vector2(150, 26)
 	compass_pill.position = Vector2(476, 56)
 	compass_pill.modulate.a = 0.0
 	
 	var bg := ColorRect.new()
 	bg.color = Color(0.06, 0.05, 0.10, 0.92)
-	bg.size = Vector2(150, 24)
+	bg.size = Vector2(150, 26)
 	compass_pill.add_child(bg)
 	
 	var top_line := ColorRect.new()
@@ -690,37 +689,35 @@ func _setup_compass_hud() -> void:
 	
 	var bot_line := ColorRect.new()
 	bot_line.color = Color(0.65, 0.50, 0.18, 0.70)
-	bot_line.position = Vector2(0, 23)
+	bot_line.position = Vector2(0, 25)
 	bot_line.size = Vector2(150, 1)
 	compass_pill.add_child(bot_line)
 	
 	compass_icon = Label.new()
 	compass_icon.text = "🎯"
-	compass_icon.position = Vector2(6, 3)
-	compass_icon.add_theme_font_size_override("font_size", 10)
+	compass_icon.position = Vector2(6, 1)
+	compass_icon.size = Vector2(18, 24)
+	compass_icon.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	compass_icon.add_theme_font_size_override("font_size", 16)
 	compass_pill.add_child(compass_icon)
 	
 	compass_label = Label.new()
 	compass_label.text = "EL CHOCO"
-	compass_label.position = Vector2(24, 2)
-	compass_label.size = Vector2(98, 20)
-	compass_label.add_theme_font_size_override("font_size", 10)
+	compass_label.position = Vector2(26, 1)
+	compass_label.size = Vector2(98, 24)
+	compass_label.add_theme_font_size_override("font_size", 16)
 	compass_label.add_theme_color_override("font_color", Color(1.0, 0.95, 0.75, 1.0))
-	compass_label.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.08, 1.0))
-	compass_label.add_theme_constant_override("outline_size", 3)
 	compass_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	compass_pill.add_child(compass_label)
 	
 	compass_arrow = Label.new()
 	compass_arrow.text = "➔"
 	compass_arrow.position = Vector2(126, 1)
-	compass_arrow.size = Vector2(18, 20)
+	compass_arrow.size = Vector2(18, 24)
 	compass_arrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	compass_arrow.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	compass_arrow.add_theme_font_size_override("font_size", 12)
+	compass_arrow.add_theme_font_size_override("font_size", 16)
 	compass_arrow.add_theme_color_override("font_color", Color(1.0, 0.88, 0.25, 1.0))
-	compass_arrow.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.08, 1.0))
-	compass_arrow.add_theme_constant_override("outline_size", 3)
 	compass_pill.add_child(compass_arrow)
 	
 	ui.add_child(compass_pill)
@@ -742,11 +739,16 @@ func _record_npc_encounter(npc_key: String, display_name: String) -> void:
 func _update_objective_hud() -> void:
 	var explored := mini(explored_npcs.size(), 6)
 	if not key_duplicated:
-		hud.set_objective("OBJETIVO 1/2: Portón de El Choco al fondo (X=2024) · Habla con vecinos antes de entrar")
-		if explored < 3:
-			hud.set_status("Calle Linares · %d/6 conocidos · Consejo: Habla con Don Saturnino, el Yatiri y turistas antes de ir con El Choco" % explored)
+		if not choco_code_known:
+			hud.set_objective("OBJETIVO 1/2: Consigue la clave de El Choco hablando con Don Saturnino (X=1392) o Don Eloy (X=320)")
+			hud.set_status("Calle Linares · %d/6 conocidos · Portón cerrado: El Choco desconfía y no abrirá sin la contraseña" % explored)
+		elif explored < 2:
+			hud.set_objective("OBJETIVO 1/2: Tienes la clave de toques. Habla con más vecinos para ganar monedas antes de entrar")
+			hud.set_status("Calle Linares · %d/6 conocidos · Consejo: Sébastien (+5 Bs.) y Takashi (+5 Bs.) te darán plata para la ferretería" % explored)
 		else:
-			hud.set_status("Calle Linares · %d/6 conocidos (¡Buen camuflaje!) · Tienes datos y monedas para El Choco" % explored)
+			hud.set_objective("OBJETIVO 1/2: ¡Listo! Ve al portón de El Choco (X=2024) y usa la clave de golpes (3 toques y pausa)")
+			hud.set_status("Calle Linares · %d/6 conocidos (¡Camuflaje óptimo!) · Tienes la contraseña y recursos para duplicar la llave" % explored)
+		
 		if is_instance_valid(objective_beacon):
 			objective_beacon.position = Vector2(2024, 178)
 			var lbl := objective_beacon.get_node_or_null("Texto") as Label
@@ -777,6 +779,9 @@ func _update_objective_hud() -> void:
 			if lbl: lbl.text = "SALIDA"
 			var icon := objective_beacon.get_node_or_null("Icono") as Label
 			if icon: icon.text = "🚪"
+		if is_instance_valid(compass_label):
+			compass_label.text = "SALIDA"
+			if is_instance_valid(compass_icon): compass_icon.text = "🚪"
 		if is_instance_valid(compass_label):
 			compass_label.text = "SALIDA"
 			if is_instance_valid(compass_icon): compass_icon.text = "🚪"
@@ -817,6 +822,24 @@ func _trigger_patrol_alert() -> void:
 # --- Manejadores de interacción y cinemáticas enriquecidos -----------------------
 
 func _on_choco_door_interacted() -> void:
+	if not choco_code_known:
+		audio.play("door")
+		say("choco_puerta_bloqueada", func():
+			hud.toast("¡El Choco desconfía! Habla con Don Saturnino (X=1392) o Don Eloy (X=320) para la contraseña.", UIKit.GOLD_BRIGHT)
+			_update_objective_hud()
+		)
+		return
+	
+	if explored_npcs.size() < 2:
+		say([
+			{"speaker": "SAMUEL VILLCA", "text": "(Tengo la clave de toques, pero apenas conozco la calle y no tengo plata para la ferretería)."},
+			{"speaker": "SAMUEL VILLCA", "text": "(Me conviene hablar con al menos dos personas más —como Sébastien o Takashi para ganar monedas, o el Yatiri para protección— antes de entrar al taller)."}
+		], func():
+			hud.toast("¡Habla con al menos 2 vecinos/turistas para ganar monedas y camuflaje!", UIKit.GOLD_BRIGHT)
+			_update_objective_hud()
+		)
+		return
+
 	begin_cutscene()
 	player.can_move = false
 	player.velocity = Vector2.ZERO
@@ -949,6 +972,9 @@ func _on_remedios_interacted() -> void:
 
 func _on_eloy_interacted() -> void:
 	_record_npc_encounter("eloy", "Don Eloy (Lutier)")
+	choco_code_known = true
+	hud.toast("¡Don Eloy te dio la contraseña de El Choco! (3 golpes y pausa).", UIKit.GOLD_BRIGHT)
+	_update_objective_hud()
 	say("eloy_lutier", func():
 		choose("¿Qué conversas con Don Eloy?", [
 			"Preguntar por la madera y el sonido de los charangos",
@@ -997,6 +1023,9 @@ func _on_matea_interacted() -> void:
 
 func _on_saturnino_interacted() -> void:
 	_record_npc_encounter("saturnino", "Don Saturnino (Mascarero)")
+	choco_code_known = true
+	hud.toast("¡Don Saturnino te dio la contraseña de El Choco! (3 golpes y pausa).", UIKit.GOLD_BRIGHT)
+	_update_objective_hud()
 	say("saturnino_mascaras", func():
 		choose("¿Qué le preguntas a Don Saturnino?", [
 			"Preguntar sobre las máscaras del Gran Poder",

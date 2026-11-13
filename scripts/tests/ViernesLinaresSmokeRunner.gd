@@ -123,6 +123,9 @@ func _run() -> void:
 
 	# 8. Secuencia de cerrajería con El Choco
 	print("\n--- Probando secuencia de cerrajería ---")
+	check(level.choco_code_known == false, "Inicialmente la contraseña de El Choco es desconocida")
+	level.choco_code_known = true
+	check(level.choco_code_known == true, "Contraseña de toques aprendida con Don Saturnino o Don Eloy")
 	gm.add_money(50)
 	level._on_choco_duplication_complete()
 	check(gm.has_item("has_master_key"), "Llave Maestra obtenida en inventario")

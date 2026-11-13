@@ -60,6 +60,11 @@
     {"speaker": "YATIRI DON CARLOS", "text": "Tres hojas de cara y una doblada... La puerta de hierro se abrirá ante tu mano, pero el corazón del guardián de cuatro patas no entiende de llaves."},
     {"speaker": "YATIRI DON CARLOS", "text": "Si vas a los galpones de Pura Pura, no olvides comprar carne fresca en la ferretería para calmar al perro. Toma esta ruda de sahumerio (-10 sospecha)."}
   ],
+  "choco_puerta_bloqueada": [
+    {"speaker": "VOZ TRAS EL PORTÓN", "text": "¡Largo de aquí! No abro a desconocidos ni a soplones de la policía. ¡Circule antes de que suelte a los perros!"},
+    {"speaker": "SAMUEL VILLCA", "text": "(Maldición... El Choco desconfía de cualquiera que llegue sin la contraseña clandestina)."},
+    {"speaker": "SAMUEL VILLCA", "text": "(Don Saturnino en el taller de máscaras [X=1392] o Don Eloy en la luthería [X=320] son del barrio y deben saber la clave de golpes. Además, necesito hablar con los vecinos para juntar plata y mimetizarme)."}
+  ],
   "puerta_choco_secreta": [
     {"speaker": "PORTÓN COLONIAL", "text": "*[TOC... TOC... TOC... PAUSA... TOC]* Golpeas los pesados maderos de roble con el ritmo clandestino acordado."},
     {"speaker": "VOZ DESDE ADENTRO", "text": "¿Quién carajos es a esta hora? El taller está cerrado."},
