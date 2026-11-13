@@ -2,32 +2,34 @@ class_name ViernesLinaresNoche
 extends DayLevel
 ## VIERNES NOCHE · Corredor Cultural de Calle Linares — "La Cita Clandestina".
 ##
-## Escenario colonial peatonal de 2400 px:
+## Escenario colonial 100% peatonal de 2400 x 360 px (ajustado a pantalla completa sin áreas muertas):
 ## - Acera norte continua (edificio al lado de edificio, 0 huecos, sin vista a la ladera).
-## - Calzada estrecha empedrada de un solo carril de auto (Y = 244..292).
-## - Acera sur completamente despejada (bolardos coloniales azul/amarillo, faroles, sin edificios altos que tapen).
-## - Taxi paceño ocasional que transita despacio, frena ante peatones y pide permiso con cortesía.
-## - Interacción profunda con todos los NPCs (charlas, compras de api, café, chalina, fotos, suerte de coca).
+## - Calzada estrecha empedrada colonial (calle peatonal íntima, sin paso vehicular).
+## - Acera sur compacta y despejada con bolardos coloniales azul/amarillo.
+## - Postes de luz (faroles coloniales) en AMBAS aceras con luz de verdad (PointLight2D cálidas).
+## - Interacciones realistas: Samuel habla con los turistas como extraños (sin saber sus nombres de antemano).
+## - Se eliminó la venta callejera de api (calle estrecha) y se concentró el comercio en locales y artesanías.
 ## - Encuentro con El Choco en el portón colonial secreto y compras en la Ferretería de Don Hilarión.
 
 const LINARES_PROP := "res://assets/sprites/props/linares/%s.png"
 const MURAL_PROP := "res://assets/sprites/props/murals/%s.png"
-const LINARES_TAXI_SCRIPT := preload("res://scripts/entities/LinaresTaxi.gd")
+const LIGHT_TEX_128 := "res://assets/sprites/lights/light_radial_128.png"
 
 var linares_props: Array[Node2D] = []
 var murals: Array[Node2D] = []
 var bollards: Array[Node2D] = []
+var street_lamps: Array[Node2D] = []
+var lamp_lights: Array[PointLight2D] = []
+
 var choco_door: Node2D
 var ferreteria_counter: Node2D
 var yatiri_stall: Node2D
 var cafe_table: Node2D
-var puesto_api: Node2D
 
 var npc_remedios: Node2D
 var npc_eloy: Node2D
 var npc_matea: Node2D
 var npc_saturnino: Node2D
-var npc_tomasa: Node2D
 var npc_yatiri: Node2D
 var npc_sebastien: Node2D
 var npc_mochilero: Node2D
@@ -41,14 +43,10 @@ var key_duplicated := false
 var supplies_bought := false
 var _intro_triggered := false
 
-# Taxi paceño periódico
-var active_taxi: CharacterBody2D = null
-var taxi_spawn_timer := 14.0
-
 
 func _init() -> void:
 	world_width = 2400
-	world_height = 480
+	world_height = 360 # Altura exacta del viewport: sin vacío inferior ni zonas muertas
 	stage_title = "VIERNES  ·  CALLE LINARES  ·  20:30"
 	dialogue_file = "res://data/dialogues/viernes_linares.json"
 
@@ -79,16 +77,16 @@ func _build_floor() -> void:
 		for x in cols:
 			var atlas := Vector2i(1, 1) # Adoquines base
 			if y <= 5:
-				# Base de las fachadas norte
+				# Base de las fachadas norte (Y=0..191)
 				atlas = Vector2i(3, 0) if rng.randf() < 0.8 else Vector2i(4, 0)
 			elif y == 6:
-				# Acera norte (pasillo de peatones frente a las tiendas)
+				# Acera norte: pasillo peatonal frente a tiendas (Y=192..223)
 				atlas = Vector2i(3, 0) if rng.randf() < 0.75 else Vector2i(4, 0)
 			elif y == 7:
 				# Cordón de acera norte (piedra labrada)
 				atlas = Vector2i(0, 1)
 			elif y == 8:
-				# Calzada empedrada central estrecha (carril vehicular único, adoquines gastados)
+				# Calzada empedrada central peatonal (adoquines coloniales desgastados)
 				var r := rng.randf()
 				if r < 0.45:
 					atlas = Vector2i(1, 1)
@@ -97,13 +95,13 @@ func _build_floor() -> void:
 				else:
 					atlas = Vector2i(4, 1)
 			elif y == 9:
-				# Cordón de acera sur (piedra labrada)
+				# Cordón de acera sur (piedra labrada con bolardos)
 				atlas = Vector2i(0, 1)
-			elif y >= 10 and y <= 11:
-				# Acera sur despejada (baldosas coloniales de paseo)
+			elif y == 10:
+				# Acera sur estrecha (baldosas de paseo)
 				atlas = Vector2i(3, 0) if rng.randf() < 0.75 else Vector2i(4, 0)
 			else:
-				# Límite sur inferior
+				# Borde sur final (límite inferior de la calle)
 				atlas = Vector2i(4, 0)
 			
 			floor_layer.set_cell(Vector2i(x, y), 0, atlas)
@@ -119,11 +117,12 @@ func build_level() -> void:
 	night_modulate.color = Color(0.14, 0.16, 0.26, 1.0)
 	add_child(night_modulate)
 	
-	# Límite sur para mantener al jugador en el campo visual activo (sin salirse a oscuras)
-	add_blocker(Vector2(world_width / 2.0, 356.0), Vector2(world_width, 24.0))
+	# Límite sur ajustado a la acera sur (sin área muerta vacía)
+	add_blocker(Vector2(world_width / 2.0, 335.0), Vector2(world_width, 18.0))
 	
 	_build_north_facades()
 	_build_south_sidewalk()
+	_build_street_lamps()
 	_build_murals()
 	_setup_npcs()
 	_setup_pedestrians()
@@ -135,16 +134,13 @@ func build_level() -> void:
 	add_child(canopy)
 
 
-func level_process(delta: float) -> void:
+func level_process(_delta: float) -> void:
 	if not _intro_triggered:
 		_intro_triggered = true
 		get_tree().create_timer(0.4).timeout.connect(func():
 			if not is_busy():
 				say("intro_linares")
 		)
-	
-	# Spawner de taxi paceño ocasional
-	_tick_taxi_spawn(delta)
 	
 	# Salida del nivel al completar ambos objetivos
 	if key_duplicated and supplies_bought and not finished and is_instance_valid(player):
@@ -153,27 +149,6 @@ func level_process(delta: float) -> void:
 			player.can_move = false
 			hud.toast("Regresando a San Pedro...", UIKit.GOLD)
 			get_tree().create_timer(1.0).timeout.connect(func(): stage_completed.emit())
-
-
-func _tick_taxi_spawn(delta: float) -> void:
-	if is_instance_valid(active_taxi):
-		return
-	
-	taxi_spawn_timer -= delta
-	if taxi_spawn_timer <= 0.0:
-		taxi_spawn_timer = randf_range(40.0, 60.0)
-		_spawn_taxi()
-
-
-func _spawn_taxi() -> void:
-	var taxi = LINARES_TAXI_SCRIPT.new()
-	taxi.position = Vector2(-70.0, 268.0) # Centro de la calzada de adoquín
-	taxi.player_ref = player
-	taxi.walkers_ref = walkers
-	taxi.audio_ref = audio
-	world.add_child(taxi)
-	active_taxi = taxi
-	taxi.exited_street.connect(func(): active_taxi = null)
 
 
 ## Construye una hilera continua 100% cerrada de fachadas coloniales de X=0 a X=2400 (sin huecos)
@@ -228,39 +203,74 @@ func _build_north_facades() -> void:
 	cafe_table = add_city_prop("tienda_mesa", Vector2(905, 218), Vector2(14, 6))
 
 
-## Acera Sur completamente despejada (sin edificios que tapen la vista):
-## Bolardos paceños azul/amarillo, faroles coloniales, bancos y puesto bajo de api
+## Acera Sur compacta, estrecha y despejada:
+## Bolardos paceños azul/amarillo en el cordón y bancas coloniales
 func _build_south_sidewalk() -> void:
-	# 1. Bolardos coloniales azul y amarillo a lo largo del cordón de la acera sur (Y = 296)
+	# 1. Bolardos coloniales azul y amarillo a lo largo del cordón sur (Y = 288)
 	var bolardo_tex := load(LINARES_PROP % "bolardo_colonial") as Texture2D
 	if bolardo_tex:
 		for x in range(40, 2380, 44):
 			var b := Sprite2D.new()
 			b.texture = bolardo_tex
-			b.position = Vector2(x, 296)
+			b.position = Vector2(x, 288)
 			b.z_index = 2
 			world.add_child(b)
 			bollards.append(b)
 	
-	# 2. Faroles coloniales en la acera sur (Y = 338)
-	for x in [160, 460, 780, 1080, 1380, 1680, 1980, 2280]:
-		add_city_prop("farol", Vector2(x, 338), Vector2(4, 4))
-	
-	# 3. Bancas coloniales para descansar (Y = 332)
+	# 2. Bancas coloniales para descansar en la acera sur (Y = 314)
 	for x in [720, 1220, 1820]:
-		add_bench(Vector2(x, 332))
+		add_bench(Vector2(x, 314))
 	
-	# 4. Aguayos tradicionales extendidos con artesanías en el piso
-	add_city_prop("aguayo_venta", Vector2(430, 330), Vector2.ZERO)
-	add_city_prop("aguayo_venta", Vector2(1080, 330), Vector2.ZERO)
+	# 3. Aguayos con tejidos extendidos en el piso
+	add_city_prop("aguayo_venta", Vector2(430, 312), Vector2.ZERO)
+	add_city_prop("aguayo_venta", Vector2(1080, 312), Vector2.ZERO)
 	
-	# 5. Macetas coloniales decorativas
-	add_city_prop("maceta", Vector2(220, 330), Vector2(10, 6))
-	add_city_prop("maceta", Vector2(880, 330), Vector2(10, 6))
-	add_city_prop("maceta", Vector2(1650, 330), Vector2(10, 6))
+	# 4. Macetas coloniales decorativas
+	add_city_prop("maceta", Vector2(220, 312), Vector2(10, 6))
+	add_city_prop("maceta", Vector2(880, 312), Vector2(10, 6))
+	add_city_prop("maceta", Vector2(1650, 312), Vector2(10, 6))
+
+
+## Postes de luz (faroles coloniales) en AMBAS aceras con luz de verdad (PointLight2D cálidas)
+func _build_street_lamps() -> void:
+	# Faroles en Acera Norte (Y = 202) intercalados entre las fachadas
+	for x in [110, 310, 520, 710, 920, 1140, 1340, 1530, 1730, 1940, 2150, 2350]:
+		add_street_lamp(Vector2(x, 202))
 	
-	# 6. Puesto callejero bajo de Api Caliente & Pastel de Doña Tomasa (Y = 328)
-	puesto_api = add_custom_facade("puesto_api_bajo", 1520, 330, 48)
+	# Faroles en Acera Sur (Y = 315) a lo largo de la calzada
+	for x in [190, 410, 630, 830, 1030, 1230, 1430, 1630, 1830, 2030, 2250]:
+		add_street_lamp(Vector2(x, 315))
+
+
+## Instancia un farol colonial y le añade un nodo PointLight2D real con brillo cálido
+func add_street_lamp(at: Vector2) -> Node2D:
+	var lamp := add_city_prop("farol", at, Vector2(4, 4))
+	street_lamps.append(lamp)
+	
+	var light_tex := load(LIGHT_TEX_128) as Texture2D
+	if light_tex and is_instance_valid(lamp):
+		# Luz principal dorada en la bombilla del farol (73 px arriba de la base)
+		var p_light := PointLight2D.new()
+		p_light.name = "LuzFarol"
+		p_light.texture = light_tex
+		p_light.texture_scale = 1.25
+		p_light.color = Color(1.0, 0.88, 0.50, 1.0)
+		p_light.energy = 1.2
+		p_light.position = Vector2(0, -73)
+		lamp.add_child(p_light)
+		lamp_lights.append(p_light)
+		
+		# Halo de suelo en la base
+		var ground_light := PointLight2D.new()
+		ground_light.name = "LuzSuelo"
+		ground_light.texture = light_tex
+		ground_light.texture_scale = 0.65
+		ground_light.color = Color(1.0, 0.82, 0.40, 0.6)
+		ground_light.energy = 0.55
+		ground_light.position = Vector2(0, 0)
+		lamp.add_child(ground_light)
+	
+	return lamp
 
 
 func _build_murals() -> void:
@@ -286,32 +296,29 @@ func _setup_npcs() -> void:
 	npc_remedios = add_street_npc("remedios", "Doña Remedios", "cholita", Vector2(464, 218))
 	npc_remedios.set_facing(CharacterNPC.Facing.DOWN)
 	
-	# 3. Sébastien (Fotógrafo Francés con trípode bajo las sombrillas)
+	# 3. Turista extranjero con cámara (Sébastien)
 	npc_sebastien = add_scene_npc("res://scenes/entities/NPCTuristaFotografo.tscn", Vector2(560, 226))
 	
 	# 4. Yatiri Don Carlos (Sabio Andino en la Chiflería)
 	npc_yatiri = add_street_npc("yatiri_carlos", "Yatiri Don Carlos", "yatiri", Vector2(608, 218))
 	npc_yatiri.set_facing(CharacterNPC.Facing.DOWN)
 	
-	# 5. Turistas mochileros (Gareth y Emma descansando en la acera sur)
-	npc_mochilero = add_scene_npc("res://scenes/entities/NPCTuristaMochilero.tscn", Vector2(740, 324))
+	# 5. Mochileros extranjeros descansando en la banca (Gareth y Emma)
+	npc_mochilero = add_scene_npc("res://scenes/entities/NPCTuristaMochilero.tscn", Vector2(740, 310))
 	
 	# 6. Matea (Barista de Especialidad en Café Typica)
 	npc_matea = add_scene_npc("res://scenes/entities/NPCBarista.tscn", Vector2(872, 218))
 	
-	# 7. Takashi (Turista japonés en Joyería Chakana)
+	# 7. Turista mirando la vitrina de platería (Takashi)
 	npc_viajero = add_scene_npc("res://scenes/entities/NPCTuristaViajero.tscn", Vector2(1264, 222))
 	
 	# 8. Don Saturnino (Maestro Mascarero en Taller La Diablada)
 	npc_saturnino = add_scene_npc("res://scenes/entities/NPCMascarero.tscn", Vector2(1392, 218))
-	
-	# 9. Doña Tomasa (Casera del Api Caliente en la acera sur)
-	npc_tomasa = add_scene_npc("res://scenes/entities/NPCCaseraApi.tscn", Vector2(1520, 324))
 
 
 func _setup_pedestrians() -> void:
-	# Peatones paseando por las aceras (norte Y=222, sur Y=326)
-	setup_walkers([222.0, 326.0], 8, 5)
+	# Peatones paseando por las aceras y calzada peatonal
+	setup_walkers([218.0, 260.0, 308.0], 7, 4)
 
 
 func _setup_interactions() -> void:
@@ -333,33 +340,29 @@ func _setup_interactions() -> void:
 	
 	# 5. Matea (Café Typica)
 	if npc_matea:
-		register(npc_matea, "Hablar con Matea (Typica Café)", _on_matea_interacted, func(): return true, 38.0)
+		register(npc_matea, "Hablar con la barista (Typica Café)", _on_matea_interacted, func(): return true, 38.0)
 	
 	# 6. Don Saturnino (Mascarero)
 	if npc_saturnino:
 		register(npc_saturnino, "Hablar con Don Saturnino (Máscaras del Gran Poder)", _on_saturnino_interacted, func(): return true, 38.0)
 	
-	# 7. Doña Tomasa (Puesto de Api)
-	if npc_tomasa:
-		register(npc_tomasa, "Comprar Api Caliente con Doña Tomasa", _on_tomasa_interacted, func(): return true, 38.0)
-	
-	# 8. Yatiri Don Carlos
+	# 7. Yatiri Don Carlos
 	if npc_yatiri:
 		register(npc_yatiri, "Consultar la suerte con el Yatiri Don Carlos", _on_yatiri_interacted, func(): return true, 38.0)
 	
-	# 9. Sébastien (Fotógrafo Francés)
+	# 8. Turista con cámara fotográfica (interacción realista como desconocido)
 	if npc_sebastien:
-		register(npc_sebastien, "Hablar con Sébastien (Fotógrafo)", _on_sebastien_interacted, func(): return true, 38.0)
+		register(npc_sebastien, "Hablar con turista con cámara", _on_sebastien_interacted, func(): return true, 38.0)
 	
-	# 10. Gareth y Emma (Mochileros)
+	# 9. Mochileros en la banca (interacción realista como desconocidos)
 	if npc_mochilero:
-		register(npc_mochilero, "Hablar con Gareth y Emma (Mochileros)", _on_mochilero_interacted, func(): return true, 38.0)
+		register(npc_mochilero, "Conversar con mochileros en la banca", _on_mochilero_interacted, func(): return true, 38.0)
 	
-	# 11. Takashi (Turista)
+	# 10. Turista mirando la vitrina (interacción realista como desconocido)
 	if npc_viajero:
-		register(npc_viajero, "Hablar con Takashi (Turista)", _on_viajero_interacted, func(): return true, 38.0)
+		register(npc_viajero, "Observar turista mirando la vitrina", _on_viajero_interacted, func(): return true, 38.0)
 	
-	# 12. Murales Andinos
+	# 11. Murales Andinos
 	for m in murals:
 		var m_name := m.name.to_lower()
 		var inspect_key := ""
@@ -513,30 +516,13 @@ func _on_saturnino_interacted() -> void:
 	)
 
 
-func _on_tomasa_interacted() -> void:
-	say("tomasa_api", func():
-		choose("¿Qué deseas hacer en el puesto de Api?", [
-			"Comprar un Api Morado con su Pastel Inflado con queso (4 Bs.)",
-			"Agradecer y seguir caminando"
-		], func(choice: int):
-			if choice == 0:
-				if GameManager.money_bs >= 4:
-					GameManager.spend_money(4)
-					audio.play("clink")
-					hud.toast("¡El api con canela y el pastel con queso derretido te devuelven el alma!", UIKit.GOLD)
-				else:
-					say([{"speaker": "DOÑA TOMASA", "text": "¡Ay papito, no te alcanza la platita! Tómate un sorbito de cortesía, pero abrígate bien."}])
-		)
-	)
-
-
 func _on_yatiri_interacted() -> void:
 	say("yatiri_calle_linares")
 
 
 func _on_sebastien_interacted() -> void:
 	say("sebastien_fotografo", func():
-		choose("¿Qué le respondes al fotógrafo?", [
+		choose("¿Qué le respondes al turista?", [
 			"Posar bajo la canopia de sombrillas",
 			"Dejarlo trabajar y seguir de largo"
 		], func(choice: int):

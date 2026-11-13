@@ -741,35 +741,6 @@ def make_bolardo_colonial():
     return img
 
 
-def make_puesto_api_bajo():
-    """Puesto callejero bajo de Doña Tomasa (48x32) con aguayo y ollas humeantes."""
-    w, h = 48, 32
-    img = new(w, h)
-    bevel(img, 2, 14, w - 3, h - 1, WOOD_DARK)
-    aguayo_colors = [RED.base, YELLOW.base, BLUE.base, ramp("1e8a4a", "146836", "0e4a26", "082e18").base]
-    for i in range(4, w - 4):
-        c = aguayo_colors[(i // 5) % len(aguayo_colors)]
-        vline(img, i, 16, h - 2, c)
-    for i in range(4, w - 4, 2):
-        px(img, i, h - 1, (220, 210, 180, 255))
-        
-    rect(img, 6, 4, 18, 14, ramp("b0b5ba", "8c9298", "64696e", "404448").base)
-    rect(img, 7, 2, 17, 3, ramp("d0d5da", "b0b5ba", "8c9298", "64696e").base)
-    px(img, 12, 1, ramp("e0e5ea", "c0c5ca", "9ca2a8", "74797e").base)
-    px(img, 12, 0, (255, 255, 255, 180))
-    
-    rect(img, 20, 4, 32, 14, ramp("b0b5ba", "8c9298", "64696e", "404448").base)
-    rect(img, 21, 2, 31, 3, ramp("d0d5da", "b0b5ba", "8c9298", "64696e").base)
-    px(img, 26, 1, ramp("e0e5ea", "c0c5ca", "9ca2a8", "74797e").base)
-    px(img, 26, 0, (255, 255, 255, 180))
-    
-    rect(img, 34, 6, 44, 14, WOOD.base)
-    rect(img, 35, 3, 39, 7, YELLOW.hl)
-    rect(img, 40, 2, 44, 6, YELLOW.base)
-    outline(img, OUT)
-    return img
-
-
 def make_arco_colonial_final():
     """Remate de esquina y arco colonial (64x144) para cerrar la acera a 2400 px."""
     w, h = 64, 144
@@ -824,7 +795,6 @@ def main():
     save(make_casona_balcon(), os.path.join(LINARES_DIR, "casona_balcon_tallado.png"))
     save(make_arco_colonial_final(), os.path.join(LINARES_DIR, "arco_colonial_final.png"))
     save(make_bolardo_colonial(), os.path.join(LINARES_DIR, "bolardo_colonial.png"))
-    save(make_puesto_api_bajo(), os.path.join(LINARES_DIR, "puesto_api_bajo.png"))
 
     # 3. Murales y grafitis andinos
     print("- Murales de Street Art Paceño...")

@@ -18,27 +18,24 @@
     {"speaker": "DON SATURNINO", "text": "Treinta años moldeando diablos y morenos con yeso y hojalata para el Gran Poder y Oruro..."},
     {"speaker": "DON SATURNINO", "text": "Valdivia querrá embargar minibuses y casas con letras chicas, pero la dignidad y la fiesta de La Paz no se las quita nadie. ¡Fuerza, Sam!"}
   ],
-  "tomasa_api": [
-    {"speaker": "DOÑA TOMASA", "text": "¡Calientito el api morado caserito, con su pastel inflado con queso derretido! Te va a dar calor para la noche."},
-    {"speaker": "SAMUEL VILLCA", "text": "Guárdeme uno para el domingo en la mañana, casera. Vamos a celebrar."}
-  ],
   "matea_barista": [
     {"speaker": "MATEA (BARISTA)", "text": "Este microlote es de Caranavi, cosechado a 1.600 metros en los Yungas. Un filtrado V60 te levanta el ánimo al instante, Samuel."},
     {"speaker": "MATEA (BARISTA)", "text": "Los mochileros quedan locos con nuestro café Geisha. En Bolivia tenemos el mejor grano del mundo."}
   ],
   "sebastien_fotografo": [
-    {"speaker": "SÉBASTIEN (FOTÓGRAFO)", "text": "¡Magnifique! Les parapluies... la lumière dorée sur les pavés humides... c'est de la poésie pure, mon ami!"},
-    {"speaker": "SÉBASTIEN (FOTÓGRAFO)", "text": "¡Pardon monsieur, ne bougez pas un instant! Su silueta caminando bajo las sombrillas es la esencia viva de La Paz nocturna."}
+    {"speaker": "TURISTA CON CÁMARA", "text": "¡Ah, bonsoir! Perdón por bloquear el paso... Solo estoy maravillado con los colores de estas sombrillas sobre los adoquines húmedos. ¿Te molestaría si tomo una foto con tu silueta pasando bajo las luces?"}
   ],
   "gareth_mochilero": [
-    {"speaker": "GARETH (MOCHILERO)", "text": "Excuse me, mate! This chullo hat is bloody brilliant. Do you reckon it's genuine alpaca?"},
-    {"speaker": "SAMUEL VILLCA", "text": "100% alpaca legítima de las comunidades, amigo. Abriga de verdad."},
-    {"speaker": "GARETH (MOCHILERO)", "text": "Cheers, mate! Climbing these cobbled hills at 3,600 metres is mad, but this street is absolutely gorgeous."}
+    {"speaker": "SAMUEL VILLCA", "text": "Buenas noches. ¿Qué tal el viaje, amigos?"},
+    {"speaker": "MOCHILERO EN BANCA", "text": "Uff, mate... Esta cuesta empedrada con mochila de 20 kilos a 3.600 metros casi me revienta los pulmones. ¿Es normal marearse tanto?"},
+    {"speaker": "SAMUEL VILLCA", "text": "Es el soroche de la altura. Tienen que caminar lento y tomarse un mate de coca caliente en cualquier cafetería."},
+    {"speaker": "MOCHILERO EN BANCA", "text": "Cheers for the advice, brother! I'm Gareth and this is Emma. La calle iluminada es alucinante, valió cada paso de subida."}
   ],
   "takashi_viajero": [
-    {"speaker": "TAKASHI (TURISTA)", "text": "Konbanwa! Este Ekeko miniatura que compré lleva billetitos y un auto... ¿Trae buena fortuna a las casas, verdad?"},
-    {"speaker": "SAMUEL VILLCA", "text": "Así es, don Takashi. Si le invitas un cigarrito los viernes, te cumple lo que pidas."},
-    {"speaker": "TAKASHI (TURISTA)", "text": "Arigato! Espero que a ti también te traiga mucha fortuna esta noche, amigo."}
+    {"speaker": "SAMUEL VILLCA", "text": "Buenas noches. ¿Buscando algún recuerdo?"},
+    {"speaker": "TURISTA EN VITRINA", "text": "¡Konbanwa! Sí, estaba mirando este pequeño muñequito sonriente con saquitos de plata y billetitos... Ekeko, ¿verdad?"},
+    {"speaker": "SAMUEL VILLCA", "text": "Así es, es el Ekeko, el dios de la abundancia. Si le invitas un cigarrito encendido los viernes, te cumple lo que pidas."},
+    {"speaker": "TURISTA EN VITRINA", "text": "¡Qué fascinante tradición! Me llamo Takashi, vengo de Osaka. Que el Ekeko te traiga mucha fortuna a ti también esta noche, amigo."}
   ],
   "yatiri_calle_linares": [
     {"speaker": "YATIRI DON CARLOS", "text": "Veo metales fríos en tu bolsillo, Samuelito... y un camino oscuro mañana entre los rieles de la ladera norte."},
@@ -85,7 +82,7 @@
     {"speaker": "MATEA (BARISTA)", "text": "Más tarde la policía suele pasar en patrullas a dispersar la calle por el toque de queda tácito. Haz tus vueltas pronto, Samuel."}
   ],
   "sebastien_foto_posar": [
-    {"speaker": "SÉBASTIEN (FOTÓGRAFO)", "text": "¡Clac! ¡Magnifique! Esa luz ámbar iluminando tu chamarra bajo el techo de sombrillas... ¡C'est incroyable!"},
-    {"speaker": "SÉBASTIEN (FOTÓGRAFO)", "text": "Merci beaucoup, mon ami. Esta toma será la portada de mi reportaje sobre la noche paceña."}
+    {"speaker": "TURISTA CON CÁMARA", "text": "¡Clac! ¡Magnifique! Esa luz dorada sobre tu chamarra bajo el techo de sombrillas... ¡C'est de la poésie pure!"},
+    {"speaker": "TURISTA CON CÁMARA", "text": "Merci beaucoup, amigo. Me llamo Sébastien, viajo desde Lyon. Esta toma será el corazón de mi libro sobre La Paz nocturna."}
   ]
 }
