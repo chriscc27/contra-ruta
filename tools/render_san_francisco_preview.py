@@ -1,7 +1,7 @@
 from PIL import Image
 import os
 
-W, H = 2368, 576
+W, H = 3072, 576
 img = Image.new("RGBA", (W, H), (0, 0, 0, 255))
 
 CITY_PROPS = "assets/sprites/props/city/"
@@ -27,7 +27,7 @@ if os.path.exists(TILES_BASE):
 
     cols = W // 32
     rows = H // 32
-    crossings = [11, 33, 55]
+    crossings = [11, 33, 55, 78]
 
     for cy in range(rows):
         for cx in range(cols):
@@ -68,9 +68,9 @@ props = [
     ("edificio_pepsi.png", 336, 192),
     ("casa_roja_colonial.png", 560, 192),
     ("galeria_la_republica.png", 832, 192),
-    ("catedral_san_francisco_grande.png", 1422, 96),
-    ("atrio_san_pedro.png", 1870, 96),
-    ("mercado_lanza.png", 2208, 192),
+    ("catedral_san_francisco_grande.png", 1442, 96),
+    ("convento_san_francisco_largo.png", 1952, 96),
+    ("mercado_lanza.png", 2820, 192),
 ]
 for name, cx, by in props:
     p = os.path.join(CITY_PROPS, name)
@@ -82,8 +82,8 @@ for name, cx, by in props:
 
 # 5. Puestos de artesanias en la Sagarnaga
 craft_props = [
-    ("puesto_ambulante_sagarnaga.png", 1030, 170),
-    ("manta_artesanias.png", 1124, 176),
+    ("puesto_ambulante_sagarnaga.png", 1012, 140),
+    ("manta_artesanias.png", 1136, 140),
 ]
 for name, cx, by in craft_props:
     p = os.path.join(CITY_PROPS, name)
@@ -97,21 +97,30 @@ for name, cx, by in craft_props:
 yat_path = os.path.join(CHAR_DIR, "yatiri_32x48.png")
 if os.path.exists(yat_path):
     yat_sheet = Image.open(yat_path).convert("RGBA")
-    # Fila 7, columna 0 (32x48 en x=0, y=7*48=336)
     yat_cell = yat_sheet.crop((0, 336, 32, 384))
-    # Colocar en atrio (Vector2(1420, 130), offset (0, -22))
-    img.paste(yat_cell, (1420 - 16, 130 - 22), yat_cell)
+    img.paste(yat_cell, (1460 - 16, 130 - 22), yat_cell)
 
-# 7. Samuel caminando por la Sagarnaga (X=1072, Y=160) demostrando que NO pasa por detrás
+# 7. Samuel caminando por la Sagarnaga (X=1072, Y=160)
 sam_path = os.path.join(CHAR_DIR, "samuel_villca_32x48.png")
 if os.path.exists(sam_path):
     sam_sheet = Image.open(sam_path).convert("RGBA")
-    # Fila 1 (caminar arriba), col 0
     sam_cell = sam_sheet.crop((0, 48, 32, 96))
     img.paste(sam_cell, (1072 - 16, 160 - 48), sam_cell)
 
-# 8. Recorte detallado de Sagarnaga y Atrio (X=900..1550, Y=0..250)
-detail = img.crop((920, 0, 1520, 256))
-detail_path = r"C:\Users\CHRIS\.gemini\antigravity\brain\3a67414b-56b3-4455-82d3-2d55e7176524\detalle_sagarnaga_yatiri.png"
-detail.save(detail_path)
-print("Saved detail preview to:", detail_path)
+# 8. Guardar vistas para revisión
+art_dir = r"C:\Users\CHRIS\.gemini\antigravity\brain\a2f884ce-1143-48e2-8a6d-dcc25385d80d"
+full_path = os.path.join(art_dir, "san_francisco_full_preview.png")
+img.save(full_path)
+print("Saved full preview to:", full_path)
+
+# Detalle Sagárnaga vertical (x=960..1200, y=0..260)
+detail_sag = img.crop((970, 0, 1180, 260))
+sag_crop_path = os.path.join(art_dir, "sagarnaga_vertical_detail.png")
+detail_sag.save(sag_crop_path)
+print("Saved sagarnaga detail to:", sag_crop_path)
+
+# Detalle Catedral y Convento Largo y Mercado Lanza (x=1140..3072, y=0..360)
+detail_plaza = img.crop((1140, 0, 3072, 360))
+plaza_crop_path = os.path.join(art_dir, "catedral_convento_lanza_detail.png")
+detail_plaza.save(plaza_crop_path)
+print("Saved plaza detail to:", plaza_crop_path)

@@ -347,6 +347,9 @@ func _build_floor() -> void:
 				_sky_bottom = maxi(_sky_bottom, (y + 1) * TILE)
 				continue
 			var atlas := _pick_tile(e, rng)
+			if ch == "@" and interior:
+				# En interiores no pintar balasto de piedra exterior: heredar suelo continuo de baldosa/parquet
+				atlas = Vector2i(4, 2)
 			if e.get("wall", false) and e.get("cap", true) and y + 1 < grid_size.y:
 				var below := _entry(_char_at(x, y + 1))
 				if below.get("wall", false) and not below.get("sky", false):
@@ -672,19 +675,23 @@ func tick_night(delta: float) -> void:
 		g.detect_range = r
 		var sees := guard_sees_player(g, r)
 		rate += g.update_sight(sees, player.position, delta)
-	# Reflectores
+	# Reflectores y cámaras de seguridad
 	var hit_by_light := false
+	var hit_cam := false
 	for s in searchlights:
 		var hit := s.covers(player.position)
 		s.alerted = hit
 		if hit:
 			hit_by_light = true
+			if s is SecurityCamera:
+				hit_cam = true
 	if hit_by_light:
 		rate += SEARCHLIGHT_RATE
 		_searchlight_exposure += delta
 		if _searchlight_exposure > 0.5 and _searchlight_call_cd <= 0.0:
 			_searchlight_call_cd = 4.0
-			hud.toast("¡Te alumbra el reflector!", UIKit.RED)
+			var msg := "¡Cámara de seguridad te enfoca!" if hit_cam else "¡Te alumbra el reflector!"
+			hud.toast(msg, UIKit.RED)
 			var g := nearest_guard(player.position)
 			if g:
 				g.hear(player.position, 3.0)
@@ -916,6 +923,20 @@ func add_searchlight(pos: Vector2, sector := "", dir := Vector2.DOWN, sweep_degr
 	if with_tower:
 		add_night_prop("torre_reflector", pos + Vector2(0, -2), Vector2(18, 8))
 	return s
+
+
+func add_security_camera(pos: Vector2, sector := "", dir := Vector2.DOWN, sweep_degrees := 45.0, reach := 160.0, period := 4.8) -> SecurityCamera:
+	var cam := SecurityCamera.new()
+	cam.sector = sector
+	cam.reach = reach
+	cam.center_angle = dir.angle()
+	cam.sweep = deg_to_rad(sweep_degrees)
+	cam.period = period
+	cam.position = pos
+	cam.powered = sector_powered(sector)
+	add_ground_overlay(cam)
+	searchlights.append(cam)
+	return cam
 
 
 func add_fuse_box(pos: Vector2, sector: String) -> FuseBox:
@@ -1510,43 +1531,64 @@ class ExitMarker extends Node2D:
 
 	func _draw_vent() -> void:
 		# Conducto / rejilla de ventilación industrial de chapa remachada
-		draw_rect(Rect2(-18, -14, 36, 28), Color(0.18, 0.20, 0.24, 1.0))
-		draw_rect(Rect2(-17, -13, 34, 26), Color(0.28, 0.32, 0.38, 1.0))
-		draw_rect(Rect2(-16, -12, 32, 24), Color(0.06, 0.07, 0.09, 1.0))
-		var rivet_col := Color(0.55, 0.60, 0.68, 1.0)
-		draw_rect(Rect2(-16, -12, 2, 2), rivet_col)
-		draw_rect(Rect2(14, -12, 2, 2), rivet_col)
-		draw_rect(Rect2(-16, 10, 2, 2), rivet_col)
-		draw_rect(Rect2(14, 10, 2, 2), rivet_col)
-		# Lamas de ventilación metálicas
-		for i in 4:
-			var ly := -8.0 + i * 5.0
-			draw_line(Vector2(-14, ly), Vector2(14, ly), Color(0.35, 0.40, 0.48, 1.0), 1.5)
-			draw_line(Vector2(-14, ly + 1.5), Vector2(14, ly + 1.5), Color(0.04, 0.04, 0.06, 1.0), 1.0)
-		# Tenue filtración de luz interior
-		var pulse := 0.18 + 0.12 * sin(t * 2.5)
-		draw_rect(Rect2(-13, -10, 26, 20), Color(0.85, 0.70, 0.45, pulse * 0.4))
-		draw_line(Vector2(-6, 7), Vector2(6, 7), Color(0.70, 0.75, 0.82, 0.9), 1.0)
+		draw_rect(Rect2(-20, -16, 40, 32), Color(0.12, 0.14, 0.18, 1.0))
+		draw_rect(Rect2(-19, -15, 38, 30), Color(0.35, 0.40, 0.48, 1.0))
+		draw_rect(Rect2(-17, -13, 34, 26), Color(0.05, 0.06, 0.08, 1.0))
+		# 4 pernos hexagonales plateados en las esquinas
+		var bolt_col := Color(0.85, 0.90, 0.98, 1.0)
+		var bolt_shadow := Color(0.18, 0.20, 0.25, 1.0)
+		for p in [Vector2(-17, -13), Vector2(15, -13), Vector2(-17, 11), Vector2(15, 11)]:
+			draw_rect(Rect2(p.x, p.y, 2, 2), bolt_col)
+			draw_rect(Rect2(p.x, p.y + 2, 2, 1), bolt_shadow)
+		# Filtración de luz cálida interior a través de la rejilla
+		var pulse := 0.25 + 0.15 * sin(t * 2.8)
+		draw_rect(Rect2(-15, -11, 30, 22), Color(1.0, 0.82, 0.45, pulse * 0.45))
+		# Lamas de ventilación metálicas con brillo y sombra de caída
+		for i in 5:
+			var ly := -9.0 + i * 4.5
+			draw_line(Vector2(-15, ly), Vector2(15, ly), Color(0.52, 0.58, 0.68, 1.0), 1.5)
+			draw_line(Vector2(-15, ly + 1.2), Vector2(15, ly + 1.2), Color(0.08, 0.10, 0.14, 1.0), 1.0)
+		# Destello de salida/acceso (flecha de escape sutil)
+		var glow_a := 0.4 + 0.3 * sin(t * 3.5)
+		draw_line(Vector2(-5, 9), Vector2(0, 13), Color(0.55, 0.95, 0.65, glow_a), 1.2)
+		draw_line(Vector2(0, 13), Vector2(5, 9), Color(0.55, 0.95, 0.65, glow_a), 1.2)
 
 	func _draw_trapdoor() -> void:
-		# Trampilla de piso de fundición con textura antideslizante estriada
-		draw_rect(Rect2(-20, -14, 40, 28), Color(0.14, 0.15, 0.18, 1.0))
-		draw_rect(Rect2(-18, -12, 36, 24), Color(0.25, 0.28, 0.33, 1.0))
-		draw_rect(Rect2(-17, -11, 34, 22), Color(0.18, 0.20, 0.24, 1.0))
-		# Bisagras de hierro
-		draw_rect(Rect2(-12, -14, 6, 3), Color(0.40, 0.44, 0.50, 1.0))
-		draw_rect(Rect2(6, -14, 6, 3), Color(0.40, 0.44, 0.50, 1.0))
-		# Placa antideslizante
-		for k in 3:
-			var x0 := -12.0 + k * 8.0
-			draw_line(Vector2(x0, -6), Vector2(x0 + 4, 0), Color(0.32, 0.36, 0.42, 0.8), 1.0)
-			draw_line(Vector2(x0, 2), Vector2(x0 + 4, 8), Color(0.32, 0.36, 0.42, 0.8), 1.0)
-		# Argolla de elevación
-		var ring_pulse := 0.7 + 0.3 * sin(t * 3.0)
-		draw_circle(Vector2(0, 1), 4.0, Color(0.10, 0.11, 0.14, 1.0))
-		draw_arc(Vector2(0, 1), 3.0, 0, TAU, 16, Color(0.75, 0.78, 0.85, ring_pulse), 1.2)
-		var light_a := 0.2 + 0.15 * sin(t * 2.0)
-		draw_line(Vector2(-16, 11), Vector2(16, 11), Color(1.0, 0.88, 0.55, light_a), 1.0)
+		# Trampilla de piso industrial pesada con franjas de advertencia amarillo/negro
+		# Marco exterior con franjas diagonales de peligro
+		draw_rect(Rect2(-22, -16, 44, 32), Color(0.10, 0.11, 0.14, 1.0))
+		var yellow := Color(0.96, 0.76, 0.15, 1.0)
+		var dark := Color(0.12, 0.13, 0.16, 1.0)
+		for s in 7:
+			var sx := -20.0 + s * 6.0
+			draw_line(Vector2(sx, -15), Vector2(sx + 4.0, -13), yellow, 2.0)
+			draw_line(Vector2(sx, 13), Vector2(sx + 4.0, 15), yellow, 2.0)
+		# Placa metálica de fundición (chapa estriada)
+		draw_rect(Rect2(-18, -12, 36, 24), Color(0.24, 0.28, 0.34, 1.0))
+		draw_rect(Rect2(-17, -11, 34, 22), Color(0.16, 0.18, 0.22, 1.0))
+		# Bisagras dobles de hierro macizo reforzado
+		for hx in [-11.0, 6.0]:
+			draw_rect(Rect2(hx, -15, 5, 4), Color(0.48, 0.52, 0.60, 1.0))
+			draw_rect(Rect2(hx + 1, -14, 3, 2), Color(0.75, 0.80, 0.88, 1.0))
+			draw_rect(Rect2(hx + 2, -12, 1, 1), Color(0.10, 0.10, 0.12, 1.0))
+		# Trama antideslizante diamond-plate en relieve
+		var tread_col := Color(0.38, 0.44, 0.52, 0.9)
+		for k in 4:
+			var x0 := -14.0 + k * 8.0
+			draw_line(Vector2(x0, -7), Vector2(x0 + 4, -2), tread_col, 1.0)
+			draw_line(Vector2(x0, 2), Vector2(x0 + 4, 7), tread_col, 1.0)
+		# Argolla de elevación empotrada en copa circular
+		draw_circle(Vector2(0, 0), 4.5, Color(0.08, 0.09, 0.12, 1.0))
+		var ring_col := Color(0.88, 0.72, 0.28, 0.9)
+		draw_arc(Vector2(0, 0), 3.2, 0, TAU, 16, ring_col, 1.2)
+		draw_line(Vector2(-1, 0), Vector2(1, 0), Color(0.95, 0.95, 1.0, 0.9), 1.0)
+		# Luz que se filtra por la ranura inferior (acceso a la siguiente zona)
+		var light_a := 0.35 + 0.25 * sin(t * 3.0)
+		draw_line(Vector2(-16, 11), Vector2(16, 11), Color(1.0, 0.88, 0.50, light_a), 1.2)
+		# Flecha animada de acceso
+		var chevron_y := -19.0 + sin(t * 4.0) * 2.0
+		draw_line(Vector2(-4, chevron_y), Vector2(0, chevron_y + 3.0), Color(0.55, 0.95, 0.65, light_a), 1.2)
+		draw_line(Vector2(0, chevron_y + 3.0), Vector2(4, chevron_y), Color(0.55, 0.95, 0.65, light_a), 1.2)
 
 	func _draw_catwalk() -> void:
 		# Pasarela / cancela metálica de salida

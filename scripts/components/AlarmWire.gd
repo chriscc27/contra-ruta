@@ -8,7 +8,7 @@ extends Node2D
 signal tripped
 
 const TRIP_SUSPICION := 35.0
-const NEAR_REVEAL := 26.0
+const NEAR_REVEAL := 18.0
 
 var a := Vector2.ZERO
 var b := Vector2(64, 0)

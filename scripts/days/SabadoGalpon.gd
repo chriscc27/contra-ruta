@@ -41,14 +41,15 @@ func map_rows() -> PackedStringArray:
 
 func build_level() -> void:
 	# --- Bóveda de seguridad (abarrotada de cajas fuertes, casilleros, expedientes y bultos) ---
-	add_night_prop("casilleros_boveda", Vector2(720, 144), Vector2(90, 14))
-	add_night_prop("casilleros_boveda", Vector2(816, 144), Vector2(90, 14))
-	add_night_prop("caja_fuerte_chica", Vector2(912, 144), Vector2(24, 12))
-	add_night_prop("caja_fuerte_chica", Vector2(912, 176), Vector2(24, 12))
-	add_night_prop("pallet_bultos", Vector2(720, 224), Vector2(60, 14))
-	add_night_prop("estante_cajas", Vector2(896, 224), Vector2(60, 14))
-	add_night_prop("cajas_madera", Vector2(768, 230), Vector2(36, 12))
-	deeds_pickup = add_pickup("caja_escrituras", Vector2(832, 180), "Recoger las escrituras y pagarés", _take_deeds)
+	# Posiciones ajustadas estrictamente dentro del muro (x: 704..992, y: 96..256)
+	add_night_prop("casilleros_boveda", Vector2(756, 168), Vector2(84, 14))
+	add_night_prop("casilleros_boveda", Vector2(856, 168), Vector2(84, 14))
+	add_night_prop("caja_fuerte_chica", Vector2(940, 136), Vector2(24, 12))
+	add_night_prop("caja_fuerte_chica", Vector2(970, 136), Vector2(24, 12))
+	add_night_prop("pallet_bultos", Vector2(740, 204), Vector2(56, 14))
+	add_night_prop("estante_cajas", Vector2(952, 224), Vector2(54, 14))
+	add_night_prop("cajas_madera", Vector2(750, 246), Vector2(54, 14))
+	deeds_pickup = add_pickup("caja_escrituras", Vector2(832, 195), "Recoger las escrituras y pagarés", _take_deeds)
 
 	vault_door = add_door(Vector2(832, 288), "puerta_boveda", "puerta_boveda_abierta", Vector2(64, 24))
 	if GameManager.has_plan(&"boveda_abierta"):
@@ -66,7 +67,7 @@ func build_level() -> void:
 	add_night_prop("caseta_guardia", Vector2(144, 272), Vector2(54, 20))
 
 	add_lamp(Vector2(384, 224), 130, Color("b3cbbb"), 0.65, "galpon")
-	add_lamp(Vector2(816, 180), 125, Color("ffe4aa"), 0.85, "boveda")
+	add_lamp(Vector2(832, 180), 130, Color("ffe4aa"), 0.85, "boveda")
 	add_streetlamp(Vector2(944, 656), "pasarela")
 	add_fuse_box(Vector2(80, 336), "galpon")
 
@@ -80,7 +81,10 @@ func build_level() -> void:
 	dog = add_guard_dog(Vector2(832, 368))
 	add_guard_dog(Vector2(464, 496))
 
+	# Cables de alarma invisibles a oscuras (requieren linterna para detectarse)
 	add_alarm_wire(Vector2(416, 640), Vector2(512, 640))
+	add_alarm_wire(Vector2(740, 320), Vector2(810, 320))
+	add_alarm_wire(Vector2(860, 660), Vector2(930, 660))
 
 	# Salida mediante cancela / pasarela de extracción
 	exit_marker = add_exit(Vector2(944, 704), "Salir por la pasarela de extracción", [

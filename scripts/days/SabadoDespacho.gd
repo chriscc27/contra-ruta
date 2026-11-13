@@ -52,9 +52,11 @@ func build_level() -> void:
 	add_night_prop("planta", Vector2(112, 310), Vector2(18, 8))
 	add_night_prop("sillon", Vector2(624, 340), Vector2(44, 14))
 
-	# Iluminación de oficina
+	# Iluminación de oficina y cámara de vigilancia
 	add_lamp(Vector2(496, 224), 160, Color("ffd98a"), 0.95, "despacho")
 	add_lamp(Vector2(200, 240), 100, Color("e8d8be"), 0.5, "despacho_estar")
+	# Cámara de seguridad en la pared norte del despacho barriendo el escritorio
+	add_security_camera(Vector2(496, 104), "despacho", Vector2.DOWN, 55.0, 175.0, 4.6)
 
 	# --- Pasillo exterior ---
 	# Cobertura en la salida del conducto de ventilación (esquina izquierda donde aparece Samuel)
@@ -64,8 +66,13 @@ func build_level() -> void:
 	# Lámpara del pasillo colocada lejos del punto de aparición para mantener a Samuel en sombras
 	add_lamp(Vector2(400, 520), 110, Color("b6c6b4"), 0.6, "pasillo")
 
-	# Guardia de patrulla: inicia a 350+ px de distancia de espaldas caminando hacia el este
-	add_guard("guardia_despacho", [Vector2(440, 496), Vector2(624, 496), Vector2(624, 576), Vector2(240, 576), Vector2(240, 496)], [2.0, 2.5, 1.5, 2.0])
+	# Dos guardias coordinados patrullando el pasillo exterior
+	add_guard("guardia_despacho_uno", [Vector2(240, 496), Vector2(430, 496), Vector2(430, 576), Vector2(240, 576)], [2.0, 2.0, 1.5, 2.0])
+	add_guard("guardia_despacho_dos", [Vector2(470, 496), Vector2(650, 496), Vector2(650, 576), Vector2(470, 576)], [2.0, 2.5, 2.0, 1.5])
+
+	# Cables de alarma en el pasillo (invisibles sin linterna)
+	add_alarm_wire(Vector2(310, 480), Vector2(390, 480))
+	add_alarm_wire(Vector2(530, 536), Vector2(610, 536))
 
 	folder_pickup = add_pickup("carpeta_roja", Vector2(464, 252), "Tomar la Carpeta Roja", _take_folder)
 	note_pickup = add_pickup("nota_clave", Vector2(536, 252), "Leer la combinación semanal", _read_note)

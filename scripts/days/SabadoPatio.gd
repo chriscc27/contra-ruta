@@ -46,7 +46,10 @@ func build_level() -> void:
 	searchlight_south = add_searchlight(Vector2(864, 624), "sur", Vector2.UP, 70, 180, 8)
 	fuse_north = add_fuse_box(Vector2(80, 208), "norte")
 	fuse_south = add_fuse_box(Vector2(944, 592), "sur")
+	# Cables de alarma invisibles en la oscuridad (revelados solo por la linterna)
 	add_alarm_wire(Vector2(672, 600), Vector2(752, 600))
+	add_alarm_wire(Vector2(440, 520), Vector2(520, 520))
+	add_alarm_wire(Vector2(720, 310), Vector2(800, 310))
 	# Múltiples patrullas coordinadas para elevar la tensión y la dificultad
 	guard = add_guard("guardia_patio", [Vector2(368, 344), Vector2(880, 344), Vector2(880, 552), Vector2(368, 552)], [2.0, 2.5, 2.0, 2.5])
 	add_guard("guardia_patio_vias", [Vector2(260, 480), Vector2(560, 480), Vector2(560, 580), Vector2(260, 580)], [2.0, 2.0, 2.5, 2.0])

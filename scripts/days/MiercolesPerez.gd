@@ -33,16 +33,19 @@ var testimonies := 0
 var dismissed: Array[String] = []
 var _clink_timer := 0.0
 var _flee_hideout := Vector2.ZERO
+var _sagarnaga_timer := 1.0
+var _sagarnaga_serial := 0
+var sagarnaga_walkers: Array[StreetNPC] = []
 
 
 func _init() -> void:
-	world_width = 2368
+	world_width = 3072
 	stage_title = "MIÉRCOLES  ·  PLAZA SAN FRANCISCO  ·  09:20"
 	dialogue_file = "res://data/dialogues/miercoles.json"
 
 
 func crossing_columns() -> Array[int]:
-	return [11, 33, 55]
+	return [11, 33, 55, 78]
 
 
 func plaza_tile(x: int, y: int, rng: RandomNumberGenerator) -> Vector2i:
@@ -58,9 +61,9 @@ func _build_floor() -> void:
 	floor_layer.z_index = -5
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(stage_title) + 77
-	# Pavimentar toda el área de San Francisco con losas de piedra (Sagárnaga col 31 hasta Mercado Lanza col 64)
+	# Pavimentar toda la gran explanada de San Francisco con losas de piedra (Sagárnaga col 31 hasta Mercado Lanza col 82)
 	for y in range(0, 7):
-		for x in range(31, 65):
+		for x in range(31, 82):
 			var tile := Vector2i(3, 0) if rng.randf() < 0.75 else Vector2i(4, 0)
 			floor_layer.set_cell(Vector2i(x, y), 0, tile)
 
@@ -75,8 +78,8 @@ func _build_backdrop() -> void:
 	back.centered = false
 	back.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	back.region_enabled = true
-	back.region_rect = Rect2(0, 0, world_width, 192)
-	back.position = Vector2(0, -96)
+	back.region_rect = Rect2(0, 0, world_width, 320)
+	back.position = Vector2(0, -224)
 	back.z_index = -20
 	add_child(back)
 
@@ -93,14 +96,14 @@ func _build_borders() -> void:
 	_wall(borders, Vector2(1072, 136.0 - 16.0), Vector2(160, 32))
 	_wall(borders, Vector2(992, 158), Vector2(8, 44))
 	
-	# 3. Catedral y Gran Explanada de Plaza San Francisco (x=1152..2048)
+	# 3. Catedral, Convento Largo y Gran Explanada de Plaza San Francisco (x=1152..2600)
 	# Caminable hondo hasta el atrio a Y=96
-	_wall(borders, Vector2(1600, 96.0 - 16.0), Vector2(896, 32))
+	_wall(borders, Vector2(1876, 96.0 - 16.0), Vector2(1448, 32))
 	_wall(borders, Vector2(1152, 116), Vector2(8, 40))
 	
-	# 4. Mercado Lanza (x=2048..world_width=2368)
-	_wall(borders, Vector2(2208, 180.0 - 16.0), Vector2(320, 32))
-	_wall(borders, Vector2(2048, 138), Vector2(16, 84))
+	# 4. Mercado Lanza (x=2600..world_width=3072)
+	_wall(borders, Vector2(2836, 180.0 - 16.0), Vector2(472, 32))
+	_wall(borders, Vector2(2600, 138), Vector2(16, 84))
 	
 	# Muros perimetrales
 	_wall(borders, Vector2(world_width / 2.0, world_height + 16.0), Vector2(world_width, 32))
@@ -132,12 +135,12 @@ func build_level() -> void:
 	sagarnaga_ground.z_index = -2
 	add_child(sagarnaga_ground)
 
-	# Pequeños puestos de ambulantes con artesanías a ambos lados de la Sagárnaga
-	add_city_prop("puesto_ambulante_sagarnaga", Vector2(1030, 170), Vector2(46, 12))
-	add_city_prop("manta_artesanias", Vector2(1124, 176), Vector2(36, 10))
+	# Puestos de artesanos adosados en VERTICAL a lo largo de las aceras de la Sagárnaga
+	add_city_prop("puesto_ambulante_sagarnaga", Vector2(1012, 140), Vector2(24, 28))
+	add_city_prop("manta_artesanias", Vector2(1136, 140), Vector2(20, 10))
 
 	# Vendedora artesana ambulante sentada junto a sus tejidos
-	var artesana := add_street_npc("artesana", "Artesana de la Sagárnaga", "cholita", Vector2(1012, 185))
+	var artesana := add_street_npc("artesana", "Artesana de la Sagárnaga", "cholita", Vector2(1012, 180))
 	artesana.set_facing(CharacterNPC.Facing.DOWN)
 	register(artesana, "Preguntar a la artesana", func(): say([
 		{"speaker": "ARTESANA DE LA SAGÁRNAGA", "text": "¡Artesanías en lana pura de alpaca, casero! Chullos, chalinas, ponchitos. Llévese un recuerdo para el frío."},
@@ -145,22 +148,37 @@ func build_level() -> void:
 		{"speaker": "ARTESANA DE LA SAGÁRNAGA", "text": "Ese cerrajero para más abajo, en el atrio de San Francisco junto al yatiri. Ahí búsquelo, joven."}
 	]))
 
-	# 6. Monumental Basílica / Catedral de San Francisco (atrio amplio y profundo)
-	add_city_prop("catedral_san_francisco_grande", Vector2(1422, 96), Vector2(540, 24))
+	# Primer transeúnte ya bajando por la Sagárnaga hacia la avenida
+	_spawn_sagarnaga_walker(80.0)
 
-	# 7. Gran Explanada de Plaza San Francisco (Atrio, jardineras, faroles, gradas)
-	add_city_prop("atrio_san_pedro", Vector2(1870, 96), Vector2(356, 16))
-	for at in [Vector2(1280, 130), Vector2(1580, 130), Vector2(1740, 130), Vector2(1960, 130)]:
+	# 6. Monumental Basílica / Catedral de San Francisco (mucho más grande y con torre a la izquierda)
+	add_city_prop("catedral_san_francisco_grande", Vector2(1442, 96), Vector2(580, 24))
+
+	# 7. Edificio largo del Convento de San Francisco y Casa de la Cultura detrás (foto 5)
+	add_city_prop("convento_san_francisco_largo", Vector2(1952, 96), Vector2(440, 24))
+
+	# 8. Gran Explanada de Plaza San Francisco (Atrio amplio, jardineras, faroles, gradas, palomas)
+	for at in [Vector2(1320, 130), Vector2(1620, 130), Vector2(1880, 130), Vector2(2240, 130), Vector2(2480, 130)]:
 		add_prop("res://scenes/props/Jardinera.tscn", at)
-	for at in [Vector2(1240, 180), Vector2(1680, 180), Vector2(2010, 180)]:
+	for at in [Vector2(1260, 180), Vector2(1700, 180), Vector2(2080, 180), Vector2(2460, 180)]:
 		add_city_prop("farol", at, Vector2(4, 4))
-	add_bench(Vector2(1850, 130))
+	add_bench(Vector2(1820, 130))
+	add_bench(Vector2(2320, 130))
 	add_prop("res://scenes/props/Basurero.tscn", Vector2(2020, 180))
+	add_prop("res://scenes/props/Basurero.tscn", Vector2(2520, 180))
 
-	# 8. Mercado Lanza (moderno de hormigón blanco con rampa peatonal y ventanales)
-	add_city_prop("mercado_lanza", Vector2(2208, 192), Vector2(320, 24))
+	# Personajes típicos de la Plaza San Francisco
+	var abuelo := add_scene_npc("res://scenes/entities/NPCAbuelitoPalomas.tscn", Vector2(2380, 140))
+	if abuelo != null and abuelo.has_method("set"):
+		abuelo.set("speed", 0.0)
+	var lustrabotas := add_scene_npc("res://scenes/entities/NPCLustrabotas.tscn", Vector2(1740, 175))
+	if lustrabotas != null and lustrabotas.has_method("set"):
+		lustrabotas.set("speed", 0.0)
 
-	for x in [220, 440, 670, 980, 1160, 2040, 2300]:
+	# 9. Gran Mercado Lanza (moderno de hormigón con rampa, pantalla LED gigante y letrero rojo)
+	add_city_prop("mercado_lanza", Vector2(2820, 192), Vector2(440, 24))
+
+	for x in [220, 440, 670, 980, 1160, 1720, 2180, 2600, 2980]:
 		add_prop("res://scenes/props/Poste.tscn", Vector2(x, 226))
 
 	# ACERA SUR Y PLAZA: Quioscos de comida rápida (salchipapas, hamburguesas, calamina azul)
@@ -171,22 +189,26 @@ func build_level() -> void:
 	add_city_prop("quiosco_comida_azul", Vector2(1180, 420), Vector2(80, 16))
 	add_city_prop("quiosco_comida_abierto", Vector2(1520, 420), Vector2(96, 16))
 	add_prop("res://scenes/props/PuestoApi.tscn", Vector2(1860, 420))
-	add_city_prop("puesto_frutas", Vector2(2120, 420), Vector2(52, 8))
+	add_city_prop("puesto_frutas", Vector2(2240, 420), Vector2(52, 8))
+	add_city_prop("quiosco_comida_azul", Vector2(2580, 420), Vector2(80, 16))
+	add_city_prop("puesto_periodicos", Vector2(2860, 420), Vector2(24, 6))
 
 	add_city_prop("carrito_salchipapas", Vector2(1000, 520), Vector2(44, 6))
 	add_city_prop("carrito_helados", Vector2(1380, 520), Vector2(36, 6))
+	add_city_prop("carrito_salchipapas", Vector2(2420, 520), Vector2(44, 6))
 
-	for at in [Vector2(380, 510), Vector2(720, 510), Vector2(1260, 510), Vector2(1680, 510)]:
+	for at in [Vector2(380, 510), Vector2(720, 510), Vector2(1260, 510), Vector2(1680, 510), Vector2(2120, 510), Vector2(2540, 510)]:
 		add_bench(at)
-	for at in [Vector2(80, 540), Vector2(900, 540), Vector2(1460, 540), Vector2(2020, 540)]:
+	for at in [Vector2(80, 540), Vector2(900, 540), Vector2(1460, 540), Vector2(2020, 540), Vector2(2620, 540)]:
 		add_prop("res://scenes/props/Arbol.tscn", at)
-	for x in [160, 480, 1100, 1440, 1780]:
+	for x in [160, 480, 1100, 1440, 1780, 2220, 2680]:
 		add_city_prop("farol", Vector2(x, 412), Vector2(4, 4))
 
 	add_prop("res://scenes/props/Basurero.tscn", Vector2(310, 420))
 	add_prop("res://scenes/props/Basurero.tscn", Vector2(650, 420))
 	add_prop("res://scenes/props/Basurero.tscn", Vector2(1250, 420))
 	add_prop("res://scenes/props/Basurero.tscn", Vector2(1590, 420))
+	add_prop("res://scenes/props/Basurero.tscn", Vector2(2360, 420))
 
 	var ropera := add_street_npc("ropera", "Vendedora de ropa", "senora", Vector2(1320, 492))
 	ropera.set_facing(CharacterNPC.Facing.DOWN)
@@ -195,7 +217,7 @@ func build_level() -> void:
 	papera.set_facing(CharacterNPC.Facing.DOWN)
 	register(papera, "Hablar con la vendedora", func(): say([{"speaker": "VENDEDORA", "text": "¡Chuño, tunta, papa holandesa! Llévese, caserito, que hoy está baratito."}]))
 
-	# Cebras en ambos pasos (acera sur y norte) con espacio holgado y sin solapamiento
+	# Cebras en todos los pasos con espacio holgado
 	for col in crossing_columns():
 		var cw := add_crosswalk(col)
 		# Cebra en acera sur
@@ -210,7 +232,7 @@ func build_level() -> void:
 			hud.toast("¡PARE! El tráfico frena 7 s.", UIKit.GREEN))
 
 		# Cebra en acera norte para cruzar de vuelta
-		var north_x := cw.position.x - 36 if col == 55 else cw.position.x + 36
+		var north_x := cw.position.x - 36 if (col == 55 or col == 78) else cw.position.x + 36
 		var z_north := add_scene_npc("res://scenes/entities/NPCCebraVial.tscn", Vector2(north_x, NORTH_WALK_Y + 4)) as NPCCebraVial
 		z_north.wander_radius = 8.0
 		z_north.calm_amount = 3.0
@@ -228,12 +250,12 @@ func build_level() -> void:
 	register(saltenera_npc, "Preguntar a la salteñera", func(): _testimony(saltenera_npc, "mi_saltenera", &"t_saltenera", "Su morral suena a llaves cuando camina.", "Salteñera"))
 
 	# Yatiri sentado en el gran Atrio de la Catedral de San Francisco con su aguayo y sahumerio
-	yatiri_npc = add_scene_npc("res://scenes/entities/NPCYatiri.tscn", Vector2(1420, 130))
+	yatiri_npc = add_scene_npc("res://scenes/entities/NPCYatiri.tscn", Vector2(1460, 130))
 	yatiri_npc.set("speed", 0.0)
 	register(yatiri_npc, "Preguntar al yatiri", func(): _testimony(yatiri_npc, "mi_yatiri", &"t_yatiri", "Tiene los dedos negros de aceite.", "Yatiri"))
 
-	# Cholita en la Plaza San Francisco
-	cholita_npc = add_scene_npc("res://scenes/entities/NPCCholita.tscn", Vector2(1780, 130))
+	# Cholita en la explanada de Plaza San Francisco
+	cholita_npc = add_scene_npc("res://scenes/entities/NPCCholita.tscn", Vector2(2140, 130))
 	cholita_npc.set("speed", 0.0)
 	register(cholita_npc, "Preguntar a la cholita", func(): _testimony(cholita_npc, "mi_cholita", &"t_cholita", "Le brilla un diente de oro cuando se ríe.", "Cholita"))
 
@@ -265,10 +287,10 @@ func build_level() -> void:
 	_add_suspect("sospechoso_bolsa", "sospechoso_bolsa", [Vector2(200, 460), Vector2(400, 460), Vector2(660, 460)], [4.0, 4.0, 4.0])
 	_add_suspect("sospechoso_morral", "sospechoso_morral", [Vector2(160, 226), Vector2(420, 226), Vector2(680, 226)], [4.0, 4.0, 4.0])
 	_add_suspect("sospechoso_caja", "sospechoso_caja",
-		[Vector2(1760, 460), Vector2(1760, 390), Vector2(1760, 210), Vector2(1920, 210), Vector2(1760, 210), Vector2(1760, 390)],
+		[Vector2(1760, 460), Vector2(1760, 390), Vector2(1760, 210), Vector2(2100, 210), Vector2(1760, 210), Vector2(1760, 390)],
 		[4.0, 0.0, 0.0, 4.0, 0.0, 0.0])
 	choco = _add_suspect("choco", "choco_real",
-		[Vector2(1056, 460), Vector2(1056, 390), Vector2(1056, 210), Vector2(1360, 150), Vector2(1056, 210), Vector2(1056, 390), Vector2(640, 460)],
+		[Vector2(1056, 460), Vector2(1056, 390), Vector2(1056, 210), Vector2(1460, 150), Vector2(1056, 210), Vector2(1056, 390), Vector2(640, 460)],
 		[4.5, 0.0, 0.0, 5.0, 0.0, 0.0, 4.5])
 	choco.walk_speed = 34.0
 	choco.flee_speed = 118.0
@@ -276,10 +298,12 @@ func build_level() -> void:
 	# Tráfico denso y continuo en ambos sentidos: sin la Cebra, cruzar es un riesgo.
 	add_traffic_lane(LANE_EAST_Y, 1, ["minibus_verde", "minibus_celeste", "minibus_rojo", "micro_azul", "taxi_blanco", "auto_rojo", "pumakatari", "taxi_radio", "auto_gris"], Vector2(0.9, 1.7))
 	add_traffic_lane(LANE_WEST_Y, -1, ["minibus_verde", "micro_rojo", "taxi_blanco", "auto_verde", "minibus_celeste", "vagoneta_plata", "auto_beige", "taxi_radio"], Vector2(0.9, 1.7))
-	setup_walkers([NORTH_WALK_Y + 4.0, SOUTH_WALK_Y + 12.0, SOUTH_WALK_Y + 30.0] as Array[float], 16, 10)
+	# Gran afluencia de personas en la plaza y aceras (fotos 5 y 6)
+	setup_walkers([140.0, NORTH_WALK_Y + 4.0, SOUTH_WALK_Y + 12.0, SOUTH_WALK_Y + 30.0] as Array[float], 26, 16)
 
 	player.position = Vector2(80, SOUTH_WALK_Y + 18)
 	player.face(Vector2.RIGHT)
+	camera.limit_top = -140
 	_update_objective()
 	say("mi_intro")
 
@@ -449,9 +473,9 @@ func _choco_flee() -> void:
 	var cross_x := best_cw.position.x if best_cw != null else 352.0
 	var other_side_y := SOUTH_WALK_Y + 20.0 if north else NORTH_WALK_Y
 	if north:
-		_flee_hideout = Vector2(2100.0 if right else 96.0, 440.0)
+		_flee_hideout = Vector2(2400.0 if right else 96.0, 440.0)
 	else:
-		_flee_hideout = Vector2(2100.0 if right else 96.0, NORTH_WALK_Y)
+		_flee_hideout = Vector2(2400.0 if right else 96.0, NORTH_WALK_Y)
 	choco.flee_to(Vector2(cross_x, other_side_y))
 	if not choco.arrived.is_connected(_on_choco_arrived):
 		choco.arrived.connect(_on_choco_arrived)
@@ -581,8 +605,47 @@ func level_process(delta: float) -> void:
 					hud.toast("¡Destello dorado en su sonrisa!", Color("f0c566"))
 	_tick_choco(delta)
 	_tick_suspect_crossings(delta)
+	_tick_sagarnaga_walkers(delta)
 	var zone := "ZONA VIGILADA" if in_cone else "esquina tranquila"
 	hud.set_status("E · hablar / abordar   Shift · correr   Esc · libreta        " + zone)
+
+
+## Peatones que bajan por la pendiente empedrada de la Sagárnaga y doblan hacia la avenida o atrio.
+func _tick_sagarnaga_walkers(delta: float) -> void:
+	_sagarnaga_timer -= delta
+	if _sagarnaga_timer <= 0.0:
+		_sagarnaga_timer = randf_range(3.5, 6.0)
+		if sagarnaga_walkers.size() < 4:
+			_spawn_sagarnaga_walker(-24.0)
+
+
+func _spawn_sagarnaga_walker(start_y := -24.0) -> void:
+	_sagarnaga_serial += 1
+	var sheet: String = WALKER_SHEETS.pick_random()
+	var spawn_x: float = randf_range(1054.0, 1086.0)
+	var corner_y: float = NORTH_WALK_Y - 14.0
+	var w := add_street_npc("transeunte_sagarnaga_%d" % _sagarnaga_serial, "Transeúnte", sheet, Vector2(spawn_x, start_y))
+	w.collision_layer = 4
+	w.collision_mask = 0
+	w.walk_speed = randf_range(30.0, 42.0)
+	w.set_facing(CharacterNPC.Facing.DOWN)
+	sagarnaga_walkers.append(w)
+
+	# 1. Bajar por la pendiente empedrada
+	w.go_to(Vector2(spawn_x, corner_y))
+	w.arrived.connect(func(_p: Vector2):
+		if not is_instance_valid(w):
+			return
+		# 2. Doblar en la esquina y caminar en horizontal a lo largo de la acera / atrio
+		var go_right := randf() < 0.65
+		var exit_x: float = world_width + 48.0 if go_right else -48.0
+		w.go_to(Vector2(exit_x, corner_y))
+		w.arrived.connect(func(_p2: Vector2):
+			if is_instance_valid(w):
+				sagarnaga_walkers.erase(w)
+				w.queue_free()
+		)
+	)
 
 
 ## Los matones esperan en el bordillo hasta que la Cebra detenga el tráfico.

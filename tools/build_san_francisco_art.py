@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from city_art_lib import (
     OUT, OUT_SOFT, WHITE_PAINT, CREAM, OCHRE, TERRACOTTA, COLONIAL_BLUE,
     DARK_CONCRETE, CONCRETE, STONE, METAL, IRON, BRICK, TILE_ROOF, WOOD, WOOD_DARK,
-    GLASS, GLASS_DARK, RED, BLUE, YELLOW, GREEN,
+    GLASS, GLASS_DARK, RED, BLUE, YELLOW, GREEN, FONT_PATH,
     new, rgb, ramp, rect, hline, vline, frame, bevel, plaster, bricks, tiles_roof,
     window, iron_balcony, wooden_balcony, door, sign, text, save, outline, px
 )
@@ -230,155 +230,195 @@ def build_edificio_pepsi():
 
 
 def build_catedral_san_francisco_grande():
-    """Monumental Basílica Menor de San Francisco (540x256).
-    Basada con fidelidad en la foto de referencia:
-    - Cuerpo izquierdo: Muro de sillería de piedra del Convento con ventanas coloniales enrejadas.
-    - Cuerpo central: Fachada barroco mestizo tallada en piedra con portal monumental de arco y nichos.
-    - Cuerpo derecho: Espectacular torre campanario de piedra de 3 cuerpos con arcos de campanas y cúpula.
-    - Extensión derecha: Museo y atrio de piedra.
+    """Monumental Basílica Menor de San Francisco (580x330).
+    Basada fielmente en la realidad y la foto 5 de Street View:
+    - Cuerpo izquierdo: Espectacular Torre Campanario de piedra de 3 cuerpos con cúpula, linterna y cruz (x=24..134).
+    - Cuerpo central: Portada monumental barroco-mestiza tallada en cantería con columnas salomónicas, rosetón y nichos (x=134..434).
+    - Cuerpo derecho: Fachada de piedra de conexión conventual (x=434..580).
     """
-    w, h = 540, 256
+    w, h = 580, 330
     img = new(w, h)
     draw = ImageDraw.Draw(img)
 
-    # Base de sillería de piedra tallada (granito/arenisca paceña barroco mestizo)
-    # Color piedra cálida natural con relieve
+    # Base de sillería de piedra andesita tallada (tonos cálidos coloniales de La Paz)
     for y in range(40, h):
         for x in range(0, w):
             c = STONE.base if (x + y * 2) % 11 != 0 else STONE.shadow
-            if (x % 16 == 0 or (y % 12 == 0 and (x // 16) % 2 == 0)):
+            if x % 16 == 0 or (y % 12 == 0 and (x // 16) % 2 == 0):
                 c = STONE.dark
             elif y % 12 == 1:
                 c = STONE.hl
             px(img, x, y, c)
 
-    # --------------------------------------------------------------------------
-    # 1. TORRE CAMPANARIO MONUMENTAL (x=330..420, y=10..h-1) - ¡La joya de la plaza!
-    # --------------------------------------------------------------------------
-    tx1, tx2 = 330, 420
-    # Cúpula superior y linterna con cruz (y=10..45)
-    # Linterna y cruz
-    vline(img, 375, 4, 18, IRON.hl)
-    hline(img, 372, 378, 8, IRON.hl) # Cruz
-    # Media naranja / cúpula barroca
-    draw.ellipse((350, 14, 400, 44), fill=STONE.shadow, outline=OUT)
-    draw.chord((350, 14, 400, 44), start=180, end=360, fill=STONE.hl)
-    
-    # 3er cuerpo de la torre (campanario superior, y=40..85)
-    rect(img, tx1 + 10, 40, tx2 - 10, 85, STONE.base)
-    frame(img, tx1 + 9, 39, tx2 - 9, 86, OUT)
-    # Cornisa
-    rect(img, tx1 + 6, 80, tx2 - 6, 86, STONE.hl)
-    # Arcos para campanas superiores
-    for ax in (tx1 + 22, tx1 + 54):
-        draw.chord((ax, 46, ax + 18, 68), start=180, end=360, fill=DARK_CONCRETE.dark)
-        rect(img, ax, 57, ax + 18, 76, DARK_CONCRETE.dark)
-        # Campana de bronce
-        rect(img, ax + 5, 56, ax + 13, 68, ramp("d4aa48", "a88028", "7c5c18", "4c380c").base)
-        px(img, ax + 9, 70, IRON.hl) # badajo
+    # ==========================================================================
+    # 1. TORRE CAMPANARIO MONUMENTAL (A LA IZQUIERDA: x=24..134, y=10..h-1)
+    # ==========================================================================
+    tx1, tx2 = 24, 134
+    tc = (tx1 + tx2) // 2  # x=79
 
-    # 2do cuerpo de la torre (campanas mayores, y=86..145)
-    rect(img, tx1 + 4, 86, tx2 - 4, 145, STONE.base)
-    frame(img, tx1 + 3, 85, tx2 - 3, 146, OUT)
+    # Cúpula superior, linterna y cruz de hierro (y=8..52)
+    # Cruz de hierro forjado
+    vline(img, tc, 6, 22, IRON.hl)
+    hline(img, tc - 4, tc + 4, 11, IRON.hl)
+    put_px(img, tc, 5, ramp("f8dc72", "d8ac2a", "a07a18", "60480a").hl)  # Remate dorado
+    # Linterna con cupulino
+    rect(img, tc - 6, 22, tc + 6, 32, STONE.hl)
+    frame(img, tc - 7, 21, tc + 7, 33, OUT)
+    for lx in (tc - 4, tc + 4):
+        vline(img, lx, 24, 30, DARK_CONCRETE.dark)
+    # Cúpula de media naranja barroca
+    draw.ellipse((tc - 32, 28, tc + 32, 60), fill=STONE.shadow, outline=OUT)
+    draw.chord((tc - 32, 28, tc + 32, 60), start=180, end=360, fill=STONE.hl)
+    # Nervaduras de la cúpula
+    for nx in (tc - 20, tc, tc + 20):
+        draw.line([(nx, 30), (nx, 54)], fill=STONE.shadow)
+
+    # 3er cuerpo de la torre (Campanario menor superior, y=56..112)
+    rect(img, tx1 + 10, 56, tx2 - 10, 112, STONE.base)
+    frame(img, tx1 + 9, 55, tx2 - 9, 113, OUT)
+    # Cornisa saliente
+    rect(img, tx1 + 6, 106, tx2 - 6, 113, STONE.hl)
+    hline(img, tx1 + 5, tx2 - 5, 106, STONE.hl)
+    # Arcos gemelos para campanas menores
+    for ax in (tx1 + 20, tx1 + 60):
+        draw.chord((ax, 64, ax + 24, 94), start=180, end=360, fill=DARK_CONCRETE.dark)
+        rect(img, ax, 79, ax + 24, 102, DARK_CONCRETE.dark)
+        frame(img, ax - 1, 63, ax + 25, 103, STONE.hl)
+        # Campana de bronce colonial con yugo
+        rect(img, ax + 4, 76, ax + 20, 80, WOOD_DARK.base)
+        rect(img, ax + 6, 81, ax + 18, 95, ramp("e0b854", "b89030", "88641c", "503c10").base)
+        px(img, ax + 12, 98, IRON.hl)  # Badajo
+
+    # 2do cuerpo de la torre (Campanario mayor de San Francisco, y=113..196)
+    rect(img, tx1 + 4, 113, tx2 - 4, 196, STONE.base)
+    frame(img, tx1 + 3, 112, tx2 - 3, 197, OUT)
     # Pilastras en esquinas
-    for px_pos in (tx1 + 6, tx2 - 14):
-        rect(img, px_pos, 87, px_pos + 6, 144, STONE.hl)
-        vline(img, px_pos + 7, 87, 144, STONE.shadow)
-    # Gran arco central de campana mayor
-    bx = tx1 + 32
-    draw.chord((bx, 94, bx + 26, 126), start=180, end=360, fill=DARK_CONCRETE.dark)
-    rect(img, bx, 110, bx + 26, 138, DARK_CONCRETE.dark)
-    # Gran campana de bronce colonial
-    rect(img, bx + 6, 106, bx + 20, 124, ramp("e0b854", "b89030", "88641c", "503c10").base)
-    hline(img, bx + 4, bx + 22, 124, ramp("e0b854", "b89030", "88641c", "503c10").hl)
+    for px_pos in (tx1 + 6, tx2 - 16):
+        rect(img, px_pos, 114, px_pos + 8, 195, STONE.hl)
+        vline(img, px_pos + 9, 114, 195, STONE.shadow)
+    # Cornisa intermedia
+    rect(img, tx1 + 2, 188, tx2 - 2, 196, STONE.hl)
+    # Gran arco central de la Campana Mayor de la Basílica
+    bx = tc - 20
+    draw.chord((bx, 124, bx + 40, 166), start=180, end=360, fill=DARK_CONCRETE.dark)
+    rect(img, bx, 145, bx + 40, 182, DARK_CONCRETE.dark)
+    frame(img, bx - 2, 122, bx + 42, 184, STONE.hl)
+    # Gran campana colonial de bronce con yugo de madera
+    rect(img, bx + 6, 140, bx + 34, 146, WOOD_DARK.base)
+    rect(img, bx + 9, 147, bx + 31, 172, ramp("f0c860", "c89c38", "986e20", "5c4210").base)
+    hline(img, bx + 7, bx + 33, 172, ramp("f0c860", "c89c38", "986e20", "5c4210").hl)
+    px(img, tc, 176, IRON.hl)
 
-    # 1er cuerpo / base de la torre (y=146..h-1)
-    rect(img, tx1, 146, tx2, h - 1, STONE.base)
-    frame(img, tx1 - 1, 145, tx2 + 1, h - 1, OUT)
+    # 1er cuerpo / base de la torre (y=197..h-1)
+    rect(img, tx1, 197, tx2, h - 1, STONE.base)
+    frame(img, tx1 - 1, 196, tx2 + 1, h - 1, OUT)
     # Balcón de piedra con baranda
-    rect(img, tx1 - 4, 142, tx2 + 4, 148, STONE.hl)
-    for kx in range(tx1, tx2, 6):
-        vline(img, kx, 142, 148, STONE.shadow)
-    # Nicho inferior con estatua de San Francisco de Asís
-    draw.chord((tx1 + 36, 166, tx1 + 54, 190), start=180, end=360, fill=DARK_CONCRETE.dark)
-    rect(img, tx1 + 36, 178, tx1 + 54, 218, DARK_CONCRETE.dark)
+    rect(img, tx1 - 4, 194, tx2 + 4, 202, STONE.hl)
+    for kx in range(tx1, tx2, 8):
+        vline(img, kx, 194, 202, STONE.shadow)
+    # Nicho inferior con estatua tallada de San Francisco de Asís
+    draw.chord((tc - 14, 222, tc + 14, 256), start=180, end=360, fill=DARK_CONCRETE.dark)
+    rect(img, tc - 14, 239, tc + 14, 290, DARK_CONCRETE.dark)
+    frame(img, tc - 16, 220, tc + 16, 292, STONE.hl)
     # Escultura en piedra
-    rect(img, tx1 + 40, 184, tx1 + 50, 214, WHITE_PAINT.shadow)
-    put_px(img, tx1 + 45, 180, ramp("e8c46c", "b89840", "806420", "503c10").hl) # nimbo
+    rect(img, tc - 9, 248, tc + 9, 286, WHITE_PAINT.shadow)
+    put_px(img, tc, 242, ramp("f8dc72", "d8ac2a", "a07a18", "60480a").hl)  # Aureola
 
-    # --------------------------------------------------------------------------
-    # 2. CUERPO CENTRAL DE LA BASÍLICA (x=110..330, y=50..h-1)
-    # --------------------------------------------------------------------------
-    cx1, cx2 = 110, 330
-    # Espadaña / Frontispicio barroco mestizo superior (y=50..100)
-    # Frontón curvilíneo partido con cruz
-    draw.chord((cx1 + 60, 52, cx2 - 60, 102), start=180, end=360, fill=STONE.base)
-    vline(img, 220, 42, 54, IRON.hl)
-    hline(img, 217, 223, 46, IRON.hl) # Cruz central
-    
-    # Cornisa barroca tallada con relieves
-    rect(img, cx1, 98, cx2, 106, STONE.hl)
-    hline(img, cx1, cx2, 106, STONE.shadow)
-    hline(img, cx1, cx2, 107, OUT)
+    # ==========================================================================
+    # 2. CUERPO CENTRAL: FACHADA BARROCO-MESTIZA (x=134..434, y=48..h-1)
+    # ==========================================================================
+    cx1, cx2 = 134, 434
+    cc = (cx1 + cx2) // 2  # x=284
 
-    # Ventanal coral central tallado en cantería (y=112..152)
-    wx = 202
-    draw.chord((wx, 112, wx + 36, 148), start=180, end=360, fill=GLASS_DARK.dark)
-    rect(img, wx, 130, wx + 36, 154, GLASS_DARK.dark)
-    frame(img, wx - 2, 110, wx + 38, 156, STONE.hl)
-    # Vidriera emplomada / rosetón barroco
-    draw.ellipse((wx + 8, 122, wx + 28, 142), fill=GLASS.hl, outline=STONE.shadow)
+    # Frontispicio superior curvilíneo barroco mestizo (y=48..116)
+    draw.chord((cc - 86, 50, cc + 86, 122), start=180, end=360, fill=STONE.base)
+    # Cruz central de piedra
+    vline(img, cc, 38, 54, IRON.hl)
+    hline(img, cc - 4, cc + 4, 43, IRON.hl)
+    # Pináculos / remates piramidales con esferas
+    for pin_x in (cx1 + 16, cc - 90, cc + 90, cx2 - 16):
+        draw.polygon([(pin_x, 48), (pin_x - 4, 62), (pin_x + 4, 62)], fill=STONE.hl)
+        put_px(img, pin_x, 46, STONE.hl)
+    # Medallón barroco central con motivo franciscano
+    draw.ellipse((cc - 18, 72, cc + 18, 106), fill=DARK_CONCRETE.dark, outline=STONE.hl)
+    draw.ellipse((cc - 12, 78, cc + 12, 100), fill=STONE.shadow)
 
-    # Gran Portada Monumental Barroco-Mestiza (y=156..h-1)
-    # Columnas salomónicas talladas a los costados
-    for col_x in (150, 172, 268, 290):
-        rect(img, col_x, 158, col_x + 8, h - 8, STONE.hl)
-        for cy in range(160, h - 8, 8):
-            hline(img, col_x, col_x + 8, cy, STONE.shadow)
-            put_px(img, col_x + 4, cy + 2, STONE.hl)
+    # Gran cornisa tallada
+    rect(img, cx1, 116, cx2, 126, STONE.hl)
+    hline(img, cx1, cx2, 126, STONE.shadow)
+    hline(img, cx1, cx2, 127, OUT)
 
-    # Gran Arco de Medio Punto / Portal de la Basílica (x=190..250, y=164..h-1)
-    port_x1, port_x2 = 190, 250
-    draw.chord((port_x1, 164, port_x2, 214), start=180, end=360, fill=DARK_CONCRETE.dark)
-    rect(img, port_x1, 189, port_x2, h - 1, DARK_CONCRETE.dark)
-    frame(img, port_x1 - 3, 162, port_x2 + 3, h - 1, STONE.hl)
+    # Nivel Coral Superior (y=128..206): Gran Ventanal Choral Barroco y Hornacinas
+    # Gran Ventanal coral central tallado en cantería
+    wx = cc - 26
+    draw.chord((wx, 134, wx + 52, 186), start=180, end=360, fill=GLASS_DARK.dark)
+    rect(img, wx, 160, wx + 52, 198, GLASS_DARK.dark)
+    frame(img, wx - 3, 132, wx + 55, 200, STONE.hl)
+    # Rosetón barroco con vitral emplomado
+    draw.ellipse((wx + 10, 146, wx + 42, 178), fill=GLASS.hl, outline=STONE.shadow)
+    draw.line([(wx + 10, 162), (wx + 42, 162)], fill=DARK_CONCRETE.dark)
+    draw.line([(wx + 26, 146), (wx + 26, 178)], fill=DARK_CONCRETE.dark)
 
-    # Gran portón de madera maciza colonial con tachonaduras de bronce
-    rect(img, port_x1 + 4, 192, port_x2 - 4, h - 1, WOOD_DARK.base)
-    vline(img, 220, 192, h - 1, OUT) # División de dos hojas
-    for gy in range(198, h - 6, 12):
-        for gx in (198, 208, 232, 242):
-            px(img, gx, gy, ramp("e8c46c", "b89840", "806420", "503c10").hl)
+    # Nichos de santos a los lados del ventanal coral
+    for nx in (cc - 72, cc + 52):
+        draw.chord((nx, 144, nx + 20, 170), start=180, end=360, fill=DARK_CONCRETE.dark)
+        rect(img, nx, 157, nx + 20, 196, DARK_CONCRETE.dark)
+        frame(img, nx - 2, 142, nx + 22, 198, STONE.hl)
+        rect(img, nx + 5, 162, nx + 15, 192, WHITE_PAINT.shadow)  # Estatua
 
-    # Gradas de piedra en la base del portal
-    for st in range(3):
-        gy = h - 6 + st * 2
-        hline(img, cx1 + 20 - st * 8, cx2 - 20 + st * 8, gy, STONE.hl)
+    # Cornisa intermedia tallada
+    rect(img, cx1, 206, cx2, 216, STONE.hl)
+    hline(img, cx1, cx2, 216, STONE.shadow)
+    hline(img, cx1, cx2, 217, OUT)
 
-    # --------------------------------------------------------------------------
-    # 3. CUERPO IZQUIERDO: MURO DE CONVENTO Y ARCO SAGÁRNAGA (x=0..110, y=70..h-1)
-    # --------------------------------------------------------------------------
-    rect(img, 0, 70, cx1, h - 1, STONE.base)
-    # Ventanas coloniales del 2do piso
-    for vx in (24, 70):
-        window(img, vx, 96, 26, 36, GLASS_DARK, STONE, panes=4)
-        for rx in range(vx + 3, vx + 24, 5):
-            vline(img, rx, 96, 131, IRON.hl)
+    # Nivel Inferior: Gran Portada Monumental y Columnas Salomónicas (y=218..h-1)
+    # Columnas salomónicas talladas (triple columna a cada lado con espirales de flora andina)
+    for col_x in (cc - 110, cc - 88, cc - 66, cc + 56, cc + 78, cc + 100):
+        rect(img, col_x, 218, col_x + 10, h - 8, STONE.hl)
+        for cy in range(220, h - 8, 8):
+            hline(img, col_x, col_x + 10, cy, STONE.shadow)
+            put_px(img, col_x + 5, cy + 2, STONE.hl)
 
-    # Puerta conventual menor
-    door(img, 36, 182, 34, h - 183, WOOD_DARK, glass_top=False)
-    # Letrero del Museo de San Francisco
-    sign(img, 20, 160, 68, 14, "MUSEO SAN FRANCISCO", ramp("3a2e24", "2a2018", "1c140e", "0e0a06"), rgb("f4dc90"))
+    # Gran Portal Arqueado de Medio Punto de la Basílica (x=cc-46..cc+46, y=224..h-1)
+    port_x1, port_x2 = cc - 46, cc + 46
+    draw.chord((port_x1, 224, port_x2, 290), start=180, end=360, fill=DARK_CONCRETE.dark)
+    rect(img, port_x1, 257, port_x2, h - 1, DARK_CONCRETE.dark)
+    frame(img, port_x1 - 4, 220, port_x2 + 4, h - 1, STONE.hl)
+    # Arquivoltas labradas concéntricas
+    draw.chord((port_x1 + 6, 230, port_x2 - 6, 292), start=180, end=360, fill=DARK_CONCRETE.dark)
+    frame(img, port_x1 + 5, 228, port_x2 - 5, h - 1, STONE.base)
 
-    # --------------------------------------------------------------------------
-    # 4. CUERPO DERECHO: CONVENTO Y CONEXIÓN CAMACHO (x=420..540, y=70..h-1)
-    # --------------------------------------------------------------------------
-    rect(img, 420, 70, w - 1, h - 1, STONE.base)
-    for vx in (440, 488):
-        window(img, vx, 96, 26, 36, GLASS_DARK, STONE, panes=4)
-        for rx in range(vx + 3, vx + 24, 5):
-            vline(img, rx, 96, 131, IRON.hl)
-    door(img, 456, 182, 38, h - 183, WOOD_DARK, glass_top=False)
+    # Monumental Portón colonial de dos hojas de madera maciza con tachones de bronce
+    rect(img, port_x1 + 8, 260, port_x2 - 8, h - 1, WOOD_DARK.base)
+    vline(img, cc, 260, h - 1, OUT)  # División central
+    for gy in range(266, h - 8, 14):
+        for gx in (port_x1 + 16, port_x1 + 28, port_x2 - 28, port_x2 - 16):
+            px(img, gx, gy, ramp("e8c46c", "b89840", "806420", "503c10").hl)  # Clavos dorados
+
+    # Gradas de piedra del atrio en la base de la portada
+    for st in range(4):
+        gy = h - 8 + st * 2
+        hline(img, cx1 + 20 - st * 10, cx2 - 20 + st * 10, gy, STONE.hl)
+
+    # ==========================================================================
+    # 3. CUERPO DERECHO: CONEXIÓN CONVENTUAL (x=434..580, y=90..h-1)
+    # ==========================================================================
+    rect(img, cx2, 90, w - 1, h - 1, STONE.base)
+    # Balustrada superior
+    rect(img, cx2, 90, w - 1, 98, STONE.hl)
+    for bx in range(cx2 + 4, w - 4, 8):
+        vline(img, bx, 90, 98, STONE.shadow)
+
+    # Ventanas coloniales enrejadas del piso superior
+    for vx in (456, 514):
+        window(img, vx, 120, 32, 42, GLASS_DARK, STONE, panes=4)
+        for rx in range(vx + 3, vx + 30, 6):
+            vline(img, rx, 120, 161, IRON.hl)
+
+    # Puerta menor conventual
+    door(img, 480, 230, 42, h - 231, WOOD_DARK, glass_top=False)
+    # Placa tallada
+    sign(img, 460, 206, 80, 15, "CONVENTO SAN FRANCISCO", ramp("3a2e24", "2a2018", "1c140e", "0e0a06"), rgb("f4dc90"))
 
     return outline(img)
 
@@ -591,43 +631,41 @@ def build_quiosco_comida_abierto():
 
 
 def build_fondo_san_francisco_sky():
-    """Fondo panorámico de cielo andino paceño y siluetas urbanas (640x192).
+    """Fondo panorámico de cielo andino paceño y siluetas urbanas (640x320).
     - Cielo azul andino limpio de mañana.
     - Silueta distante del nevado Illimani en el horizonte.
-    - Siluetas lejanas de torres del centro paceño (y=65..110), sin invadir el suelo.
+    - Siluetas lejanas de torres del centro paceño (y=190..270), sin invadir el suelo.
     """
-    w, h = 640, 192
+    w, h = 640, 320
     img = new(w, h)
     draw = ImageDraw.Draw(img)
 
     # 1. Gradiente del cielo andino paceño (de azul cobalto profundo a azul celeste puro)
     for y in range(h):
         factor = y / float(h)
-        r = int(52 * (1.0 - factor) + 160 * factor)
-        g = int(105 * (1.0 - factor) + 205 * factor)
-        b = int(185 * (1.0 - factor) + 242 * factor)
+        r = int(48 * (1.0 - factor) + 165 * factor)
+        g = int(100 * (1.0 - factor) + 210 * factor)
+        b = int(185 * (1.0 - factor) + 244 * factor)
         hline(img, 0, w - 1, y, (r, g, b, 255))
 
     # 2. Silueta distante del Nevado Illimani (picos nevados icónicos de La Paz)
     snow = (245, 248, 255, 255)
     rock = (140, 165, 195, 255)
-    # Pico Sur (6438m), Central y Norte
-    draw.polygon([(420, 95), (460, 48), (480, 58), (510, 42), (540, 60), (570, 46), (610, 95)], fill=rock)
-    draw.polygon([(450, 62), (460, 48), (470, 62)], fill=snow)
-    draw.polygon([(498, 56), (510, 42), (522, 56)], fill=snow)
-    draw.polygon([(558, 58), (570, 46), (582, 58)], fill=snow)
+    draw.polygon([(420, 225), (460, 178), (480, 188), (510, 172), (540, 190), (570, 176), (610, 225)], fill=rock)
+    draw.polygon([(450, 192), (460, 178), (470, 192)], fill=snow)
+    draw.polygon([(498, 186), (510, 172), (522, 186)], fill=snow)
+    draw.polygon([(558, 188), (570, 176), (582, 188)], fill=snow)
 
-    # 3. Siluetas lejanas de rascacielos y torres del centro paceño (y=65..110)
+    # 3. Siluetas lejanas de rascacielos y torres del centro paceño (y=190..260)
     skyline_col1 = (115, 155, 195, 255)
     buildings = [
-        (20, 68, 44), (80, 58, 38), (140, 72, 48), (220, 52, 42), (280, 65, 46),
-        (350, 56, 40), (410, 70, 36)
+        (20, 208, 44), (80, 198, 38), (140, 212, 48), (220, 192, 42), (280, 205, 46),
+        (350, 196, 40), (410, 210, 36)
     ]
     for bx, by, bw in buildings:
-        rect(img, bx, by, bx + bw, 110, skyline_col1)
+        rect(img, bx, by, bx + bw, 260, skyline_col1)
         vline(img, bx + bw // 2, by - 10, by, skyline_col1)
-        # Ventanitas sutiles
-        for vy in range(by + 8, 106, 12):
+        for vy in range(by + 8, 256, 12):
             for vx in range(bx + 4, bx + bw - 4, 8):
                 rect(img, vx, vy, vx + 3, vy + 5, (160, 195, 230, 255))
 
@@ -679,66 +717,211 @@ def build_casa_roja_colonial():
     return outline(img)
 
 
-def build_mercado_lanza():
-    """Moderno edificio escalonado del Mercado Lanza con rampas y ventanales (fotos 2, 3 y 4)."""
-    w, h = 320, 240
+def build_convento_san_francisco_largo():
+    """Edificio largo del Convento de San Francisco y Casa de la Cultura Franz Tamayo detrás (440x240).
+    Basado exactamente en la foto 5 del usuario:
+    - En segundo plano: Fachada moderna de vidrio oscuro y parteluces de la Casa de la Cultura (x=40..390, y=14..86).
+    - En primer plano: Fachada larga de sillería de piedra del Convento de San Francisco / Museo (x=0..440, y=60..h-1).
+      - Balustrada de piedra con copones tallados a lo largo del alero.
+      - 2do Piso: Rítmica hilera de ventanales coloniales regulares con molduras de piedra y rejas de hierro forjado.
+      - Medallón escultórico central de piedra barroca con relieve.
+      - 1er Piso: Arcos de piedra, portal de acceso al Museo de San Francisco y zócalo de la explanada.
+    """
+    w, h = 440, 240
     img = new(w, h)
     draw = ImageDraw.Draw(img)
-    LANZA_CONCRETE = ramp("f0f2f6", "d4d8e0", "a8b0c0", "788090")
 
-    # 1. Mástil central con la bandera boliviana (Rojo, Amarillo, Verde, foto 3)
-    draw.line((160, 4, 160, 44), fill=IRON.hl)
-    # Bandera ondeando
-    rect(img, 161, 6, 185, 12, RED.base)
-    rect(img, 161, 13, 185, 19, YELLOW.base)
-    rect(img, 161, 20, 185, 26, GREEN.base)
-    frame(img, 160, 5, 186, 27, OUT)
+    # 1. EDIFICIO TRASERO: CASA DE LA CULTURA FRANZ TAMAYO (Ventanales oscuros, foto 5)
+    cc_x1, cc_x2 = 40, 390
+    rect(img, cc_x1, 14, cc_x2, 22, CONCRETE.base)
+    hline(img, cc_x1, cc_x2, 14, CONCRETE.hl)
+    hline(img, cc_x1, cc_x2, 22, OUT)
+    # Muro cortina de vidrio oscuro y parteluces metálicos
+    rect(img, cc_x1 + 4, 23, cc_x2 - 4, 86, GLASS_DARK.dark)
+    for vx in range(cc_x1 + 4, cc_x2 - 4, 14):
+        vline(img, vx, 23, 86, DARK_CONCRETE.base)
+        vline(img, vx + 1, 23, 86, DARK_CONCRETE.dark)
+    for fy in (44, 65):
+        hline(img, cc_x1 + 4, cc_x2 - 4, fy, DARK_CONCRETE.hl)
 
-    # 2. Niveles escalonados del Mercado Lanza (arquitectura moderna de hormigón y vidrio)
-    # Nivel 3 (Terraza superior, y=36..90, x=40..280)
-    rect(img, 40, 36, 280, 90, LANZA_CONCRETE.base)
-    frame(img, 39, 35, 281, 91, OUT)
-    hline(img, 40, 280, 36, LANZA_CONCRETE.hl)
-    # Ventanales corridos (ribbon windows)
-    for x in range(48, 272, 28):
-        window(img, x, 48, 24, 28, GLASS, WHITE_PAINT, panes=2)
-        # Siluetas de puestos de jugos / comida en la terraza
-        rect(img, x + 2, 64, x + 22, 74, ramp("f0a830", "c87818", "904808", "502404").base)
+    # 2. EDIFICIO DELANTERO: CONVENTO / MUSEO DE SAN FRANCISCO (Piedra colonial, foto 5)
+    for y in range(60, h):
+        for x in range(0, w):
+            c = STONE.base if (x + y * 2) % 11 != 0 else STONE.shadow
+            if x % 16 == 0 or (y % 12 == 0 and (x // 16) % 2 == 0):
+                c = STONE.dark
+            elif y % 12 == 1:
+                c = STONE.hl
+            px(img, x, y, c)
 
-    # Nivel 2 (Cuerpo intermedio con rampa peatonal, y=90..160)
-    rect(img, 10, 90, w - 11, 160, LANZA_CONCRETE.base)
-    frame(img, 9, 89, w - 10, 161, OUT)
-    hline(img, 10, w - 11, 90, LANZA_CONCRETE.hl)
+    # Balustrada superior de piedra con copones
+    rect(img, 0, 60, w - 1, 70, STONE.hl)
+    hline(img, 0, w - 1, 60, WHITE_PAINT.hl)
+    hline(img, 0, w - 1, 70, STONE.shadow)
+    for bx in range(6, w - 6, 8):
+        vline(img, bx, 62, 69, STONE.shadow)
+    for px_pos in range(20, w - 20, 48):
+        draw.polygon([(px_pos, 52), (px_pos - 4, 60), (px_pos + 4, 60)], fill=STONE.hl)
+        put_px(img, px_pos, 50, STONE.hl)
 
-    # Rampa peatonal inclinada exterior (rasgo icónico del Mercado Lanza, foto 3)
-    draw.polygon([(10, 140), (140, 92), (140, 98), (10, 146)], fill=LANZA_CONCRETE.shadow)
-    # Barandilla metálica de la rampa
-    draw.line([(10, 136), (140, 88)], fill=IRON.hl)
-    for rx in range(20, 135, 20):
-        ry = int(136 - (rx - 10) * (48.0 / 130.0))
-        draw.line([(rx, ry), (rx, ry + 6)], fill=IRON.hl)
+    # 2do Piso: Hilera de 6 ventanales coloniales regulares con rejas (foto 5)
+    win_xs = [28, 88, 148, 256, 316, 376]
+    for wx in win_xs:
+        window(img, wx, 82, 32, 42, GLASS_DARK, STONE, panes=4)
+        rect(img, wx - 2, 78, wx + 33, 81, STONE.hl)
+        for rx in range(wx + 3, wx + 30, 6):
+            vline(img, rx, 82, 123, IRON.hl)
 
-    # Gran ventanal corrido del nivel 2
-    for x in range(148, w - 24, 30):
-        window(img, x, 104, 26, 38, GLASS, WHITE_PAINT, panes=2)
-        # Mostradores de comida caliente iluminados
-        rect(img, x + 2, 126, x + 24, 140, ramp("e88828", "b85810", "803808", "4c2004").base)
+    # Medallón central de piedra tallada (reloj / escudo conventual, foto 5)
+    med_cx = 202
+    draw.ellipse((med_cx - 20, 84, med_cx + 20, 124), fill=DARK_CONCRETE.dark, outline=STONE.hl)
+    draw.ellipse((med_cx - 14, 90, med_cx + 14, 118), fill=STONE.shadow)
+    draw.ellipse((med_cx - 8, 96, med_cx + 8, 112), fill=STONE.hl)
+    vline(img, med_cx, 98, 108, IRON.hl)
+    hline(img, med_cx - 4, med_cx + 4, 104, IRON.hl)
+
+    # Cornisa divisoria de planta
+    rect(img, 0, 138, w - 1, 146, STONE.hl)
+    hline(img, 0, w - 1, 138, STONE.hl)
+    hline(img, 0, w - 1, 146, STONE.shadow)
+    hline(img, 0, w - 1, 147, OUT)
+
+    # Planta baja: Portales arqueados y acceso al Museo de San Francisco
+    portal_x1, portal_x2 = 176, 228
+    draw.chord((portal_x1, 156, portal_x2, 204), start=180, end=360, fill=DARK_CONCRETE.dark)
+    rect(img, portal_x1, 180, portal_x2, h - 1, DARK_CONCRETE.dark)
+    frame(img, portal_x1 - 3, 154, portal_x2 + 3, h - 1, STONE.hl)
+    rect(img, portal_x1 + 4, 184, portal_x2 - 4, h - 1, WOOD_DARK.base)
+    vline(img, (portal_x1 + portal_x2) // 2, 184, h - 1, OUT)
+
+    # Letrero tallado en piedra: "MUSEO SAN FRANCISCO"
+    sign(img, portal_x1 - 10, 148, portal_x2 - portal_x1 + 20, 14, "MUSEO SAN FRANCISCO", ramp("2c241c", "1e1812", "120e0a", "080604"), rgb("f4dc90"))
+
+    # Ventanas arqueadas inferiores en planta baja
+    for ax in (36, 100, 304, 368):
+        draw.chord((ax, 162, ax + 28, 194), start=180, end=360, fill=GLASS_DARK.dark)
+        rect(img, ax, 178, ax + 28, 220, GLASS_DARK.dark)
+        frame(img, ax - 2, 160, ax + 30, 222, STONE.hl)
+        for rx in range(ax + 3, ax + 26, 6):
+            vline(img, rx, 164, 219, IRON.hl)
+
+    rect(img, 0, h - 8, w - 1, h - 1, STONE.shadow)
+    hline(img, 0, w - 1, h - 8, STONE.hl)
+
+    return outline(img)
+
+
+def build_mercado_lanza():
+    """Gran edificio escalonado del Mercado Lanza con rampas, pantalla gigante y letrero rojo (440x240).
+    Basado estrictamente en las fotos 2, 3 y 4 del usuario:
+    - En la azotea derecha: Gigantescas letras rojas tridimensionales 'MERCADO LANZA'.
+    - En la azotea izquierda: Estructura metálica con gran pantalla LED digital (Samsung / publicidad).
+    - Niveles escalonados de hormigón y ventanales panorámicos de comedores y jugos.
+    - Rampas exteriores peatonales icónicas con barandas metálicas.
+    - Planta baja con rejas verdes de ingreso ('INGRESO') y jardineras con arbustos al frente.
+    """
+    w, h = 440, 240
+    img = new(w, h)
+    draw = ImageDraw.Draw(img)
+    LANZA_CONCRETE = ramp("f2f4f8", "d8dce4", "aab2c2", "767e8e")
+    LANZA_ROOF = ramp("c8ccd6", "a4abb8", "808898", "5c6474")
+
+    # 1. PANTALLA GIGANTE LED / BILLBOARD (Azotea izquierda: x=20..150, y=8..52, foto 4)
+    # Andamiaje / estructura metálica
+    for sx in (26, 56, 86, 116, 144):
+        draw.line([(sx, 12), (sx, 54)], fill=IRON.hl)
+        draw.line([(sx - 4, 12), (sx + 4, 54)], fill=IRON.dark)
+    # Pantalla LED azul con marco metálico
+    rect(img, 24, 12, 146, 50, rgb("16408a"))
+    frame(img, 23, 11, 147, 51, METAL.hl)
+    frame(img, 22, 10, 148, 52, OUT)
+    # Brillo de matriz de píxeles
+    for py in range(16, 48, 4):
+        hline(img, 28, 142, py, rgb("2258b8"))
+    # Letras 'SAMSUNG' en la pantalla LED (foto 4)
+    text(img, 62, 28, "SAMSUNG", rgb("ffffff"), shadow=rgb("0a2050"))
+
+    # 2. LETRAS ROJAS GIGANTES 3D 'MERCADO LANZA' (Azotea derecha: x=176..424, y=14..48, fotos 3 y 4)
+    f_large = ImageFont.truetype(FONT_PATH, 28)
+    # Sombra 3D profunda
+    draw.text((182, 18), "MERCADO LANZA", font=f_large, fill=rgb("580c0c"))
+    draw.text((181, 17), "MERCADO LANZA", font=f_large, fill=rgb("8c1414"))
+    # Base roja vibrante y bisel
+    draw.text((180, 16), "MERCADO LANZA", font=f_large, fill=rgb("d82420"))
+    draw.text((180, 15), "MERCADO LANZA", font=f_large, fill=rgb("f85048"))
+
+    # Mástil central con bandera boliviana
+    draw.line((164, 4, 164, 52), fill=IRON.hl)
+    rect(img, 165, 6, 178, 11, RED.base)
+    rect(img, 165, 12, 178, 17, YELLOW.base)
+    rect(img, 165, 18, 178, 23, GREEN.base)
+    frame(img, 164, 5, 179, 24, OUT)
+
+    # 3. NIVEL 3: TERRAZA SUPERIOR Y COMEDORES (y=52..112, x=24..426)
+    rect(img, 24, 52, 426, 112, LANZA_CONCRETE.base)
+    frame(img, 23, 51, 427, 113, OUT)
+    hline(img, 24, 426, 52, LANZA_CONCRETE.hl)
+    # Alero y parasol de hormigón
+    rect(img, 20, 50, 430, 56, LANZA_ROOF.base)
+    hline(img, 20, 430, 50, LANZA_ROOF.hl)
+    # Ventanales panorámicos corridos
+    for wx in range(32, 416, 32):
+        window(img, wx, 62, 28, 42, GLASS, WHITE_PAINT, panes=2)
+        # Puestos de jugos y siluetas
+        rect(img, wx + 2, 88, wx + 26, 102, ramp("f0a830", "c87818", "904808", "502404").base)
+
+    # 4. NIVEL 2: RAMPA PEATONAL EXTERIOR Y SEGUNDO PISO (y=112..174, x=10..434)
+    rect(img, 10, 112, 434, 174, LANZA_CONCRETE.base)
+    frame(img, 9, 111, 435, 175, OUT)
+    hline(img, 10, 434, 112, LANZA_CONCRETE.hl)
+
+    # Rampa peatonal diagonal exterior (rasgo emblemático del Mercado Lanza, foto 3)
+    draw.polygon([(10, 164), (180, 114), (180, 122), (10, 172)], fill=LANZA_CONCRETE.shadow)
+    # Baranda metálica con barrotes
+    draw.line([(10, 160), (180, 110)], fill=IRON.hl)
+    for rx in range(16, 178, 16):
+        ry = int(160 - (rx - 10) * (50.0 / 170.0))
+        draw.line([(rx, ry), (rx, ry + 8)], fill=IRON.hl)
+
+    # Segunda rampa inclinada opuesta
+    draw.polygon([(434, 164), (270, 114), (270, 122), (434, 172)], fill=LANZA_CONCRETE.shadow)
+    draw.line([(434, 160), (270, 110)], fill=IRON.hl)
+    for rx in range(276, 430, 16):
+        ry = int(110 + (rx - 270) * (50.0 / 164.0))
+        draw.line([(rx, ry), (rx, ry + 8)], fill=IRON.hl)
+
+    # Ventanales del nivel 2
+    for wx in (190, 222, 254):
+        window(img, wx, 124, 28, 42, GLASS, WHITE_PAINT, panes=2)
+        rect(img, wx + 2, 148, wx + 26, 164, ramp("e88828", "b85810", "803808", "4c2004").base)
 
     # Letrero institucional
-    sign(img, 70, 94, 180, 14, "MERCADO MUNICIPAL LANZA", ramp("2c3440", "1e2430", "141822", "0a0c12"), rgb("ffffff"))
+    sign(img, 130, 116, 180, 14, "MERCADO MUNICIPAL LANZA", ramp("2c3440", "1e2430", "141822", "0a0c12"), rgb("ffffff"))
 
-    # Nivel 1 (Planta baja y accesos peatonales, y=160..h-1)
-    rect(img, 0, 160, w - 1, h - 1, LANZA_CONCRETE.shadow)
-    hline(img, 0, w - 1, 160, LANZA_CONCRETE.hl)
-    # Grandes portales de acceso al mercado
-    for ax in (30, 130, 230):
-        rect(img, ax, 172, ax + 60, h - 1, rgb("1c2028"))
-        frame(img, ax - 1, 171, ax + 61, h - 1, OUT)
-        # Rejas abiertas y cortina enrollable metálica
-        rect(img, ax + 2, 173, ax + 58, 185, METAL.base)
-        for ry in range(174, 185, 3):
-            hline(img, ax + 2, ax + 58, ry, METAL.hl)
-        text(img, ax + 8, 188, "INGRESO", rgb("f8dc72"))
+    # 5. NIVEL 1: PLANTA BAJA CON REJAS VERDES DE INGRESO (y=174..224, fotos 3 y 4)
+    rect(img, 0, 174, w - 1, 224, LANZA_CONCRETE.shadow)
+    hline(img, 0, w - 1, 174, LANZA_CONCRETE.hl)
+    for ax in (30, 140, 250, 350):
+        rect(img, ax, 180, ax + 66, 224, rgb("161c24"))
+        frame(img, ax - 1, 179, ax + 67, 224, OUT)
+        # Portón y rejas verticales verde esmeralda (foto 3)
+        for gx in range(ax + 3, ax + 64, 4):
+            vline(img, gx, 182, 223, GREEN.base)
+        rect(img, ax + 2, 180, ax + 64, 188, GREEN.dark)
+        text(img, ax + 14, 192, "INGRESO", rgb("f8dc72"))
+
+    # 6. JARDINERA Y ARBUSTOS FRONTALES CON ALAMBRADO (y=222..h-1, foto 4)
+    # Zócalo y césped verde
+    rect(img, 0, 222, w - 1, h - 1, rgb("3c7832"))
+    hline(img, 0, w - 1, 222, rgb("5ca84a"))
+    # Arbustos redondeados (foto 4)
+    for bx in range(16, w - 16, 36):
+        draw.ellipse((bx - 10, 218, bx + 10, 234), fill=GREEN.dark, outline=OUT)
+        draw.chord((bx - 10, 218, bx + 10, 234), start=180, end=360, fill=GREEN.base)
+        put_px(img, bx, 220, GREEN.hl)
+    # Alambrado ornamental arqueado (foto 4)
+    for fx in range(4, w - 4, 12):
+        draw.arc((fx, 216, fx + 12, 228), start=180, end=360, fill=IRON.hl)
 
     return outline(img)
 
@@ -820,29 +1003,19 @@ def build_bocacalle_sagarnaga():
     vline(img, w - 25, 0, h - 1, CONCRETE.hl)
     vline(img, w - 26, 0, h - 1, OUT)
 
-    # 4. Tejidos y aguayos multicolores colgados en las paredes laterales (iconografía Sagárnaga)
-    # En la pared izquierda: tapices y aguayos colgados en exhibición
-    for ty in (68, 120, 172):
-        # Manta de aguayo colgada (ancho 18, alto 36)
+    # 4. Tejidos y aguayos multicolores colgados en las paredes laterales superiores
+    for ty in (68,):
         rect(img, 2, ty, 20, ty + 36, rgb("a82828"))
         frame(img, 1, ty - 1, 21, ty + 37, OUT)
-        # Franjas tradicionales pallay (oro y turquesa)
         hline(img, 2, 20, ty + 6, PALLAY_GOLD_HL)
         hline(img, 2, 20, ty + 8, PALLAY_TEAL_HL)
         hline(img, 2, 20, ty + 16, PALLAY_GOLD)
         hline(img, 2, 20, ty + 24, PALLAY_TEAL)
         hline(img, 2, 20, ty + 28, PALLAY_GOLD_HL)
-        # Flecos colgantes
         for fx in range(3, 20, 3):
             vline(img, fx, ty + 37, ty + 40, PALLAY_GOLD)
 
-    # En la pared derecha: aguayo andino y farol colonial paceño
-    rect(img, w - 21, 140, w - 3, 180, rgb("284a88"))
-    frame(img, w - 22, 139, w - 2, 181, OUT)
-    hline(img, w - 21, w - 3, 148, PALLAY_GOLD_HL)
-    hline(img, w - 21, w - 3, 164, PALLAY_GOLD_HL)
-
-    # Farol colonial paceño de hierro forjado en la esquina derecha
+    # Pared derecha: farol colonial paceño de hierro forjado
     vline(img, w - 16, 40, 88, IRON.dark)
     vline(img, w - 15, 40, 88, IRON.hl)
     draw.polygon([(w - 20, 32), (w - 11, 32), (w - 13, 42), (w - 18, 42)], fill=YELLOW.hl, outline=OUT)
@@ -857,108 +1030,147 @@ def build_bocacalle_sagarnaga():
 
 
 def build_puesto_ambulante_sagarnaga():
-    """Puesto callejero ambulante de artesanías en Calle Sagárnaga (64x52).
-    - Tarima de madera rústica con toldo de aguayo tradicional.
-    - Filas de chullos de alpaca de colores, mini-charangos y zampoñas.
-    - Manta de aguayo frontal con flecos.
+    """Puesto ambulante de artesanías VERTICAL para la acera de Calle Sagárnaga (34x72).
+    Orientado en vertical siguiendo el descenso de la calle:
+    - Toldo superior de aguayo andino con caída hacia la calzada (y=0..16).
+    - Estantería vertical de madera adosada a la pared izquierda (x=2..32, y=16..54).
+    - Filas verticales de chullos de alpaca, zampoñas de caña y telares andinos.
+    - Cajón mostrador inferior de madera con aguayo frontal y flecos dorados (y=54..h-1).
     """
-    w, h = 64, 52
+    w, h = 34, 72
     img = new(w, h)
     draw = ImageDraw.Draw(img)
 
-    # Toldo superior de aguayo andino con caída ondulada
-    for y in range(0, 14):
-        rect(img, 2, y, w - 3, y + 1, rgb("b83228") if y % 4 != 0 else rgb("e09828"))
-    frame(img, 1, 0, w - 2, 14, OUT)
+    # 1. Toldo superior inclinado de aguayo tradicional andino (y=0..16)
+    for y in range(0, 15):
+        c = rgb("b83228") if y % 4 != 0 else rgb("e09828")
+        hline(img, 2, w - 3, y, c)
+    frame(img, 1, 0, w - 2, 15, OUT)
     hline(img, 2, w - 3, 4, PALLAY_GOLD_HL)
     hline(img, 2, w - 3, 8, PALLAY_TEAL_HL)
+    hline(img, 2, w - 3, 12, PALLAY_GOLD)
 
-    # Postes de soporte de madera
-    rect(img, 4, 14, 7, 36, WOOD.base)
-    rect(img, w - 8, 14, w - 5, 36, WOOD.base)
-    vline(img, 4, 14, 36, OUT); vline(img, 7, 14, 36, OUT)
-    vline(img, w - 8, 14, 36, OUT); vline(img, w - 5, 14, 36, OUT)
+    # Postes verticales de madera
+    rect(img, 2, 15, 5, h - 1, WOOD.base)
+    rect(img, w - 6, 15, w - 3, h - 1, WOOD.base)
+    vline(img, 2, 15, h - 1, OUT); vline(img, 5, 15, h - 1, OUT)
+    vline(img, w - 6, 15, h - 1, OUT); vline(img, w - 3, 15, h - 1, OUT)
 
-    # Repisa de exposición con chullos de alpaca de colores
-    rect(img, 6, 16, w - 7, 24, WOOD_DARK.base)
+    # 2. Nivel 1 (y=16..30): Fila vertical de chullos de alpaca
+    rect(img, 6, 16, w - 7, 30, WOOD_DARK.base)
     # Chullo rojo
-    draw.polygon([(10, 22), (16, 16), (22, 22)], fill=rgb("d03028"))
-    put_px(img, 16, 15, PALLAY_GOLD_HL) # borla
+    draw.polygon([(8, 22), (13, 16), (18, 22)], fill=rgb("d03028"))
+    put_px(img, 13, 15, PALLAY_GOLD_HL)
     # Chullo turquesa
-    draw.polygon([(26, 22), (32, 16), (38, 22)], fill=PALLAY_TEAL_HL)
-    put_px(img, 32, 15, rgb("ffffff"))
+    draw.polygon([(20, 22), (25, 16), (30, 22)], fill=PALLAY_TEAL_HL)
+    put_px(img, 25, 15, rgb("ffffff"))
     # Chullo dorado
-    draw.polygon([(42, 22), (48, 16), (54, 22)], fill=PALLAY_GOLD_HL)
-    put_px(img, 48, 15, rgb("d03028"))
+    draw.polygon([(14, 29), (19, 23), (24, 29)], fill=PALLAY_GOLD_HL)
+    put_px(img, 19, 22, rgb("d03028"))
 
-    # Zampoña (flauta de pan) y charanguito colgante
-    for zx in (12, 15, 18):
-        vline(img, zx, 26, 32 + (zx - 12), ramp("e0b868", "b88c40", "886024", "483010").base)
-    rect(img, 46, 26, 52, 34, WOOD.base) # Charango
-    draw.ellipse([(44, 28), (54, 34)], fill=WOOD_DARK.base)
+    # Estante separador de madera
+    rect(img, 4, 31, w - 5, 33, WOOD.hl)
+    hline(img, 4, w - 5, 33, OUT)
 
-    # Mostrador inferior con aguayo tradicional paceño (y=34..h-1)
-    rect(img, 2, 34, w - 3, h - 1, rgb("a02824"))
-    frame(img, 1, 33, w - 2, h - 1, OUT)
-    hline(img, 2, w - 3, 38, PALLAY_GOLD_HL)
-    hline(img, 2, w - 3, 42, PALLAY_TEAL_HL)
-    hline(img, 2, w - 3, 46, PALLAY_GOLD)
+    # 3. Nivel 2 (y=34..50): Zampoñas de caña y charanguito colgante
+    rect(img, 6, 34, w - 7, 50, WOOD_DARK.shadow)
+    # Zampoña (tubos de caña verticales)
+    for zx in (8, 11, 14, 17):
+        vline(img, zx, 36, 42 + (zx - 8), ramp("e0b868", "b88c40", "886024", "483010").base)
+    # Charango de madera
+    rect(img, 22, 36, 28, 48, WOOD.base)
+    draw.ellipse([(20, 40), (30, 48)], fill=WOOD_DARK.base)
+    vline(img, 25, 36, 48, IRON.hl)
+
+    # Estante separador de madera
+    rect(img, 4, 51, w - 5, 53, WOOD.hl)
+    hline(img, 4, w - 5, 53, OUT)
+
+    # 4. Mostrador inferior con aguayo frontal y flecos (y=54..h-1)
+    rect(img, 2, 54, w - 3, h - 3, rgb("a02824"))
+    frame(img, 1, 53, w - 2, h - 2, OUT)
+    hline(img, 2, w - 3, 58, PALLAY_GOLD_HL)
+    hline(img, 2, w - 3, 62, PALLAY_TEAL_HL)
+    hline(img, 2, w - 3, 66, PALLAY_GOLD)
+    # Flecos inferiores
+    for fx in range(3, w - 3, 3):
+        vline(img, fx, h - 2, h - 1, PALLAY_GOLD)
 
     return outline(img)
 
 
 def build_manta_artesanias():
-    """Aguayo extendido en el suelo con artesanías y recuerdos andinos (48x32).
-    - Manta ceremonial paceña con flecos.
-    - Miniaturas de Toritos de Pucará, llamitas de lana esponjosa y amuletos.
+    """Aguayo ceremonial extendido en el suelo VERTICAL para Calle Sagárnaga (30x68).
+    Orientado en vertical siguiendo el descenso de la calle:
+    - Base de aguayo ceremonial tejida en lana roja con franjas pallay oro y turquesa.
+    - Flecos en los extremos superior e inferior.
+    - Recuerdos andinos alineados en vertical:
+      1. Llamita de lana blanca esponjosa con borlas rojas (y=8..22).
+      2. Torito de Pucará cerámico rojo y dorado (y=25..37).
+      3. Ekeko / amuleto andino con billetitos y chullo (y=39..51).
+      4. Zampoña en miniatura y vasija de barro paceña (y=53..61).
     """
-    w, h = 48, 32
+    w, h = 30, 68
     img = new(w, h)
     draw = ImageDraw.Draw(img)
 
-    # Manta de aguayo tejida (y=6..h-1)
-    for y in range(8, h - 1):
-        dy = y - 8
-        c = rgb("8c2020")
-        if dy in (3, 11, 19):
+    # Manta de aguayo tejida vertical (y=4..64)
+    for y in range(4, 64):
+        c = rgb("922020")
+        if y in (12, 13, 26, 27, 40, 41, 54, 55):
             c = PALLAY_GOLD
-        elif dy in (5, 13):
+        elif y in (14, 28, 42, 56):
             c = PALLAY_TEAL
-        elif dy in (4, 12):
+        elif y in (11, 25, 39, 53):
             c = PALLAY_GOLD_HL
-        hline(img, 4, w - 5, y, c)
-    frame(img, 3, 7, w - 4, h - 1, OUT)
+        hline(img, 3, w - 4, y, c)
+    frame(img, 2, 3, w - 3, 64, OUT)
 
-    # Flecos en los extremos
-    for fy in range(9, h - 2, 3):
-        put_px(img, 2, fy, PALLAY_GOLD)
-        put_px(img, w - 4, fy, PALLAY_GOLD)
+    # Franjas verticales laterales de pallay
+    vline(img, 4, 4, 63, PALLAY_GOLD_HL)
+    vline(img, w - 5, 4, 63, PALLAY_GOLD_HL)
 
-    # Artesanías sobre la manta:
-    # 1. Llamita de lana blanca esponjosa con borlas rojas
-    rect(img, 8, 12, 14, 20, rgb("f0ede6"))
-    vline(img, 14, 8, 14, rgb("f0ede6")) # Cuello
-    rect(img, 12, 6, 16, 9, rgb("f0ede6")) # Cabeza
-    put_px(img, 13, 5, rgb("d42824")) # Borla en oreja
-    put_px(img, 15, 7, rgb("1a1818")) # Ojo
+    # Flecos en los extremos superior e inferior
+    for fx in range(3, w - 3, 3):
+        vline(img, fx, 0, 3, PALLAY_GOLD)
+        vline(img, fx, 64, 67, PALLAY_GOLD)
+
+    # 1. LLAMITA DE LANA BLANCA ESPONJOSA CON BORLAS ROJAS (y=8..22)
+    # Cuerpo lanudo blanco
+    rect(img, 10, 14, 18, 20, rgb("f2eee8"))
+    # Cuello largo hacia arriba
+    rect(img, 15, 9, 18, 14, rgb("f2eee8"))
+    # Cabeza y orejas
+    rect(img, 13, 7, 19, 10, rgb("f2eee8"))
+    put_px(img, 14, 6, rgb("d82420"))  # Borla roja en la oreja
+    put_px(img, 16, 8, rgb("1c1818"))  # Ojo
     # Patitas
-    vline(img, 9, 21, 23, rgb("dcd8d0"))
-    vline(img, 13, 21, 23, rgb("dcd8d0"))
+    vline(img, 11, 21, 23, rgb("dcd8d0"))
+    vline(img, 17, 21, 23, rgb("dcd8d0"))
 
-    # 2. Torito de Pucará cerámico rojo y dorado
-    rect(img, 22, 12, 28, 19, rgb("c83228"))
-    put_px(img, 24, 10, PALLAY_GOLD_HL) # Cuerno
-    put_px(img, 27, 10, PALLAY_GOLD_HL) # Cuerno
-    hline(img, 23, 27, 15, PALLAY_GOLD_HL) # Pechera decorada
+    # 2. TORITO DE PUCARÁ CERÁMICO ROJO Y DORADO (y=25..37)
+    rect(img, 8, 28, 20, 35, rgb("c82824"))
+    put_px(img, 10, 26, PALLAY_GOLD_HL)  # Cuerno izquierdo
+    put_px(img, 18, 26, PALLAY_GOLD_HL)  # Cuerno derecho
+    hline(img, 10, 18, 30, PALLAY_GOLD_HL)  # Collar decorado
+    put_px(img, 14, 32, rgb("f8f6f0"))  # Detalle floral blanco
 
-    # 3. Ekeko / amuleto de la abundancia con bolsitas
-    rect(img, 34, 11, 40, 18, rgb("305488")) # Ponchito azul
-    rect(img, 35, 7, 39, 10, rgb("c88458")) # Rostrito
-    put_px(img, 36, 5, PALLAY_GOLD_HL) # Chullito
-    put_px(img, 38, 5, rgb("d42824"))
-    # Canastitas y billetitos en miniatura
-    put_px(img, 33, 14, PALLAY_GOLD_HL)
-    put_px(img, 41, 14, rgb("58a848"))
+    # 3. EKEKO / AMULETO DE LA ABUNDANCIA (y=39..51)
+    rect(img, 9, 43, 19, 49, rgb("2e5488"))  # Poncho azul
+    rect(img, 11, 40, 17, 43, rgb("c88458"))  # Rostro
+    put_px(img, 12, 38, PALLAY_GOLD_HL)  # Chullo
+    put_px(img, 14, 38, rgb("d82420"))
+    # Bolsitas de abundancia y billetitos
+    put_px(img, 7, 45, PALLAY_GOLD_HL)
+    put_px(img, 21, 45, rgb("4ca040"))
+    put_px(img, 14, 48, rgb("e09028"))
+
+    # 4. MINI ZAMPOÑA Y VASIJA DE BARRO (y=53..61)
+    for zx in (7, 9, 11, 13):
+        vline(img, zx, 54, 57 + (zx - 7), ramp("e0b868", "b88c40", "886024", "483010").base)
+    # Vasija de barro
+    draw.ellipse((17, 54, 23, 60), fill=TERRACOTTA.base, outline=OUT)
+    put_px(img, 20, 56, PALLAY_GOLD_HL)
 
     return outline(img)
 
@@ -975,6 +1187,7 @@ def main():
         ("puesto_ambulante_sagarnaga.png", build_puesto_ambulante_sagarnaga()),
         ("manta_artesanias.png", build_manta_artesanias()),
         ("catedral_san_francisco_grande.png", build_catedral_san_francisco_grande()),
+        ("convento_san_francisco_largo.png", build_convento_san_francisco_largo()),
         ("calle_sagarnaga_esquina.png", build_calle_sagarnaga_esquina()),
         ("puesto_artesanias.png", build_puesto_artesanias()),
         ("quiosco_comida_azul.png", build_quiosco_comida_azul()),
