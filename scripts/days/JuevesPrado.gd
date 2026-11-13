@@ -979,10 +979,11 @@ func _build_shop_interior() -> void:
 		register(stool, "Sentarse en la banqueta del mostrador", _sit_on_stool.bind(stool), func(): return not player.sitting and is_inside_shop, 26.0)
 
 	# 6. Mesas de café y sillas Thonet para clientes en el salón (asientos funcionales)
+	# Mesa 3 se ubica en X=1720, Y=-130 para dejar completamente despejada la puerta de entrada (X=1640, Y=-135)
 	var table_positions := [
 		Vector2(1670, -220),
 		Vector2(1730, -175),
-		Vector2(1670, -130)
+		Vector2(1720, -130)
 	]
 	for i in range(table_positions.size()):
 		var t_pos: Vector2 = table_positions[i]
@@ -993,12 +994,12 @@ func _build_shop_interior() -> void:
 		# Silla Izquierda (Thonet)
 		var silla_l := add_city_prop("tienda_silla", t_pos + Vector2(-20, 0), Vector2(14, 12))
 		silla_l.name = "SillaMesa%d_L" % (i + 1)
-		register(silla_l, "Sentarse a la mesa de café", _sit_at_table_chair.bind(silla_l), func(): return not player.sitting and is_inside_shop, 28.0)
+		register(silla_l, "Sentarse a la mesa de café", _sit_at_table_chair.bind(silla_l, true), func(): return not player.sitting and is_inside_shop, 28.0)
 
 		# Silla Derecha (Thonet)
 		var silla_r := add_city_prop("tienda_silla", t_pos + Vector2(20, 0), Vector2(14, 12))
 		silla_r.name = "SillaMesa%d_R" % (i + 1)
-		register(silla_r, "Sentarse a la mesa de café", _sit_at_table_chair.bind(silla_r), func(): return not player.sitting and is_inside_shop, 28.0)
+		register(silla_r, "Sentarse a la mesa de café", _sit_at_table_chair.bind(silla_r, false), func(): return not player.sitting and is_inside_shop, 28.0)
 
 	# 7. Punto de entrega en el mostrador
 	var delivery := Node2D.new()
@@ -1030,11 +1031,14 @@ func _add_wall_shape(body: StaticBody2D, at: Vector2, size: Vector2) -> void:
 	body.add_child(shape)
 
 
-func _sit_at_table_chair(chair: Node2D) -> void:
+func _sit_at_table_chair(chair: Node2D, is_left: bool = false) -> void:
 	if player.sitting:
 		return
 	audio.play("ceramic")
-	player.sit_at(chair.global_position + Vector2(0, -2))
+	player.z_index = 1
+	var facing_dir: Player.Facing = Player.Facing.SIDE
+	var flip: bool = not is_left # Si es silla izquierda, mira hacia la derecha (flip=false); si es derecha, mira hacia la izquierda (flip=true)
+	player.sit_at(chair.global_position + Vector2(0, 0), facing_dir, flip)
 	hud.toast("Te sientas en la silla de café. Muévete para levantarte.", UIKit.GOLD)
 
 
@@ -1042,7 +1046,7 @@ func _sit_at_table_center(mesa: Node2D) -> void:
 	if player.sitting:
 		return
 	audio.play("ceramic")
-	player.sit_at(mesa.global_position + Vector2(0, -8))
+	player.sit_at(mesa.global_position + Vector2(0, -6), Player.Facing.DOWN, false)
 	hud.toast("Te acomodas a la mesa de café. Muévete para levantarte.", UIKit.GOLD)
 
 
@@ -1050,7 +1054,8 @@ func _sit_on_stool(stool: Node2D) -> void:
 	if player.sitting:
 		return
 	audio.play("ceramic")
-	player.sit_at(stool.global_position + Vector2(0, -4))
+	player.z_index = 1
+	player.sit_at(stool.global_position + Vector2(0, -15), Player.Facing.DOWN, false)
 	hud.toast("Te acomodas en la banqueta de la barra. Muévete para levantarte.", UIKit.GOLD)
 
 

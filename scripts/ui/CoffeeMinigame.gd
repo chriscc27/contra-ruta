@@ -5,6 +5,10 @@ extends Control
 
 signal completed(quality: String)
 
+const FONT_PATH := "res://assets/fonts/m5x7/m5x7.ttf"
+const BAR_WIDTH := 320.0
+const BAR_HEIGHT := 26.0
+
 var fill_level := 0.0
 var is_pouring := false
 var done := false
@@ -18,23 +22,25 @@ var _status_label: Label
 
 
 func _init() -> void:
-	custom_minimum_size = Vector2(250, 88)
+	custom_minimum_size = Vector2(360, 136)
 	mouse_filter = MOUSE_FILTER_IGNORE
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	offset_left = -125
-	offset_top = -65
-	offset_right = 125
-	offset_bottom = 23
+	offset_left = -180
+	offset_top = -68
+	offset_right = 180
+	offset_bottom = 68
+
+	var pixel_font := load(FONT_PATH) as Font
 
 	# Panel de fondo estilo retro de confitería
 	var panel := Panel.new()
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var st := StyleBoxFlat.new()
-	st.bg_color = Color(0.09, 0.08, 0.06, 0.96)
-	st.border_color = Color(0.85, 0.68, 0.28, 0.95)
+	st.bg_color = Color(0.09, 0.08, 0.06, 0.98)
+	st.border_color = Color(0.88, 0.72, 0.32, 0.98)
 	st.set_border_width_all(2)
 	st.set_corner_radius_all(4)
 	panel.add_theme_stylebox_override("panel", st)
@@ -42,51 +48,67 @@ func _ready() -> void:
 
 	var title := Label.new()
 	title.text = "☕ SERVIR CAFÉ TINTO PASADO"
-	title.position = Vector2(10, 6)
-	title.add_theme_font_size_override("font_size", 12)
+	title.position = Vector2(16, 8)
+	if pixel_font:
+		title.add_theme_font_override("font", pixel_font)
+		title.add_theme_font_size_override("font_size", 20)
+	else:
+		title.add_theme_font_size_override("font_size", 14)
 	title.add_theme_color_override("font_color", Color(1.0, 0.92, 0.45))
 	add_child(title)
 
 	_steam_label = Label.new()
 	_steam_label.text = "Mantén o pulsa [E] / [Espacio] para verter"
-	_steam_label.position = Vector2(10, 24)
-	_steam_label.add_theme_font_size_override("font_size", 10)
-	_steam_label.add_theme_color_override("font_color", Color(0.88, 0.88, 0.88))
+	_steam_label.position = Vector2(16, 32)
+	if pixel_font:
+		_steam_label.add_theme_font_override("font", pixel_font)
+		_steam_label.add_theme_font_size_override("font_size", 16)
+	else:
+		_steam_label.add_theme_font_size_override("font_size", 11)
+	_steam_label.add_theme_color_override("font_color", Color(0.92, 0.92, 0.92))
 	add_child(_steam_label)
 
-	# Barra de fondo (x = 10..240, y = 46..62)
+	# Barra de fondo (x = 20..340, y = 56..82)
 	_bar_bg = ColorRect.new()
 	_bar_bg.color = Color(0.12, 0.11, 0.14)
-	_bar_bg.position = Vector2(10, 44)
-	_bar_bg.size = Vector2(230, 18)
+	_bar_bg.position = Vector2(20, 56)
+	_bar_bg.size = Vector2(BAR_WIDTH, BAR_HEIGHT)
 	add_child(_bar_bg)
 
 	# Zona verde óptima (65% a 88%)
 	_target_zone = ColorRect.new()
-	_target_zone.color = Color(0.18, 0.72, 0.28, 0.75)
-	_target_zone.position = Vector2(10 + 230 * 0.65, 44)
-	_target_zone.size = Vector2(230 * (0.88 - 0.65), 18)
+	_target_zone.color = Color(0.18, 0.78, 0.32, 0.85)
+	_target_zone.position = Vector2(20 + BAR_WIDTH * 0.65, 56)
+	_target_zone.size = Vector2(BAR_WIDTH * (0.88 - 0.65), BAR_HEIGHT)
 	add_child(_target_zone)
 
 	var target_label := Label.new()
 	target_label.text = "ÓPTIMO"
-	target_label.position = Vector2(10 + 230 * 0.68, 45)
-	target_label.add_theme_font_size_override("font_size", 9)
-	target_label.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.9))
+	target_label.position = Vector2(20 + BAR_WIDTH * 0.71, 60)
+	if pixel_font:
+		target_label.add_theme_font_override("font", pixel_font)
+		target_label.add_theme_font_size_override("font_size", 16)
+	else:
+		target_label.add_theme_font_size_override("font_size", 10)
+	target_label.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.95))
 	add_child(target_label)
 
 	# Relleno de café caliente
 	_bar_fill = ColorRect.new()
-	_bar_fill.color = Color(0.78, 0.44, 0.15)
-	_bar_fill.position = Vector2(10, 44)
-	_bar_fill.size = Vector2(0, 18)
+	_bar_fill.color = Color(0.82, 0.48, 0.16)
+	_bar_fill.position = Vector2(20, 56)
+	_bar_fill.size = Vector2(0, BAR_HEIGHT)
 	add_child(_bar_fill)
 
 	_status_label = Label.new()
-	_status_label.text = "Franja verde: Temperatura perfecta"
-	_status_label.position = Vector2(10, 66)
-	_status_label.add_theme_font_size_override("font_size", 10)
-	_status_label.add_theme_color_override("font_color", Color(0.4, 0.85, 0.4))
+	_status_label.text = "Franja verde: Temperatura y volumen óptimos"
+	_status_label.position = Vector2(16, 92)
+	if pixel_font:
+		_status_label.add_theme_font_override("font", pixel_font)
+		_status_label.add_theme_font_size_override("font_size", 16)
+	else:
+		_status_label.add_theme_font_size_override("font_size", 11)
+	_status_label.add_theme_color_override("font_color", Color(0.45, 0.92, 0.45))
 	add_child(_status_label)
 
 
@@ -105,7 +127,7 @@ func _process(delta: float) -> void:
 
 	if is_pouring:
 		fill_level = minf(fill_level + delta * 0.52, 1.0)
-		_bar_fill.size.x = 230 * fill_level
+		_bar_fill.size.x = BAR_WIDTH * fill_level
 		_steam_label.text = "Vertiendo café caliente... ~~~ ♨ ♨"
 
 		# Si el jugador suelta después de haber vertido

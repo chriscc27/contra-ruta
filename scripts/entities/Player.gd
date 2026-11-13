@@ -104,7 +104,9 @@ func _physics_process(delta: float) -> void:
 			stand_up()
 		else:
 			_anim_time += delta
-			sprite.frame = ROW_SIT * COLUMNS + int(_anim_time * 2.0) % COLUMNS
+			var base_col: int = 2 if facing == Facing.SIDE else 0
+			var breathe_col: int = int(_anim_time * 1.5) % 2
+			sprite.frame = ROW_SIT * COLUMNS + base_col + breathe_col
 			return
 	var input := Vector2.ZERO
 	if stumble_time > 0.0:
@@ -166,8 +168,8 @@ func _update_animation(delta: float, moving: bool, displaced: bool = true) -> vo
 		_last_step_col = -1
 
 
-## Se sienta en el punto dado (pies delante de la banca), mirando hacia abajo.
-func sit_at(seat: Vector2) -> void:
+## Se sienta en el punto dado (pies delante de la banca), mirando hacia abajo o a un lado.
+func sit_at(seat: Vector2, sit_facing: Facing = Facing.DOWN, flip_side: bool = false) -> void:
 	if sitting:
 		return
 	_stand_position = position
@@ -175,8 +177,8 @@ func sit_at(seat: Vector2) -> void:
 	sitting = true
 	velocity = Vector2.ZERO
 	position = seat
-	facing = Facing.DOWN
-	sprite.flip_h = false
+	facing = sit_facing
+	sprite.flip_h = flip_side
 	sprite.texture = load(SIT_SHEET)
 	_anim_time = 0.0
 
@@ -185,6 +187,7 @@ func stand_up() -> void:
 	if not sitting:
 		return
 	sitting = false
+	z_index = 0
 	sprite.texture = _stand_texture
 	position.y += 6.0
 	_anim_time = 0.0
