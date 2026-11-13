@@ -379,14 +379,37 @@ def build_items() -> None:
                 put_px(img, x, y, (186, 210, 196, 255))
     enforce_outline(img)
     img.save("assets/sprites/items/plantilla_milimetrada.png")
-    # Monedas (Bs.)
-    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    for cx, cy in ((6, 9), (10, 7)):
-        rect(img, cx - 3, cy - 2, cx + 3, cy + 2, (226, 186, 82, 255))
-        rect(img, cx - 2, cy - 3, cx + 2, cy + 3, (226, 186, 82, 255))
-        put_px(img, cx - 1, cy - 1, (255, 236, 160, 255))
-        put_px(img, cx + 1, cy + 1, (170, 128, 46, 255))
-    enforce_outline(img)
+    # Monedas (Bs.) metálicas relucientes en 32x32 con relieve y canto
+    img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(img)
+    C_OUTLINE = (38, 26, 12, 255)
+    C_DARK = (92, 60, 20, 255)
+    C_SHADOW = (148, 102, 32, 255)
+    C_MID = (212, 158, 42, 255)
+    C_GOLD = (245, 196, 62, 255)
+    C_BRIGHT = (255, 232, 120, 255)
+    C_SPEC = (255, 255, 220, 255)
+    def _draw_single_coin(cx, cy, rx, ry, depth):
+        for dy in range(depth, -1, -1):
+            d.ellipse([cx - rx - 1, cy - ry + dy - 1, cx + rx + 1, cy + ry + dy + 1], fill=C_OUTLINE)
+        for dy in range(depth, 0, -1):
+            rim_col = C_DARK if dy == depth else (C_SHADOW if dy > 1 else C_MID)
+            d.ellipse([cx - rx, cy - ry + dy, cx + rx, cy + ry + dy], fill=rim_col)
+            for mx in range(cx - rx + 3, cx + rx - 2, 3):
+                d.line([(mx, cy + dy - 1), (mx, cy + dy)], fill=C_DARK)
+        d.ellipse([cx - rx - 1, cy - ry - 1, cx + rx + 1, cy + ry + 1], fill=C_OUTLINE)
+        d.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=C_MID)
+        d.ellipse([cx - rx + 1, cy - ry + 1, cx + rx - 1, cy + ry - 1], fill=C_GOLD)
+        d.arc([cx - rx + 2, cy - ry + 1, cx + rx - 2, cy + ry - 1], start=160, end=320, fill=C_BRIGHT, width=2)
+        d.line([(cx - rx + 4, cy - ry + 2), (cx - rx + 7, cy - ry + 2)], fill=C_SPEC)
+        d.ellipse([cx - rx + 3, cy - ry + 2, cx + rx - 3, cy + ry - 2], outline=C_SHADOW)
+        d.line([(cx, cy - 2), (cx, cy + 2)], fill=C_BRIGHT)
+        d.line([(cx - 2, cy), (cx + 2, cy)], fill=C_BRIGHT)
+        d.point([(cx, cy)], fill=C_SPEC)
+    _draw_single_coin(11, 20, 8, 4, 3)
+    _draw_single_coin(20, 18, 8, 4, 3)
+    _draw_single_coin(15, 11, 9, 5, 4)
     img.save("assets/sprites/items/monedas_bs.png")
     # Libreta
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))

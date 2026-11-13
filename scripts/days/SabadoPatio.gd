@@ -47,9 +47,16 @@ func build_level() -> void:
 	fuse_north = add_fuse_box(Vector2(80, 208), "norte")
 	fuse_south = add_fuse_box(Vector2(944, 592), "sur")
 	add_alarm_wire(Vector2(672, 600), Vector2(752, 600))
+	# Múltiples patrullas coordinadas para elevar la tensión y la dificultad
 	guard = add_guard("guardia_patio", [Vector2(368, 344), Vector2(880, 344), Vector2(880, 552), Vector2(368, 552)], [2.0, 2.5, 2.0, 2.5])
-	exit_marker = add_exit(Vector2(800, 280), "Entrar al despacho de Valdivia", [], _enter_office)
-	set_objective("Entra al despacho. Usa los vagones como cobertura y corta los fusibles si lo necesitas.")
+	add_guard("guardia_patio_vias", [Vector2(260, 480), Vector2(560, 480), Vector2(560, 580), Vector2(260, 580)], [2.0, 2.0, 2.5, 2.0])
+	add_guard("guardia_patio_norte", [Vector2(360, 290), Vector2(580, 290), Vector2(580, 380), Vector2(360, 380)], [2.5, 2.0, 2.0, 2.5])
+	# Perros guardianes: uno en el pasadizo de vagones y otro en el transformador norte
+	add_guard_dog(Vector2(464, 460))
+	add_guard_dog(Vector2(208, 264))
+	# Entrada al despacho mediante conducto de ventilación industrial
+	exit_marker = add_exit(Vector2(800, 270), "Entrar por el conducto de ventilación al despacho", [], _enter_office, 44.0, "vent")
+	set_objective("Entra al despacho por el conducto. Usa los vagones como cobertura, distrae a los perros y corta los fusibles.")
 	say("patio_intro")
 
 

@@ -95,7 +95,7 @@ func build_level() -> void:
 	exit_marker = add_exit(Vector2(40, 680), "Salir por el hueco de la cerca", [
 		["has_fraud_folder", "la Carpeta Roja"],
 		["has_deeds_box", "la caja de escrituras"],
-	])
+	], Callable(), 40.0, "fence_hole")
 
 	set_objective("Demo: apaga el patio, toma la Carpeta Roja y la nota, abre la bóveda y sal.")
 	say([

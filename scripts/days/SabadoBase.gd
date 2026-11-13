@@ -1097,8 +1097,10 @@ func add_door(pos: Vector2, closed_sprite := "puerta_interior", open_sprite := "
 
 
 ## Salida del tramo. reqs: [[chequeo, "lo que falta"], ...]; ver missing_requirements().
-func add_exit(pos: Vector2, label: String, reqs: Array = [], on_exit: Callable = Callable(), radius := 40.0) -> Node2D:
+## exit_type: "vent" (conducto de ventilación), "trapdoor" (trampilla de piso), "catwalk" (pasarela), "fence_hole".
+func add_exit(pos: Vector2, label: String, reqs: Array = [], on_exit: Callable = Callable(), radius := 40.0, exit_type := "vent") -> Node2D:
 	var m := ExitMarker.new()
+	m.exit_type = exit_type
 	m.position = pos
 	add_ground_overlay(m)
 	register(m, label, try_exit.bind(reqs, on_exit), Callable(), radius)
@@ -1483,9 +1485,10 @@ class NightDoor extends StaticBody2D:
 			draw_rect(Rect2(-collision.x / 2.0, -40, collision.x, 40), Color(0.02, 0.02, 0.03, 0.85))
 
 
-## Marca de salida en el piso: flechas que laten (se lee en la oscuridad).
+## Acceso físico entre zonas: conducto de ventilación, trampilla de piso o pasarela industrial.
 class ExitMarker extends Node2D:
 	var t := 0.0
+	var exit_type := "vent"
 
 	func _ready() -> void:
 		material = NightFX.unshaded()
@@ -1495,13 +1498,74 @@ class ExitMarker extends Node2D:
 		queue_redraw()
 
 	func _draw() -> void:
-		var a := 0.35 + 0.3 * sin(t * 3.0)
-		var c := Color(0.56, 0.86, 0.62, a)
-		draw_rect(Rect2(-16, -10, 32, 20), Color(0.56, 0.86, 0.62, 0.08))
+		match exit_type:
+			"vent":
+				_draw_vent()
+			"trapdoor":
+				_draw_trapdoor()
+			"catwalk":
+				_draw_catwalk()
+			_:
+				_draw_fence_hole()
+
+	func _draw_vent() -> void:
+		# Conducto / rejilla de ventilación industrial de chapa remachada
+		draw_rect(Rect2(-18, -14, 36, 28), Color(0.18, 0.20, 0.24, 1.0))
+		draw_rect(Rect2(-17, -13, 34, 26), Color(0.28, 0.32, 0.38, 1.0))
+		draw_rect(Rect2(-16, -12, 32, 24), Color(0.06, 0.07, 0.09, 1.0))
+		var rivet_col := Color(0.55, 0.60, 0.68, 1.0)
+		draw_rect(Rect2(-16, -12, 2, 2), rivet_col)
+		draw_rect(Rect2(14, -12, 2, 2), rivet_col)
+		draw_rect(Rect2(-16, 10, 2, 2), rivet_col)
+		draw_rect(Rect2(14, 10, 2, 2), rivet_col)
+		# Lamas de ventilación metálicas
+		for i in 4:
+			var ly := -8.0 + i * 5.0
+			draw_line(Vector2(-14, ly), Vector2(14, ly), Color(0.35, 0.40, 0.48, 1.0), 1.5)
+			draw_line(Vector2(-14, ly + 1.5), Vector2(14, ly + 1.5), Color(0.04, 0.04, 0.06, 1.0), 1.0)
+		# Tenue filtración de luz interior
+		var pulse := 0.18 + 0.12 * sin(t * 2.5)
+		draw_rect(Rect2(-13, -10, 26, 20), Color(0.85, 0.70, 0.45, pulse * 0.4))
+		draw_line(Vector2(-6, 7), Vector2(6, 7), Color(0.70, 0.75, 0.82, 0.9), 1.0)
+
+	func _draw_trapdoor() -> void:
+		# Trampilla de piso de fundición con textura antideslizante estriada
+		draw_rect(Rect2(-20, -14, 40, 28), Color(0.14, 0.15, 0.18, 1.0))
+		draw_rect(Rect2(-18, -12, 36, 24), Color(0.25, 0.28, 0.33, 1.0))
+		draw_rect(Rect2(-17, -11, 34, 22), Color(0.18, 0.20, 0.24, 1.0))
+		# Bisagras de hierro
+		draw_rect(Rect2(-12, -14, 6, 3), Color(0.40, 0.44, 0.50, 1.0))
+		draw_rect(Rect2(6, -14, 6, 3), Color(0.40, 0.44, 0.50, 1.0))
+		# Placa antideslizante
 		for k in 3:
-			var y := -6.0 + k * 5.0 - fmod(t * 6.0, 5.0)
-			draw_line(Vector2(-6, y + 3), Vector2(0, y - 1), c, 1.0)
-			draw_line(Vector2(0, y - 1), Vector2(6, y + 3), c, 1.0)
+			var x0 := -12.0 + k * 8.0
+			draw_line(Vector2(x0, -6), Vector2(x0 + 4, 0), Color(0.32, 0.36, 0.42, 0.8), 1.0)
+			draw_line(Vector2(x0, 2), Vector2(x0 + 4, 8), Color(0.32, 0.36, 0.42, 0.8), 1.0)
+		# Argolla de elevación
+		var ring_pulse := 0.7 + 0.3 * sin(t * 3.0)
+		draw_circle(Vector2(0, 1), 4.0, Color(0.10, 0.11, 0.14, 1.0))
+		draw_arc(Vector2(0, 1), 3.0, 0, TAU, 16, Color(0.75, 0.78, 0.85, ring_pulse), 1.2)
+		var light_a := 0.2 + 0.15 * sin(t * 2.0)
+		draw_line(Vector2(-16, 11), Vector2(16, 11), Color(1.0, 0.88, 0.55, light_a), 1.0)
+
+	func _draw_catwalk() -> void:
+		# Pasarela / cancela metálica de salida
+		draw_rect(Rect2(-16, -20, 32, 24), Color(0.12, 0.14, 0.18, 1.0))
+		for x in range(-12, 13, 5):
+			draw_line(Vector2(x, -20), Vector2(x, 4), Color(0.45, 0.50, 0.58, 0.9), 1.5)
+		draw_line(Vector2(-16, -20), Vector2(16, -20), Color(0.60, 0.65, 0.72, 1.0), 2.0)
+		draw_line(Vector2(-16, -8), Vector2(16, -8), Color(0.60, 0.65, 0.72, 1.0), 2.0)
+		draw_line(Vector2(-16, 4), Vector2(16, 4), Color(0.30, 0.34, 0.40, 1.0), 2.0)
+		draw_rect(Rect2(-3, -10, 6, 5), Color(0.85, 0.72, 0.35, 1.0))
+		var a := 0.25 + 0.2 * sin(t * 2.5)
+		draw_rect(Rect2(-14, -18, 28, 20), Color(0.56, 0.86, 0.62, a * 0.3))
+
+	func _draw_fence_hole() -> void:
+		draw_rect(Rect2(-16, -12, 32, 24), Color(0.12, 0.12, 0.16, 1.0))
+		draw_line(Vector2(-16, -12), Vector2(16, -12), Color(0.4, 0.42, 0.48, 1.0), 1.0)
+		draw_line(Vector2(-16, 12), Vector2(16, 12), Color(0.4, 0.42, 0.48, 1.0), 1.0)
+		var a := 0.3 + 0.2 * sin(t * 3.0)
+		draw_circle(Vector2.ZERO, 6.0, Color(0.56, 0.86, 0.62, a * 0.4))
 
 
 ## Inventario nocturno en el HUD: linterna, señuelos, carne, alicate, llave y botín.

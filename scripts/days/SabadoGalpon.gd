@@ -40,32 +40,55 @@ func map_rows() -> PackedStringArray:
 
 
 func build_level() -> void:
+	# --- Bóveda de seguridad (abarrotada de cajas fuertes, casilleros, expedientes y bultos) ---
+	add_night_prop("casilleros_boveda", Vector2(720, 144), Vector2(90, 14))
 	add_night_prop("casilleros_boveda", Vector2(816, 144), Vector2(90, 14))
-	deeds_pickup = add_pickup("caja_escrituras", Vector2(832, 176), "Recoger las escrituras y pagarés", _take_deeds)
+	add_night_prop("caja_fuerte_chica", Vector2(912, 144), Vector2(24, 12))
+	add_night_prop("caja_fuerte_chica", Vector2(912, 176), Vector2(24, 12))
+	add_night_prop("pallet_bultos", Vector2(720, 224), Vector2(60, 14))
+	add_night_prop("estante_cajas", Vector2(896, 224), Vector2(60, 14))
+	add_night_prop("cajas_madera", Vector2(768, 230), Vector2(36, 12))
+	deeds_pickup = add_pickup("caja_escrituras", Vector2(832, 180), "Recoger las escrituras y pagarés", _take_deeds)
+
 	vault_door = add_door(Vector2(832, 288), "puerta_boveda", "puerta_boveda_abierta", Vector2(64, 24))
 	if GameManager.has_plan(&"boveda_abierta"):
 		vault_door.open()
 		player.position = Vector2(832, 336)
 	register(vault_door, "Abrir la bóveda con la llave maestra", _open_vault, func(): return not vault_door.is_open, 48)
+
+	# --- Galpón principal y vigilancia ---
 	for at in [Vector2(240, 384), Vector2(480, 560), Vector2(656, 456)]:
 		add_night_prop("estante_cajas", at, Vector2(60, 18))
 	for at in [Vector2(368, 304), Vector2(176, 576), Vector2(704, 656)]:
 		add_night_prop("cajas_madera", at, Vector2(58, 18))
+	add_night_prop("pallet_bultos", Vector2(540, 420), Vector2(60, 16))
 	add_night_prop("mesa_guardia", Vector2(384, 192), Vector2(58, 14))
 	add_night_prop("caseta_guardia", Vector2(144, 272), Vector2(54, 20))
+
 	add_lamp(Vector2(384, 224), 130, Color("b3cbbb"), 0.65, "galpon")
-	add_lamp(Vector2(832, 176), 105, Color("ffe4aa"), 0.7, "boveda")
+	add_lamp(Vector2(816, 180), 125, Color("ffe4aa"), 0.85, "boveda")
 	add_streetlamp(Vector2(944, 656), "pasarela")
 	add_fuse_box(Vector2(80, 336), "galpon")
-	add_guard("guardia_galpon_uno", [Vector2(320, 400), Vector2(736, 400), Vector2(736, 592), Vector2(320, 592)], [2.0, 2.5, 1.5, 2.0])
-	add_guard("guardia_galpon_dos", [Vector2(560, 496), Vector2(928, 496), Vector2(928, 688), Vector2(560, 688)], [2.0, 2.0, 2.5, 1.5])
+
+	# Cuatro guardias en patrullas coordinadas de alta dificultad
+	add_guard("guardia_galpon_uno", [Vector2(280, 400), Vector2(680, 400), Vector2(680, 530), Vector2(280, 530)], [2.0, 2.5, 1.5, 2.0])
+	add_guard("guardia_galpon_dos", [Vector2(540, 520), Vector2(900, 520), Vector2(900, 680), Vector2(540, 680)], [2.0, 2.0, 2.5, 1.5])
+	add_guard("guardia_galpon_boveda", [Vector2(680, 320), Vector2(860, 320), Vector2(860, 420), Vector2(680, 420)], [2.5, 2.0, 2.0, 2.0])
+	add_guard("guardia_galpon_caseta", [Vector2(144, 340), Vector2(260, 340), Vector2(260, 450), Vector2(144, 450)], [2.0, 1.5, 2.0, 2.0])
+
+	# Dos perros guardianes: uno frente a la bóveda y otro en el pasillo central
 	dog = add_guard_dog(Vector2(832, 368))
+	add_guard_dog(Vector2(464, 496))
+
 	add_alarm_wire(Vector2(416, 640), Vector2(512, 640))
-	exit_marker = add_exit(Vector2(944, 704), "Salir por la pasarela", [
+
+	# Salida mediante cancela / pasarela de extracción
+	exit_marker = add_exit(Vector2(944, 704), "Salir por la pasarela de extracción", [
 		["has_fraud_folder", "la Carpeta Roja"],
 		["has_deeds_box", "la caja de escrituras y pagarés"],
 		["note:" + str(GameManager.VAULT_NOTE_ID), "la combinación de la bóveda"],
-	], _leave_depot)
+	], _leave_depot, 44.0, "catwalk")
+
 	_update_objective()
 	say("galpon_intro")
 

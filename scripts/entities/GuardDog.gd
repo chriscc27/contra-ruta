@@ -20,6 +20,7 @@ enum State { SLEEPING, WARNING, SNIFFING, BARKING, INVESTIGATING, GOING_TO_MEAT,
 const SHEET := "res://assets/sprites/characters/perro_guardian_32x32.png"
 const FALLBACK_SHEET := "res://assets/sprites/characters/perro_32x32.png"
 const SNIFF_RADIUS := 85.0
+const PROXIMITY_RADIUS := 36.0
 const COLUMNS := 4
 
 var level: Node
@@ -43,6 +44,7 @@ var _rows := 5
 var _bark_cooldown := 0.0
 var _bubble_time := 0.0
 var _chew_timer := 0.0
+var _bite_cooldown := 0.0
 
 
 func _ready() -> void:
@@ -88,14 +90,27 @@ func is_neutralized() -> bool:
 	return state == State.EATING or state == State.GOING_TO_MEAT
 
 
-## El nivel lo llama cada frame: si te mueves dentro del radio mientras olfatea, ladra.
+## El nivel lo llama cada frame: si te mueves dentro del radio mientras olfatea,
+## o si invades su radio de proximidad inmediata, o si corres cerca, ladra y se abalanza.
 func check_player(player_pos: Vector2, moved: bool) -> bool:
-	if not is_sniffing() or not moved or _bark_cooldown > 0.0:
+	if is_neutralized() or _bark_cooldown > 0.0:
 		return false
-	if position.distance_to(player_pos) > SNIFF_RADIUS:
+	var dist := position.distance_to(player_pos)
+	if dist > SNIFF_RADIUS:
 		return false
-	bark(player_pos)
-	return true
+	# 1) Proximidad crítica (menos de 36 px): te huele/siente aunque esté dormido
+	if dist <= PROXIMITY_RADIUS and moved:
+		bark(player_pos)
+		return true
+	# 2) Carrera cerca: pisadas ruidosas despiertan al perro de inmediato
+	if level != null and level.get("player") != null and bool(level.player.get("sprinting")) and dist <= SNIFF_RADIUS:
+		bark(player_pos)
+		return true
+	# 3) Moverse mientras olfatea o ladra
+	if is_sniffing() and moved:
+		bark(player_pos)
+		return true
+	return false
 
 
 func bark(toward := Vector2.ZERO) -> void:
@@ -159,6 +174,24 @@ func _physics_process(delta: float) -> void:
 					_enter(State.SLEEPING)
 		State.BARKING:
 			_timer -= delta
+			_bite_cooldown = maxf(0.0, _bite_cooldown - delta)
+			if level != null and is_instance_valid(level.player):
+				var target_pos: Vector2 = level.player.position
+				var to_player := target_pos - position
+				var dist := to_player.length()
+				if absf(to_player.x) > 1.0:
+					sprite.flip_h = to_player.x < 0.0
+				if dist > 26.0:
+					var step := walk_speed * 1.35 * delta
+					position += to_player.normalized() * minf(step, dist - 26.0)
+				elif _bite_cooldown <= 0.0:
+					_bite_cooldown = 1.2
+					say("¡GRRR! ¡TARASCÓN!", 1.0)
+					if level.audio:
+						level.audio.play("bark", 0.15, 1.0)
+					GameManager.add_suspicion(12.0)
+					if level.hud:
+						level.hud.toast("¡El perro guardián se te abalanza!", UIKit.RED)
 			if _timer <= 0.0:
 				_enter(State.SNIFFING)
 		State.INVESTIGATING:

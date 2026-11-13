@@ -29,6 +29,7 @@ func _ready() -> void:
 	_coin.texture = load("res://assets/sprites/items/monedas_bs.png")
 	_coin.position = Vector2(488, 4)
 	_coin.size = Vector2(16, 16)
+	_coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_coin.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_coin)
