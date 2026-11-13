@@ -35,6 +35,14 @@ func level_process(_delta: float) -> void:
 			if not is_busy():
 				say("intro_linares")
 		)
+	
+	# Salida del nivel al completar ambos objetivos
+	if key_duplicated and supplies_bought and not finished and is_instance_valid(player):
+		if player.position.x >= 2340.0 or (player.position.x <= 40.0 and player.position.y > 220):
+			finished = true
+			player.can_move = false
+			hud.toast("Regresando a San Pedro...", UIKit.GOLD)
+			get_tree().create_timer(1.0).timeout.connect(func(): stage_completed.emit())
 
 
 func _init() -> void:
@@ -327,7 +335,32 @@ func _on_choco_duplication_complete() -> void:
 
 
 func _on_ferreteria_interacted() -> void:
-	say("ferreteria_tuerca_oro")
+	say("ferreteria_tuerca_oro", func():
+		_open_ferreteria_shop()
+	)
+
+
+func _open_ferreteria_shop() -> void:
+	if is_instance_valid(player):
+		player.can_move = false
+		player.velocity = Vector2.ZERO
+	world.process_mode = Node.PROCESS_MODE_DISABLED
+	
+	var shop = FerreteriaShopUI.open(ui)
+	shop.closed.connect(func():
+		world.process_mode = Node.PROCESS_MODE_INHERIT
+		if is_instance_valid(player):
+			player.can_move = true
+		supplies_bought = true
+		audio.play("clink")
+		hud.toast("Herramientas guardadas en la chamarra.", UIKit.GOLD)
+		_check_level_completion()
+	)
+
+
+func _check_level_completion() -> void:
+	if key_duplicated and supplies_bought:
+		hud.toast("¡Misión cumplida! Sal por el extremo para descansar.", UIKit.GOLD_BRIGHT)
 
 
 func _on_yatiri_interacted() -> void:
@@ -336,6 +369,9 @@ func _on_yatiri_interacted() -> void:
 
 func _on_cafe_interacted() -> void:
 	say("matea_barista")
+
+
+func add_custom_facade(sprite_name: String, center_x: float, base_y: float, width_px: int, is_south := false) -> Node2D:
 	var prop: StaticBody2D = PROP_SCRIPT.new()
 	prop.name = sprite_name.to_pascal_case()
 	prop.snap_to_grid = false
@@ -363,24 +399,3 @@ func add_mural(mural_name: String, at: Vector2) -> Node2D:
 	world.add_child(sprite)
 	murals.append(sprite)
 	return sprite
-
-
-func _on_choco_door_interacted() -> void:
-	# Dispara la secuencia de contraseña del cajón tres y entrega de la llave
-	if has_node("DialogueBox"):
-		dialogue.show_dialogue("puerta_choco_secreta")
-
-
-func _on_ferreteria_interacted() -> void:
-	if has_node("DialogueBox"):
-		dialogue.show_dialogue("ferreteria_tuerca_oro")
-
-
-func _on_yatiri_interacted() -> void:
-	if has_node("DialogueBox"):
-		dialogue.show_dialogue("yatiri_calle_linares")
-
-
-func _on_cafe_interacted() -> void:
-	if has_node("DialogueBox"):
-		dialogue.show_dialogue("cafe_typica_linares")
