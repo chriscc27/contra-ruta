@@ -25,6 +25,16 @@ var night_modulate: CanvasModulate
 var choco_contacted := false
 var key_duplicated := false
 var supplies_bought := false
+var _intro_triggered := false
+
+
+func level_process(_delta: float) -> void:
+	if not _intro_triggered:
+		_intro_triggered = true
+		get_tree().create_timer(0.4).timeout.connect(func():
+			if not is_busy():
+				say("intro_linares")
+		)
 
 
 func _init() -> void:
@@ -235,7 +245,7 @@ func _setup_pedestrians() -> void:
 func _setup_interactions() -> void:
 	# Registro de interacciones principales (E)
 	if choco_door:
-		register(choco_door, "Golpear portón colonial", _on_choco_door_interacted, func(): return not key_duplicated, 42.0)
+		register(choco_door, "Golpear portón colonial secreto", _on_choco_door_interacted, func(): return not key_duplicated, 42.0)
 	
 	if ferreteria_counter:
 		register(ferreteria_counter, "Hablar con Don Hilarión (Ferretería)", _on_ferreteria_interacted, func(): return true, 42.0)
@@ -246,8 +256,48 @@ func _setup_interactions() -> void:
 	if cafe_table:
 		register(cafe_table, "Tomar Café Yungueño de Especialidad", _on_cafe_interacted, func(): return true, 36.0)
 
+	# Registro de inspección de murales andinos
+	for m in murals:
+		var m_name := m.name.to_lower()
+		var inspect_key := ""
+		if "condor" in m_name:
+			inspect_key = "mural_condor_inspeccion"
+		elif "cholita" in m_name:
+			inspect_key = "mural_cholita_inspeccion"
+		elif "diablada" in m_name:
+			inspect_key = "mural_diablada_inspeccion"
+		elif "illimani" in m_name:
+			inspect_key = "mural_illimani_inspeccion"
+		
+		if not inspect_key.is_empty():
+			register(m, "Apreciar mural andino", func(): say(inspect_key), Callable(), 48.0)
 
-func add_custom_facade(sprite_name: String, center_x: float, base_y: float, width_px: int, is_south := false) -> Node2D:
+
+func _on_choco_door_interacted() -> void:
+	say("puerta_choco_secreta", func():
+		say("choco_taller_duplicado", _on_choco_duplication_complete)
+	)
+
+
+func _on_choco_duplication_complete() -> void:
+	key_duplicated = true
+	GameManager.inventory["has_master_key"] = true
+	GameManager.inventory["has_lockpicks"] = true
+	GameManager.notebook_entries.append("Llave maestra de Pura Pura duplicada con éxito.")
+	audio.play("clink")
+	hud.toast("¡Obtuviste la Llave Maestra y Ganzúas!", UIKit.GOLD)
+
+
+func _on_ferreteria_interacted() -> void:
+	say("ferreteria_tuerca_oro")
+
+
+func _on_yatiri_interacted() -> void:
+	say("yatiri_calle_linares")
+
+
+func _on_cafe_interacted() -> void:
+	say("matea_barista")
 	var prop: StaticBody2D = PROP_SCRIPT.new()
 	prop.name = sprite_name.to_pascal_case()
 	prop.snap_to_grid = false
