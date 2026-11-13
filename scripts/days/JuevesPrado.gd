@@ -1200,13 +1200,20 @@ func _open_coffee_minigame() -> void:
 	ui.add_child(mg)
 	mg.completed.connect(func(quality: String):
 		var item := "cafe_negro"
+		if quality == "tibio":
+			item = "cafe_negro_tibio"
+		elif quality == "quemado":
+			item = "cafe_negro_quemado"
+
 		if tray_hud.add_item(item):
 			audio.play("coffee_pour")
 			if quality == "perfecto":
 				exact_drinks_count += 1
-				hud.toast("¡Café humeante y perfecto en la bandeja!", UIKit.GREEN)
+				hud.toast("¡Café humeante y perfecto servido en la bandeja!", UIKit.GREEN)
+			elif quality == "tibio":
+				hud.toast("Café tibio / apresurado servido. El cliente podría rechazarlo si no está óptimo.", UIKit.GOLD)
 			else:
-				hud.toast("Café servido (%s)." % quality, UIKit.GOLD)
+				hud.toast("¡Café desbordado y quemado! Deséchalo con [Q] o se quejarán.", UIKit.RED)
 		else:
 			hud.toast("Bandeja llena. [Q] para descartar.", UIKit.MUTED)
 	)
@@ -1229,12 +1236,32 @@ func _deliver_to_customer() -> void:
 	var req: Array = active_order["order"]
 	var missing: Array[String] = []
 	for it in req:
-		if not tray_hud.has_item(it):
+		# Si pide cafe_negro, se acepta cafe_negro (óptimo), pero si lleva tibio o quemado se activará rechazo
+		var has_exact: bool = tray_hud.has_item(it)
+		var has_bad_coffee: bool = (it == "cafe_negro" and (tray_hud.has_item("cafe_negro_tibio") or tray_hud.has_item("cafe_negro_quemado")))
+		if not has_exact and not has_bad_coffee:
 			missing.append(it.replace("_", " "))
 
 	if not missing.is_empty():
 		hud.toast("Te falta en la bandeja: %s para %s." % [", ".join(missing), active_order["name"]], UIKit.MUTED)
 		return
+
+	# MECÁNICA DE TEMPERATURA / CALIDAD DE CAFÉ:
+	# Si el pedido requería café y Samuel lleva café tibio o quemado (y NO el café perfecto)
+	if req.has("cafe_negro") and not tray_hud.has_item("cafe_negro"):
+		if tray_hud.has_item("cafe_negro_tibio"):
+			audio.play("scratch")
+			if active_order["id"] == "contador_mendez":
+				say("ju_contador_rechazo")
+			else:
+				say("ju_cliente_rechazo_frio")
+			hud.toast("¡Cliente rechazó el café tibio! Descártalo con [Q] y sirve uno óptimo en la franja verde.", UIKit.RED)
+			return
+		elif tray_hud.has_item("cafe_negro_quemado"):
+			audio.play("scratch")
+			say("ju_cliente_rechazo_quemado")
+			hud.toast("¡Cliente rechazó el café quemado! Descártalo con [Q] y vuelve a verter.", UIKit.RED)
+			return
 
 	# Despacho exitoso
 	for it in req:
@@ -1251,10 +1278,15 @@ func _deliver_to_customer() -> void:
 
 	var earned: int = int(active_order["pay"])
 	pending_cash += earned
-	hud.toast("¡Pedido entregado! %s dejó %d Bs. en el platillo de la caja." % [active_order["name"], earned], UIKit.GREEN)
+	hud.toast("¡Pedido entregado! %s pagó %d Bs. en el platillo." % [active_order["name"], earned], UIKit.GREEN)
 
 	var cust := active_customer
 	active_customer = null
+
+	# Animación de pago: el cliente agradece con un leve gesto y deja sonar las monedas
+	var coin_anim := create_tween()
+	coin_anim.tween_property(cust, "position:y", cust.position.y - 3.0, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	coin_anim.tween_property(cust, "position:y", cust.position.y, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 	if active_order["id"] == "contador_mendez":
 		_on_contador_served(cust)

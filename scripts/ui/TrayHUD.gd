@@ -11,6 +11,8 @@ const ICONS := {
 	"saltena_pollo": preload("res://assets/sprites/ui/icon_saltena_pollo.png"),
 	"llaucha": preload("res://assets/sprites/ui/icon_llaucha.png"),
 	"cafe_negro": preload("res://assets/sprites/ui/icon_cafe_negro.png"),
+	"cafe_negro_tibio": preload("res://assets/sprites/ui/icon_cafe_tibio.png"),
+	"cafe_negro_quemado": preload("res://assets/sprites/ui/icon_cafe_quemado.png"),
 	"cafe_leche": preload("res://assets/sprites/ui/icon_cafe_leche.png"),
 	"diario": preload("res://assets/sprites/ui/icon_diario.png")
 }
@@ -19,7 +21,9 @@ const ITEM_NAMES := {
 	"saltena_carne": "Salteña Carne",
 	"saltena_pollo": "Salteña Pollo",
 	"llaucha": "Llaucha Queso",
-	"cafe_negro": "Café Negro",
+	"cafe_negro": "Café Tinto Óptimo ☕♨",
+	"cafe_negro_tibio": "Café Tibio ❄",
+	"cafe_negro_quemado": "Café Pasado/Quemado ♨",
 	"cafe_leche": "Café c/ Leche",
 	"diario": "Diario Presencia"
 }
