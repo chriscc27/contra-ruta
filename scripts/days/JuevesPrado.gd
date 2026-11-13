@@ -970,22 +970,44 @@ func _build_shop_interior() -> void:
 	diarios.name = "EstacionDiarios"
 	register(diarios, "Tomar Periódico Presencia", _pick_up_paper, func(): return is_inside_shop and (phase == Phase.SHIFT or phase == Phase.CONTADOR), 42.0)
 
-	# 5. Mesas de café para clientes en el salón
-	var mesa1 := add_city_prop("tienda_mesa", Vector2(1670, -220), Vector2(36, 16))
-	mesa1.name = "MesaCafe1"
-	var mesa2 := add_city_prop("tienda_mesa", Vector2(1730, -180), Vector2(36, 16))
-	mesa2.name = "MesaCafe2"
-	var mesa3 := add_city_prop("tienda_mesa", Vector2(1680, -140), Vector2(36, 16))
-	mesa3.name = "MesaCafe3"
+	# 5. Banquetas de bar en el mostrador (asientos altos funcionales)
+	var stool_xs := [1784.0, 1836.0, 1888.0, 1940.0]
+	for i in range(stool_xs.size()):
+		var sx: float = stool_xs[i]
+		var stool := add_city_prop("tienda_banqueta", Vector2(sx, -172), Vector2(14, 10))
+		stool.name = "Banqueta%d" % (i + 1)
+		register(stool, "Sentarse en la banqueta del mostrador", _sit_on_stool.bind(stool), func(): return not player.sitting and is_inside_shop, 26.0)
 
-	# 6. Punto de entrega en el mostrador
+	# 6. Mesas de café y sillas Thonet para clientes en el salón (asientos funcionales)
+	var table_positions := [
+		Vector2(1670, -220),
+		Vector2(1730, -175),
+		Vector2(1670, -130)
+	]
+	for i in range(table_positions.size()):
+		var t_pos: Vector2 = table_positions[i]
+		var mesa := add_city_prop("tienda_mesa", t_pos, Vector2(28, 14))
+		mesa.name = "MesaCafe%d" % (i + 1)
+		register(mesa, "Sentarse a la mesa de café", _sit_at_table_center.bind(mesa), func(): return not player.sitting and is_inside_shop, 32.0)
+
+		# Silla Izquierda (Thonet)
+		var silla_l := add_city_prop("tienda_silla", t_pos + Vector2(-20, 0), Vector2(14, 12))
+		silla_l.name = "SillaMesa%d_L" % (i + 1)
+		register(silla_l, "Sentarse a la mesa de café", _sit_at_table_chair.bind(silla_l), func(): return not player.sitting and is_inside_shop, 28.0)
+
+		# Silla Derecha (Thonet)
+		var silla_r := add_city_prop("tienda_silla", t_pos + Vector2(20, 0), Vector2(14, 12))
+		silla_r.name = "SillaMesa%d_R" % (i + 1)
+		register(silla_r, "Sentarse a la mesa de café", _sit_at_table_chair.bind(silla_r), func(): return not player.sitting and is_inside_shop, 28.0)
+
+	# 7. Punto de entrega en el mostrador
 	var delivery := Node2D.new()
 	delivery.name = "PuntoEntrega"
 	delivery.position = SHOP_COUNTER_DELIVERY
 	world.add_child(delivery)
 	register(delivery, func(): return _get_delivery_prompt_text(), _deliver_to_customer, func(): return is_inside_shop and active_customer != null, 65.0)
 
-	# 7. Platillo de Monedas / Caja Registradora para cobrar
+	# 8. Platillo de Monedas / Caja Registradora para cobrar
 	var caja := Node2D.new()
 	caja.name = "CajaRegistradora"
 	caja.position = Vector2(1975, -210)
@@ -1006,6 +1028,30 @@ func _add_wall_shape(body: StaticBody2D, at: Vector2, size: Vector2) -> void:
 	shape.shape = rect
 	shape.position = at
 	body.add_child(shape)
+
+
+func _sit_at_table_chair(chair: Node2D) -> void:
+	if player.sitting:
+		return
+	audio.play("ceramic")
+	player.sit_at(chair.global_position + Vector2(0, -2))
+	hud.toast("Te sientas en la silla de café. Muévete para levantarte.", UIKit.GOLD)
+
+
+func _sit_at_table_center(mesa: Node2D) -> void:
+	if player.sitting:
+		return
+	audio.play("ceramic")
+	player.sit_at(mesa.global_position + Vector2(0, -8))
+	hud.toast("Te acomodas a la mesa de café. Muévete para levantarte.", UIKit.GOLD)
+
+
+func _sit_on_stool(stool: Node2D) -> void:
+	if player.sitting:
+		return
+	audio.play("ceramic")
+	player.sit_at(stool.global_position + Vector2(0, -4))
+	hud.toast("Te acomodas en la banqueta de la barra. Muévete para levantarte.", UIKit.GOLD)
 
 
 func enter_shop() -> void:
