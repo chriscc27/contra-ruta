@@ -46,6 +46,10 @@ var supplies_bought := false
 var _intro_triggered := false
 var _lamp_time := 0.0
 
+var objective_beacon: Node2D
+var _patrol_triggered := false
+var _speed_buff_timer := 0.0
+
 
 func _init() -> void:
 	world_width = 2400
@@ -135,6 +139,9 @@ func build_level() -> void:
 	canopy = UmbrellaCanopy.new()
 	canopy.name = "UmbrellaCanopy"
 	add_child(canopy)
+	
+	_setup_objective_beacon()
+	_update_objective_hud()
 
 
 func level_process(delta: float) -> void:
@@ -145,11 +152,27 @@ func level_process(delta: float) -> void:
 		if is_instance_valid(l):
 			l.energy = 1.25 + sin(_lamp_time * 3.7 + i * 1.3) * 0.08 + sin(_lamp_time * 8.9 + i * 2.1) * 0.04
 	
+	# Animación de flotación de la baliza de objetivo
+	if is_instance_valid(objective_beacon):
+		var base_y := 150.0 if not supplies_bought else 240.0
+		objective_beacon.position.y = base_y + sin(_lamp_time * 4.0) * 3.0
+	
+	# Temporizador de buff de velocidad de café Geisha
+	if _speed_buff_timer > 0.0:
+		_speed_buff_timer -= delta
+		if _speed_buff_timer <= 0.0 and is_instance_valid(player):
+			player.speed = 110.0
+	
+	# Tensión nocturna: alerta de patrulla policial en mitad de la calle
+	if not _patrol_triggered and is_instance_valid(player) and player.position.x >= 1150.0 and not is_busy():
+		_patrol_triggered = true
+		_trigger_patrol_alert()
+	
 	if not _intro_triggered:
 		_intro_triggered = true
-		get_tree().create_timer(0.4).timeout.connect(func():
+		get_tree().create_timer(0.3).timeout.connect(func():
 			if not is_busy():
-				say("intro_linares")
+				_play_intro_cutscene()
 		)
 	
 	# Salida del nivel al completar ambos objetivos
@@ -515,12 +538,125 @@ func _setup_interactions() -> void:
 			register(m, "Apreciar mural andino", func(): say(inspect_key), Callable(), 48.0)
 
 
-# --- Manejadores de interacción enriquecidos -------------------------------------
+# --- Guías, balizas de objetivo e indicaciones del nivel ------------------------
+
+func _setup_objective_beacon() -> void:
+	objective_beacon = Node2D.new()
+	objective_beacon.name = "BalizaObjetivo"
+	objective_beacon.z_index = 8
+	
+	var arrow := Label.new()
+	arrow.name = "Flecha"
+	arrow.text = "▼"
+	arrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	arrow.add_theme_font_size_override("font_size", 13)
+	arrow.add_theme_color_override("font_color", Color(1.0, 0.85, 0.25, 1.0))
+	arrow.add_theme_color_override("font_outline_color", Color(0.1, 0.08, 0.12, 1.0))
+	arrow.add_theme_constant_override("outline_size", 4)
+	arrow.position = Vector2(-10, -20)
+	objective_beacon.add_child(arrow)
+	
+	var lbl := Label.new()
+	lbl.name = "Texto"
+	lbl.text = "EL CHOCO"
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_size_override("font_size", 9)
+	lbl.add_theme_color_override("font_color", Color(1.0, 0.95, 0.70, 1.0))
+	lbl.add_theme_color_override("font_outline_color", Color(0.1, 0.08, 0.12, 1.0))
+	lbl.add_theme_constant_override("outline_size", 4)
+	lbl.position = Vector2(-40, -34)
+	lbl.size = Vector2(80, 14)
+	objective_beacon.add_child(lbl)
+	
+	objective_beacon.position = Vector2(2024, 150)
+	world.add_child(objective_beacon)
+
+
+func _update_objective_hud() -> void:
+	if not key_duplicated:
+		hud.set_objective("Encuentra el zaguán de El Choco al fondo de la calle (golpea 3 veces y pausa)")
+		hud.set_status("Objetivo 1/2 · Cerrajería clandestina · Portón colonial secreto (X=2024)")
+		if is_instance_valid(objective_beacon):
+			objective_beacon.position = Vector2(2024, 150)
+			var lbl := objective_beacon.get_node_or_null("Texto") as Label
+			if lbl: lbl.text = "EL CHOCO"
+	elif not supplies_bought:
+		hud.set_objective("Compra herramientas tácticas en la Ferretería 'La Tuerca de Oro' (X=1776)")
+		hud.set_status("Objetivo 2/2 · Equipo para Pura Pura · Linterna, alicate y señuelos")
+		if is_instance_valid(objective_beacon):
+			objective_beacon.position = Vector2(1776, 150)
+			var lbl := objective_beacon.get_node_or_null("Texto") as Label
+			if lbl: lbl.text = "FERRETERÍA"
+	else:
+		hud.set_objective("¡Misión cumplida! Sal de Calle Linares por el este (X=2340) u oeste (X=40)")
+		hud.set_status("Todo listo para la noche del Sábado en Pura Pura · Dirígete a la salida")
+		if is_instance_valid(objective_beacon):
+			objective_beacon.position = Vector2(2340, 240)
+			var lbl := objective_beacon.get_node_or_null("Texto") as Label
+			if lbl: lbl.text = "SALIDA"
+
+
+func _play_intro_cutscene() -> void:
+	begin_cutscene()
+	player.can_move = false
+	player.velocity = Vector2.ZERO
+	_update_objective_hud()
+	
+	if is_instance_valid(camera):
+		var tw := create_tween()
+		tw.tween_property(camera, "offset:x", 650.0, 2.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw.tween_interval(0.4)
+		tw.tween_property(camera, "offset:x", 0.0, 1.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw.finished.connect(func():
+			say("intro_linares", func():
+				end_cutscene()
+				_update_objective_hud()
+				hud.toast("Objetivo 1/2: Ve al fondo y encuentra el zaguán de El Choco.", UIKit.GOLD_BRIGHT)
+			)
+		)
+	else:
+		say("intro_linares", func():
+			end_cutscene()
+			_update_objective_hud()
+		)
+
+
+func _trigger_patrol_alert() -> void:
+	audio.play("whistle")
+	hud.toast("¡Atención! Guardia municipal patrullando la calle.", UIKit.RED)
+	say("patrulla_alerta")
+
+
+# --- Manejadores de interacción y cinemáticas enriquecidos -----------------------
 
 func _on_choco_door_interacted() -> void:
-	say("puerta_choco_secreta", func():
-		_play_cutting_sparks_effect()
-		say("choco_taller_duplicado", _on_choco_duplication_complete)
+	begin_cutscene()
+	player.can_move = false
+	player.velocity = Vector2.ZERO
+	
+	# Efectos de audio rítmicos de toques clandestinos: toc... toc... toc... pausa... toc
+	audio.play("knock")
+	get_tree().create_timer(0.28).timeout.connect(func(): audio.play("knock"))
+	get_tree().create_timer(0.56).timeout.connect(func(): audio.play("knock"))
+	get_tree().create_timer(1.05).timeout.connect(func(): audio.play("knock"))
+	
+	# Zoom in cinemático suave hacia el portón
+	if is_instance_valid(camera):
+		var tw_zoom := create_tween()
+		tw_zoom.tween_property(camera, "zoom", Vector2(1.18, 1.18), 0.7).set_trans(Tween.TRANS_SINE)
+	
+	get_tree().create_timer(1.2).timeout.connect(func():
+		audio.play("door")
+		say("puerta_choco_secreta", func():
+			_play_cutting_sparks_effect()
+			say("choco_taller_duplicado", func():
+				_on_choco_duplication_complete()
+				if is_instance_valid(camera):
+					var tw_out := create_tween()
+					tw_out.tween_property(camera, "zoom", Vector2(1.0, 1.0), 0.7).set_trans(Tween.TRANS_SINE)
+				end_cutscene()
+			)
+		)
 	)
 
 
@@ -534,12 +670,12 @@ func _play_cutting_sparks_effect() -> void:
 	sparks.one_shot = true
 	sparks.explosiveness = 0.8
 	sparks.lifetime = 1.2
-	sparks.amount = 35
+	sparks.amount = 40
 	sparks.direction = Vector2(-0.8, -1.0).normalized()
 	sparks.spread = 45.0
 	sparks.gravity = Vector2(0, 320)
-	sparks.initial_velocity_min = 120.0
-	sparks.initial_velocity_max = 240.0
+	sparks.initial_velocity_min = 130.0
+	sparks.initial_velocity_max = 260.0
 	sparks.color = Color(1.0, 0.9, 0.3, 1.0)
 	sparks.position = Vector2(0, -16)
 	choco_door.add_child(sparks)
@@ -565,7 +701,8 @@ func _on_choco_duplication_complete() -> void:
 	GameManager.add_note(&"llave_pura_pura", "El Choco duplicó la Llave Maestra física de Pura Pura y entregó estuche de ganzúas.", "plan", "El Choco")
 	
 	audio.play("clink")
-	hud.toast("¡Conseguiste la Llave Maestra y las Ganzúas!", UIKit.GOLD)
+	hud.toast("¡Conseguiste la Llave Maestra y las Ganzúas!", UIKit.GOLD_BRIGHT)
+	_update_objective_hud()
 
 
 func _on_ferreteria_interacted() -> void:
@@ -587,8 +724,9 @@ func _open_ferreteria_shop() -> void:
 			player.can_move = true
 		supplies_bought = true
 		audio.play("clink")
-		hud.toast("Herramientas guardadas en la chamarra.", UIKit.GOLD)
+		hud.toast("Herramientas tácticas guardadas en la chamarra.", UIKit.GOLD_BRIGHT)
 		_check_level_completion()
+		_update_objective_hud()
 	)
 
 
@@ -622,25 +760,46 @@ func _on_remedios_interacted() -> void:
 
 
 func _on_eloy_interacted() -> void:
-	audio.play("clink")
-	say("eloy_lutier")
+	say("eloy_lutier", func():
+		choose("¿Qué conversas con Don Eloy?", [
+			"Preguntar por la madera y el sonido de los charangos",
+			"Agradecer la pista sobre El Choco y seguir"
+		], func(choice: int):
+			if choice == 0:
+				say([
+					{"speaker": "DON ELOY (LUTIER)", "text": "El secreto del buen charango es secar la madera de naranjillo bajo la sombra del Illimani. Si le da sol directo, la madera se agrieta; si le da el frío de la noche, se templa como campana."},
+					{"speaker": "SAMUEL VILLCA", "text": "Usted es un verdadero maestro, Don Eloy."}
+				])
+		)
+	)
 
 
 func _on_matea_interacted() -> void:
 	say("matea_barista", func():
 		choose("¿Qué pides en Typica Café?", [
+			"Pedir Café Geisha Filtrado V60 (Energía y Paso Ágil) (6 Bs.)",
 			"Pedir un Submarino Paceño caliente (chocolate con leche) (5 Bs.)",
 			"Preguntar sobre el ambiente nocturno y la policía",
 			"Seguir camino"
 		], func(choice: int):
 			if choice == 0:
+				if GameManager.money_bs >= 6:
+					GameManager.spend_money(6)
+					audio.play("coffee_pour")
+					player.speed = 135.0 # Buff de velocidad temporal
+					_speed_buff_timer = 45.0
+					hud.toast("¡Café Geisha de Caranavi! Sientes energía andina (+Velocidad).", UIKit.GOLD_BRIGHT)
+				else:
+					say([{"speaker": "MATEA (BARISTA)", "text": "Andas corto de monedas para el Geisha, Samuel. Para la próxima te invito un café."}])
+			elif choice == 1:
 				if GameManager.money_bs >= 5:
 					GameManager.spend_money(5)
-					audio.play("clink")
-					hud.toast("El chocolate derretido en leche caliente te quita el frío paceño.", UIKit.GOLD)
+					audio.play("ceramic")
+					GameManager.reduce_suspicion(8.0)
+					hud.toast("El chocolate derretido en leche caliente te reconforta (-8 Sospecha).", UIKit.GOLD)
 				else:
-					say([{"speaker": "MATEA (BARISTA)", "text": "Andas corto de monedas, Samuel. Para la próxima te invito un café de la casa."}])
-			elif choice == 1:
+					say([{"speaker": "MATEA (BARISTA)", "text": "Te faltan moneditas para el submarino, Sam."}])
+			elif choice == 2:
 				say("matea_turistas")
 		)
 	)
@@ -648,28 +807,69 @@ func _on_matea_interacted() -> void:
 
 func _on_saturnino_interacted() -> void:
 	say("saturnino_mascaras", func():
-		say("saturnino_mascara_detalle")
+		choose("¿Qué le preguntas a Don Saturnino?", [
+			"Preguntar sobre las máscaras del Gran Poder",
+			"Pedirle indicaciones para encontrar a El Choco",
+			"Despedirse y seguir"
+		], func(choice: int):
+			if choice == 0:
+				say("saturnino_mascara_detalle")
+			elif choice == 1:
+				hud.toast("Pista: Portón colonial con mirilla de fierro al fondo (X=2024).", UIKit.GOLD)
+				say([
+					{"speaker": "DON SATURNINO", "text": "El Choco está en su taller al fondo de la acera norte (cerca de la marca 2024). Su portón es de madera oscura con mirilla de fierro y un farol verdoso."},
+					{"speaker": "DON SATURNINO", "text": "Dale tres toques secos y una pausa. Si tocas de otra forma no te va a abrir pensando que es la patrulla."}
+				])
+		)
 	)
 
 
 func _on_yatiri_interacted() -> void:
-	say("yatiri_calle_linares")
+	say("yatiri_calle_linares", func():
+		choose("¿Qué le pides al Yatiri Don Carlos?", [
+			"Pedir lectura de coca para la misión de Pura Pura (3 Bs.)",
+			"Consultar sobre los misterios y la protección de la calle",
+			"Agradecer la bendición y continuar"
+		], func(choice: int):
+			if choice == 0:
+				if GameManager.money_bs >= 3:
+					GameManager.spend_money(3)
+					audio.play("wood_tap")
+					say("yatiri_lectura_coca", func():
+						GameManager.reduce_suspicion(10.0)
+						audio.play("clink")
+						hud.toast("Recibiste amuleto de copal y ruda (-10 Sospecha).", UIKit.GOLD)
+					)
+				else:
+					say([{"speaker": "YATIRI DON CARLOS", "text": "Andas sin monedas, hijo. Pero llévate mi consejo: no enfrentes al perro guardián con las manos vacías."}])
+			elif choice == 1:
+				say([
+					{"speaker": "YATIRI DON CARLOS", "text": "Estas casonas se construyeron sobre cementerios incas y minas de plata. El humo del incienso limpia el aire para que los turistas caminen en paz."},
+					{"speaker": "SAMUEL VILLCA", "text": "La Paz siempre tiene una raíz más profunda de la que se ve a simple vista."}
+				])
+		)
+	)
 
 
 func _on_sebastien_interacted() -> void:
 	say("sebastien_fotografo", func():
-		choose("¿Qué le respondes al turista?", [
-			"Posar bajo la canopia de sombrillas",
+		choose("¿Qué le respondes al fotógrafo francés?", [
+			"Posar bajo la canopia de sombrillas de colores",
 			"Dejarlo trabajar y seguir de largo"
 		], func(choice: int):
 			if choice == 0:
 				var flash := ColorRect.new()
-				flash.color = Color(1.0, 1.0, 1.0, 0.85)
+				flash.color = Color(1.0, 1.0, 1.0, 0.92)
 				flash.size = Vector2(640, 360)
 				ui.add_child(flash)
 				audio.play("blip")
 				var tw := flash.create_tween()
-				tw.tween_property(flash, "color:a", 0.0, 0.4).finished.connect(func(): flash.queue_free())
+				tw.tween_property(flash, "color:a", 0.0, 0.35).finished.connect(flash.queue_free)
+				
+				# Pago por posar como modelo paceño tradicional
+				GameManager.add_money(5)
+				audio.play("coin")
+				hud.toast("¡Sébastien te pagó +5 Bs. por posar como modelo paceño!", UIKit.GOLD_BRIGHT)
 				say("sebastien_foto_posar")
 		)
 	)
@@ -680,24 +880,46 @@ func _on_mochilero_interacted() -> void:
 
 
 func _on_viajero_interacted() -> void:
-	say("takashi_viajero")
+	say("takashi_viajero", func():
+		choose("¿Qué le explicas a Takashi sobre el Ekeko?", [
+			"Enseñarle la tradición de la ch'alla con cigarrito y alcohol",
+			"Desearle buen viaje y continuar"
+		], func(choice: int):
+			if choice == 0:
+				GameManager.add_money(5)
+				audio.play("coin")
+				hud.toast("Takashi te regala 5 Bs. y un amuleto en agradecimiento.", UIKit.GOLD_BRIGHT)
+				say([
+					{"speaker": "SAMUEL VILLCA", "text": "Al Ekeko hay que ponerle un cigarrito encendido los viernes por la noche. Si fuma hasta el filtro, significa que te concede casa, coche y fortuna."},
+					{"speaker": "TURISTA EN VITRINA", "text": "¡Arigatou gozaimasu, Samuel! Qué hermosa costumbre. Toma estos billetitos para compartir la fortuna."}
+				])
+		)
+	)
 
 
 func _on_folk_group_interacted() -> void:
 	say("folk_los_masis", func():
 		choose("¿Qué deseas hacer frente a Los Masis?", [
 			"Dejar 2 Bs. de propina en el estuche del charango",
-			"Preguntar sobre los instrumentos andinos",
+			"Preguntar sobre los instrumentos andinos y su confección",
 			"Agradecer la cueca y seguir caminando"
 		], func(choice: int):
 			if choice == 0:
 				if GameManager.money_bs >= 2:
 					GameManager.spend_money(2)
-					audio.play("clink")
-					hud.toast("Dejaste 2 Bs. en el estuche. Los músicos te regalan un floreo de charango.", UIKit.GOLD)
-					say([
-						{"speaker": "LOS MASIS (MÚSICA ANDINA)", "text": "¡Dios se lo pague, hermano! Que la Pachamama y la música guíen tus pasos en esta noche paceña."}
-					])
+					audio.play("coin")
+					
+					# Cinemática: repiqueteo de charango y notas flotantes
+					if is_instance_valid(folk_group):
+						var fg = folk_group as FolkGroup
+						if fg:
+							for i in 6:
+								get_tree().create_timer(i * 0.15).timeout.connect(func():
+									if is_instance_valid(fg): fg._spawn_floating_note()
+								)
+					
+					hud.toast("Dejaste 2 Bs. en el estuche. ¡Los Masis te dedican un repique de charango!", UIKit.GOLD_BRIGHT)
+					say("folk_solo_agradecimiento")
 				else:
 					say([
 						{"speaker": "LOS MASIS (MÚSICA ANDINA)", "text": "No te preocupes por las monedas, paisano. La música se comparte de corazón."}

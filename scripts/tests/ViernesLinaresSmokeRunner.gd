@@ -72,7 +72,10 @@ func _run() -> void:
 	check(is_instance_valid(level.ferreteria_counter), "Ferretería La Tuerca de Oro reubicada en acera norte")
 
 	# 6. Sistema de interacciones enriquecido con NPCs (realista: sin nombres de turistas asumidos)
-	print("\n--- Probando interacciones con NPCs ---")
+	print("\n--- Probando interacciones con NPCs y guía de objetivos ---")
+	check(is_instance_valid(level.objective_beacon), "Baliza visual de objetivo (ObjectiveBeacon) instanciada")
+	var beacon_lbl := level.objective_beacon.get_node_or_null("Texto") as Label
+	check(beacon_lbl != null and beacon_lbl.text == "EL CHOCO", "Baliza de objetivo inicial apunta a 'EL CHOCO'")
 	check(level.interactables.size() >= 10, "Mínimo 10 puntos de interacción registrados (actual: %d)" % level.interactables.size())
 	check(is_instance_valid(level.npc_remedios), "Doña Remedios (Tejidos) presente con diálogo")
 	check(is_instance_valid(level.npc_eloy), "Don Eloy (Lutier) presente con diálogo")
@@ -106,6 +109,7 @@ func _run() -> void:
 	check(gm.has_item("has_lockpicks"), "Estuche de ganzúas obtenido en inventario")
 	check(gm.has_plan(&"llave_maestra"), "Pieza del plan 'llave_maestra' completada")
 	check(level.key_duplicated == true, "Bandera key_duplicated activada")
+	check(beacon_lbl != null and beacon_lbl.text == "FERRETERÍA", "Baliza de objetivo actualizada a 'FERRETERÍA'")
 	
 	# 6. Compras en Ferretería
 	print("\n--- Probando compras de ferretería ---")
@@ -126,7 +130,9 @@ func _run() -> void:
 	
 	# 7. Verificación de salida
 	level.supplies_bought = true
+	level._update_objective_hud()
 	check(level.key_duplicated and level.supplies_bought, "Ambos objetivos del Viernes Noche cumplidos")
+	check(beacon_lbl != null and beacon_lbl.text == "SALIDA", "Baliza de objetivo actualizada a 'SALIDA'")
 	
 	# 8. Verificación de colisiones físicas activas (Samuel no puede atravesar bolardos ni músicos)
 	print("\n--- Probando colisiones físicas activas (test_move) ---")
