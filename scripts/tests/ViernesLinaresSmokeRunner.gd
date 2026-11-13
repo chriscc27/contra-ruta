@@ -71,9 +71,11 @@ func _run() -> void:
 	check(is_instance_valid(level.choco_door), "Portón secreto de El Choco localizado en acera norte")
 	check(is_instance_valid(level.ferreteria_counter), "Ferretería La Tuerca de Oro reubicada en acera norte")
 
-	# 6. Sistema de interacciones enriquecido con NPCs (realista: sin nombres de turistas asumidos)
+	# 6. Sistema de interacciones enriquecido con NPCs y guía de objetivos
 	print("\n--- Probando interacciones con NPCs y guía de objetivos ---")
 	check(is_instance_valid(level.objective_beacon), "Baliza visual de objetivo (ObjectiveBeacon) instanciada")
+	check(level.objective_beacon.z_index == 25, "Baliza tiene z_index = 25 (por encima de canopia y fachadas)")
+	check(is_instance_valid(level.compass_pill), "Brújula / indicador fuera de pantalla (CompassPill) instanciada en UI")
 	var beacon_lbl := level.objective_beacon.get_node_or_null("Texto") as Label
 	check(beacon_lbl != null and beacon_lbl.text == "EL CHOCO", "Baliza de objetivo inicial apunta a 'EL CHOCO'")
 	check(level.interactables.size() >= 10, "Mínimo 10 puntos de interacción registrados (actual: %d)" % level.interactables.size())
@@ -85,6 +87,13 @@ func _run() -> void:
 	check(is_instance_valid(level.npc_sebastien), "Turista con cámara presente con interacción realista")
 	check(is_instance_valid(level.npc_mochilero), "Mochileros presentes con interacción realista")
 	check(is_instance_valid(level.npc_viajero), "Turista en vitrina presente con interacción realista")
+
+	# Probar sistema de camuflaje social / encuentros de exploración
+	print("\n--- Probando camuflaje social y encuentros de exploración ---")
+	var initial_susp: float = gm.suspicion
+	level._record_npc_encounter("test_saturnino", "Don Saturnino")
+	check(level.explored_npcs.has("test_saturnino"), "Encuentro con vecino registrado en libreta mental")
+	check(level.explored_npcs.size() >= 1, "Contador de vecinos conocidos incrementado")
 
 	# Probar reducción de sospecha y ritual del Yatiri
 	print("\n--- Probando reducción de sospecha (Yatiri / Typica) ---")

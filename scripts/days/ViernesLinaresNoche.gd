@@ -47,6 +47,11 @@ var _intro_triggered := false
 var _lamp_time := 0.0
 
 var objective_beacon: Node2D
+var compass_pill: Control
+var compass_label: Label
+var compass_arrow: Label
+var compass_icon: Label
+var explored_npcs: Dictionary = {}
 var _patrol_triggered := false
 var _speed_buff_timer := 0.0
 
@@ -141,6 +146,7 @@ func build_level() -> void:
 	add_child(canopy)
 	
 	_setup_objective_beacon()
+	_setup_compass_hud()
 	_update_objective_hud()
 
 
@@ -152,10 +158,41 @@ func level_process(delta: float) -> void:
 		if is_instance_valid(l):
 			l.energy = 1.25 + sin(_lamp_time * 3.7 + i * 1.3) * 0.08 + sin(_lamp_time * 8.9 + i * 2.1) * 0.04
 	
-	# Animación de flotación de la baliza de objetivo
+	# Animación de flotación de la baliza de objetivo y pulso lumínico
 	if is_instance_valid(objective_beacon):
-		var base_y := 150.0 if not supplies_bought else 240.0
-		objective_beacon.position.y = base_y + sin(_lamp_time * 4.0) * 3.0
+		var base_y := 178.0 if not supplies_bought else 230.0
+		objective_beacon.position.y = base_y + sin(_lamp_time * 3.5) * 3.0
+		var arrow_node := objective_beacon.get_node_or_null("Flecha") as Control
+		if arrow_node:
+			arrow_node.position.y = -8.0 + sin(_lamp_time * 6.0) * 2.5
+		var beacon_light := objective_beacon.get_node_or_null("LuzBaliza") as PointLight2D
+		if beacon_light:
+			beacon_light.energy = 0.85 + sin(_lamp_time * 4.5) * 0.25
+	
+	# Brújula / indicador flotante en pantalla cuando el objetivo está fuera de la cámara
+	if is_instance_valid(compass_pill) and is_instance_valid(objective_beacon) and is_instance_valid(player):
+		var target_x := objective_beacon.position.x
+		var cam_x := camera.position.x if is_instance_valid(camera) else player.position.x
+		var diff := target_x - cam_x
+		
+		if absf(diff) > 220.0:
+			# Fuera del encuadre: mostrar brújula en el borde correspondiente
+			if diff > 0.0:
+				compass_pill.position.x = 476.0
+				if compass_arrow: compass_arrow.text = "➔"
+				if compass_arrow: compass_arrow.position.x = 126.0
+				if compass_icon: compass_icon.position.x = 6.0
+				if compass_label: compass_label.position.x = 24.0
+			else:
+				compass_pill.position.x = 14.0
+				if compass_arrow: compass_arrow.text = "⬅"
+				if compass_arrow: compass_arrow.position.x = 6.0
+				if compass_icon: compass_icon.position.x = 124.0
+				if compass_label: compass_label.position.x = 26.0
+			compass_pill.modulate.a = move_toward(compass_pill.modulate.a, 1.0, delta * 3.5)
+		else:
+			# Dentro de la vista: ocultar brújula para destacar la baliza física en el mundo
+			compass_pill.modulate.a = move_toward(compass_pill.modulate.a, 0.0, delta * 4.0)
 	
 	# Temporizador de buff de velocidad de café Geisha
 	if _speed_buff_timer > 0.0:
@@ -540,60 +577,209 @@ func _setup_interactions() -> void:
 
 # --- Guías, balizas de objetivo e indicaciones del nivel ------------------------
 
+# --- Guías, balizas de objetivo e indicaciones del nivel ------------------------
+
 func _setup_objective_beacon() -> void:
 	objective_beacon = Node2D.new()
 	objective_beacon.name = "BalizaObjetivo"
-	objective_beacon.z_index = 8
+	objective_beacon.z_index = 25 # Capa superior, siempre por encima de canopia (z=12) y fachadas
 	
-	var arrow := Label.new()
-	arrow.name = "Flecha"
-	arrow.text = "▼"
-	arrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	arrow.add_theme_font_size_override("font_size", 13)
-	arrow.add_theme_color_override("font_color", Color(1.0, 0.85, 0.25, 1.0))
-	arrow.add_theme_color_override("font_outline_color", Color(0.1, 0.08, 0.12, 1.0))
-	arrow.add_theme_constant_override("outline_size", 4)
-	arrow.position = Vector2(-10, -20)
-	objective_beacon.add_child(arrow)
+	# 1. Fondo oscuro con bordes dorados de alto contraste
+	var bg := ColorRect.new()
+	bg.name = "Fondo"
+	bg.color = Color(0.06, 0.05, 0.10, 0.94)
+	bg.position = Vector2(-60, -32)
+	bg.size = Vector2(120, 24)
+	objective_beacon.add_child(bg)
 	
+	# Borde superior brillante
+	var border_top := ColorRect.new()
+	border_top.color = Color(1.0, 0.88, 0.30, 1.0)
+	border_top.position = Vector2(-60, -32)
+	border_top.size = Vector2(120, 2)
+	objective_beacon.add_child(border_top)
+	
+	# Borde inferior
+	var border_bot := ColorRect.new()
+	border_bot.color = Color(0.70, 0.55, 0.20, 0.85)
+	border_bot.position = Vector2(-60, -9)
+	border_bot.size = Vector2(120, 1)
+	objective_beacon.add_child(border_bot)
+	
+	# Bordes laterales
+	var border_l := ColorRect.new()
+	border_l.color = Color(0.70, 0.55, 0.20, 0.85)
+	border_l.position = Vector2(-60, -32)
+	border_l.size = Vector2(1, 24)
+	objective_beacon.add_child(border_l)
+	
+	var border_r := ColorRect.new()
+	border_r.color = Color(0.70, 0.55, 0.20, 0.85)
+	border_r.position = Vector2(59, -32)
+	border_r.size = Vector2(1, 24)
+	objective_beacon.add_child(border_r)
+	
+	# 2. Ícono temático a la izquierda
+	var icon := Label.new()
+	icon.name = "Icono"
+	icon.text = "🎯"
+	icon.add_theme_font_size_override("font_size", 10)
+	icon.position = Vector2(-54, -28)
+	objective_beacon.add_child(icon)
+	
+	# 3. Texto del objetivo (alta legibilidad, outline oscuro, tamaño 11)
 	var lbl := Label.new()
 	lbl.name = "Texto"
 	lbl.text = "EL CHOCO"
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.add_theme_font_size_override("font_size", 9)
-	lbl.add_theme_color_override("font_color", Color(1.0, 0.95, 0.70, 1.0))
-	lbl.add_theme_color_override("font_outline_color", Color(0.1, 0.08, 0.12, 1.0))
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_size_override("font_size", 11)
+	lbl.add_theme_color_override("font_color", Color(1.0, 0.96, 0.75, 1.0))
+	lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.03, 0.06, 1.0))
 	lbl.add_theme_constant_override("outline_size", 4)
-	lbl.position = Vector2(-40, -34)
-	lbl.size = Vector2(80, 14)
+	lbl.position = Vector2(-42, -31)
+	lbl.size = Vector2(98, 22)
 	objective_beacon.add_child(lbl)
 	
-	objective_beacon.position = Vector2(2024, 150)
+	# 4. Flecha animada apuntando hacia abajo
+	var arrow := Label.new()
+	arrow.name = "Flecha"
+	arrow.text = "▼"
+	arrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	arrow.add_theme_font_size_override("font_size", 14)
+	arrow.add_theme_color_override("font_color", Color(1.0, 0.88, 0.25, 1.0))
+	arrow.add_theme_color_override("font_outline_color", Color(0.04, 0.03, 0.06, 1.0))
+	arrow.add_theme_constant_override("outline_size", 4)
+	arrow.position = Vector2(-10, -8)
+	arrow.size = Vector2(20, 16)
+	objective_beacon.add_child(arrow)
+	
+	# 5. Foco de luz cálida pulsante sobre la puerta
+	var light_res := load(LIGHT_TEX_128) as Texture2D
+	if light_res:
+		var beacon_light := PointLight2D.new()
+		beacon_light.name = "LuzBaliza"
+		beacon_light.texture = light_res
+		beacon_light.texture_scale = 0.85
+		beacon_light.color = Color(1.0, 0.85, 0.35, 1.0)
+		beacon_light.energy = 0.9
+		beacon_light.position = Vector2(0, 10)
+		objective_beacon.add_child(beacon_light)
+	
+	objective_beacon.position = Vector2(2024, 178)
 	world.add_child(objective_beacon)
 
 
+func _setup_compass_hud() -> void:
+	compass_pill = Control.new()
+	compass_pill.name = "BrujulaObjetivo"
+	compass_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	compass_pill.size = Vector2(150, 24)
+	compass_pill.position = Vector2(476, 56)
+	compass_pill.modulate.a = 0.0
+	
+	var bg := ColorRect.new()
+	bg.color = Color(0.06, 0.05, 0.10, 0.92)
+	bg.size = Vector2(150, 24)
+	compass_pill.add_child(bg)
+	
+	var top_line := ColorRect.new()
+	top_line.color = Color(1.0, 0.88, 0.30, 0.95)
+	top_line.size = Vector2(150, 2)
+	compass_pill.add_child(top_line)
+	
+	var bot_line := ColorRect.new()
+	bot_line.color = Color(0.65, 0.50, 0.18, 0.70)
+	bot_line.position = Vector2(0, 23)
+	bot_line.size = Vector2(150, 1)
+	compass_pill.add_child(bot_line)
+	
+	compass_icon = Label.new()
+	compass_icon.text = "🎯"
+	compass_icon.position = Vector2(6, 3)
+	compass_icon.add_theme_font_size_override("font_size", 10)
+	compass_pill.add_child(compass_icon)
+	
+	compass_label = Label.new()
+	compass_label.text = "EL CHOCO"
+	compass_label.position = Vector2(24, 2)
+	compass_label.size = Vector2(98, 20)
+	compass_label.add_theme_font_size_override("font_size", 10)
+	compass_label.add_theme_color_override("font_color", Color(1.0, 0.95, 0.75, 1.0))
+	compass_label.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.08, 1.0))
+	compass_label.add_theme_constant_override("outline_size", 3)
+	compass_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	compass_pill.add_child(compass_label)
+	
+	compass_arrow = Label.new()
+	compass_arrow.text = "➔"
+	compass_arrow.position = Vector2(126, 1)
+	compass_arrow.size = Vector2(18, 20)
+	compass_arrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	compass_arrow.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	compass_arrow.add_theme_font_size_override("font_size", 12)
+	compass_arrow.add_theme_color_override("font_color", Color(1.0, 0.88, 0.25, 1.0))
+	compass_arrow.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.08, 1.0))
+	compass_arrow.add_theme_constant_override("outline_size", 3)
+	compass_pill.add_child(compass_arrow)
+	
+	ui.add_child(compass_pill)
+
+
+func _record_npc_encounter(npc_key: String, display_name: String) -> void:
+	if explored_npcs.has(npc_key):
+		return
+	explored_npcs[npc_key] = true
+	GameManager.reduce_suspicion(3.0)
+	audio.play("clink")
+	var count := mini(explored_npcs.size(), 6)
+	hud.toast("Conociste a %s (%d/6) · Te mimetizas con la noche (-3 Sospecha)" % [display_name, count], UIKit.GOLD_BRIGHT)
+	if explored_npcs.size() == 3:
+		hud.toast("¡Buen camuflaje social! Ya tienes datos de los vecinos y confianza.", UIKit.GOLD_BRIGHT)
+	_update_objective_hud()
+
+
 func _update_objective_hud() -> void:
+	var explored := mini(explored_npcs.size(), 6)
 	if not key_duplicated:
-		hud.set_objective("Encuentra el zaguán de El Choco al fondo de la calle (golpea 3 veces y pausa)")
-		hud.set_status("Objetivo 1/2 · Cerrajería clandestina · Portón colonial secreto (X=2024)")
+		hud.set_objective("OBJETIVO 1/2: Portón de El Choco al fondo (X=2024) · Habla con vecinos antes de entrar")
+		if explored < 3:
+			hud.set_status("Calle Linares · %d/6 conocidos · Consejo: Habla con Don Saturnino, el Yatiri y turistas antes de ir con El Choco" % explored)
+		else:
+			hud.set_status("Calle Linares · %d/6 conocidos (¡Buen camuflaje!) · Tienes datos y monedas para El Choco" % explored)
 		if is_instance_valid(objective_beacon):
-			objective_beacon.position = Vector2(2024, 150)
+			objective_beacon.position = Vector2(2024, 178)
 			var lbl := objective_beacon.get_node_or_null("Texto") as Label
 			if lbl: lbl.text = "EL CHOCO"
+			var icon := objective_beacon.get_node_or_null("Icono") as Label
+			if icon: icon.text = "🎯"
+		if is_instance_valid(compass_label):
+			compass_label.text = "EL CHOCO"
+			if is_instance_valid(compass_icon): compass_icon.text = "🎯"
 	elif not supplies_bought:
-		hud.set_objective("Compra herramientas tácticas en la Ferretería 'La Tuerca de Oro' (X=1776)")
-		hud.set_status("Objetivo 2/2 · Equipo para Pura Pura · Linterna, alicate y señuelos")
+		hud.set_objective("OBJETIVO 2/2: Compra equipo táctico en Ferretería 'La Tuerca de Oro' (X=1776)")
+		hud.set_status("Objetivo 2/2 · Herramientas para infiltrar Pura Pura · Linterna, alicate y señuelos")
 		if is_instance_valid(objective_beacon):
-			objective_beacon.position = Vector2(1776, 150)
+			objective_beacon.position = Vector2(1776, 178)
 			var lbl := objective_beacon.get_node_or_null("Texto") as Label
 			if lbl: lbl.text = "FERRETERÍA"
+			var icon := objective_beacon.get_node_or_null("Icono") as Label
+			if icon: icon.text = "🔧"
+		if is_instance_valid(compass_label):
+			compass_label.text = "FERRETERÍA"
+			if is_instance_valid(compass_icon): compass_icon.text = "🔧"
 	else:
 		hud.set_objective("¡Misión cumplida! Sal de Calle Linares por el este (X=2340) u oeste (X=40)")
 		hud.set_status("Todo listo para la noche del Sábado en Pura Pura · Dirígete a la salida")
 		if is_instance_valid(objective_beacon):
-			objective_beacon.position = Vector2(2340, 240)
+			objective_beacon.position = Vector2(2340, 230)
 			var lbl := objective_beacon.get_node_or_null("Texto") as Label
 			if lbl: lbl.text = "SALIDA"
+			var icon := objective_beacon.get_node_or_null("Icono") as Label
+			if icon: icon.text = "🚪"
+		if is_instance_valid(compass_label):
+			compass_label.text = "SALIDA"
+			if is_instance_valid(compass_icon): compass_icon.text = "🚪"
 
 
 func _play_intro_cutscene() -> void:
@@ -611,13 +797,14 @@ func _play_intro_cutscene() -> void:
 			say("intro_linares", func():
 				end_cutscene()
 				_update_objective_hud()
-				hud.toast("Objetivo 1/2: Ve al fondo y encuentra el zaguán de El Choco.", UIKit.GOLD_BRIGHT)
+				hud.toast("Explora la calle: habla con artesanos, el Yatiri y turistas antes de ir donde El Choco.", UIKit.GOLD_BRIGHT)
 			)
 		)
 	else:
 		say("intro_linares", func():
 			end_cutscene()
 			_update_objective_hud()
+			hud.toast("Explora la calle: habla con artesanos, el Yatiri y turistas antes de ir donde El Choco.", UIKit.GOLD_BRIGHT)
 		)
 
 
@@ -736,6 +923,7 @@ func _check_level_completion() -> void:
 
 
 func _on_remedios_interacted() -> void:
+	_record_npc_encounter("remedios", "Doña Remedios (Tejidos)")
 	say("remedios_textiles", func():
 		choose("¿Qué le dices a Doña Remedios?", [
 			"Preguntar cómo tiñen los aguayos tradicionales",
@@ -760,6 +948,7 @@ func _on_remedios_interacted() -> void:
 
 
 func _on_eloy_interacted() -> void:
+	_record_npc_encounter("eloy", "Don Eloy (Lutier)")
 	say("eloy_lutier", func():
 		choose("¿Qué conversas con Don Eloy?", [
 			"Preguntar por la madera y el sonido de los charangos",
@@ -775,6 +964,7 @@ func _on_eloy_interacted() -> void:
 
 
 func _on_matea_interacted() -> void:
+	_record_npc_encounter("matea", "Matea (Barista Typica)")
 	say("matea_barista", func():
 		choose("¿Qué pides en Typica Café?", [
 			"Pedir Café Geisha Filtrado V60 (Energía y Paso Ágil) (6 Bs.)",
@@ -806,6 +996,7 @@ func _on_matea_interacted() -> void:
 
 
 func _on_saturnino_interacted() -> void:
+	_record_npc_encounter("saturnino", "Don Saturnino (Mascarero)")
 	say("saturnino_mascaras", func():
 		choose("¿Qué le preguntas a Don Saturnino?", [
 			"Preguntar sobre las máscaras del Gran Poder",
@@ -825,6 +1016,7 @@ func _on_saturnino_interacted() -> void:
 
 
 func _on_yatiri_interacted() -> void:
+	_record_npc_encounter("yatiri", "Yatiri Don Carlos")
 	say("yatiri_calle_linares", func():
 		choose("¿Qué le pides al Yatiri Don Carlos?", [
 			"Pedir lectura de coca para la misión de Pura Pura (3 Bs.)",
@@ -852,6 +1044,7 @@ func _on_yatiri_interacted() -> void:
 
 
 func _on_sebastien_interacted() -> void:
+	_record_npc_encounter("sebastien", "Sébastien (Fotógrafo)")
 	say("sebastien_fotografo", func():
 		choose("¿Qué le respondes al fotógrafo francés?", [
 			"Posar bajo la canopia de sombrillas de colores",
@@ -876,10 +1069,12 @@ func _on_sebastien_interacted() -> void:
 
 
 func _on_mochilero_interacted() -> void:
+	_record_npc_encounter("mochileros", "Mochileros Gareth & Emma")
 	say("gareth_mochilero")
 
 
 func _on_viajero_interacted() -> void:
+	_record_npc_encounter("takashi", "Takashi (Viajero)")
 	say("takashi_viajero", func():
 		choose("¿Qué le explicas a Takashi sobre el Ekeko?", [
 			"Enseñarle la tradición de la ch'alla con cigarrito y alcohol",
@@ -898,6 +1093,7 @@ func _on_viajero_interacted() -> void:
 
 
 func _on_folk_group_interacted() -> void:
+	_record_npc_encounter("folk", "Los Masis (Música Andina)")
 	say("folk_los_masis", func():
 		choose("¿Qué deseas hacer frente a Los Masis?", [
 			"Dejar 2 Bs. de propina en el estuche del charango",
