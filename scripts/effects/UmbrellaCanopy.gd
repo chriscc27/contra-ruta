@@ -62,7 +62,8 @@ func _setup_ambient_lights() -> void:
 	if not light_res:
 		return
 	
-	# Distribuir 72 luces LED a lo largo de la calle (cada ~32 px)
+	# 1. Distribuir 72 luces LED a lo largo de la calle (cada ~32 px)
+	# Escala aumentada a 1.45 para bañar las fachadas superiores y descender suavemente
 	for i in 72:
 		var lx := 50.0 + i * 32.0
 		var ly := 136.0 + sin(lx * 0.02) * 10.0 + (i % 3) * 6.0
@@ -70,17 +71,28 @@ func _setup_ambient_lights() -> void:
 		var light := PointLight2D.new()
 		light.name = "UmbrellaLED_%d" % i
 		light.texture = light_res
-		light.texture_scale = 1.15
+		light.texture_scale = 1.45
 		var col_idx := i % UMBRELLA_COLORS.size()
 		light.color = UMBRELLA_COLORS[col_idx]
 		
-		var base_e := randf_range(0.85, 1.15)
+		var base_e := randf_range(0.95, 1.25)
 		light.energy = base_e
 		light.position = Vector2(lx, ly)
 		
 		add_child(light)
 		lights.append(light)
 		light_base_energies.append(base_e)
+	
+	# 2. Reflejos cromáticos de sombrillas sobre los adoquines húmedos (piscinas de color en la calzada)
+	for cx in range(120, 2350, 260):
+		var ground_canopy_light := PointLight2D.new()
+		ground_canopy_light.name = "ReflejoSombrillaSuelo_%d" % cx
+		ground_canopy_light.texture = light_res
+		ground_canopy_light.texture_scale = 1.65
+		ground_canopy_light.color = UMBRELLA_COLORS[(cx / 260) % UMBRELLA_COLORS.size()]
+		ground_canopy_light.energy = 0.45
+		ground_canopy_light.position = Vector2(cx, 250)
+		add_child(ground_canopy_light)
 
 
 func _process(delta: float) -> void:

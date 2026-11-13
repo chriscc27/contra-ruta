@@ -44,6 +44,7 @@ var choco_contacted := false
 var key_duplicated := false
 var supplies_bought := false
 var _intro_triggered := false
+var _lamp_time := 0.0
 
 
 func _init() -> void:
@@ -136,7 +137,14 @@ func build_level() -> void:
 	add_child(canopy)
 
 
-func level_process(_delta: float) -> void:
+func level_process(delta: float) -> void:
+	# Parpadeo y pulso orgánico de faroles coloniales (atmósfera de bombilla incandescente)
+	_lamp_time += delta
+	for i in lamp_lights.size():
+		var l := lamp_lights[i]
+		if is_instance_valid(l):
+			l.energy = 1.25 + sin(_lamp_time * 3.7 + i * 1.3) * 0.08 + sin(_lamp_time * 8.9 + i * 2.1) * 0.04
+	
 	if not _intro_triggered:
 		_intro_triggered = true
 		get_tree().create_timer(0.4).timeout.connect(func():
@@ -203,34 +211,93 @@ func _build_north_facades() -> void:
 	
 	# Mesitas exteriores del café Typica en la acera norte
 	cafe_table = add_city_prop("tienda_mesa", Vector2(905, 218), Vector2(14, 6))
+	var table_shadow := load("res://assets/sprites/lights/shadow_table_28x10.png") as Texture2D
+	if table_shadow and is_instance_valid(cafe_table):
+		var s := Sprite2D.new()
+		s.name = "SombraMesa"
+		s.texture = table_shadow
+		s.position = Vector2(0, 0)
+		s.z_index = -1
+		cafe_table.add_child(s)
+	
+	# Iluminación cálida interior de tiendas que se derrama hacia la calle (escaparates coloniales)
+	_build_shop_glows()
+	
+	# Sombras de aleros coloniales bajo las tejas (oclusión ambiental arquitectónica)
+	_build_eaves_shadows()
 
 
 ## Acera Sur compacta, estrecha y despejada:
 ## Bolardos paceños azul/amarillo en el cordón y bancas coloniales
 func _build_south_sidewalk() -> void:
-	# 1. Bolardos coloniales azul y amarillo a lo largo del cordón sur (Y = 288)
+	# 1. Bolardos coloniales azul y amarillo a lo largo del cordón sur (Y = 292)
+	# Físicamente sólidos (StaticBody2D), con colisión en base (8x6), z_index = 0 y sombra de suelo
 	var bolardo_tex := load(LINARES_PROP % "bolardo_colonial") as Texture2D
+	var bolardo_shadow := load("res://assets/sprites/lights/shadow_bolardo_10x5.png") as Texture2D
 	if bolardo_tex:
 		for x in range(40, 2380, 44):
-			var b := Sprite2D.new()
-			b.texture = bolardo_tex
-			b.position = Vector2(x, 288)
-			b.z_index = 2
+			var b := StaticBody2D.new()
+			b.name = "BolardoColonial_%d" % x
+			b.collision_layer = 1
+			b.collision_mask = 0
+			b.position = Vector2(x, 292)
+			b.z_index = 0 # Y-sorted con Samuel y peatones (no flotan encima de Sam)
+			
+			# Sombra de contacto
+			if bolardo_shadow:
+				var s := Sprite2D.new()
+				s.name = "Sombra"
+				s.texture = bolardo_shadow
+				s.position = Vector2(0, 0)
+				s.z_index = -1
+				b.add_child(s)
+			
+			# Sprite del bolardo (8x24 px, base apoyada en Y=0)
+			var spr := Sprite2D.new()
+			spr.name = "Sprite"
+			spr.texture = bolardo_tex
+			spr.position = Vector2(0, -12)
+			b.add_child(spr)
+			
+			# Colisión sólida en la base (impide que Samuel y peatones lo atraviesen)
+			var col := CollisionShape2D.new()
+			col.name = "Colision"
+			var box := RectangleShape2D.new()
+			box.size = Vector2(8, 6)
+			col.shape = box
+			col.position = Vector2(0, -3)
+			b.add_child(col)
+			
 			world.add_child(b)
 			bollards.append(b)
 	
-	# 2. Bancas coloniales para descansar en la acera sur (Y = 314)
+	# 2. Bancas coloniales para descansar en la acera sur (Y = 314) con sombras
+	var bench_shadow := load("res://assets/sprites/lights/shadow_bench_52x14.png") as Texture2D
 	for x in [720, 1220, 1820]:
-		add_bench(Vector2(x, 314))
+		var bn := add_bench(Vector2(x, 314))
+		if bench_shadow and is_instance_valid(bn):
+			var s := Sprite2D.new()
+			s.name = "SombraBanca"
+			s.texture = bench_shadow
+			s.position = Vector2(0, 0)
+			s.z_index = -1
+			bn.add_child(s)
 	
 	# 3. Aguayos con tejidos extendidos en el piso
 	add_city_prop("aguayo_venta", Vector2(430, 312), Vector2.ZERO)
 	add_city_prop("aguayo_venta", Vector2(1080, 312), Vector2.ZERO)
 	
-	# 4. Macetas coloniales decorativas
-	add_city_prop("maceta", Vector2(220, 312), Vector2(10, 6))
-	add_city_prop("maceta", Vector2(880, 312), Vector2(10, 6))
-	add_city_prop("maceta", Vector2(1650, 312), Vector2(10, 6))
+	# 4. Macetas coloniales decorativas con sombras
+	var pot_shadow := load("res://assets/sprites/lights/shadow_pot_18x7.png") as Texture2D
+	for mx in [220, 880, 1650]:
+		var pot := add_city_prop("maceta", Vector2(mx, 312), Vector2(10, 6))
+		if pot_shadow and is_instance_valid(pot):
+			var s := Sprite2D.new()
+			s.name = "SombraMaceta"
+			s.texture = pot_shadow
+			s.position = Vector2(0, 0)
+			s.z_index = -1
+			pot.add_child(s)
 
 
 ## Postes de luz (faroles coloniales) en AMBAS aceras con luz de verdad (PointLight2D cálidas)
@@ -246,8 +313,19 @@ func _build_street_lamps() -> void:
 
 ## Instancia un farol colonial y le añade un nodo PointLight2D real con brillo cálido
 func add_street_lamp(at: Vector2) -> Node2D:
-	var lamp := add_city_prop("farol", at, Vector2(4, 4))
+	var lamp := add_city_prop("farol", at, Vector2(8, 6))
 	street_lamps.append(lamp)
+	
+	# Sombra de contacto a la base del farol
+	var lamp_shadow_tex := load("res://assets/sprites/lights/shadow_bolardo_10x5.png") as Texture2D
+	if lamp_shadow_tex and is_instance_valid(lamp):
+		var lamp_shadow := Sprite2D.new()
+		lamp_shadow.name = "SombraFarol"
+		lamp_shadow.texture = lamp_shadow_tex
+		lamp_shadow.scale = Vector2(1.5, 1.4)
+		lamp_shadow.position = Vector2(0, 0)
+		lamp_shadow.z_index = -1
+		lamp.add_child(lamp_shadow)
 	
 	var light_tex := load(LIGHT_TEX_128) as Texture2D
 	if light_tex and is_instance_valid(lamp):
@@ -255,24 +333,68 @@ func add_street_lamp(at: Vector2) -> Node2D:
 		var p_light := PointLight2D.new()
 		p_light.name = "LuzFarol"
 		p_light.texture = light_tex
-		p_light.texture_scale = 1.25
-		p_light.color = Color(1.0, 0.88, 0.50, 1.0)
-		p_light.energy = 1.2
+		p_light.texture_scale = 1.3
+		p_light.color = Color(1.0, 0.88, 0.52, 1.0)
+		p_light.energy = 1.25
 		p_light.position = Vector2(0, -73)
 		lamp.add_child(p_light)
 		lamp_lights.append(p_light)
 		
-		# Halo de suelo en la base
+		# Halo cálido de adoquines en el suelo (reflejo de suelo colonial)
 		var ground_light := PointLight2D.new()
 		ground_light.name = "LuzSuelo"
 		ground_light.texture = light_tex
-		ground_light.texture_scale = 0.65
-		ground_light.color = Color(1.0, 0.82, 0.40, 0.6)
-		ground_light.energy = 0.55
-		ground_light.position = Vector2(0, 0)
+		ground_light.texture_scale = 0.95
+		ground_light.color = Color(1.0, 0.85, 0.44, 0.8)
+		ground_light.energy = 0.75
+		ground_light.position = Vector2(0, 2)
 		lamp.add_child(ground_light)
 	
 	return lamp
+
+
+## Iluminación ambiental cálida que emana de tiendas y talleres coloniales
+func _build_shop_glows() -> void:
+	var light_tex := load(LIGHT_TEX_128) as Texture2D
+	if not light_tex:
+		return
+	
+	var shops: Array[Dictionary] = [
+		{ "x": 320,  "y": 186, "col": Color(1.0, 0.82, 0.45, 1.0), "scale": 1.30, "e": 0.88, "name": "GlowLutheria" },
+		{ "x": 464,  "y": 186, "col": Color(1.0, 0.78, 0.52, 1.0), "scale": 1.40, "e": 0.98, "name": "GlowArtesanias" },
+		{ "x": 608,  "y": 186, "col": Color(0.92, 0.70, 0.88, 1.0), "scale": 1.30, "e": 0.88, "name": "GlowChifleria" },
+		{ "x": 872,  "y": 186, "col": Color(1.0, 0.84, 0.46, 1.0), "scale": 1.50, "e": 1.10, "name": "GlowTypica" },
+		{ "x": 1264, "y": 186, "col": Color(0.88, 0.93, 1.0, 1.0),  "scale": 1.30, "e": 0.88, "name": "GlowChakana" },
+		{ "x": 1392, "y": 186, "col": Color(1.0, 0.60, 0.35, 1.0), "scale": 1.40, "e": 0.98, "name": "GlowDiablada" },
+		{ "x": 1776, "y": 186, "col": Color(1.0, 0.86, 0.55, 1.0), "scale": 1.35, "e": 0.92, "name": "GlowFerreteria" },
+		{ "x": 2024, "y": 186, "col": Color(0.45, 0.85, 0.75, 0.9), "scale": 1.20, "e": 0.80, "name": "GlowPortonChoco" }
+	]
+	
+	for s in shops:
+		var l := PointLight2D.new()
+		l.name = s["name"]
+		l.texture = light_tex
+		l.texture_scale = s["scale"]
+		l.color = s["col"]
+		l.energy = s["e"]
+		l.position = Vector2(s["x"], s["y"])
+		world.add_child(l)
+
+
+## Sombra ambiental bajo los aleros y tejas de las casonas coloniales
+func _build_eaves_shadows() -> void:
+	var eaves_tex := load("res://assets/sprites/lights/shadow_eaves_128x16.png") as Texture2D
+	if not eaves_tex:
+		return
+	
+	for x in range(0, 2400, 128):
+		var spr := Sprite2D.new()
+		spr.name = "SombraAlero_%d" % x
+		spr.texture = eaves_tex
+		spr.position = Vector2(x + 64, 22)
+		spr.z_index = 0
+		world.add_child(spr)
+
 
 
 func _build_murals() -> void:

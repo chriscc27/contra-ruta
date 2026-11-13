@@ -50,6 +50,15 @@ func _ready() -> void:
 	_state_timer = randf_range(idle_time_min, idle_time_max)
 	_bark_timer = randf_range(3.0, bark_interval)
 	
+	var shadow_tex := load("res://assets/sprites/lights/shadow_character_22x9.png") as Texture2D
+	if shadow_tex:
+		var shadow := Sprite2D.new()
+		shadow.name = "SombraPies"
+		shadow.texture = shadow_tex
+		shadow.position = Vector2(0, -1)
+		shadow.z_index = -1
+		add_child(shadow)
+	
 	if globo:
 		globo.hide()
 	

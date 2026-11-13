@@ -63,6 +63,11 @@ func _run() -> void:
 	check(level.linares_props.size() >= 10, "Fachadas personalizadas de Calle Linares instanciadas: %d" % level.linares_props.size())
 	check(level.murals.size() == 4, "4 murales de Street Art Paceño cargados")
 	check(level.bollards.size() >= 40, "Acera sur despejada con %d bolardos coloniales azul/amarillo" % level.bollards.size())
+	# Verificar que los bolardos son cuerpos sólidos físicos con colisión (no se pueden atravesar)
+	var first_bollard: Node2D = level.bollards[0] if level.bollards.size() > 0 else null
+	check(first_bollard is StaticBody2D, "Bolardos son StaticBody2D con colisión física sólida")
+	check(first_bollard.get_node_or_null("Colision") != null, "Bolardos poseen CollisionShape2D en su base")
+	check(first_bollard.get_node_or_null("Sombra") != null, "Bolardos poseen sombra de contacto")
 	check(is_instance_valid(level.choco_door), "Portón secreto de El Choco localizado en acera norte")
 	check(is_instance_valid(level.ferreteria_counter), "Ferretería La Tuerca de Oro reubicada en acera norte")
 
@@ -81,6 +86,10 @@ func _run() -> void:
 	# 7. Grupo Folklórico Andino "Los Masis"
 	print("\n--- Probando Grupo Folklórico Los Masis ---")
 	check(is_instance_valid(level.folk_group), "Grupo Folklórico Los Masis presente en el escenario")
+	check(level.folk_group is StaticBody2D, "Grupo Folklórico es StaticBody2D con colisión física (no atravesable)")
+	check(level.folk_group.get_node_or_null("ColisionMusicos") != null, "Los Masis tienen colisión sólida de grupo")
+	check(level.folk_group.get_node_or_null("ColisionEstuche") != null, "Estuche de charango tiene colisión sólida en el suelo")
+	check(level.folk_group.get_node_or_null("LuzEscenarioFolk") != null, "Los Masis tienen luz de escenario nocturno")
 	check(level.folk_group.musician_sprites.size() == 5, "Los 5 músicos (zampoña, quena, charango, guitarra, bombo) instanciados")
 	check(is_instance_valid(level.folk_group.estuche_sprite), "Estuche de charango abierto para propinas en el suelo")
 	# Probar propina de Samuel a los músicos
@@ -118,6 +127,18 @@ func _run() -> void:
 	# 7. Verificación de salida
 	level.supplies_bought = true
 	check(level.key_duplicated and level.supplies_bought, "Ambos objetivos del Viernes Noche cumplidos")
+	
+	# 8. Verificación de colisiones físicas activas (Samuel no puede atravesar bolardos ni músicos)
+	print("\n--- Probando colisiones físicas activas (test_move) ---")
+	await get_tree().physics_frame
+	
+	level.player.position = Vector2(128, 282)
+	var hits_bollard := level.player.test_move(level.player.global_transform, Vector2(0, 16))
+	check(hits_bollard, "Samuel colisiona sólidamente contra el bolardo (test_move detecta obstáculo, no lo atraviesa)")
+	
+	level.player.position = Vector2(1040, 238)
+	var hits_folk := level.player.test_move(level.player.global_transform, Vector2(0, -16))
+	check(hits_folk, "Samuel colisiona sólidamente contra el estuche/músicos (test_move detecta obstáculo, no los atraviesa)")
 	
 	print("\n==================================================")
 	if failures == 0:

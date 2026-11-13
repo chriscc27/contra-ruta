@@ -53,6 +53,18 @@ var _six_seven_remaining := 0.0
 @onready var six_seven: Node2D = $SixSeven
 
 
+func _ready() -> void:
+	var shadow_tex := load("res://assets/sprites/lights/shadow_character_22x9.png") as Texture2D
+	if shadow_tex:
+		var shadow := Sprite2D.new()
+		shadow.name = "SombraPies"
+		shadow.texture = shadow_tex
+		shadow.position = Vector2(0, -1)
+		shadow.z_index = -1
+		add_child(shadow)
+
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not can_move or carrying or _six_seven_remaining > 0.0:
 		_six_window = 0.0

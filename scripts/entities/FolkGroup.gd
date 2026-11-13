@@ -1,5 +1,5 @@
 class_name FolkGroup
-extends Node2D
+extends StaticBody2D
 ## Grupo Folklórico Andino "Los Masis" en Calle Linares (Contra-Ruta).
 ##
 ## Compuesto por 5 músicos tradicionales con ponchos andinos tarabuqueños:
@@ -10,12 +10,13 @@ extends Node2D
 ## 5. Bombisto (bombo legüero con mazo)
 ##
 ## Características:
+## - Cuerpo físico sólido con colisiones para los músicos y el estuche (no se pueden atravesar).
+## - Sombras de contacto detalladas en los pies y bajo el estuche de charango.
+## - Foco cálido de escenario callejero nocturno (PointLight2D).
 ## - Animación detallada de ejecución musical y compás de cueca/huayño.
 ## - Notas musicales flotantes (♪, ♫) que ascienden hacia las luces de las sombrillas.
-## - Estuche de charango abierto en el suelo con monedas de propina.
 ## - Canto periódico con coplas folklóricas tradicionales en bocadillos.
-## - Reacción de peatones: los transeúntes que pasan cerca se detienen unos segundos
-##   a escucharlos, miran hacia ellos, aplauden y lanzan comentarios de aliento.
+## - Reacción de peatones que se detienen a aplaudir.
 
 const MUSICIANS_INFO: Array[Dictionary] = [
 	{ "id": "zampona", "offset_x": -36.0, "tex": "res://assets/sprites/characters/musico_zampona_32x48.png", "title": "Zampoñista" },
@@ -60,14 +61,49 @@ var level_ref: Node = null
 
 
 func _ready() -> void:
-	z_index = 1 # Y-Sort en calzada/acera
+	z_index = 0 # Y-Sort sincronizado con el jugador y transeúntes
+	collision_layer = 1
+	collision_mask = 0
+	
+	_build_collisions()
 	_build_musicians()
 	_build_estuche()
+	_build_stage_light()
 	_build_bubble()
 
 
+func _build_collisions() -> void:
+	# 1. Colisión sólida para la fila de los 5 músicos (impide que Sam o peatones los atraviesen)
+	var col_m := CollisionShape2D.new()
+	col_m.name = "ColisionMusicos"
+	var shape_m := RectangleShape2D.new()
+	shape_m.size = Vector2(110, 14)
+	col_m.shape = shape_m
+	col_m.position = Vector2(0, -2)
+	add_child(col_m)
+	
+	# 2. Colisión sólida para el estuche de charango en el suelo
+	var col_e := CollisionShape2D.new()
+	col_e.name = "ColisionEstuche"
+	var shape_e := RectangleShape2D.new()
+	shape_e.size = Vector2(34, 12)
+	col_e.shape = shape_e
+	col_e.position = Vector2(0, 8)
+	add_child(col_e)
+
+
 func _build_musicians() -> void:
+	var shadow_tex := load("res://assets/sprites/lights/shadow_character_22x9.png") as Texture2D
 	for info in MUSICIANS_INFO:
+		# Sombra de contacto a los pies de cada músico
+		if shadow_tex:
+			var shadow := Sprite2D.new()
+			shadow.name = "Sombra_" + info["id"]
+			shadow.texture = shadow_tex
+			shadow.position = Vector2(info["offset_x"], 2.0)
+			shadow.z_index = -1
+			add_child(shadow)
+		
 		var spr := Sprite2D.new()
 		spr.name = "Musico_" + info["id"]
 		var tex := load(info["tex"]) as Texture2D
@@ -89,13 +125,38 @@ func _build_musicians() -> void:
 
 
 func _build_estuche() -> void:
+	# Sombra de suelo bajo el estuche
+	var estuche_shadow_tex := load("res://assets/sprites/lights/shadow_estuche_34x12.png") as Texture2D
+	if estuche_shadow_tex:
+		var es := Sprite2D.new()
+		es.name = "SombraEstuche"
+		es.texture = estuche_shadow_tex
+		es.position = Vector2(0, 8)
+		es.z_index = -1
+		add_child(es)
+	
 	estuche_sprite = Sprite2D.new()
 	estuche_sprite.name = "EstucheMusica"
 	var tex := load("res://assets/sprites/props/linares/estuche_musica.png") as Texture2D
 	if tex:
 		estuche_sprite.texture = tex
-	estuche_sprite.position = Vector2(0, 4)
+	estuche_sprite.position = Vector2(0, 6)
 	add_child(estuche_sprite)
+
+
+func _build_stage_light() -> void:
+	# Foco cálido callejero que baña a los músicos y resalta sus ponchos tradicionales
+	var light_tex := load("res://assets/sprites/lights/light_radial_128.png") as Texture2D
+	if light_tex:
+		var stage_light := PointLight2D.new()
+		stage_light.name = "LuzEscenarioFolk"
+		stage_light.texture = light_tex
+		stage_light.texture_scale = 1.45
+		stage_light.color = Color(1.0, 0.90, 0.65, 1.0)
+		stage_light.energy = 1.15
+		stage_light.position = Vector2(0, -10)
+		add_child(stage_light)
+
 
 
 func _build_bubble() -> void:
