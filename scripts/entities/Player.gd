@@ -189,7 +189,11 @@ func stand_up() -> void:
 	sitting = false
 	z_index = 0
 	sprite.texture = _stand_texture
-	position.y += 6.0
+	if _stand_position != Vector2.ZERO:
+		position = _stand_position
+	else:
+		position.y += 12.0
+	_stand_position = Vector2.ZERO
 	_anim_time = 0.0
 
 

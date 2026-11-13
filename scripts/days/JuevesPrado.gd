@@ -971,10 +971,11 @@ func _build_shop_interior() -> void:
 	register(diarios, "Tomar Periódico Presencia", _pick_up_paper, func(): return is_inside_shop and (phase == Phase.SHIFT or phase == Phase.CONTADOR), 42.0)
 
 	# 5. Banquetas de bar en el mostrador (asientos altos funcionales)
+	# Base del pie de la banqueta con colisión estrecha (10x6) para permitir acercarse y levantarse con total fluidez
 	var stool_xs := [1784.0, 1836.0, 1888.0, 1940.0]
 	for i in range(stool_xs.size()):
 		var sx: float = stool_xs[i]
-		var stool := add_city_prop("tienda_banqueta", Vector2(sx, -172), Vector2(14, 10))
+		var stool := add_city_prop("tienda_banqueta", Vector2(sx, -172), Vector2(10, 6))
 		stool.name = "Banqueta%d" % (i + 1)
 		register(stool, "Sentarse en la banqueta del mostrador", _sit_on_stool.bind(stool), func(): return not player.sitting and is_inside_shop, 26.0)
 
