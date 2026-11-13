@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://dcallelinares01"]
+
+[ext_resource type="Script" path="res://scripts/days/ViernesLinaresNoche.gd" id="1"]
+
+[node name="CalleLinaresNoche" type="Node2D"]
+script = ExtResource("1")
