@@ -55,13 +55,39 @@ func _run() -> void:
 	check(level.canopy.lights.size() == 72, "72 nodos PointLight2D dinámicos creados en la canopia")
 	check(is_instance_valid(level.night_modulate), "CanvasModulate nocturno aplicado")
 	
-	# 4. Fachadas y Murales
-	check(level.linares_props.size() >= 8, "Fachadas personalizadas de Calle Linares instanciadas: %d" % level.linares_props.size())
+	# 4. Fachadas y Murales (Acera norte continua y acera sur despejada)
+	check(level.linares_props.size() >= 10, "Fachadas personalizadas de Calle Linares instanciadas: %d" % level.linares_props.size())
 	check(level.murals.size() == 4, "4 murales de Street Art Paceño cargados")
-	check(is_instance_valid(level.choco_door), "Portón secreto de El Choco localizado")
-	check(is_instance_valid(level.ferreteria_counter), "Ferretería La Tuerca de Oro localizada")
-	
-	# 5. Secuencia de cerrajería con El Choco
+	check(level.bollards.size() >= 40, "Acera sur despejada con %d bolardos coloniales azul/amarillo" % level.bollards.size())
+	check(is_instance_valid(level.choco_door), "Portón secreto de El Choco localizado en acera norte")
+	check(is_instance_valid(level.ferreteria_counter), "Ferretería La Tuerca de Oro reubicada en acera norte")
+	check(is_instance_valid(level.puesto_api), "Puesto bajo de Api y Pastel de Doña Tomasa en acera sur")
+
+	# 5. Sistema de interacciones enriquecido con NPCs
+	print("\n--- Probando interacciones con NPCs ---")
+	check(level.interactables.size() >= 11, "Mínimo 11 puntos de interacción registrados (actual: %d)" % level.interactables.size())
+	check(is_instance_valid(level.npc_remedios), "Doña Remedios (Tejidos) presente con diálogo")
+	check(is_instance_valid(level.npc_eloy), "Don Eloy (Lutier) presente con diálogo")
+	check(is_instance_valid(level.npc_matea), "Matea (Barista Typica) presente con diálogo")
+	check(is_instance_valid(level.npc_saturnino), "Don Saturnino (Mascarero) presente con diálogo")
+	check(is_instance_valid(level.npc_tomasa), "Doña Tomasa (Api Caliente) presente con diálogo")
+	check(is_instance_valid(level.npc_yatiri), "Yatiri Don Carlos presente con diálogo")
+	check(is_instance_valid(level.npc_sebastien), "Sébastien (Fotógrafo) presente con diálogo")
+
+	# 6. Taxi Paceño cortesano
+	print("\n--- Probando taxi paceño cortesano ---")
+	level._spawn_taxi()
+	check(is_instance_valid(level.active_taxi), "Taxi paceño instanciado en la calzada estrecha")
+	var taxi = level.active_taxi
+	check(taxi.position.y >= 260.0 and taxi.position.y <= 275.0, "Taxi centrado en el carril vehicular estrecho (Y=%.1f)" % taxi.position.y)
+	# Simular detección de Samuel frente al taxi
+	level.player.position = Vector2(taxi.position.x + 40.0, 268.0)
+	check(taxi._check_blocked_ahead(), "Taxi detecta a Samuel en la calzada y frena")
+	# Mover a Samuel a la acera
+	level.player.position = Vector2(taxi.position.x + 40.0, 225.0)
+	check(not taxi._check_blocked_ahead(), "Taxi detecta calzada despejada y pide paso/agradece")
+
+	# 7. Secuencia de cerrajería con El Choco
 	print("\n--- Probando secuencia de cerrajería ---")
 	gm.add_money(50)
 	level._on_choco_duplication_complete()

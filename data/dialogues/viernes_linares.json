@@ -75,5 +75,17 @@
   ],
   "mural_illimani_inspeccion": [
     {"speaker": "MURAL ANDINO", "text": "Achachila Illimani: Los tres picos nevados recortados sobre la noche paceña, vigilando en silencio toda la ciudad."}
+  ],
+  "saturnino_mascara_detalle": [
+    {"speaker": "DON SATURNINO", "text": "Los ojos saltones son de vidrio soplado y los cuernos de hojalata dorada. Cuando bailas de Lucifer, sientes el retumbar de las bandas en el pecho."},
+    {"speaker": "DON SATURNINO", "text": "Por cierto, El Choco anda en su zaguán al fondo. Si vas a buscarlo, dale tres golpes secos y una pausa."}
+  ],
+  "matea_turistas": [
+    {"speaker": "MATEA (BARISTA)", "text": "A esta hora los turistas pasean fascinados sacando fotos a las sombrillas, pero no te descuides."},
+    {"speaker": "MATEA (BARISTA)", "text": "Más tarde la policía suele pasar en patrullas a dispersar la calle por el toque de queda tácito. Haz tus vueltas pronto, Samuel."}
+  ],
+  "sebastien_foto_posar": [
+    {"speaker": "SÉBASTIEN (FOTÓGRAFO)", "text": "¡Clac! ¡Magnifique! Esa luz ámbar iluminando tu chamarra bajo el techo de sombrillas... ¡C'est incroyable!"},
+    {"speaker": "SÉBASTIEN (FOTÓGRAFO)", "text": "Merci beaucoup, mon ami. Esta toma será la portada de mi reportaje sobre la noche paceña."}
   ]
 }
