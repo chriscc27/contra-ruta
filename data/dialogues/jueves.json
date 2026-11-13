@@ -133,5 +133,73 @@
   "ju_burger_queen": [
     {"speaker": "CAJERO BURGER QUEEN", "text": "¡Bienvenido a Burger Queen! La hamburguesa a la parrilla que manda en La Paz. ¿Doble carne con queso y papas medianas para llevar?"},
     {"speaker": "SAMUEL VILLCA", "text": "Doble con queso... El aroma a carne a la parrilla tapa cualquier rastro en la esquina."}
+  ],
+  "ju_parada_sopocachi": [
+    {"speaker": "ESTUDIANTE EN PARADA", "text": "Esperando el minibús verde a Sopocachi. A esta hora todos bajan llenos desde San Pedro y hay que pelear un asiento."},
+    {"speaker": "SAMUEL VILLCA", "text": "La gente hace cola paciente en la acera sur mientras el sol pega de costado."}
+  ],
+  "ju_senora_parada1": [
+    {"speaker": "SEÑORA DE POLLERA", "text": "¡Ay, joven! Veinte minutos parada aquí. Ojalá el chofer tenga piedad y recoja al paso, que mis bultos pesan."},
+    {"speaker": "SAMUEL VILLCA", "text": "El ajetreo de la tarde paceña no perdona el cansancio de nadie."}
+  ],
+  "ju_joven_parada1": [
+    {"speaker": "JOVEN EN LA PARADA", "text": "Si no subo en este verde me bajo a pie por la Kantutani. Apure, maestro, ¡que entramos dos al fondo!"}
+  ],
+  "ju_heladero_ambulante": [
+    {"speaker": "HELADERO DE CANELA", "text": "¡Helados de canela casero a dos pesitos! Bien batido en hielo con sal y con canela molida encima."},
+    {"speaker": "SAMUEL VILLCA", "text": "Refrescante y dulce. El helado artesanal me ayuda a mezclarme entre los paseantes del Prado."}
+  ],
+  "ju_casera_api": [
+    {"speaker": "CASERA DEL API", "text": "¡Api moradito caliente con su pastel inflado con queso, casero! Salidito de la canasta para el viento frío."},
+    {"speaker": "SAMUEL VILLCA", "text": "El vapor del api caliente reconforta. La casera atiende a paso firme sin perder de vista la calle."}
+  ],
+  "ju_trufi_miraflores": [
+    {"speaker": "CHOFER DE TRUFI", "text": "¡Miraflores directo por la Díaz Romero y Estadio! Dos bolivianos el pasaje. ¡Entra uno adelante, apure casero!"},
+    {"speaker": "SAMUEL VILLCA", "text": "Los trufis vuelan hacia Miraflores esquivando a los peatones apurados."}
+  ],
+  "ju_oficinista_parada2": [
+    {"speaker": "OFICINISTA EN ESPERA", "text": "Salí de la oficina y tengo que cruzar a Miraflores antes del cierre de ventanillas. Espero que el trufi no se tranque."},
+    {"speaker": "SAMUEL VILLCA", "text": "Miro el reloj con él: a las cinco y cuarto baja el contador de Valdivia. Falta poco."}
+  ],
+  "ju_turista_parada2": [
+    {"speaker": "TURISTA EN PARADA", "text": "Me dijeron que este auto colectivo me deja cerca de la plaza Villarroel. ¡El sistema de transporte paceño es fascinante!"}
+  ],
+  "ju_mani_tostado": [
+    {"speaker": "CASERA DEL MANÍ", "text": "¡Maní tostado a la leña calientito y pasankallas dulces de Copacabana! A dos pesitos la bolsita crocante."},
+    {"speaker": "SAMUEL VILLCA", "text": "Comer maní tostado en la esquina me permite observar los movimientos de Valdivia con calma."}
+  ],
+  "ju_canillita": [
+    {"speaker": "CANILLITA DEL PRADO", "text": "¡El Diario de la tarde, La Razón, Presencia! Noticias del dólar, la banca y el conflicto minero. ¡Infórmese, joven!"},
+    {"speaker": "SAMUEL VILLCA", "text": "Los titulares de hoy reflejan la tensión económica de la ciudad. El dinero se escapa."}
+  ],
+  "ju_parada_calacoto": [
+    {"speaker": "OFICINISTA EN FILA", "text": "La fila para la Zona Sur siempre es interminable a esta hora. Obrajes, Calacoto, San Miguel... hay que tener paciencia."},
+    {"speaker": "SAMUEL VILLCA", "text": "Docenas de personas esperan ordenadas en la vereda sur mientras bajan los minibuses celestes."}
+  ],
+  "ju_cholita_sur": [
+    {"speaker": "CHOLITA ELEGANTE", "text": "Bajo hasta San Miguel con encargos. Menos mal que los minibuses celestes tienen parrilla arriba para cargar bultos."},
+    {"speaker": "SAMUEL VILLCA", "text": "Las mantas y aguayos le dan un colorido único a la fila de la tarde."}
+  ],
+  "ju_pasajero_sur": [
+    {"speaker": "PASAJERO DE CALACOTO", "text": "A las cinco baja toda la masa de empleados públicos. Si no subimos ahora, nos quedamos parados hasta la noche."}
+  ],
+  "ju_estudiante_sur": [
+    {"speaker": "ESTUDIANTE DE DERECHO", "text": "Bajo a la facultad en Cota Cota. Con suerte el trufi no agarra el nudo de San Jorge."},
+    {"speaker": "SAMUEL VILLCA", "text": "Los estudiantes universitarios van repasando apuntes mientras esperan turno."}
+  ],
+  "ju_salchipapas": [
+    {"speaker": "SALCHIPAPERO AL PASO", "text": "¡Salchipapas calientes al paso! Papitas crocantes recién fritas con salchicha dorada y harta llajua a cinco bolivianos."},
+    {"speaker": "SAMUEL VILLCA", "text": "El aroma de la sartén caliente llena la cuadra. Buen combustible para la misión."}
+  ],
+  "ju_parada_estudiante": [
+    {"speaker": "ESTUDIANTE UMSA", "text": "Esperando el minibús que bordea la Plaza del Estudiante y sube al Monoblock Central. Toda la tarde hay asamblea estudiantil."},
+    {"speaker": "SAMUEL VILLCA", "text": "El ambiente universitario cerca del Monoblock siempre vibra con agitación y debates."}
+  ],
+  "ju_joven_umsa": [
+    {"speaker": "UNIVERSITARIO", "text": "Compañero, si vas hacia la Plaza del Estudiante fíjate en los carteles del centro de estudiantes. La ciudad está inquieta."}
+  ],
+  "ju_flores_sur": [
+    {"speaker": "FLORISTA DE MARÍA AUXILIADORA", "text": "Claveles frescos, lirios y rosas traídas de los Yungas para dejarle una plegaria a la Virgen de la basílica."},
+    {"speaker": "SAMUEL VILLCA", "text": "El perfume a flores frescas suaviza el olor a combustible de la calzada."}
   ]
 }

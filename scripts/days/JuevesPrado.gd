@@ -144,6 +144,10 @@ var _escolta_cooldown := 0.0
 var _jaywalk_cooldown := 0.0
 var _shift_started := false
 
+var ambient_vendors: Array[Dictionary] = []
+var ambient_shout_timer := 3.5
+var transit_stops: Array[Dictionary] = []
+
 
 func _init() -> void:
 	world_width = 3200
@@ -594,43 +598,101 @@ func build_level() -> void:
 
 	# PARADA 1: OBELISCO / SOPOCACHI (X = 360)
 	add_city_prop("senal_parada", Vector2(360, 775), Vector2.ZERO)
-	add_stopped_transit("minibus_verde", Vector2(320, 744), "SOPOCACHI")
+	var bus_p1 := add_stopped_transit("minibus_verde", Vector2(320, 744), "SOPOCACHI · MONOBLOCK")
 	var est_sopo := add_street_npc("estudiante_sopocachi", "Estudiante en Parada", "estudiante", Vector2(360, 830))
-	register(est_sopo, "Hablar en la parada de Sopocachi", func(): say("ju_parada_sopocachi"))
-	add_street_npc("senora_parada1", "Señora de Pollera", "senora", Vector2(390, 834))
-	add_street_npc("joven_parada1", "Joven con Chompa", "joven_chompa", Vector2(415, 828))
+	register(est_sopo, "Hablar en la parada de Sopocachi", func(): say("ju_parada_sopocachi"), Callable(), 55.0)
+	var senora_p1 := add_street_npc("senora_parada1", "Señora de Pollera", "senora", Vector2(385, 832))
+	register(senora_p1, "Hablar con señora en la parada", func(): say("ju_senora_parada1"), Callable(), 55.0)
+	var joven_p1 := add_street_npc("joven_parada1", "Joven con Chompa", "joven_chompa", Vector2(410, 830))
+	register(joven_p1, "Hablar con joven en la parada", func(): say("ju_joven_parada1"), Callable(), 55.0)
+
+	transit_stops.append({
+		"id": "parada_sopocachi",
+		"vehicle": bus_p1,
+		"bay_pos": Vector2(320, 744),
+		"door_pos": Vector2(335, 760),
+		"route_text": "SOPOCACHI · MONOBLOCK",
+		"variants": ["minibus_verde", "minibus_celeste", "minibus_131"],
+		"spots": [Vector2(360, 830), Vector2(385, 832), Vector2(410, 830)],
+		"queue": [est_sopo, senora_p1, joven_p1],
+		"sheet_pool": ["estudiante", "senora", "joven_chompa"],
+		"dialogue_keys": ["ju_parada_sopocachi", "ju_senora_parada1", "ju_joven_parada1"],
+		"timer": 8.0,
+		"boarded_count": 0,
+		"is_transitioning": false
+	})
 
 	# VENDEDOR 1: Carrito de Helados Artesanales (X = 540)
-	add_city_prop("carrito_helados", Vector2(525, 860), Vector2(40, 20))
+	var carrito_helados := add_city_prop("carrito_helados", Vector2(525, 860), Vector2(40, 20))
 	var heladero_amb := add_street_npc("heladero_amb", "Heladero Artesanal", "heladero", Vector2(550, 855))
-	register(heladero_amb, "Comprar helado de canela (2 Bs.)", func():
+	heladero_amb.walk_speed = 22.0
+	heladero_amb.start_route([Vector2(550, 855), Vector2(572, 855)], [3.5, 4.0])
+	var buy_helado := func():
 		if GameManager.money_bs >= 2:
 			GameManager.add_money(-2)
 			GameManager.add_suspicion(-4.0)
 			hud.toast("Helado de canela refrescante (-4 sospecha).", UIKit.GREEN)
 			say("ju_heladero_ambulante")
 		else:
-			hud.toast("Cuesta 2 Bs. el helado.", UIKit.MUTED))
+			hud.toast("Cuesta 2 Bs. el helado.", UIKit.MUTED)
+	register(heladero_amb, "Comprar helado de canela (2 Bs.)", buy_helado, Callable(), 55.0)
+	register(carrito_helados, "Comprar helado de canela (2 Bs.)", buy_helado, Callable(), 55.0)
+	ambient_vendors.append({
+		"npc": heladero_amb,
+		"shouts": ["¡Helados de canela a 2 Bs!", "¡Bien fresquitos casero!", "¡De canela batida al hielo!"]
+	})
 
 	# VENDEDOR 2: Casera de Api y Pastel Caliente (X = 820)
-	add_city_prop("aguayo_venta", Vector2(800, 875), Vector2.ZERO)
+	var aguayo_venta := add_city_prop("aguayo_venta", Vector2(800, 875), Vector2.ZERO)
 	var casera_api_amb := add_street_npc("casera_api_amb", "Casera del Api", "casera_api", Vector2(825, 855))
-	register(casera_api_amb, "Comprar pastel con api caliente (3 Bs.)", func():
+	casera_api_amb.walk_speed = 18.0
+	casera_api_amb.start_route([Vector2(825, 855), Vector2(842, 855)], [4.5, 4.0])
+	var buy_api := func():
 		if GameManager.money_bs >= 3:
 			GameManager.add_money(-3)
 			GameManager.add_suspicion(-5.0)
 			hud.toast("Api morado caliente con pastel inflado (-5 sospecha).", UIKit.GREEN)
 			say("ju_casera_api")
 		else:
-			hud.toast("Cuesta 3 Bs. el api con pastel.", UIKit.MUTED))
+			hud.toast("Cuesta 3 Bs. el api con pastel.", UIKit.MUTED)
+	register(casera_api_amb, "Comprar pastel con api caliente (3 Bs.)", buy_api, Callable(), 55.0)
+	register(aguayo_venta, "Comprar pastel con api caliente (3 Bs.)", buy_api, Callable(), 55.0)
+	ambient_vendors.append({
+		"npc": casera_api_amb,
+		"shouts": ["¡Api moradito bien caliente!", "¡Pastel inflado con queso!", "¡Api para el frío caserito!"]
+	})
 
 	# PARADA 2: MIRAFLORES / DÍAZ ROMERO / ESTADIO (X = 1180)
 	add_city_prop("senal_parada", Vector2(1180, 775), Vector2.ZERO)
-	add_stopped_transit("taxi_radio", Vector2(1140, 744), "TRUFI · MIRAFLORES")
+	var trufi_p2 := add_stopped_transit("taxi_radio", Vector2(1140, 744), "TRUFI · MIRAFLORES")
 	var cobrador_m := add_street_npc("cobrador_miraflores", "Chofer de Trufi", "cobrador", Vector2(1115, 820))
-	register(cobrador_m, "Hablar con el chofer de trufi", func(): say("ju_trufi_miraflores"))
-	add_street_npc("oficinista_parada2", "Oficinista", "oficinista", Vector2(1185, 830))
-	add_street_npc("turista_parada2", "Turista", "turista_mochilero", Vector2(1210, 832))
+	cobrador_m.walk_speed = 22.0
+	cobrador_m.start_route([Vector2(1115, 820), Vector2(1135, 820)], [3.0, 3.5])
+	register(cobrador_m, "Hablar con el chofer de trufi", func(): say("ju_trufi_miraflores"), Callable(), 55.0)
+	var ofi_p2 := add_street_npc("oficinista_parada2", "Oficinista", "oficinista", Vector2(1185, 830))
+	register(ofi_p2, "Hablar con oficinista en espera", func(): say("ju_oficinista_parada2"), Callable(), 55.0)
+	var turi_p2 := add_street_npc("turista_parada2", "Turista", "turista_mochilero", Vector2(1210, 832))
+	register(turi_p2, "Hablar con turista en la parada", func(): say("ju_turista_parada2"), Callable(), 55.0)
+
+	transit_stops.append({
+		"id": "parada_miraflores",
+		"vehicle": trufi_p2,
+		"bay_pos": Vector2(1140, 744),
+		"door_pos": Vector2(1150, 760),
+		"route_text": "TRUFI · MIRAFLORES",
+		"variants": ["taxi_radio", "taxi_blanco"],
+		"spots": [Vector2(1185, 830), Vector2(1210, 832), Vector2(1235, 830)],
+		"queue": [ofi_p2, turi_p2],
+		"sheet_pool": ["oficinista", "turista_mochilero", "pasajero"],
+		"dialogue_keys": ["ju_oficinista_parada2", "ju_turista_parada2"],
+		"timer": 14.0,
+		"boarded_count": 0,
+		"is_transitioning": false
+	})
+	ambient_vendors.append({
+		"npc": cobrador_m,
+		"shouts": ["¡Miraflores directo!", "¡Díaz Romero y Estadio!", "¡Entra uno adelante casero!"]
+	})
 
 	# VENDEDOR 3: Anticuchera tradicional (X = 1360)
 	var anticuchera := add_street_npc("anticuchera", "Anticuchera", "anticuchera", Vector2(1360, 860))
@@ -641,7 +703,12 @@ func build_level() -> void:
 			hud.toast("Anticucho con papa y maní (-6 sospecha).", UIKit.GREEN)
 			say("ju_anticuchera")
 		else:
-			hud.toast("Cuesta 4 Bs. el anticucho.", UIKit.MUTED))
+			hud.toast("Cuesta 4 Bs. el anticucho.", UIKit.MUTED),
+		Callable(), 55.0)
+	ambient_vendors.append({
+		"npc": anticuchera,
+		"shouts": ["¡Anticuchos al carbón!", "¡Con papita y llajua de maní!", "¡Bien calientitos los anticuchos!"]
+	})
 
 	# VENDEDOR 4: Casera de Maní y Pasankallas (X = 1450)
 	var casera_mani := add_street_npc("casera_mani_amb", "Casera del Maní Tostado", "vendedora", Vector2(1450, 855))
@@ -652,62 +719,133 @@ func build_level() -> void:
 			hud.toast("Maní tostadito a la leña (-3 sospecha).", UIKit.GREEN)
 			say("ju_mani_tostado")
 		else:
-			hud.toast("Cuesta 2 Bs. la bolsita de maní.", UIKit.MUTED))
+			hud.toast("Cuesta 2 Bs. la bolsita de maní.", UIKit.MUTED),
+		Callable(), 55.0)
+	ambient_vendors.append({
+		"npc": casera_mani,
+		"shouts": ["¡Maní tostado a la leña!", "¡Pasankalla dulce de Copacabana!", "¡A dos pesitos la bolsita!"]
+	})
 
 	# VOCEADOR DE MINIBÚS (X = 1580)
 	var voceador := add_street_npc("voceador", "Voceador de Minibús", "obrero", Vector2(1580, 850))
-	register(voceador, "Preguntar rutas de minibús", func(): say("ju_voceador"))
+	voceador.walk_speed = 34.0
+	voceador.start_route([Vector2(1565, 850), Vector2(1600, 850)], [2.5, 2.5])
+	register(voceador, "Preguntar rutas de minibús", func(): say("ju_voceador"), Callable(), 55.0)
+	ambient_vendors.append({
+		"npc": voceador,
+		"shouts": ["¡Pérez! ¡San Pedro directo!", "¡Sube, sube, al fondo hay campo!", "¡Ceja directo maestro!"]
+	})
 
 	# VENDEDOR 5: Puesto de Periódicos y Golosinas (X = 1720)
-	add_city_prop("puesto_periodicos", Vector2(1705, 860), Vector2(40, 20))
+	var puesto_periodicos := add_city_prop("puesto_periodicos", Vector2(1705, 860), Vector2(40, 20))
 	var canillita := add_street_npc("canillita_amb", "Canillita de Periódicos", "joven_chompa", Vector2(1730, 855))
-	register(canillita, "Comprar El Diario (3 Bs.)", func():
+	canillita.walk_speed = 26.0
+	canillita.start_route([Vector2(1730, 855), Vector2(1755, 855)], [3.0, 3.5])
+	var buy_diario := func():
 		if GameManager.money_bs >= 3:
 			GameManager.add_money(-3)
 			hud.toast("Compras El Diario con las noticias de la tarde.", UIKit.INK)
 			say("ju_canillita")
 		else:
-			hud.toast("Cuesta 3 Bs. El Diario.", UIKit.MUTED))
+			hud.toast("Cuesta 3 Bs. El Diario.", UIKit.MUTED)
+	register(canillita, "Comprar El Diario (3 Bs.)", buy_diario, Callable(), 55.0)
+	register(puesto_periodicos, "Comprar El Diario (3 Bs.)", buy_diario, Callable(), 55.0)
+	ambient_vendors.append({
+		"npc": canillita,
+		"shouts": ["¡El Diario, La Razón, Presencia!", "¡Noticias de la tarde!", "¡Edición vespertina!"]
+	})
 
 	# PARADA 3: GRAN PARADA ZONA SUR · OBRAJES / CALACOTO (X = 2050)
 	add_city_prop("senal_parada", Vector2(2050, 775), Vector2.ZERO)
-	add_stopped_transit("minibus_celeste", Vector2(2010, 744), "CALACOTO · SAN MIGUEL")
+	var bus_p3 := add_stopped_transit("minibus_celeste", Vector2(2010, 744), "CALACOTO · SAN MIGUEL")
 	var ofi_sur := add_street_npc("oficinista_sur", "Oficinista en Fila", "oficinista", Vector2(2055, 830))
-	register(ofi_sur, "Hablar en la fila de Calacoto", func(): say("ju_parada_calacoto"))
-	add_street_npc("cholita_sur", "Cholita Elegante", "cholita", Vector2(2080, 832))
-	add_street_npc("pasajero_sur", "Pasajero", "pasajero", Vector2(2105, 828))
-	add_street_npc("estudiante_sur", "Estudiante", "estudiante", Vector2(2130, 830))
+	register(ofi_sur, "Hablar en la fila de Calacoto", func(): say("ju_parada_calacoto"), Callable(), 55.0)
+	var cholita_p3 := add_street_npc("cholita_sur", "Cholita Elegante", "cholita", Vector2(2080, 832))
+	register(cholita_p3, "Hablar con cholita en la fila", func(): say("ju_cholita_sur"), Callable(), 55.0)
+	var pasajero_p3 := add_street_npc("pasajero_sur", "Pasajero", "pasajero", Vector2(2105, 828))
+	register(pasajero_p3, "Hablar con pasajero en la fila", func(): say("ju_pasajero_sur"), Callable(), 55.0)
+	var est_p3 := add_street_npc("estudiante_sur", "Estudiante", "estudiante", Vector2(2130, 830))
+	register(est_p3, "Hablar con estudiante en la fila", func(): say("ju_estudiante_sur"), Callable(), 55.0)
+
+	transit_stops.append({
+		"id": "parada_calacoto",
+		"vehicle": bus_p3,
+		"bay_pos": Vector2(2010, 744),
+		"door_pos": Vector2(2025, 760),
+		"route_text": "CALACOTO · SAN MIGUEL",
+		"variants": ["minibus_celeste", "minibus_rojo", "minibus_131"],
+		"spots": [Vector2(2055, 830), Vector2(2080, 832), Vector2(2105, 828), Vector2(2130, 830)],
+		"queue": [ofi_sur, cholita_p3, pasajero_p3, est_p3],
+		"sheet_pool": ["oficinista", "cholita", "pasajero", "estudiante"],
+		"dialogue_keys": ["ju_parada_calacoto", "ju_cholita_sur", "ju_pasajero_sur", "ju_estudiante_sur"],
+		"timer": 10.0,
+		"boarded_count": 0,
+		"is_transitioning": false
+	})
 
 	# VENDEDOR 6: Carrito de Salchipapas al Paso (X = 2320)
-	add_city_prop("carrito_salchipapas", Vector2(2305, 860), Vector2(45, 20))
+	var carrito_salchipapas := add_city_prop("carrito_salchipapas", Vector2(2305, 860), Vector2(45, 20))
 	var salchipapero := add_street_npc("cocinero_salchipapa", "Cocinero Ambulante", "obrero", Vector2(2335, 855))
-	register(salchipapero, "Comprar salchipapas al paso (5 Bs.)", func():
+	salchipapero.walk_speed = 22.0
+	salchipapero.start_route([Vector2(2335, 855), Vector2(2355, 855)], [4.0, 3.5])
+	var buy_salchipapa := func():
 		if GameManager.money_bs >= 5:
 			GameManager.add_money(-5)
 			GameManager.add_suspicion(-7.0)
 			hud.toast("Salchipapa caliente y bien servida (-7 sospecha).", UIKit.GREEN)
 			say("ju_salchipapas")
 		else:
-			hud.toast("Cuesta 5 Bs. la salchipapa.", UIKit.MUTED))
+			hud.toast("Cuesta 5 Bs. la salchipapa.", UIKit.MUTED)
+	register(salchipapero, "Comprar salchipapas al paso (5 Bs.)", buy_salchipapa, Callable(), 55.0)
+	register(carrito_salchipapas, "Comprar salchipapas al paso (5 Bs.)", buy_salchipapa, Callable(), 55.0)
+	ambient_vendors.append({
+		"npc": salchipapero,
+		"shouts": ["¡Salchipapas calientes al paso!", "¡Salchicha dorada a 5 Bs!", "¡Salen bien servidas con llajua!"]
+	})
 
 	# PARADA 4: FINAL PRADO · MONOBLOCK / UMSA (X = 2820)
 	add_city_prop("senal_parada", Vector2(2820, 775), Vector2.ZERO)
-	add_stopped_transit("minibus_rojo", Vector2(2780, 744), "PLAZA ESTUDIANTE")
+	var bus_p4 := add_stopped_transit("minibus_rojo", Vector2(2780, 744), "PLAZA ESTUDIANTE")
 	var est_u := add_street_npc("estudiante_umsa", "Estudiante de la UMSA", "estudiante", Vector2(2825, 830))
-	register(est_u, "Hablar con universitario", func(): say("ju_parada_estudiante"))
-	add_street_npc("joven_umsa", "Universitario", "joven_chompa", Vector2(2850, 832))
+	register(est_u, "Hablar con universitario", func(): say("ju_parada_estudiante"), Callable(), 55.0)
+	var joven_u := add_street_npc("joven_umsa", "Universitario", "joven_chompa", Vector2(2850, 832))
+	register(joven_u, "Hablar con universitario en la parada", func(): say("ju_joven_umsa"), Callable(), 55.0)
+
+	transit_stops.append({
+		"id": "parada_estudiante",
+		"vehicle": bus_p4,
+		"bay_pos": Vector2(2780, 744),
+		"door_pos": Vector2(2795, 760),
+		"route_text": "PLAZA ESTUDIANTE",
+		"variants": ["minibus_rojo", "minibus_verde", "minibus_celeste"],
+		"spots": [Vector2(2825, 830), Vector2(2850, 832), Vector2(2875, 830)],
+		"queue": [est_u, joven_u],
+		"sheet_pool": ["estudiante", "joven_chompa", "pasajero"],
+		"dialogue_keys": ["ju_parada_estudiante", "ju_joven_umsa"],
+		"timer": 16.0,
+		"boarded_count": 0,
+		"is_transitioning": false
+	})
 
 	# VENDEDOR 7: Vendedora de Flores de María Auxiliadora (X = 2960)
-	add_city_prop("puesto_flores", Vector2(2940, 860), Vector2(50, 20))
+	var puesto_flores := add_city_prop("puesto_flores", Vector2(2940, 860), Vector2(50, 20))
 	var flor_sur := add_street_npc("florista_sur", "Florista de María Auxiliadora", "senora", Vector2(2970, 855))
-	register(flor_sur, "Comprar flores para la basílica (5 Bs.)", func():
+	flor_sur.walk_speed = 20.0
+	flor_sur.start_route([Vector2(2970, 855), Vector2(2990, 855)], [4.0, 4.0])
+	var buy_flores := func():
 		if GameManager.money_bs >= 5:
 			GameManager.add_money(-5)
 			GameManager.add_suspicion(-8.0)
 			hud.toast("Ramo de claveles frescos para la basílica (-8 sospecha).", UIKit.GREEN)
 			say("ju_flores_sur")
 		else:
-			hud.toast("Cuesta 5 Bs. el ramo.", UIKit.MUTED))
+			hud.toast("Cuesta 5 Bs. el ramo.", UIKit.MUTED)
+	register(flor_sur, "Comprar flores para la basílica (5 Bs.)", buy_flores, Callable(), 55.0)
+	register(puesto_flores, "Comprar flores para la basílica (5 Bs.)", buy_flores, Callable(), 55.0)
+	ambient_vendors.append({
+		"npc": flor_sur,
+		"shouts": ["¡Rosas y claveles para la virgencita!", "¡Flores frescas de los Yungas!", "¡Llévele un ramito a la Virgen!"]
+	})
 
 	# Transeúntes paseando por las aceras y La Alameda
 	setup_walkers([PRADO_NORTH_WALK_Y, PRADO_PASEO_NORTH_Y, PRADO_PASEO_SOUTH_Y, PRADO_SOUTH_WALK_Y], 32, 24)
@@ -1180,3 +1318,170 @@ func level_process(delta: float) -> void:
 			audio.play("whistle")
 			hud.toast("Zona privada de Valdivia (+%d sospecha)." % int(ESCOLTA_PENALTY), UIKit.RED)
 			say("ju_escolta_alerta")
+
+	# Voceo ambiental periódico de los vendedores de la acera sur
+	ambient_shout_timer -= delta
+	if ambient_shout_timer <= 0.0:
+		ambient_shout_timer = randf_range(4.0, 7.5)
+		if not is_inside_shop and not is_busy() and not ambient_vendors.is_empty():
+			var entry: Dictionary = ambient_vendors.pick_random()
+			var npc: StreetNPC = entry.get("npc")
+			var shouts: Array = entry.get("shouts", [])
+			if is_instance_valid(npc) and npc.visible and not shouts.is_empty():
+				if dialogue == null or not dialogue.active:
+					npc.say(shouts.pick_random(), 2.8)
+
+	# Sistema de abordaje y circulación en las 4 paradas de transporte
+	_process_transit_stops(delta)
+
+
+func _process_transit_stops(delta: float) -> void:
+	if is_inside_shop:
+		return
+	for stop in transit_stops:
+		stop["timer"] -= delta
+		if stop["timer"] <= 0.0:
+			stop["timer"] = randf_range(11.0, 16.0)
+			_trigger_passenger_board(stop)
+
+
+func _trigger_passenger_board(stop: Dictionary) -> void:
+	if stop.get("is_transitioning", false):
+		return
+	if is_busy() or (dialogue != null and dialogue.active):
+		stop["timer"] = 3.0
+		return
+	var queue: Array = stop.get("queue", [])
+	if queue.is_empty():
+		return
+	var p: StreetNPC = queue[0] as StreetNPC
+	if not is_instance_valid(p) or not p.visible:
+		queue.remove_at(0)
+		return
+	# Si el jugador está muy cerca del pasajero, no lo subimos de golpe para no cortar la interacción
+	if is_instance_valid(player) and player.global_position.distance_to(p.global_position) < 48.0:
+		stop["timer"] = 3.5
+		return
+
+	# El pasajero se despide o avisa que sube
+	var phrases: Array[String] = [
+		"¡Permiso, subo!",
+		"¡Entra uno más!",
+		"¡Al fin llegó!",
+		"¡Hasta la esquina maestro!",
+		"¡Cobrador, al fondo hay campo!"
+	]
+	p.say(phrases.pick_random(), 1.8)
+
+	queue.remove_at(0)
+	interactables = interactables.filter(func(entry: Dictionary): return entry.get("node") != p)
+	p.collision_layer = 0
+	p.collision_mask = 0
+
+	var door_pos: Vector2 = stop["door_pos"]
+	p.go_to(door_pos, 42.0)
+
+	# Esperar a que llegue cerca de la puerta
+	var check_timer := get_tree().create_timer(1.2)
+	check_timer.timeout.connect(func():
+		if not is_instance_valid(p):
+			return
+		# Rebote leve de amortiguadores del vehículo
+		var veh = stop.get("vehicle")
+		if is_instance_valid(veh):
+			var v_pos: Vector2 = veh.position
+			var bounce := create_tween()
+			bounce.tween_property(veh, "position:y", v_pos.y - 2.0, 0.08)
+			bounce.tween_property(veh, "position:y", v_pos.y, 0.08)
+		p.hide()
+		p.queue_free()
+
+		# Avanzar el resto de la fila hacia adelante
+		var spots: Array = stop["spots"]
+		for i in range(queue.size()):
+			var next_p: StreetNPC = queue[i] as StreetNPC
+			if is_instance_valid(next_p) and next_p.visible and i < spots.size():
+				next_p.go_to(spots[i], 32.0)
+
+		# Contar abordajes
+		stop["boarded_count"] = int(stop.get("boarded_count", 0)) + 1
+		if stop["boarded_count"] >= 2:
+			_cycle_transit_vehicle(stop)
+
+		# Reponer la cola con un nuevo peatón tras unos segundos
+		var spawn_delay := randf_range(5.0, 8.0)
+		get_tree().create_timer(spawn_delay).timeout.connect(func():
+			_spawn_stop_commuter(stop)
+		)
+	)
+
+
+func _cycle_transit_vehicle(stop: Dictionary) -> void:
+	stop["is_transitioning"] = true
+	stop["boarded_count"] = 0
+	var old_veh = stop.get("vehicle")
+	if is_instance_valid(old_veh):
+		audio.play("horn")
+		old_veh.solid = false
+		old_veh.remove_from_group("traffic_obstacle")
+		var bay_pos: Vector2 = stop["bay_pos"]
+		var tw := create_tween()
+		tw.tween_property(old_veh, "position:x", bay_pos.x + 360.0, 3.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_callback(old_veh.queue_free)
+
+	get_tree().create_timer(4.5).timeout.connect(func():
+		if is_inside_shop or not is_instance_valid(world):
+			stop["is_transitioning"] = false
+			return
+		var variants: Array = stop.get("variants", ["minibus_verde"])
+		var chosen_var: String = variants.pick_random()
+		var bay_pos: Vector2 = stop["bay_pos"]
+		var start_x := bay_pos.x - 240.0
+		var new_v := add_stopped_transit(chosen_var, Vector2(start_x, bay_pos.y), stop["route_text"])
+		if new_v:
+			new_v.solid = false
+			var arr_tw := create_tween()
+			arr_tw.tween_property(new_v, "position:x", bay_pos.x, 3.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			arr_tw.tween_callback(func():
+				if is_instance_valid(new_v):
+					new_v.solid = true
+					stop["vehicle"] = new_v
+				stop["is_transitioning"] = false
+			)
+		else:
+			stop["is_transitioning"] = false
+	)
+
+
+func _spawn_stop_commuter(stop: Dictionary) -> void:
+	if is_inside_shop or not is_instance_valid(world):
+		return
+	var queue: Array = stop.get("queue", [])
+	var spots: Array = stop.get("spots", [])
+	if queue.size() >= spots.size():
+		return
+	var idx := queue.size()
+	var target_spot: Vector2 = spots[idx]
+	var spawn_pos := target_spot + Vector2(45.0, 0.0)
+
+	var pool: Array = stop.get("sheet_pool", ["pasajero"])
+	var sheet: String = pool.pick_random()
+	var title := "Pasajero en Parada"
+	if sheet == "estudiante":
+		title = "Estudiante en Parada"
+	elif sheet == "senora":
+		title = "Señora en Parada"
+	elif sheet == "oficinista":
+		title = "Oficinista en Fila"
+	elif sheet == "cholita":
+		title = "Cholita en Fila"
+
+	var new_p := add_street_npc("commuter_%d" % randi(), title, sheet, spawn_pos)
+	new_p.set_facing(CharacterNPC.Facing.SIDE, true)
+	new_p.go_to(target_spot, 32.0)
+
+	var d_keys: Array = stop.get("dialogue_keys", ["ju_parada_calacoto"])
+	var d_key: String = d_keys.pick_random()
+	register(new_p, "Hablar con %s" % title.to_lower(), func(): say(d_key), Callable(), 55.0)
+	queue.append(new_p)
+

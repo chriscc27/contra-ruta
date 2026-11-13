@@ -207,6 +207,27 @@ def render_acera_sur_panoramica():
     canvas.paste(salchipapa_cart, (960, 830), salchipapa_cart)
     canvas.paste(cocinero, (1020, 835), cocinero)
 
+    # Globos de dialogo ambiental (voceo) e indicadores [E]
+    draw = ImageDraw.Draw(canvas)
+    def draw_bubble(pos, text):
+        x, y = pos
+        tw, th = len(text) * 7 + 10, 16
+        draw.rectangle([x, y, x + tw, y + th], fill=(255, 255, 255, 240), outline=(20, 24, 32, 255), width=2)
+        draw.polygon([(x + 10, y + th), (x + 14, y + th + 4), (x + 18, y + th)], fill=(255, 255, 255, 240), outline=(20, 24, 32, 255))
+        draw.text((x + 5, y + 2), text, fill=(15, 18, 25, 255))
+
+    def draw_e_prompt(pos):
+        x, y = pos
+        draw.rectangle([x - 6, y - 8, x + 6, y + 4], fill=(255, 224, 160, 240), outline=(24, 32, 41, 255), width=1)
+        draw.text((x - 3, y - 7), "E", fill=(24, 32, 41, 255))
+
+    draw_bubble((100, 775), "¡Miraflores!")
+    draw_bubble((620, 765), "¡Permiso, subo!")
+    draw_bubble((970, 795), "¡Salchipapas a 5 Bs!")
+
+    for px in [130, 250, 380, 460, 770, 800, 1020]:
+        draw_e_prompt((px + 16, 802))
+
     out_p = os.path.join(BRAIN, "afinacion_2_acera_sur_vida_completa.png")
     canvas.save(out_p)
     print("Saved:", out_p)
