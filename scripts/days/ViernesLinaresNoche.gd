@@ -740,7 +740,7 @@ func _update_objective_hud() -> void:
 	var explored := mini(explored_npcs.size(), 6)
 	if not key_duplicated:
 		if not choco_code_known:
-			hud.set_objective("OBJETIVO 1/2: Consigue la clave de El Choco con Don Saturnino (máscaras) o Don Eloy (luthería)")
+			hud.set_objective("OBJETIVO 1/2: Consigue la clave con Don Saturnino o Don Eloy")
 			hud.set_status("Calle Linares · %d/6 conocidos · Portón cerrado: El Choco desconfía y no abrirá sin la contraseña" % explored)
 			if is_instance_valid(objective_beacon):
 				objective_beacon.position = Vector2(1392, 178)
@@ -752,7 +752,7 @@ func _update_objective_hud() -> void:
 				compass_label.text = "DON SATURNINO"
 				if is_instance_valid(compass_icon): compass_icon.text = "🎭"
 		elif explored < 2:
-			hud.set_objective("OBJETIVO 1/2: Tienes la clave de toques. Habla con más vecinos para ganar monedas antes de entrar")
+			hud.set_objective("OBJETIVO 1/2: Clave obtenida. Habla con más vecinos antes de entrar")
 			hud.set_status("Calle Linares · %d/6 conocidos · Consejo: Sébastien (+5 Bs.) y Takashi (+5 Bs.) te darán plata para la ferretería" % explored)
 			if is_instance_valid(objective_beacon):
 				objective_beacon.position = Vector2(2024, 178)
@@ -764,7 +764,7 @@ func _update_objective_hud() -> void:
 				compass_label.text = "EL CHOCO"
 				if is_instance_valid(compass_icon): compass_icon.text = "🎯"
 		else:
-			hud.set_objective("OBJETIVO 1/2: ¡Listo! Ve al portón de El Choco al fondo de la calle y usa la clave de golpes")
+			hud.set_objective("OBJETIVO 1/2: ¡Listo! Ve al portón de El Choco y usa los toques")
 			hud.set_status("Calle Linares · %d/6 conocidos (¡Camuflaje óptimo!) · Tienes la contraseña y recursos para duplicar la llave" % explored)
 			if is_instance_valid(objective_beacon):
 				objective_beacon.position = Vector2(2024, 178)
@@ -776,7 +776,7 @@ func _update_objective_hud() -> void:
 				compass_label.text = "EL CHOCO"
 				if is_instance_valid(compass_icon): compass_icon.text = "🎯"
 	elif not supplies_bought:
-		hud.set_objective("OBJETIVO 2/2: Compra equipo táctico en la Ferretería 'La Tuerca de Oro'")
+		hud.set_objective("OBJETIVO 2/2: Compra equipo táctico en Ferretería 'La Tuerca de Oro'")
 		hud.set_status("Objetivo 2/2 · Herramientas para infiltrar Pura Pura · Linterna, alicate y señuelos")
 		if is_instance_valid(objective_beacon):
 			objective_beacon.position = Vector2(1776, 178)
@@ -788,7 +788,7 @@ func _update_objective_hud() -> void:
 			compass_label.text = "FERRETERÍA"
 			if is_instance_valid(compass_icon): compass_icon.text = "🔧"
 	else:
-		hud.set_objective("¡Misión cumplida! Sal de Calle Linares por cualquiera de los dos extremos")
+		hud.set_objective("¡Misión cumplida! Sal de Calle Linares por el este u oeste")
 		hud.set_status("Todo listo para la noche del Sábado en Pura Pura · Dirígete a la salida")
 		if is_instance_valid(objective_beacon):
 			objective_beacon.position = Vector2(2340, 230)

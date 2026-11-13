@@ -103,6 +103,24 @@ const SHOP_CUSTOMERS := [
 		"pay": 14,
 	},
 	{
+		"id": "profesora_prado",
+		"name": "Sra. Beatriz",
+		"title": "Profesora de Secundaria",
+		"sheet": "cholita",
+		"line": "Buenas tardes, joven. Una salteñita de carne y una llaucha para llevar.",
+		"order": ["saltena_carne", "llaucha"],
+		"pay": 12,
+	},
+	{
+		"id": "bancario_bisa",
+		"name": "Don Raúl",
+		"title": "Funcionario Bancario",
+		"sheet": "oficinista",
+		"line": "Hola muchacho, un cafecito negro bien pasado y una salteña de carne, por favor.",
+		"order": ["cafe_negro", "saltena_carne"],
+		"pay": 14,
+	},
+	{
 		"id": "contador_mendez",
 		"name": "Lic. Méndez",
 		"title": "Contador de Valdivia",
@@ -137,7 +155,9 @@ var active_order: Dictionary = {}
 var exact_drinks_count := 0
 var current_customer_idx := 0
 var pending_cash := 0
+var accumulated_cash := 0
 var cash_dish_prop: Node2D
+var cash_register_label: Label
 
 var _bench_heard := false
 var _escolta_cooldown := 0.0
@@ -1017,6 +1037,26 @@ func _build_shop_interior() -> void:
 	cash_dish_prop = caja
 	register(caja, func(): return "Cobrar platillo de monedas (+%d Bs.) [E]" % pending_cash if pending_cash > 0 else "Caja Registradora", _collect_cash, func(): return is_inside_shop and pending_cash > 0, 55.0)
 
+	# Display digital dinámico en el visor de la caja registradora
+	# Posición del visor en tienda_mostrador: X local = 215..241 (centro ~228), Y local = 2..7 (centro ~4).
+	# Posición en world: mostrador está en Vector2(1890, -180), sprite de 260x54 tiene origen en Vector2(1890 - 130, -180 - 54) = Vector2(1760, -234).
+	# Por tanto, el visor queda en X = 1760 + 215 = 1975, Y = -234 + 1 = -233.
+	cash_register_label = Label.new()
+	cash_register_label.name = "CashRegisterDisplay"
+	cash_register_label.position = Vector2(1975, -233)
+	cash_register_label.size = Vector2(27, 8)
+	cash_register_label.text = "0.00"
+	cash_register_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	cash_register_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	cash_register_label.z_index = 20
+	var reg_font := load("res://assets/fonts/m5x7/m5x7.ttf") as Font
+	if reg_font:
+		cash_register_label.add_theme_font_override("font", reg_font)
+		cash_register_label.add_theme_font_size_override("font_size", 10)
+	cash_register_label.add_theme_color_override("font_color", Color(0.35, 1.0, 0.45, 0.95))
+	cash_register_label.add_theme_constant_override("line_spacing", 0)
+	world.add_child(cash_register_label)
+
 	# Doña Julia supervisando cerca de la trastienda
 	julia = add_street_npc("julia", "Doña Julia", "julia", Vector2(2025, -254))
 	julia.set_facing(CharacterNPC.Facing.DOWN)
@@ -1287,6 +1327,8 @@ func _deliver_to_customer() -> void:
 
 	var earned: int = int(active_order["pay"])
 	pending_cash += earned
+	accumulated_cash += earned
+	_update_cash_register_display(true)
 	hud.toast("¡Pedido entregado! %s pagó %d Bs. en el platillo." % [active_order["name"], earned], UIKit.GREEN)
 
 	var cust := active_customer
@@ -1354,6 +1396,18 @@ func _collect_cash() -> void:
 	audio.play("ting")
 	hud.toast("Cobraste +%d Bs. en la caja registradora." % pending_cash, UIKit.GOLD_BRIGHT)
 	pending_cash = 0
+	_update_cash_register_display(false)
+
+
+func _update_cash_register_display(pulse := false) -> void:
+	if not is_instance_valid(cash_register_label):
+		return
+	cash_register_label.text = "%.2f" % float(accumulated_cash)
+	if pulse:
+		# Pequeño destello fosforescente y micro-escala estilo display digital activo
+		var tw := create_tween()
+		cash_register_label.modulate = Color(1.8, 2.0, 1.2, 1.0)
+		tw.tween_property(cash_register_label, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 func _on_contador_served(cust: StreetNPC) -> void:
@@ -1426,7 +1480,7 @@ func _update_objective() -> void:
 		Phase.EXPLORE:
 			set_objective("Explora El Prado (cruza con semáforo/Cebra) o entra a la Confitería de Doña Julia")
 		Phase.SHIFT:
-			set_objective("Atiende a los clientes en la confitería (meta: juntar 40+ Bs.)")
+			set_objective("Atiende a los clientes en la confitería (meta: juntar 60+ Bs. en caja)")
 		Phase.CONTADOR:
 			set_objective("Sirve al Lic. Méndez y observa su rutina y llavero sin levantar sospechas")
 		Phase.CLOSE:

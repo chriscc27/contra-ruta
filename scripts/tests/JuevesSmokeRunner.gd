@@ -321,8 +321,8 @@ func _run() -> void:
 	await get_tree().process_frame
 	check(jp.phase == jp.Phase.SHIFT, "Fase de turno activa en el mostrador")
 
-	# Servir a los clientes que van entrando a la tienda
-	for i in range(3):
+	# Servir a los clientes que van entrando a la tienda hasta juntar 60+ Bs.
+	for i in range(5):
 		var guard_c := 0
 		while jp.active_customer == null and guard_c < 120:
 			await wait(0.05)
@@ -332,7 +332,7 @@ func _run() -> void:
 		await get_tree().process_frame
 		await wait(0.1)
 
-	check(gm.money_bs >= 40, "Samuel junta más de 40 Bs. durante el turno (%d Bs.)" % gm.money_bs)
+	check(gm.money_bs >= 60, "Samuel junta más de 60 Bs. durante el turno (%d Bs.)" % gm.money_bs)
 
 	# 6. Fase 3: Llegada del Lic. Méndez
 	var guard := 0
