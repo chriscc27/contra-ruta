@@ -14,6 +14,7 @@ extends DayLevel
 const LINARES_PROP := "res://assets/sprites/props/linares/%s.png"
 const MURAL_PROP := "res://assets/sprites/props/murals/%s.png"
 const LIGHT_TEX_128 := "res://assets/sprites/lights/light_radial_128.png"
+const FOLK_GROUP_SCRIPT := preload("res://scripts/entities/FolkGroup.gd")
 
 var linares_props: Array[Node2D] = []
 var murals: Array[Node2D] = []
@@ -25,6 +26,7 @@ var choco_door: Node2D
 var ferreteria_counter: Node2D
 var yatiri_stall: Node2D
 var cafe_table: Node2D
+var folk_group: Node2D
 
 var npc_remedios: Node2D
 var npc_eloy: Node2D
@@ -315,6 +317,14 @@ func _setup_npcs() -> void:
 	# 8. Don Saturnino (Maestro Mascarero en Taller La Diablada)
 	npc_saturnino = add_scene_npc("res://scenes/entities/NPCMascarero.tscn", Vector2(1392, 218))
 
+	# 9. Grupo Folklórico Andino "Los Masis" (5 músicos: zampoña, quena, charango, guitarra, bombo)
+	var fg: Node2D = FOLK_GROUP_SCRIPT.new()
+	fg.name = "GrupoFolklorico"
+	fg.position = Vector2(1040, 220)
+	fg.set("level_ref", self)
+	world.add_child(fg)
+	folk_group = fg
+
 
 func _setup_pedestrians() -> void:
 	# Peatones paseando por las aceras y calzada peatonal
@@ -362,7 +372,11 @@ func _setup_interactions() -> void:
 	if npc_viajero:
 		register(npc_viajero, "Observar turista mirando la vitrina", _on_viajero_interacted, func(): return true, 38.0)
 	
-	# 11. Murales Andinos
+	# 11. Grupo Folklórico Andino "Los Masis"
+	if folk_group:
+		register(folk_group, "Escuchar al grupo folklórico 'Los Masis'", _on_folk_group_interacted, func(): return true, 44.0)
+	
+	# 12. Murales Andinos
 	for m in murals:
 		var m_name := m.name.to_lower()
 		var inspect_key := ""
@@ -545,6 +559,31 @@ func _on_mochilero_interacted() -> void:
 
 func _on_viajero_interacted() -> void:
 	say("takashi_viajero")
+
+
+func _on_folk_group_interacted() -> void:
+	say("folk_los_masis", func():
+		choose("¿Qué deseas hacer frente a Los Masis?", [
+			"Dejar 2 Bs. de propina en el estuche del charango",
+			"Preguntar sobre los instrumentos andinos",
+			"Agradecer la cueca y seguir caminando"
+		], func(choice: int):
+			if choice == 0:
+				if GameManager.money_bs >= 2:
+					GameManager.spend_money(2)
+					audio.play("clink")
+					hud.toast("Dejaste 2 Bs. en el estuche. Los músicos te regalan un floreo de charango.", UIKit.GOLD)
+					say([
+						{"speaker": "LOS MASIS (MÚSICA ANDINA)", "text": "¡Dios se lo pague, hermano! Que la Pachamama y la música guíen tus pasos en esta noche paceña."}
+					])
+				else:
+					say([
+						{"speaker": "LOS MASIS (MÚSICA ANDINA)", "text": "No te preocupes por las monedas, paisano. La música se comparte de corazón."}
+					])
+			elif choice == 1:
+				say("folk_instrumentos_lore")
+		)
+	)
 
 
 func add_custom_facade(sprite_name: String, center_x: float, base_y: float, width_px: int) -> Node2D:

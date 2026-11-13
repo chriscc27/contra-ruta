@@ -84,5 +84,14 @@
   "sebastien_foto_posar": [
     {"speaker": "TURISTA CON CÁMARA", "text": "¡Clac! ¡Magnifique! Esa luz dorada sobre tu chamarra bajo el techo de sombrillas... ¡C'est de la poésie pure!"},
     {"speaker": "TURISTA CON CÁMARA", "text": "Merci beaucoup, amigo. Me llamo Sébastien, viajo desde Lyon. Esta toma será el corazón de mi libro sobre La Paz nocturna."}
+  ],
+  "folk_los_masis": [
+    {"speaker": "LOS MASIS (MÚSICA ANDINA)", "text": "¡Buenas noches, paisano! Somos el grupo folklórico 'Los Masis'. Estamos regalándole una cuequita y un huayño a la calle antes de subir a la peña folklórica."},
+    {"speaker": "SAMUEL VILLCA", "text": "Suena hermoso, maestros. El charango, las quenas y las zampoñas le dan vida a estas sombrillas de noche."},
+    {"speaker": "LOS MASIS (MÚSICA ANDINA)", "text": "La música andina es la fuerza y la memoria viva de nuestro pueblo, muchacho. Ni el frío ni las penas apagan este canto."}
+  ],
+  "folk_instrumentos_lore": [
+    {"speaker": "DIRECTOR DE LOS MASIS", "text": "Las zampoñas y quenas son de caña de los valles interandinos, curadas al sol y al humo para que el sonido no desafine con el frío."},
+    {"speaker": "DIRECTOR DE LOS MASIS", "text": "Y este charanguito es de madera maciza de naranjillo. Tiene diez cuerdas templadas que lloran y alegran el corazón al mismo tiempo."}
   ]
 }

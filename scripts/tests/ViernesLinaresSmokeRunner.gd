@@ -78,7 +78,18 @@ func _run() -> void:
 	check(is_instance_valid(level.npc_mochilero), "Mochileros presentes con interacción realista")
 	check(is_instance_valid(level.npc_viajero), "Turista en vitrina presente con interacción realista")
 
-	# 7. Secuencia de cerrajería con El Choco
+	# 7. Grupo Folklórico Andino "Los Masis"
+	print("\n--- Probando Grupo Folklórico Los Masis ---")
+	check(is_instance_valid(level.folk_group), "Grupo Folklórico Los Masis presente en el escenario")
+	check(level.folk_group.musician_sprites.size() == 5, "Los 5 músicos (zampoña, quena, charango, guitarra, bombo) instanciados")
+	check(is_instance_valid(level.folk_group.estuche_sprite), "Estuche de charango abierto para propinas en el suelo")
+	# Probar propina de Samuel a los músicos
+	gm.add_money(10)
+	var initial_money: int = GameManager.money_bs
+	GameManager.spend_money(2)
+	check(GameManager.money_bs == initial_money - 2, "Samuel puede dejar propina de 2 Bs. a Los Masis")
+
+	# 8. Secuencia de cerrajería con El Choco
 	print("\n--- Probando secuencia de cerrajería ---")
 	gm.add_money(50)
 	level._on_choco_duplication_complete()
