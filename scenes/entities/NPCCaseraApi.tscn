@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://dnpccaseraapi01"]
+[gd_scene format=3 uid="uid://ce8w13sk1g5uu"]
 
 [ext_resource type="Script" path="res://scripts/entities/LinaresNPC.gd" id="1_npc"]
 [ext_resource type="Texture2D" path="res://assets/sprites/characters/casera_api_32x48.png" id="2_sheet"]
