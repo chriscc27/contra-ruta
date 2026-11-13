@@ -424,49 +424,155 @@ def build_banco_bisa_128() -> Image.Image:
     return outline(img)
 
 
-def build_bits_and_ice_96() -> Image.Image:
-    """Heladería Bits & Ice ajustada a 96 px con estética fucsia y pérgola."""
-    w, h = 96, 200
+def build_bits_and_ice_160() -> Image.Image:
+    """Heladería Bits & Ice completa de 160 px: tonos pastel fucsia/crema, pérgola y gran vitrina de helados."""
+    w, h = 160, 200
     img = new(w, h)
     fuchsia = ramp("f43f8e", "db2777", "9d174d", "500728")
     rect(img, 0, 0, w - 1, h - 1, WHITE_PAINT.base)
     # Portal superior fucsia
-    rect(img, 0, 16, w - 1, 56, fuchsia.base)
-    sign(img, 8, 24, 80, 24, "BITS & ICE", fuchsia, rgb("ffffff"), border=rgb("fbcfe8"))
-    # Pérgola blanca
-    for px_i in range(8, w - 8, 12):
-        rect(img, px_i, 56, px_i + 3, 110, WHITE_PAINT.hl)
-    # Mostrador de helados
-    rect(img, 10, 120, w - 11, 190, GLASS.base)
-    rect(img, 14, 146, w - 15, 186, WHITE_PAINT.hl)
-    # Cubetas de helado multicolor
-    colors = [rgb("f43f8e"), rgb("fbbf24"), rgb("38bdf8"), rgb("a855f7")]
-    for i, col in enumerate(colors):
-        rect(img, 18 + i * 16, 150, 30 + i * 16, 162, col)
-    frame(img, 10, 120, w - 11, 190, fuchsia.base)
-    zocalo(img, 8, WHITE_PAINT)
+    rect(img, 0, 14, w - 1, 56, fuchsia.base)
+    frame(img, 0, 14, w - 1, 56, fuchsia.dark)
+    sign(img, 12, 20, 136, 26, "BITS & ICE", fuchsia, rgb("ffffff"), border=rgb("fbcfe8"))
+    
+    # Cono de helado en pixel art en el letrero (x: 18..28, y: 22..38)
+    # Barquillo
+    px(img, 23, 36, rgb("d97706"))
+    rect(img, 22, 33, 24, 35, rgb("f59e0b"))
+    rect(img, 21, 30, 25, 32, rgb("f59e0b"))
+    # Bolas de helado
+    rect(img, 20, 25, 26, 29, rgb("f43f8e"))
+    rect(img, 21, 22, 25, 24, rgb("38bdf8"))
+    
+    # Pérgola moderna blanca con listones verticales
+    for px_i in range(10, w - 10, 14):
+        rect(img, px_i, 56, px_i + 3, 104, WHITE_PAINT.hl)
+        vline(img, px_i + 3, 56, 104, WHITE_PAINT.shadow)
+        
+    # Toldo curvo pastel fucsia y crema sobre el mostrador
+    awning(img, 8, 102, 94, 18, fuchsia.base, rgb("fdf2f8"), stripe=8, scallop=True)
+    
+    # Mostrador vitrina refrigerada (x: 10..98, y: 120..192)
+    rect(img, 10, 120, 98, 192, GLASS.base)
+    rect(img, 12, 148, 96, 188, WHITE_PAINT.hl)
+    # 6 Cubetas de helado artesanal con colores vivos
+    ice_colors = [
+        rgb("f43f8e"), # Fresa
+        rgb("fbbf24"), # Vainilla
+        rgb("38bdf8"), # Chicle
+        rgb("a855f7"), # Mora
+        rgb("22c55e"), # Menta
+        rgb("78350f"), # Chocolate
+    ]
+    for i, col in enumerate(ice_colors):
+        ix = 14 + i * 13
+        rect(img, ix, 152, ix + 10, 168, col)
+        px(img, ix + 2, 154, rgb("ffffff", 200)) # Brillo
+        frame(img, ix, 152, ix + 10, 168, SILVER.shadow)
+    frame(img, 10, 120, 98, 192, fuchsia.base)
+    text(img, 18, 174, "HELADOS ARTESANALES", rgb("db2777"))
+    
+    # Puerta de cristal con manija cromada (x: 106..150, y: 114..192)
+    rect(img, 106, 114, 150, 192, GLASS_DARK.shadow)
+    door(img, 112, 120, 34, 72, ramp("e2e8f0", "cbd5e1", "94a3b8", "64748b"), glass_top=True)
+    frame(img, 106, 114, 150, 192, fuchsia.shadow)
+    
+    zocalo(img, 8, STONE)
     return outline(img)
 
 
-def build_burger_queen_96() -> Image.Image:
-    """Burger Queen ajustada a 96 px con estética clásica rojo/amarillo."""
-    w, h = 96, 200
+def build_burger_queen_160() -> Image.Image:
+    """Burger Queen completa de 160 px: estética oficial parodia Burger King, marquesina y mostrador."""
+    w, h = 160, 200
     img = new(w, h)
     b_red = ramp("ef4444", "dc2626", "991b1b", "5c0d0d")
     b_yel = ramp("fbbf24", "f59e0b", "b45309", "78350f")
     b_blu = ramp("3b82f6", "1d4ed8", "1e3a8a", "0f172a")
     rect(img, 0, 0, w - 1, h - 1, CREAM.base)
-    rect(img, 0, 14, w - 1, 56, b_blu.base)
-    sign(img, 8, 22, 80, 26, "BURGER QUEEN", b_red, b_yel.hl, border=b_yel.dark)
-    # Toldo rojo y amarillo
-    awning(img, 4, 70, w - 8, 22, b_red.base, b_yel.base, stripe=6, scallop=True)
-    # Ventanal de pedidos al paso
-    rect(img, 12, 114, w - 13, 190, GLASS.shadow)
-    rect(img, 16, 146, w - 17, 186, SILVER.base)
-    text(img, 22, 124, "A LA PARRILLA", rgb("fef08a"))
-    frame(img, 12, 114, w - 13, 190, OUT)
+    # Marquesina superior azul marino
+    rect(img, 0, 12, w - 1, 58, b_blu.base)
+    frame(img, 0, 12, w - 1, 58, b_blu.dark)
+    # Letrero principal
+    sign(img, 10, 18, 140, 30, "BURGER QUEEN", b_red, b_yel.hl, border=b_yel.dark)
+    
+    # Toldo ondulado rojo y amarillo
+    awning(img, 6, 68, 100, 22, b_red.base, b_yel.base, stripe=8, scallop=True)
+    
+    # Ventanal de pedidos al paso (x: 8..102, y: 110..192)
+    rect(img, 8, 110, 102, 192, GLASS.shadow)
+    # Menú luminoso superior
+    rect(img, 12, 114, 98, 134, rgb("1e1b4b"))
+    text(img, 16, 118, "A LA PARRILLA", rgb("fef08a"))
+    text(img, 16, 126, "COMBOS · PAPAS · SODA", rgb("fca5a5"))
+    # Barra de despacho en acero inoxidable
+    rect(img, 12, 144, 98, 188, SILVER.base)
+    frame(img, 12, 144, 98, 188, SILVER.shadow)
+    # Caja registradora
+    rect(img, 76, 134, 92, 144, rgb("334155"))
+    px(img, 84, 136, rgb("22c55e"))
+    frame(img, 8, 110, 102, 192, OUT)
+    
+    # Doble puerta de ingreso a salón (x: 110..152, y: 110..192)
+    rect(img, 110, 110, 152, 192, GLASS_DARK.base)
+    door(img, 114, 116, 34, 76, ramp("dc2626", "b91c1c", "991b1b", "7f1d1d"), glass_top=True)
+    frame(img, 110, 110, 152, 192, OUT)
+    
     zocalo(img, 8, DARK_CONCRETE)
     return outline(img)
+
+
+def build_balaustrada_sur() -> Image.Image:
+    """Balaustrada republicana modular de piedra tallada y rejería verde paceña (128x48 px)."""
+    w, h = 128, 48
+    img = new(w, h)
+    stone_base = rgb("8c847c")
+    stone_hl = rgb("ded8ce")
+    stone_sh = rgb("58524a")
+    iron_green = rgb("1b4332")
+    iron_hl = rgb("2d6a4f")
+    gold_spear = rgb("d4af37")
+
+    # Zócalo inferior de piedra labrada (y: 34..47)
+    rect(img, 0, 34, w - 1, 47, stone_base)
+    hline(img, 0, w - 1, 34, stone_hl)
+    hline(img, 0, w - 1, 47, stone_sh)
+    # Llagas verticales de bloques de piedra cada 32 px
+    for px_b in (0, 32, 64, 96):
+        vline(img, px_b, 34, 47, stone_sh)
+
+    # Pasamanos superior de piedra biselada (y: 10..15)
+    rect(img, 0, 10, w - 1, 15, stone_base)
+    hline(img, 0, w - 1, 10, stone_hl)
+    hline(img, 0, w - 1, 15, stone_sh)
+
+    # Pilares de piedra con remate clásico esférico cada 32 px
+    for px_p in (0, 32, 64, 96, 124):
+        p_w = 6 if px_p < 124 else 4
+        # Pilar
+        rect(img, px_p, 8, px_p + p_w, 47, stone_base)
+        vline(img, px_p, 8, 47, stone_hl)
+        vline(img, px_p + p_w, 8, 47, stone_sh)
+        # Remate superior del pilar (capitel y esfera)
+        rect(img, px_p - 1 if px_p > 0 else 0, 6, px_p + p_w + 1, 8, stone_hl)
+        rect(img, px_p + 1, 1, px_p + p_w - 1, 5, stone_base)
+        px(img, px_p + 2, 0, stone_hl)
+
+    # Rejería ornamental verde paceño entre pilares (y: 16..33)
+    for px_p in (0, 32, 64, 96):
+        x_start = px_p + 8
+        x_end = px_p + 30 if px_p < 96 else 122
+        # Barra horizontal superior e inferior de hierro
+        hline(img, x_start, x_end, 16, iron_hl)
+        hline(img, x_start, x_end, 33, iron_green)
+        # Barrotes verticales con punta de lanza dorada
+        for bx in range(x_start + 2, x_end, 4):
+            vline(img, bx, 17, 32, iron_green)
+            px(img, bx, 16, iron_hl)
+            # Punta dorada
+            px(img, bx, 14, gold_spear)
+            px(img, bx, 15, gold_spear)
+
+    return img
 
 
 # =============================================================================
@@ -612,8 +718,10 @@ def main():
     save(build_galeria_prado_128(), os.path.join(PROPS_DIR, "galeria_prado_128.png"))
     save(build_edif_valdivia_208(), os.path.join(PROPS_DIR, "edif_valdivia_208.png"))
     save(build_banco_bisa_128(), os.path.join(PROPS_DIR, "banco_bisa_128.png"))
-    save(build_bits_and_ice_96(), os.path.join(PROPS_DIR, "heladeria_bits_and_ice_96.png"))
-    save(build_burger_queen_96(), os.path.join(PROPS_DIR, "fastfood_burger_queen_96.png"))
+    # Fachadas Bloque 3 expandidas
+    save(build_bits_and_ice_160(), os.path.join(PROPS_DIR, "heladeria_bits_and_ice_160.png"))
+    save(build_burger_queen_160(), os.path.join(PROPS_DIR, "fastfood_burger_queen_160.png"))
+    save(build_balaustrada_sur(), os.path.join(PROPS_DIR, "balaustrada_sur.png"))
     
     # Iconos
     save(build_icon_saltena_carne(), os.path.join(UI_DIR, "icon_saltena_carne.png"))

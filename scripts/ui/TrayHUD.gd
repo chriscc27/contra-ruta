@@ -57,8 +57,13 @@ func _ready() -> void:
 
 	_title_label = Label.new()
 	_title_label.text = "BANDEJA DE SERVICIO (0/3)"
-	_title_label.position = Vector2(8, 4)
-	_title_label.add_theme_font_size_override("font_size", 10)
+	_title_label.position = Vector2(8, 2)
+	var pixel_font := load("res://assets/fonts/m5x7/m5x7.ttf") as Font
+	if pixel_font:
+		_title_label.add_theme_font_override("font", pixel_font)
+		_title_label.add_theme_font_size_override("font_size", 16)
+	else:
+		_title_label.add_theme_font_size_override("font_size", 10)
 	_title_label.add_theme_color_override("font_color", Color(0.98, 0.85, 0.45))
 	add_child(_title_label)
 
@@ -79,6 +84,7 @@ func _ready() -> void:
 		var slot := TextureRect.new()
 		slot.position = Vector2(11 + i * 44, 22)
 		slot.size = Vector2(36, 24)
+		slot.pivot_offset = Vector2(18, 12)
 		slot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		slot.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 		add_child(slot)
@@ -87,7 +93,11 @@ func _ready() -> void:
 	_hint_label = Label.new()
 	_hint_label.text = "[Q] Descartar ítem"
 	_hint_label.position = Vector2(8, 50)
-	_hint_label.add_theme_font_size_override("font_size", 9)
+	if pixel_font:
+		_hint_label.add_theme_font_override("font", pixel_font)
+		_hint_label.add_theme_font_size_override("font_size", 14)
+	else:
+		_hint_label.add_theme_font_size_override("font_size", 9)
 	_hint_label.add_theme_color_override("font_color", Color(0.7, 0.68, 0.62))
 	add_child(_hint_label)
 

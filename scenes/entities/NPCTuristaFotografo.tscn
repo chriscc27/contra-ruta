@@ -1,0 +1,49 @@
+[gd_scene format=3 uid="uid://wn5nerclkn3a"]
+
+[ext_resource type="Script" path="res://scripts/entities/LinaresNPC.gd" id="1_npc"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/turista_fotografo_32x48.png" id="2_sheet"]
+[ext_resource type="Script" path="res://scripts/ui/SpeechBubble.gd" id="3_bubble"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
+size = Vector2(16, 8)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_interact"]
+radius = 28.0
+
+[node name="NPCTuristaFotografo" type="CharacterBody2D"]
+motion_mode = 1
+script = ExtResource("1_npc")
+character_name = "Sébastien"
+dialogue_lines = [
+	"¡Magnifique! Les parapluies... la lumière dorée sur les pavés humides... c'est de la poésie pure, mon ami!",
+	"Pardon monsieur, ne bougez pas un instant! Votre silhouette sous les sombrilles jaunes est parfaite.",
+	"La Paz de nuit a une âme unique. Rien à voir avec Paris."
+]
+ambient_barks = [
+	"Incroyable cette lumière...",
+	"Un clic de plus sous le parapluie rouge."
+]
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_sheet")
+offset = Vector2(0, -22)
+hframes = 4
+vframes = 8
+frame = 16
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_feet")
+
+[node name="InteractionArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionArea"]
+position = Vector2(0, -8)
+shape = SubResource("CircleShape2D_interact")
+
+[node name="Globo" type="Node2D" parent="."]
+visible = false
+position = Vector2(0, -48)
+script = ExtResource("3_bubble")

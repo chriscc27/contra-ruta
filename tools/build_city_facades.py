@@ -736,7 +736,7 @@ def pollo_copacabana():
 
 
 def hotel_plaza():
-    """Hotel Plaza (1979): torre hotelera crema con franjas horizontales y marquesina."""
+    """Hotel Plaza (1979): torre hotelera crema con franjas horizontales, marquesina y sucursal de Pizza Cono en PB."""
     img = new(256, 210)
     plaster(img, 0, 0, 255, 209, CREAM, seed=261, stains=0.02, cracks=False)
     for fy in range(10, 142, 22):
@@ -745,11 +745,52 @@ def hotel_plaza():
             rect(img, wx, fy + 3, wx + 14, fy + 13, OCHRE.dark if (wx + fy) % 44 else rgb("f2d896"))
     cornice(img, 144, STONE, 5)
     # Marquesina saliente de recepción hotelera
-    bevel(img, 42, 150, 213, 168, ramp("4a3228", "34221a", "241610", "140c08"))
-    sign(img, 60, 152, 136, 14, "HOTEL PLAZA", ramp("4a3228", "34221a", "241610", "140c08"), rgb("f8e27c"))
-    door(img, 88, 170, 80, 38, GOLD_BAR if False else WOOD_DARK, glass_top=True)
-    for sx in (20, 188):
-        window(img, sx, 172, 48, 30, GLASS_DARK, STONE, panes=2, lit=True)
+    bevel(img, 72, 150, 200, 168, ramp("4a3228", "34221a", "241610", "140c08"))
+    sign(img, 84, 152, 104, 14, "HOTEL PLAZA", ramp("4a3228", "34221a", "241610", "140c08"), rgb("f8e27c"))
+    door(img, 98, 170, 76, 38, WOOD_DARK, glass_top=True)
+    
+    # Tienda comercial derecha (souvenirs / agencia)
+    window(img, 186, 172, 54, 30, GLASS_DARK, STONE, panes=2, lit=True)
+    
+    # TIENDA COMERCIAL IZQUIERDA (x: 10..76): SUCURSAL OFICIAL "PIZZA CONO PUERQUITO"
+    rect(img, 10, 150, 76, 208, rgb("18181b"))
+    frame(img, 10, 150, 76, 208, rgb("3f3f46"))
+    # Marquesina negra superior con rótulo
+    rect(img, 12, 152, 74, 166, rgb("09090b"))
+    # Logo chanchito rosa sonriente a la izquierda (x: 14..24, y: 153..164)
+    rect(img, 14, 154, 24, 164, rgb("f472b6"))
+    frame(img, 14, 154, 24, 164, rgb("be185d"))
+    rect(img, 17, 159, 21, 162, rgb("fbcfe8"))
+    px(img, 18, 160, rgb("be185d"))
+    px(img, 20, 160, rgb("be185d"))
+    px(img, 15, 153, rgb("f472b6"))
+    px(img, 23, 153, rgb("f472b6"))
+    px(img, 16, 157, rgb("09090b"))
+    px(img, 22, 157, rgb("09090b"))
+    # Texto letrero
+    text(img, 26, 155, "PIZZA CONO", rgb("f59e0b"))
+    
+    # Ventanal mostrador térmico con iluminación cálida de filamento
+    rect(img, 14, 167, 72, 197, rgb("1c1917"))
+    frame(img, 14, 167, 72, 197, rgb("44403c"))
+    for lx in (24, 43, 62):
+        vline(img, lx, 167, 169, rgb("78716c"))
+        px(img, lx, 170, rgb("fbbf24"))
+        rect(img, lx - 2, 171, lx + 2, 176, rgb("fef08a", 70))
+    # Conos de pizza dorados con queso fundido y pepperoni
+    for cx in (22, 33, 44, 55, 64):
+        px(img, cx, 193, rgb("d97706"))
+        px(img, cx - 1, 192, rgb("d97706"))
+        px(img, cx + 1, 192, rgb("d97706"))
+        px(img, cx - 2, 191, rgb("d97706"))
+        px(img, cx + 2, 191, rgb("d97706"))
+        rect(img, cx - 2, 188, cx + 2, 190, rgb("fef08a"))
+        px(img, cx, 189, rgb("dc2626"))
+        
+    # Tabique frontal con precio 5 Bs
+    rect(img, 14, 198, 72, 207, rgb("27272a"))
+    text(img, 32, 199, "5 Bs.", rgb("facc15"))
+    
     zocalo(img, 6, STONE)
     return outline(img)
 

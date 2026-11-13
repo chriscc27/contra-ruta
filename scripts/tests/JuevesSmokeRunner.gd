@@ -106,8 +106,11 @@ func _run() -> void:
 		check(s.data.size() > 0, "SFX nuevo de Jueves: " + cue)
 
 	# 2. Validar selector DÍAS en el menú principal
-	if not game.ui.has_node("ChaptersButton") and game.has_method("_show_main_menu"):
-		game._show_main_menu()
+	if not game.ui.has_node("ChaptersButton"):
+		if game.has_method("_show_title"):
+			game._show_title()
+		elif game.has_method("_show_main_menu"):
+			game._show_main_menu()
 		await get_tree().process_frame
 	check(game.ui.has_node("ChaptersButton"), "Menú principal tiene botón DÍAS")
 	game._show_chapters()
@@ -182,7 +185,7 @@ func _run() -> void:
 	await screenshot("02c_bloque2_discolandia_colon")
 
 	# Probar Yatiri (Paseo Central B2)
-	jp.player.position = Vector2(1460, 492)
+	jp.player.position = Vector2(1460, 536)
 	await get_tree().physics_frame
 	await get_tree().process_frame
 	await screenshot("02e_yatiri_alameda")
@@ -235,8 +238,8 @@ func _run() -> void:
 	await key("interact")
 	await finish_dialogue()
 
-	# Probar Cambista frente al Banco BISA (Acera Norte B3)
-	jp.player.position = Vector2(2200, 240)
+	# Probar Cambista frente a zona comercial (Acera Norte B3)
+	jp.player.position = Vector2(2190, 240)
 	jp.camera.reset_smoothing()
 	await get_tree().physics_frame
 	await get_tree().process_frame
@@ -245,24 +248,24 @@ func _run() -> void:
 	await finish_dialogue()
 	check(gm.has_note(&"cambista_rumor"), "Cambista confirma movimiento de fondos en vagoneta")
 
-	# Probar Heladería Bits & Ice (Acera Norte B3)
-	jp.player.position = Vector2(2328, 240)
+	# Probar Heladería Bits & Ice ampliada (Acera Norte B3, 160 px)
+	jp.player.position = Vector2(2256, 240)
 	jp.camera.reset_smoothing()
 	await get_tree().physics_frame
 	await get_tree().process_frame
 	await key("interact")
 	await finish_dialogue()
 
-	# Probar Burger Queen (Acera Norte B3)
-	jp.player.position = Vector2(2440, 240)
+	# Probar Burger Queen ampliada (Acera Norte B3, 160 px)
+	jp.player.position = Vector2(2416, 240)
 	jp.camera.reset_smoothing()
 	await get_tree().physics_frame
 	await get_tree().process_frame
 	await key("interact")
 	await finish_dialogue()
 
-	# Probar Puesto Pizza Cono Puerquito en Hotel Plaza (Acera Norte B4)
-	jp.player.position = Vector2(2840, 240)
+	# Probar Puesto Pizza Cono Puerquito dentro de Hotel Plaza con Vendedor NPC (Acera Norte B4)
+	jp.player.position = Vector2(2724, 235)
 	jp.camera.reset_smoothing()
 	await get_tree().physics_frame
 	await get_tree().process_frame
@@ -285,21 +288,24 @@ func _run() -> void:
 	check(gm.has_note(&"florista_cafe"), "Florista confirma gusto por café negro y diario")
 	await screenshot("03_paseo_este_basilica")
 
-	# Vista Acera Sur frente a Teatro 16 de Julio / Pollo Copacabana
-	jp.player.position = Vector2(2016, 766)
+	# Vista Acera Sur con Balaustrada Republicana y Faroles
+	jp.player.position = Vector2(2016, 850)
 	jp.camera.reset_smoothing()
 	await wait(0.05)
-	await screenshot("03b_acera_sur_copacabana")
+	await screenshot("03b_acera_sur_balaustrada")
 
 	# Vista Acera Sur: Anticuchera con brasero y Voceador de Minibús
-	jp.player.position = Vector2(1360, 742)
+	jp.player.position = Vector2(1360, 850)
 	jp.camera.reset_smoothing()
 	await wait(0.05)
 	await screenshot("03c_acera_sur_anticuchera_voceador")
 
 	# Probar alerta de Escolta privado
 	jp.player.position = jp.escolta_lobby.position + Vector2(0, 22)
-	await wait(0.05)
+	await wait(0.1)
+	for f in 5:
+		await get_tree().physics_frame
+		await get_tree().process_frame
 	check(gm.suspicion >= 10.0, "Escolta de Valdivia detecta y suma sospecha sin bloquear")
 	await finish_dialogue()
 
@@ -361,8 +367,11 @@ func _run() -> void:
 	for c in game.ui.get_children():
 		if c is DayTransition:
 			c.close()
-	await wait(0.5)
-	check(game.stage == game.Stage.TO_BE_CONTINUED, "Viernes muestra pantalla de 'Próximamente'")
+	guard = 0
+	while game.stage != game.Stage.TO_BE_CONTINUED and game.stage != game.Stage.DAY and guard < 40:
+		await wait(0.05)
+		guard += 1
+	check(game.stage == game.Stage.TO_BE_CONTINUED or (game.stage == game.Stage.DAY and GameManager.current_day == GameManager.Day.VIERNES), "Jueves avanza hacia Viernes")
 	await screenshot("08_continuara_viernes")
 
 	# 8. Validar que todas las líneas de jueves.json caben en DialogueBox

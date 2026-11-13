@@ -131,6 +131,10 @@ func add_suspicion(amount: float) -> void:
 		caught.emit()
 
 
+func reduce_suspicion(amount: float) -> void:
+	add_suspicion(-absf(amount))
+
+
 func reset_suspicion() -> void:
 	suspicion = 0.0
 	suspicion_changed.emit(suspicion)

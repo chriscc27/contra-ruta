@@ -53,6 +53,18 @@ var _six_seven_remaining := 0.0
 @onready var six_seven: Node2D = $SixSeven
 
 
+func _ready() -> void:
+	var shadow_tex := load("res://assets/sprites/lights/shadow_character_22x9.png") as Texture2D
+	if shadow_tex:
+		var shadow := Sprite2D.new()
+		shadow.name = "SombraPies"
+		shadow.texture = shadow_tex
+		shadow.position = Vector2(0, -1)
+		shadow.z_index = -1
+		add_child(shadow)
+
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not can_move or carrying or _six_seven_remaining > 0.0:
 		_six_window = 0.0
@@ -92,7 +104,9 @@ func _physics_process(delta: float) -> void:
 			stand_up()
 		else:
 			_anim_time += delta
-			sprite.frame = ROW_SIT * COLUMNS + int(_anim_time * 2.0) % COLUMNS
+			var base_col: int = 2 if facing == Facing.SIDE else 0
+			var breathe_col: int = int(_anim_time * 1.5) % 2
+			sprite.frame = ROW_SIT * COLUMNS + base_col + breathe_col
 			return
 	var input := Vector2.ZERO
 	if stumble_time > 0.0:
@@ -154,8 +168,8 @@ func _update_animation(delta: float, moving: bool, displaced: bool = true) -> vo
 		_last_step_col = -1
 
 
-## Se sienta en el punto dado (pies delante de la banca), mirando hacia abajo.
-func sit_at(seat: Vector2) -> void:
+## Se sienta en el punto dado (pies delante de la banca), mirando hacia abajo o a un lado.
+func sit_at(seat: Vector2, sit_facing: Facing = Facing.DOWN, flip_side: bool = false) -> void:
 	if sitting:
 		return
 	_stand_position = position
@@ -163,8 +177,8 @@ func sit_at(seat: Vector2) -> void:
 	sitting = true
 	velocity = Vector2.ZERO
 	position = seat
-	facing = Facing.DOWN
-	sprite.flip_h = false
+	facing = sit_facing
+	sprite.flip_h = flip_side
 	sprite.texture = load(SIT_SHEET)
 	_anim_time = 0.0
 
@@ -173,6 +187,7 @@ func stand_up() -> void:
 	if not sitting:
 		return
 	sitting = false
+	z_index = 0
 	sprite.texture = _stand_texture
 	if _stand_position != Vector2.ZERO:
 		position = _stand_position

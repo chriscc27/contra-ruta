@@ -42,6 +42,14 @@ func _ready() -> void:
 	collision.shape = shape
 	collision.position = Vector2(0, -4)
 	add_child(collision)
+	var shadow_tex := load("res://assets/sprites/lights/shadow_character_22x9.png") as Texture2D
+	if shadow_tex:
+		var shadow := Sprite2D.new()
+		shadow.name = "SombraPies"
+		shadow.texture = shadow_tex
+		shadow.position = Vector2(0, -1)
+		shadow.z_index = -1
+		add_child(shadow)
 	indicator = Label.new()
 	indicator.text = "E"
 	indicator.position = Vector2(-8, -65)

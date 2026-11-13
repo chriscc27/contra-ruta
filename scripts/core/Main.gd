@@ -26,6 +26,9 @@ var DAY_STAGES := {
 	GameManager.Day.JUEVES: [
 		{"scene": "res://scenes/levels/JuevesPrado.tscn", "caption": "EL PRADO  ·  AV. 16 DE JULIO"},
 	],
+	GameManager.Day.VIERNES: [
+		{"scene": "res://scenes/levels/CalleLinaresNoche.tscn", "caption": "CALLE LINARES  ·  MERCADO DE LAS BRUJAS"},
+	],
 	GameManager.Day.SABADO: [
 		{"scene": "res://scenes/levels/SabadoPatio.tscn", "caption": "PURA PURA  ·  PATIO DE CARGA"},
 		{"scene": "res://scenes/levels/SabadoDespacho.tscn", "caption": "PURA PURA  ·  DESPACHO DE VALDIVIA"},
@@ -416,7 +419,7 @@ func _show_chapters() -> void:
 		[GameManager.Day.MARTES, "Martes · San Pedro y Obelisco"],
 		[GameManager.Day.MIERCOLES, "Miércoles · Pérez Velasco"],
 		[GameManager.Day.JUEVES, "Jueves · El Prado"],
-		[GameManager.Day.VIERNES, "Viernes · La foto y el taller"],
+		[GameManager.Day.VIERNES, "Viernes · Calle Linares"],
 		[GameManager.Day.SABADO, "Sábado · El golpe en Pura Pura"],
 		[GameManager.Day.DOMINGO, "Domingo · El portón y los dos finales"],
 	]
@@ -444,7 +447,8 @@ func _show_chapters() -> void:
 	for i in buttons.size():
 		buttons[i].focus_neighbor_top = buttons[(i - 1 + buttons.size()) % buttons.size()].get_path()
 		buttons[i].focus_neighbor_bottom = buttons[(i + 1) % buttons.size()].get_path()
-	buttons[0].grab_focus()
+	if not buttons.is_empty():
+		buttons[0].grab_focus()
 
 
 func _start_game() -> void:
