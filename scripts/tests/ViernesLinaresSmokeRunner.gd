@@ -77,7 +77,15 @@ func _run() -> void:
 	check(level.objective_beacon.z_index == 25, "Baliza tiene z_index = 25 (por encima de canopia y fachadas)")
 	check(is_instance_valid(level.compass_pill), "Brújula / indicador fuera de pantalla (CompassPill) instanciada en UI")
 	var beacon_lbl := level.objective_beacon.get_node_or_null("Texto") as Label
-	check(beacon_lbl != null and beacon_lbl.text == "EL CHOCO", "Baliza de objetivo inicial apunta a 'EL CHOCO'")
+	check(beacon_lbl != null and beacon_lbl.text == "DON SATURNINO", "Baliza de objetivo inicial guía a 'DON SATURNINO' para obtener la clave")
+	level.choco_code_known = true
+	level.explored_npcs["test_a"] = true
+	level.explored_npcs["test_b"] = true
+	level._update_objective_hud()
+	check(beacon_lbl != null and beacon_lbl.text == "EL CHOCO", "Baliza de objetivo actualizada a 'EL CHOCO' tras conocer la clave")
+	level.choco_code_known = false
+	level.explored_npcs.clear()
+	level._update_objective_hud()
 	check(level.interactables.size() >= 10, "Mínimo 10 puntos de interacción registrados (actual: %d)" % level.interactables.size())
 	check(is_instance_valid(level.npc_remedios), "Doña Remedios (Tejidos) presente con diálogo")
 	check(is_instance_valid(level.npc_eloy), "Don Eloy (Lutier) presente con diálogo")

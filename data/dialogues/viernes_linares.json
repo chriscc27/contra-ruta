@@ -14,7 +14,7 @@
     {"speaker": "DON ELOY (LUTIER)", "text": "Esta madera de naranjillo canta con el viento de la noche, joven. En estas cuestas empedradas hasta los fantasmas coloniales se quedan a escuchar."},
     {"speaker": "SAMUEL VILLCA", "text": "Don Eloy, ¿sabe por dónde anda El Choco?"},
     {"speaker": "DON ELOY (LUTIER)", "text": "Ese bribón no asoma de día, pero su torno de cerrajería ya está prendido al fondo de la cuesta, pasando el taller de máscaras."},
-    {"speaker": "DON ELOY (LUTIER)", "text": "Fíjate en el portón colonial con mirilla de fierro y farol verdoso (X=2024). Dale tres toques secos y una pausa para que sepa que no es la policía."}
+    {"speaker": "DON ELOY (LUTIER)", "text": "Fíjate en el portón colonial con mirilla de fierro y farol verdoso, casi al fondo de la cuesta. Dale tres toques secos y una pausa para que sepa que no es la policía."}
   ],
   "saturnino_mascaras": [
     {"speaker": "DON SATURNINO", "text": "Treinta años moldeando diablos y morenos con yeso y hojalata para el Gran Poder y Oruro..."},
@@ -63,7 +63,7 @@
   "choco_puerta_bloqueada": [
     {"speaker": "VOZ TRAS EL PORTÓN", "text": "¡Largo de aquí! No abro a desconocidos ni a soplones de la policía. ¡Circule antes de que suelte a los perros!"},
     {"speaker": "SAMUEL VILLCA", "text": "(Maldición... El Choco desconfía de cualquiera que llegue sin la contraseña clandestina)."},
-    {"speaker": "SAMUEL VILLCA", "text": "(Don Saturnino en el taller de máscaras [X=1392] o Don Eloy en la luthería [X=320] son del barrio y deben saber la clave de golpes. Además, necesito hablar con los vecinos para juntar plata y mimetizarme)."}
+    {"speaker": "SAMUEL VILLCA", "text": "(Don Saturnino en el taller de máscaras de La Diablada o Don Eloy en la luthería son del barrio y deben saber la clave de golpes. Además, necesito hablar con los vecinos para juntar plata y mimetizarme)."}
   ],
   "puerta_choco_secreta": [
     {"speaker": "PORTÓN COLONIAL", "text": "*[TOC... TOC... TOC... PAUSA... TOC]* Golpeas los pesados maderos de roble con el ritmo clandestino acordado."},
@@ -78,7 +78,7 @@
     {"speaker": "EL CHOCO", "text": "¡Listo! Aquí tienes la Llave Maestra física del depósito de Pura Pura. Dientes templados al micrómetro."},
     {"speaker": "EL CHOCO", "text": "Y toma este estuche con dos ganzúas de acero templado para la caja fuerte de los pagarés."},
     {"speaker": "SAMUEL VILLCA", "text": "Cumpliste, Choco. Aquí tienes los treinta bolivianos del saldo acordado."},
-    {"speaker": "EL CHOCO", "text": "Trato cerrado. Ahora pasa por la Ferretería 'La Tuerca de Oro' de Don Hilarión (justo al lado, X=1776) y equípate bien. ¡Mañana le rompemos el hocico a Valdivia!"}
+    {"speaker": "EL CHOCO", "text": "Trato cerrado. Ahora pasa por la Ferretería 'La Tuerca de Oro' de Don Hilarión (unos pasos más abajo, en esta misma acera) y equípate bien. ¡Mañana le rompemos el hocico a Valdivia!"}
   ],
   "ferreteria_tuerca_oro": [
     {"speaker": "DON HILARIÓN (FERRETERO)", "text": "Buenas noches, Samuel. ¿Trabajando tarde como tu padrino Torrico?"},

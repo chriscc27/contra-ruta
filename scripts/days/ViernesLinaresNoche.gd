@@ -665,7 +665,7 @@ func _setup_objective_beacon() -> void:
 		beacon_light.position = Vector2(0, 10)
 		objective_beacon.add_child(beacon_light)
 	
-	objective_beacon.position = Vector2(2024, 178)
+	objective_beacon.position = Vector2(1392, 178)
 	world.add_child(objective_beacon)
 
 
@@ -694,7 +694,7 @@ func _setup_compass_hud() -> void:
 	compass_pill.add_child(bot_line)
 	
 	compass_icon = Label.new()
-	compass_icon.text = "🎯"
+	compass_icon.text = "🎭"
 	compass_icon.position = Vector2(6, 1)
 	compass_icon.size = Vector2(18, 24)
 	compass_icon.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -702,7 +702,7 @@ func _setup_compass_hud() -> void:
 	compass_pill.add_child(compass_icon)
 	
 	compass_label = Label.new()
-	compass_label.text = "EL CHOCO"
+	compass_label.text = "DON SATURNINO"
 	compass_label.position = Vector2(26, 1)
 	compass_label.size = Vector2(98, 24)
 	compass_label.add_theme_font_size_override("font_size", 16)
@@ -740,26 +740,43 @@ func _update_objective_hud() -> void:
 	var explored := mini(explored_npcs.size(), 6)
 	if not key_duplicated:
 		if not choco_code_known:
-			hud.set_objective("OBJETIVO 1/2: Consigue la clave de El Choco hablando con Don Saturnino (X=1392) o Don Eloy (X=320)")
+			hud.set_objective("OBJETIVO 1/2: Consigue la clave de El Choco con Don Saturnino (máscaras) o Don Eloy (luthería)")
 			hud.set_status("Calle Linares · %d/6 conocidos · Portón cerrado: El Choco desconfía y no abrirá sin la contraseña" % explored)
+			if is_instance_valid(objective_beacon):
+				objective_beacon.position = Vector2(1392, 178)
+				var lbl := objective_beacon.get_node_or_null("Texto") as Label
+				if lbl: lbl.text = "DON SATURNINO"
+				var icon := objective_beacon.get_node_or_null("Icono") as Label
+				if icon: icon.text = "🎭"
+			if is_instance_valid(compass_label):
+				compass_label.text = "DON SATURNINO"
+				if is_instance_valid(compass_icon): compass_icon.text = "🎭"
 		elif explored < 2:
 			hud.set_objective("OBJETIVO 1/2: Tienes la clave de toques. Habla con más vecinos para ganar monedas antes de entrar")
 			hud.set_status("Calle Linares · %d/6 conocidos · Consejo: Sébastien (+5 Bs.) y Takashi (+5 Bs.) te darán plata para la ferretería" % explored)
+			if is_instance_valid(objective_beacon):
+				objective_beacon.position = Vector2(2024, 178)
+				var lbl := objective_beacon.get_node_or_null("Texto") as Label
+				if lbl: lbl.text = "EL CHOCO"
+				var icon := objective_beacon.get_node_or_null("Icono") as Label
+				if icon: icon.text = "🎯"
+			if is_instance_valid(compass_label):
+				compass_label.text = "EL CHOCO"
+				if is_instance_valid(compass_icon): compass_icon.text = "🎯"
 		else:
-			hud.set_objective("OBJETIVO 1/2: ¡Listo! Ve al portón de El Choco (X=2024) y usa la clave de golpes (3 toques y pausa)")
+			hud.set_objective("OBJETIVO 1/2: ¡Listo! Ve al portón de El Choco al fondo de la calle y usa la clave de golpes")
 			hud.set_status("Calle Linares · %d/6 conocidos (¡Camuflaje óptimo!) · Tienes la contraseña y recursos para duplicar la llave" % explored)
-		
-		if is_instance_valid(objective_beacon):
-			objective_beacon.position = Vector2(2024, 178)
-			var lbl := objective_beacon.get_node_or_null("Texto") as Label
-			if lbl: lbl.text = "EL CHOCO"
-			var icon := objective_beacon.get_node_or_null("Icono") as Label
-			if icon: icon.text = "🎯"
-		if is_instance_valid(compass_label):
-			compass_label.text = "EL CHOCO"
-			if is_instance_valid(compass_icon): compass_icon.text = "🎯"
+			if is_instance_valid(objective_beacon):
+				objective_beacon.position = Vector2(2024, 178)
+				var lbl := objective_beacon.get_node_or_null("Texto") as Label
+				if lbl: lbl.text = "EL CHOCO"
+				var icon := objective_beacon.get_node_or_null("Icono") as Label
+				if icon: icon.text = "🎯"
+			if is_instance_valid(compass_label):
+				compass_label.text = "EL CHOCO"
+				if is_instance_valid(compass_icon): compass_icon.text = "🎯"
 	elif not supplies_bought:
-		hud.set_objective("OBJETIVO 2/2: Compra equipo táctico en Ferretería 'La Tuerca de Oro' (X=1776)")
+		hud.set_objective("OBJETIVO 2/2: Compra equipo táctico en la Ferretería 'La Tuerca de Oro'")
 		hud.set_status("Objetivo 2/2 · Herramientas para infiltrar Pura Pura · Linterna, alicate y señuelos")
 		if is_instance_valid(objective_beacon):
 			objective_beacon.position = Vector2(1776, 178)
@@ -771,7 +788,7 @@ func _update_objective_hud() -> void:
 			compass_label.text = "FERRETERÍA"
 			if is_instance_valid(compass_icon): compass_icon.text = "🔧"
 	else:
-		hud.set_objective("¡Misión cumplida! Sal de Calle Linares por el este (X=2340) u oeste (X=40)")
+		hud.set_objective("¡Misión cumplida! Sal de Calle Linares por cualquiera de los dos extremos")
 		hud.set_status("Todo listo para la noche del Sábado en Pura Pura · Dirígete a la salida")
 		if is_instance_valid(objective_beacon):
 			objective_beacon.position = Vector2(2340, 230)
@@ -782,7 +799,6 @@ func _update_objective_hud() -> void:
 		if is_instance_valid(compass_label):
 			compass_label.text = "SALIDA"
 			if is_instance_valid(compass_icon): compass_icon.text = "🚪"
-		if is_instance_valid(compass_label):
 			compass_label.text = "SALIDA"
 			if is_instance_valid(compass_icon): compass_icon.text = "🚪"
 
@@ -825,7 +841,7 @@ func _on_choco_door_interacted() -> void:
 	if not choco_code_known:
 		audio.play("door")
 		say("choco_puerta_bloqueada", func():
-			hud.toast("¡El Choco desconfía! Habla con Don Saturnino (X=1392) o Don Eloy (X=320) para la contraseña.", UIKit.GOLD_BRIGHT)
+			hud.toast("¡El Choco desconfía! Habla con Don Saturnino (máscaras) o Don Eloy (luthería) para la contraseña.", UIKit.GOLD_BRIGHT)
 			_update_objective_hud()
 		)
 		return
@@ -1035,9 +1051,9 @@ func _on_saturnino_interacted() -> void:
 			if choice == 0:
 				say("saturnino_mascara_detalle")
 			elif choice == 1:
-				hud.toast("Pista: Portón colonial con mirilla de fierro al fondo (X=2024).", UIKit.GOLD)
+				hud.toast("Pista: Portón colonial con mirilla de fierro al fondo de la acera norte.", UIKit.GOLD)
 				say([
-					{"speaker": "DON SATURNINO", "text": "El Choco está en su taller al fondo de la acera norte (cerca de la marca 2024). Su portón es de madera oscura con mirilla de fierro y un farol verdoso."},
+					{"speaker": "DON SATURNINO", "text": "El Choco está en su taller casi al fondo de la acera norte. Su portón es de madera oscura con mirilla de fierro y un farol verdoso."},
 					{"speaker": "DON SATURNINO", "text": "Dale tres toques secos y una pausa. Si tocas de otra forma no te va a abrir pensando que es la patrulla."}
 				])
 		)
