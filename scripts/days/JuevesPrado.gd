@@ -1195,10 +1195,19 @@ func _open_pastry_selection() -> void:
 			hud.toast("Bandeja llena (máximo 3 ítems). [Q] para descartar.", UIKit.MUTED))
 
 
+var _active_coffee_minigame: Node = null
+
+
 func _open_coffee_minigame() -> void:
+	if is_instance_valid(_active_coffee_minigame):
+		return
+	begin_cutscene()
 	var mg = COFFEE_MINIGAME_SCRIPT.new()
+	_active_coffee_minigame = mg
 	ui.add_child(mg)
 	mg.completed.connect(func(quality: String):
+		_active_coffee_minigame = null
+		end_cutscene()
 		var item := "cafe_negro"
 		if quality == "tibio":
 			item = "cafe_negro_tibio"
@@ -1283,10 +1292,47 @@ func _deliver_to_customer() -> void:
 	var cust := active_customer
 	active_customer = null
 
-	# Animación de pago: el cliente agradece con un leve gesto y deja sonar las monedas
-	var coin_anim := create_tween()
-	coin_anim.tween_property(cust, "position:y", cust.position.y - 3.0, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	coin_anim.tween_property(cust, "position:y", cust.position.y, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	# ANIMACIÓN DE PAGO VISUAL:
+	# 1. Moneda brillante flotante animada que salta desde el cliente hacia el platillo/caja
+	var coin_spr := Sprite2D.new()
+	coin_spr.texture = load("res://assets/sprites/items/monedas_bs.png")
+	coin_spr.position = cust.position + Vector2(0, -32)
+	coin_spr.z_index = 25
+	world.add_child(coin_spr)
+
+	# 2. Etiqueta "+14 Bs." de feedback flotante dorado estilo arcade
+	var pay_lbl := Label.new()
+	pay_lbl.text = "+%d Bs." % earned
+	pay_lbl.position = cust.position + Vector2(-16, -52)
+	pay_lbl.z_index = 26
+	var pixel_font := load("res://assets/fonts/m5x7/m5x7.ttf") as Font
+	if pixel_font:
+		pay_lbl.add_theme_font_override("font", pixel_font)
+		pay_lbl.add_theme_font_size_override("font_size", 16)
+	pay_lbl.add_theme_color_override("font_color", Color(1.0, 0.90, 0.25))
+	world.add_child(pay_lbl)
+
+	# Trayectoria parabólica de la moneda hacia el mostrador / platillo
+	var target_cash_pos := SHOP_COUNTER_DELIVERY + Vector2(25, 12)
+	var tw_coin := create_tween()
+	tw_coin.set_parallel(true)
+	tw_coin.tween_property(coin_spr, "position:x", target_cash_pos.x, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw_coin.tween_property(coin_spr, "position:y", target_cash_pos.y, 0.42).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	tw_coin.tween_property(coin_spr, "modulate:a", 0.0, 0.18).set_delay(0.38)
+	tw_coin.set_parallel(false)
+	tw_coin.tween_callback(coin_spr.queue_free)
+
+	var tw_lbl := create_tween()
+	tw_lbl.set_parallel(true)
+	tw_lbl.tween_property(pay_lbl, "position:y", pay_lbl.position.y - 18.0, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw_lbl.tween_property(pay_lbl, "modulate:a", 0.0, 0.3).set_delay(0.35)
+	tw_lbl.set_parallel(false)
+	tw_lbl.tween_callback(pay_lbl.queue_free)
+
+	# 3. Gesto de asentimiento / reverencia del cliente
+	var cust_anim := create_tween()
+	cust_anim.tween_property(cust, "position:y", cust.position.y - 3.0, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	cust_anim.tween_property(cust, "position:y", cust.position.y, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 	if active_order["id"] == "contador_mendez":
 		_on_contador_served(cust)

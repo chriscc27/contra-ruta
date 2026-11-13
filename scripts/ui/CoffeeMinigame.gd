@@ -144,6 +144,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if done or _startup_timer > 0.0:
 		return
 	if event.is_action_released("interact") or (event is InputEventKey and not event.pressed and (event.keycode == KEY_E or event.keycode == KEY_SPACE)):
+		get_viewport().set_input_as_handled()
 		if fill_level > 0.08:
 			_finish_minigame()
 
