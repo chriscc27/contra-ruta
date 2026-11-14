@@ -391,15 +391,17 @@ func _build_shop_interior() -> void:
 	var vitrina := add_city_prop("tienda_vitrina", Vector2(1810, -276), Vector2(50, 16))
 	vitrina.name = "EstacionEmpanadas"
 	register(vitrina, "Vitrina de Empanadas (Doña Julia)", func():
-		hud.toast("Hoy no atendemos clientes comunes. El foco es el café de Méndez.", UIKit.MUTED)
+		hud.toast("Hoy no atendemos clientes comunes. El foco es el café y el queque de Méndez.", UIKit.MUTED)
 	, func(): return is_inside_shop, 42.0)
 
 	var cafetera := add_city_prop("tienda_cafetera", Vector2(1880, -276), Vector2(36, 16))
 	cafetera.name = "EstacionCafetera"
+	var can_serve_coffee := func() -> bool:
+		return (v_phase == ViernesPhase.PREPARAR_PEDIDO or v_phase == ViernesPhase.SERVIR_CAFE) and not _mendez_coffee_delivered
 	var cafetera_prompt := func():
-		return "Servir Café Negro caliente en la cafetera [E]" if v_phase == ViernesPhase.PREPARAR_PEDIDO else "Cafetera de la cafetería"
+		return "Servir Café Negro caliente en la cafetera [E]" if can_serve_coffee.call() else "Cafetera de la cafetería"
 	var cafetera_action := func():
-		if v_phase == ViernesPhase.PREPARAR_PEDIDO:
+		if can_serve_coffee.call():
 			_open_coffee_minigame()
 		else:
 			hud.toast("Ya no necesitas preparar más café en este turno.", UIKit.MUTED)
@@ -407,10 +409,12 @@ func _build_shop_interior() -> void:
 
 	var queque_prop := add_city_prop("tienda_queque", Vector2(1950, -276), Vector2(30, 16))
 	queque_prop.name = "EstacionQueque"
+	var can_serve_queque := func() -> bool:
+		return (v_phase == ViernesPhase.PREPARAR_PEDIDO or v_phase == ViernesPhase.SERVIR_CAFE) and not _mendez_coffee_delivered
 	var queque_prompt := func():
-		return "Servir Porción de Queque Casero [E]" if v_phase == ViernesPhase.PREPARAR_PEDIDO else "Campana de Queque Casero"
+		return "Servir Porción de Queque Casero [E]" if can_serve_queque.call() else "Campana de Queque Casero"
 	var queque_action := func():
-		if v_phase == ViernesPhase.PREPARAR_PEDIDO:
+		if can_serve_queque.call():
 			_pick_up_queque()
 		else:
 			hud.toast("Ya tienes o no requieres más queque casero.", UIKit.MUTED)
@@ -674,7 +678,7 @@ func exit_shop() -> void:
 		hud.toast("¡Espera a que Méndez recoja su saco y se retire!", UIKit.RED)
 		return
 	if v_phase == ViernesPhase.SERVIR_CAFE:
-		hud.toast("¡Méndez está en el mostrador! Entrégale su café.", UIKit.MUTED)
+		hud.toast("¡Méndez está en el mostrador! Sírvele su café y queque.", UIKit.MUTED)
 		return
 
 	super.exit_shop()

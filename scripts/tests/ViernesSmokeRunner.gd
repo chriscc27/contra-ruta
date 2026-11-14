@@ -150,8 +150,10 @@ func _run() -> void:
 
 	# 5. Fase 3: Servicio de Café y Manchón Accidental
 	print("\n--- 5. Probando Servicio de Café y Manchón Accidental ---")
+	check(not vp._mendez_coffee_delivered, "Méndez aún no atendido")
+	vp._pick_up_queque()
+	check(vp.tray_hud.has_item("queque"), "Queque casero añadido a la bandeja durante SERVIR_CAFE")
 	vp.tray_hud.add_item("cafe_negro")
-	vp.tray_hud.add_item("queque")
 	vp._deliver_mendez_coffee()
 	await get_tree().process_frame
 	await finish_dialogue()
