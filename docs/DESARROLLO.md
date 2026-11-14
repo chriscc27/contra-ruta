@@ -173,22 +173,22 @@ Reemplaza las antiguas variables sueltas del Acto 1 por un estado persistente de
 
 ---
 
-### DÍA 4: JUEVES (Tarde) — *"El Sobrino del Quiosco"*
+### DÍA 4: JUEVES (Tarde) — *"El Sobrino de la Cafetería"*
 * **Escenario:** `scenes/levels/ElPrado.tscn` (**NUEVO**).
-  * *Layout (1.5 pantallas de ancho):* En la acera superior está el edificio acristalado de **Inversiones Valdivia S.A.** (con puerta de vidrio, zona de estacionamiento lateral para vagoneta negra y esquina derecha); en la acera central/bulevar está el **Quiosco de Doña Julia** (`Quiosco.tscn`) adosado a la entrada de una galería comercial con un **Baño trasero**, jardineras, bancos y avenida inferior con tráfico y **PumaKatari**.
+  * *Layout (1.5 pantallas de ancho):* En la acera superior está el edificio acristalado de **Inversiones Valdivia S.A.** (con puerta de vidrio, zona de estacionamiento lateral para vagoneta negra y esquina derecha); en la acera central/bulevar está la **Cafetería de Doña Julia** (`Cafeteria.tscn`) adosada a la entrada de una galería comercial con un **Baño trasero**, jardineras, bancos y avenida inferior con tráfico y **PumaKatari**.
 * **Contexto Lógico:** Julia simula un golpe en la rodilla y presenta públicamente a Samuel ante la gente de la acera como su sobrino ayudante por jueves y viernes.
 
 #### Mecánica sencilla y entretenida de Venta (Jueves):
-* **3 Estaciones en el mostrador (`Cafetera/Termo`, `Masitas/Salteñas`, `Pila de Periódicos`):**
-  1. Los clientes llegan en cola (máx. 3 en espera, barra de paciencia **`14 s`**) mostrando globos de pedido claro de 1 o 2 ítems (ej. `[Café + Periódico]` o `[2 Masitas]`).
-  2. Para **Periódico** o **Masita**: te colocas frente a su casilla y pulsas `E` (instantáneo; Samuel carga hasta 2 ítems visibles sobre su icono de mano en HUD).
+* **3 Estaciones en el mostrador (`Cafetera/Termo`, `Masitas/Salteñas`, `Campana de Queque Casero`):**
+  1. Los clientes llegan en cola (máx. 3 en espera, barra de paciencia **`14 s`**) mostrando globos de pedido claro de 1 o 2 ítems (ej. `[Café + Queque]` o `[2 Masitas]`).
+  2. Para **Queque** o **Masita**: te colocas frente a su casilla y pulsas `E` (instantáneo; Samuel carga hasta 2 ítems visibles sobre su icono de mano en HUD).
   3. Para **Café caliente**: mantienes `E` frente al termo `1.2 s` viendo una barra pequeña con **zona verde** en el centro (`60%–85%`); soltar en verde da café perfecto (combo + propina); pasarte o soltar muy pronto obliga a vaciar/repetir (`1 s`).
   4. Pulsa `E` frente al cliente para entregar.
 * **Sistema de Combos y Propinas:**
   - Pedido exacto = `+6 Bs.` (+`3 Bs.` extra desde combo ×3). Meta cómoda del día: juntar fondos suficientes para el viernes (`~40–60 Bs.`) y completar el turno sin que se vayan demasiados clientes insatisfechos.
 * **Evento Guiado Final (Lic. Méndez — El Contador):**
   - Al terminar el turno vespertino llega el **Contador de Valdivia** apurado mientras un escolta se queda esperando en la puerta del edificio mirando el teléfono.
-  - Si le sirves su pedido (`Café cargado + Periódico`) sin fallar, baja la guardia, apoya un segundo la cartera y **su llavero dorado asoma del bolsillo del saco**, comentando en diálogo que **el viernes volverá a esa misma hora por su café antes de llevar los archivos al depósito de Pura Pura**.
+  - Si le sirves su pedido (`Café cargado + Queque Casero`) sin fallar, baja la guardia, apoya un segundo la cartera y **su llavero dorado asoma del bolsillo del saco**, comentando en diálogo que **el viernes volverá a esa misma hora por su café antes de llevar los archivos al depósito de Pura Pura**.
 
 ---
 

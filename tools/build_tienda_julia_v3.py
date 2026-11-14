@@ -160,7 +160,7 @@ def build_tienda_julia_interior() -> Image.Image:
     text(img, 136, 29, "Salteñas ... 7Bs", rgb("ffffff"))
     text(img, 136, 37, "Llauchas ... 5Bs", rgb("ffffff"))
     text(img, 136, 45, "Café Tinto . 4Bs", rgb("ffffff"))
-    text(img, 136, 53, "El Diario .. 3Bs", rgb("fde047"))
+    text(img, 136, 53, "Queque ..... 3Bs", rgb("fde047"))
 
     # -------------------------------------------------------------------------
     # CUADRO AL ÓLEO DEL ILLIMANI (x = 226..286, y = 16..62)
@@ -480,7 +480,7 @@ def build_tienda_mostrador() -> Image.Image:
 
 
 def main():
-    print("Construyendo nuevos assets y props de la Confitería (v3 Masterpiece)...")
+    print("Construyendo nuevos assets y props de la Cafetería (v3 Masterpiece)...")
 
     # 1. Interior room background
     interior = build_tienda_julia_interior()
@@ -502,7 +502,7 @@ def main():
     banqueta = build_tienda_banqueta()
     save(banqueta, "assets/sprites/props/city/tienda_banqueta.png", preview=2)
 
-    print("¡Todos los assets de Confitería v3 generados con éxito!")
+    print("¡Todos los assets de Cafetería v3 generados con éxito!")
 
 
 if __name__ == "__main__":

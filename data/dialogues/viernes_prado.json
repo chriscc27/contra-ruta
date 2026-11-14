@@ -6,7 +6,7 @@
     },
     {
       "speaker": "SAMUEL VILLCA",
-      "text": "Debo cruzar la avenida hacia la acera norte para cumplir mi turno en la confitería de Doña Julia."
+      "text": "Debo cruzar la avenida hacia la acera norte para cumplir mi turno en la cafetería de Doña Julia."
     },
     {
       "speaker": "SAMUEL VILLCA",
@@ -52,7 +52,7 @@
     },
     {
       "speaker": "SAMUEL VILLCA",
-      "text": "(¡Perfecto! Los escoltas quedaron totalmente ocupados discutiendo con el Varita. Es mi oportunidad para entrar a la confitería antes de que llegue Méndez)."
+      "text": "(¡Perfecto! Los escoltas quedaron totalmente ocupados discutiendo con el Varita. Es mi oportunidad para entrar a la cafetería antes de que llegue Méndez)."
     }
   ],
   "vie_julia_saludo_turno": [
@@ -66,7 +66,7 @@
     },
     {
       "speaker": "DOÑA JULIA",
-      "text": "Prepara el café negro bien caliente en la cafetera y saca un ejemplar de El Diario del estante. ¡Hay que tener el pedido listo sobre el mostrador!"
+      "text": "Prepara el café negro bien caliente en la cafetera y sirve una porción de queque casero de la campana. ¡Hay que tener el pedido listo sobre el mostrador!"
     }
   ],
   "vie_julia_briefing": [
@@ -80,7 +80,7 @@
     },
     {
       "speaker": "DOÑA JULIA",
-      "text": "Prepara el café negro bien caliente en la cafetera y saca un ejemplar de El Diario del estante. ¡Hay que tener el pedido listo sobre el mostrador!"
+      "text": "Prepara el café negro bien caliente en la cafetera y sirve una porción de queque casero de la campana. ¡Hay que tener el pedido listo sobre el mostrador!"
     }
   ],
   "vie_julia_espera_distraccion": [
@@ -104,7 +104,7 @@
     },
     {
       "speaker": "SAMUEL VILLCA",
-      "text": "(¡Perfecto! Los escoltas quedaron totalmente ocupados discutiendo con el Varita. Es mi oportunidad para entrar a la confitería antes de que llegue Méndez)."
+      "text": "(¡Perfecto! Los escoltas quedaron totalmente ocupados discutiendo con el Varita. Es mi oportunidad para entrar a la cafetería antes de que llegue Méndez)."
     }
   ],
   "vie_julia_preparar_cafe": [
@@ -114,7 +114,7 @@
     },
     {
       "speaker": "DOÑA JULIA",
-      "text": "Rápido: ve a la cafetera y prepara su café negro bien cargado, y saca un ejemplar de El Diario del estante. ¡Hay que tenerlo listo!"
+      "text": "Rápido: ve a la cafetera y prepara su café negro bien cargado, y sirve una porción de queque casero de la campana. ¡Hay que tenerlo listo!"
     }
   ],
   "vie_contador_llega": [
@@ -124,13 +124,13 @@
     },
     {
       "speaker": "LIC. MÉNDEZ",
-      "text": "Mi café negro bien caliente y El Diario, por favor. Sírvanmelo rápido, que la autopista colapsa a esta hora."
+      "text": "Mi café negro bien caliente y mi porción de queque casero, por favor. Sírvanmelo rápido, que la autopista colapsa a esta hora."
     }
   ],
   "vie_tropiezo_cafe": [
     {
       "speaker": "SAMUEL VILLCA",
-      "text": "Aquí tiene su café bien cargado y el periódico, Licenciado..."
+      "text": "Aquí tiene su café bien cargado y su queque casero, Licenciado..."
     },
     {
       "speaker": "LIC. MÉNDEZ",
@@ -152,7 +152,7 @@
     },
     {
       "speaker": "DOÑA JULIA",
-      "text": "¡Pero date prisa! Méndez no tardará nada en volver. Si alguien asoma, tápalo con El Diario usando [Shift]."
+      "text": "¡Pero date prisa! Méndez no tardará nada en volver. Si alguien asoma, tápalo con el paño del mostrador usando [Shift]."
     }
   ],
   "vie_foto_lista": [
@@ -172,7 +172,7 @@
     },
     {
       "speaker": "LIC. MÉNDEZ",
-      "text": "Aquí está lo del café y el diario, y dos pesos de propina para el muchacho por el susto. Me voy volando antes de que el escolta se impaciente."
+      "text": "Aquí está lo del café y el queque, y dos pesos de propina para el muchacho por el susto. Me voy volando antes de que el escolta se impaciente."
     },
     {
       "speaker": "DOÑA JULIA",
@@ -270,7 +270,7 @@
   "ju_florista": [
     {
       "speaker": "FLORISTA DEL PASEO",
-      "text": "Ese caballero canoso del edificio de vidrios no perdona su café negro ni el diario de la tarde. Viene tieso, pero en el quiosco se ablanda un poco."
+      "text": "Ese caballero canoso del edificio de vidrios no perdona su café negro ni su porción de queque casero de la tarde. Viene tieso, pero en la cafetería se ablanda un poco."
     }
   ],
   "ju_cebra": [
@@ -646,7 +646,7 @@
     },
     {
       "speaker": "SAMUEL VILLCA",
-      "text": "(Es nuestra única oportunidad para fotografiar la llave maestra sobre la plantilla milimetrada de El Choco. Doña Julia me espera en su confitería)."
+      "text": "(Es nuestra única oportunidad para fotografiar la llave maestra sobre la plantilla milimetrada de El Choco. Doña Julia me espera en su cafetería)."
     }
   ]
 }

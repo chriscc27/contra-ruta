@@ -103,7 +103,7 @@ func _run() -> void:
 	print("\n--- 3b. Intento de entrada y avistamiento de vagoneta ---")
 	vp.enter_shop()
 	await get_tree().process_frame
-	check(not vp.is_inside_shop, "Entrada a confitería bloqueada mientras el escolta vigila la rampa")
+	check(not vp.is_inside_shop, "Entrada a cafetería bloqueada mientras el escolta vigila la rampa")
 
 	# Avistar vagoneta y pasar a AVISAR_VARITA
 	vp._spot_vagoneta()
@@ -117,11 +117,11 @@ func _run() -> void:
 	check(vp.v_phase == vp.ViernesPhase.DISCUSION_TRANSITO, "Fase avanzada a DISCUSION_TRANSITO con Varita confrontando al chofer")
 	await finish_dialogue()
 
-	# Entrada limpia a la confitería con los guardias distraídos
+	# Entrada limpia a la cafetería con los guardias distraídos
 	vp.enter_shop()
 	await get_tree().process_frame
-	check(vp.is_inside_shop, "Samuel entra a la Confitería de Doña Julia")
-	check(vp.v_phase == vp.ViernesPhase.HABLAR_CON_JULIA, "Fase inicial en confitería es HABLAR_CON_JULIA (movimiento libre sin bloqueo)")
+	check(vp.is_inside_shop, "Samuel entra a la Cafetería de Doña Julia")
+	check(vp.v_phase == vp.ViernesPhase.HABLAR_CON_JULIA, "Fase inicial en cafetería es HABLAR_CON_JULIA (movimiento libre sin bloqueo)")
 
 	# Samuel se aproxima a Doña Julia y presiona [E]
 	vp._talk_julia()
@@ -129,14 +129,14 @@ func _run() -> void:
 	check(not vp.tray_hud.visible, "Bandeja oculta durante saludo de Doña Julia (no tapa diálogos)")
 	await finish_dialogue()
 	check(vp.v_phase == vp.ViernesPhase.PREPARAR_PEDIDO, "Fase avanzada a PREPARAR_PEDIDO tras hablar con Doña Julia")
-	check(vp.tray_hud.visible, "Bandeja visible al preparar pedido de café y diario para Méndez")
+	check(vp.tray_hud.visible, "Bandeja visible al preparar pedido de café y queque para Méndez")
 
 	# Esperar llegada de Méndez al mostrador
 	guard = 0
 	while (vp.contador == null or not is_instance_valid(vp.contador)) and guard < 100:
 		await wait(0.05)
 		guard += 1
-	check(is_instance_valid(vp.contador), "Lic. Méndez entra físicamente a la confitería")
+	check(is_instance_valid(vp.contador), "Lic. Méndez entra físicamente a la cafetería")
 
 	# Esperar a que Méndez llegue al mostrador y active SERVIR_CAFE
 	guard = 0
@@ -151,7 +151,7 @@ func _run() -> void:
 	# 5. Fase 3: Servicio de Café y Manchón Accidental
 	print("\n--- 5. Probando Servicio de Café y Manchón Accidental ---")
 	vp.tray_hud.add_item("cafe_negro")
-	vp.tray_hud.add_item("diario")
+	vp.tray_hud.add_item("queque")
 	vp._deliver_mendez_coffee()
 	await get_tree().process_frame
 	await finish_dialogue()
@@ -178,7 +178,7 @@ func _run() -> void:
 
 	# Simular botón de pánico
 	mg._toggle_newspaper_cover()
-	check(mg._is_covered, "Botón de pánico [Shift]: mostrador tapado con El Diario")
+	check(mg._is_covered, "Botón de pánico [Shift]: mostrador tapado con el paño")
 	mg._toggle_newspaper_cover()
 	check(not mg._is_covered, "Botón de pánico liberado: mostrador expuesto para fotografiar")
 
@@ -221,7 +221,7 @@ func _run() -> void:
 		await wait(0.05)
 		guard += 1
 	check(vp.v_phase == vp.ViernesPhase.DESPACHO_JULIA, "Fase avanzada a DESPACHO_JULIA tras salida física total de Méndez")
-	check(not is_instance_valid(vp.contador), "Lic. Méndez ha salido completamente de la confitería")
+	check(not is_instance_valid(vp.contador), "Lic. Méndez ha salido completamente de la cafetería")
 	check(not vp.saco_mendez_prop.visible, "Saco recogido del mostrador por Méndez (ya no está visible)")
 	if is_instance_valid(game.level) and game.level.dialogue.active:
 		await finish_dialogue()

@@ -3,7 +3,7 @@ extends Control
 ## Minijuego Cenital: "La Foto en el Mostrador" (Viernes Tarde)
 ## Samuel alinea la llave maestra sobre la plantilla milimetrada de El Choco,
 ## ajusta el enfoque óptico de su cámara/visor y toma las fotos Cara A y Cara B,
-## con la opción de tapar todo con El Diario ante cualquier sospecha.
+## con la opción de tapar todo con el paño de mostrador ante cualquier sospecha.
 
 signal completed(success: bool)
 
@@ -110,7 +110,7 @@ func _build_ui() -> void:
 	top_bar.add_theme_stylebox_override("panel", tb_style)
 	add_child(top_bar)
 
-	_title_lbl = _make_label(top_bar, "VISOR RÉFLEX 1:1 · CONFITERÍA", Vector2(12, 4), Vector2(280, 18), 16, Color(1.0, 0.86, 0.38))
+	_title_lbl = _make_label(top_bar, "VISOR RÉFLEX 1:1 · CAFETERÍA", Vector2(12, 4), Vector2(280, 18), 16, Color(1.0, 0.86, 0.38))
 	_instructions_lbl = _make_label(top_bar, "[WASD]: Alinear  ·  [Q / E]: Foco  ·  [Espacio]: Disparar  ·  [F]: Voltear  ·  [Shift]: Tapar", Vector2(12, 20), Vector2(400, 14), 16, Color(0.85, 0.85, 0.85))
 
 	# Medidor de Tiempo / Pasos de Méndez
@@ -216,24 +216,24 @@ func _build_ui() -> void:
 	_polaroid_a = _build_polaroid(side_panel, "FOTO 1: CARA A (ANVERSO)", Vector2(14, 116), false)
 	_polaroid_b = _build_polaroid(side_panel, "FOTO 2: CARA B (REVERSO)", Vector2(14, 172), false)
 
-	# 7. Cubierta de Pánico: El Diario sobre el mostrador
+	# 7. Cubierta de Pánico: El Paño de Mostrador de la cafetería
 	_newspaper_cover = Panel.new()
 	_newspaper_cover.position = Vector2(70, 52)
 	_newspaper_cover.size = Vector2(500, 256)
 	var np_style := StyleBoxFlat.new()
-	np_style.bg_color = Color(0.88, 0.85, 0.76, 0.98)
-	np_style.border_color = Color(0.22, 0.20, 0.16, 0.98)
+	np_style.bg_color = Color(0.92, 0.90, 0.84, 0.98)
+	np_style.border_color = Color(0.18, 0.25, 0.35, 0.98)
 	np_style.set_border_width_all(3)
 	_newspaper_cover.add_theme_stylebox_override("panel", np_style)
 	_newspaper_cover.visible = false
 	_newspaper_cover.z_index = 25
 	_desk_bg.add_child(_newspaper_cover)
 
-	var np_title := _make_label(_newspaper_cover, "EL DIARIO · LA PAZ", Vector2(20, 18), Vector2(460, 28), 24, Color(0.1, 0.1, 0.1))
+	var np_title := _make_label(_newspaper_cover, "PAÑO DE MOSTRADOR · CAFETERÍA DOÑA JULIA", Vector2(20, 18), Vector2(460, 28), 24, Color(0.12, 0.15, 0.2))
 	np_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var np_sub := _make_label(_newspaper_cover, "EDICIÓN DE LA TARDE  ·  CIERRE DE AUTOPISTA", Vector2(20, 48), Vector2(460, 18), 16, Color(0.3, 0.3, 0.3))
+	var np_sub := _make_label(_newspaper_cover, "REPASADOR DE CAMARERO  ·  MÁRMOL EN LIMPIEZA", Vector2(20, 48), Vector2(460, 18), 16, Color(0.35, 0.4, 0.45))
 	np_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var np_body := _make_label(_newspaper_cover, "«Cierran accesos a Pura Pura y El Alto por mantenimiento vial...»\n\nTapas la mesa con el periódico y limpias el mármol con total naturalidad.\nCualquiera que mire solo ve a un ayudante ordenando.", Vector2(30, 84), Vector2(440, 80), 16, Color(0.18, 0.18, 0.18))
+	var np_body := _make_label(_newspaper_cover, "Cubres la plantilla milimetrada y la llave con el paño de cocina limpio,\nfingiendo repasar el mostrador de mármol con total naturalidad.\nCualquiera que se asome solo ve a un ayudante aseando la barra.", Vector2(30, 84), Vector2(440, 80), 16, Color(0.18, 0.2, 0.22))
 	np_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 	# 8. Barra inferior de control de pánico
@@ -247,7 +247,7 @@ func _build_ui() -> void:
 	_panic_indicator.add_theme_stylebox_override("panel", pi_style)
 	add_child(_panic_indicator)
 
-	_make_label(_panic_indicator, "ESTADO: MOSTRADOR EXPUESTO  ·  [SHIFT] / [P] PARA TAPAR CON PERIÓDICO", Vector2(12, 6), Vector2(576, 18), 16, Color(0.5, 0.95, 0.5))
+	_make_label(_panic_indicator, "ESTADO: MOSTRADOR EXPUESTO  ·  [SHIFT] / [P] PARA TAPAR CON EL PAÑO", Vector2(12, 6), Vector2(576, 18), 16, Color(0.5, 0.95, 0.5))
 
 	# 9. Flash de obturador fotográfico
 	_flash_rect = ColorRect.new()
@@ -341,7 +341,7 @@ func _process(delta: float) -> void:
 		_tension_lbl.text = "¡MÉNDEZ ASOMA AL LOCAL!"
 		_tension_lbl.add_theme_color_override("font_color", Color(1.0, 0.25, 0.25))
 
-		# Si el tiempo expira y la mesa NO está tapada con El Diario, Méndez atrapa a Samuel
+		# Si el tiempo expira y la mesa NO está tapada con el paño, Méndez atrapa a Samuel
 		if not _is_covered:
 			_fail_caught()
 
@@ -394,7 +394,7 @@ func _toggle_newspaper_cover() -> void:
 	_is_covered = not _is_covered
 	_newspaper_cover.visible = _is_covered
 	if audio and audio.has_method("play"):
-		audio.play("paper_fold")
+		audio.play("wood_tap")
 
 	var lbl := _panic_indicator.get_node_or_null("Texto") as Label
 	if not lbl:
@@ -404,10 +404,10 @@ func _toggle_newspaper_cover() -> void:
 				break
 	if lbl:
 		if _is_covered:
-			lbl.text = "ESTADO: MOSTRADOR TAPADO CON EL DIARIO · [SHIFT] / [P] PARA DESTAPAR"
+			lbl.text = "ESTADO: MOSTRADOR TAPADO CON EL PAÑO · [SHIFT] / [P] PARA DESTAPAR"
 			lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
 		else:
-			lbl.text = "ESTADO: MOSTRADOR EXPUESTO  ·  [SHIFT] / [P] PARA TAPAR CON PERIÓDICO"
+			lbl.text = "ESTADO: MOSTRADOR EXPUESTO  ·  [SHIFT] / [P] PARA TAPAR CON EL PAÑO"
 			lbl.add_theme_color_override("font_color", Color(0.5, 0.95, 0.5))
 
 

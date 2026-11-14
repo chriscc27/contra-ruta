@@ -20,7 +20,7 @@
     },
     {
       "speaker": "DOÑA JULIA",
-      "text": "1. Fíjate en el bocadillo sobre la cabeza del cliente para ver qué pide (salteñas, llauchas, café o diario)."
+      "text": "1. Fíjate en el bocadillo sobre la cabeza del cliente para ver qué pide (salteñas, llauchas, café o queque casero)."
     },
     {
       "speaker": "DOÑA JULIA",
@@ -72,7 +72,7 @@
   "ju_florista": [
     {
       "speaker": "FLORISTA DEL PASEO",
-      "text": "Ese caballero canoso del edificio de vidrios no perdona su café negro ni el diario de la tarde. Viene tieso, pero en el quiosco se ablanda un poco."
+      "text": "Ese caballero canoso del edificio de vidrios no perdona su café negro ni su porción de queque casero de la tarde. Viene tieso, pero en la cafetería se ablanda un poco."
     }
   ],
   "ju_cebra": [
@@ -104,13 +104,13 @@
     },
     {
       "speaker": "LIC. MÉNDEZ",
-      "text": "A ver si es cierto. Dame un café negro bien caliente y el diario de la tarde, sin demora."
+      "text": "A ver si es cierto. Dame un café negro bien caliente y una buena porción de queque casero, sin demora."
     }
   ],
   "ju_contador_exacto": [
     {
       "speaker": "LIC. MÉNDEZ",
-      "text": "Mmm... exactamente a la temperatura justa y el diario fresco. Así da gusto cerrar la jornada."
+      "text": "Mmm... exactamente a la temperatura justa y el queque recién horneado. Así da gusto cerrar la jornada."
     },
     {
       "speaker": "SAMUEL VILLCA",
@@ -496,7 +496,7 @@
   "ju_cliente_rechazo_frio": [
     {
       "speaker": "CLIENTE",
-      "text": "¡Oye, muchacho! Este café está frío y aguado... En la confitería de Doña Julia siempre lo sirven hirviendo. ¡Sírveme uno como se debe, por favor!"
+      "text": "¡Oye, muchacho! Este café está frío y aguado... En la cafetería de Doña Julia siempre lo sirven hirviendo. ¡Sírveme uno como se debe, por favor!"
     }
   ],
   "ju_cliente_rechazo_quemado": [

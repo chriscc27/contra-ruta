@@ -1582,7 +1582,7 @@ func _show_to_be_continued(day: int) -> void:
 	ui.add_child(template)
 	_label("%s  /  %s" % [GameManager.DAY_NAMES[day], GameManager.DAY_TITLES[day].to_upper()], Vector2(66, 57), Vector2(550, 24), 16, Color("dfba78"))
 	_label("Continuará...", Vector2(63, 94), Vector2(450, 45), 32)
-	var teaser := "Tienes la plantilla de El Choco y %s ahorrados.\nMañana: El Prado, el quiosco de Doña Julia y el café del Contador." % GameManager.format_money()
+	var teaser := "Tienes la plantilla de El Choco y %s ahorrados.\nMañana: El Prado, la cafetería de Doña Julia y el café del Contador." % GameManager.format_money()
 	var place := "El Prado · Próximamente"
 	if day == GameManager.Day.VIERNES:
 		teaser = "Tienes memorizado el llavero dorado del Contador y %s ahorrados.\nMañana viernes 17:00: la foto en el mostrador antes de Pura Pura." % GameManager.format_money()

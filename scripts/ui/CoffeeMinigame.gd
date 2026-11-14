@@ -1,6 +1,6 @@
 class_name CoffeeMinigame
 extends Control
-## Minijuego retro de verter café caliente en la Confitería de Doña Julia.
+## Minijuego retro de verter café caliente en la Cafetería de Doña Julia.
 ## Permite mantener presionado [E] o [Espacio], o tocar para iniciar/detener en la zona verde óptima.
 
 signal completed(quality: String)
@@ -35,7 +35,7 @@ func _ready() -> void:
 
 	var pixel_font := load(FONT_PATH) as Font
 
-	# Panel de fondo estilo retro de confitería
+	# Panel de fondo estilo retro de cafetería
 	var panel := Panel.new()
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var st := StyleBoxFlat.new()

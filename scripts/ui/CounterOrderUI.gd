@@ -1,7 +1,7 @@
 class_name CounterOrderUI
 extends Control
-## Minijuego de despacho en el quiosco de Doña Julia (640×360, teclado o ratón).
-## Permite servir café del termo (zona verde 60%–85%), elegir salteñas/llauchas y doblar el diario.
+## Minijuego de despacho en la cafetería de Doña Julia (640×360, teclado o ratón).
+## Permite servir café del termo (zona verde 60%–85%), elegir salteñas/llauchas y servir porción de queque casero.
 
 signal customer_served(customer_index: int, earned_bs: int, exact: bool, order: Dictionary)
 signal queue_finished(total_earned_bs: int, exact_count: int)
@@ -55,7 +55,7 @@ func _build_ui() -> void:
 	_card.add_theme_stylebox_override("panel", UIKit.panel_style(Color(0.08, 0.11, 0.09, 0.97), UIKit.GOLD, 2))
 	add_child(_card)
 
-	_header_lbl = UIKit.label(_card, "MOSTRADOR DEL QUIOSCO", Vector2(14, 7), Vector2(310, 20), 16, UIKit.GOLD)
+	_header_lbl = UIKit.label(_card, "MOSTRADOR DE LA CAFETERÍA", Vector2(14, 7), Vector2(310, 20), 16, UIKit.GOLD)
 	UIKit.label(_card, "PACIENCIA", Vector2(332, 7), Vector2(68, 20), 16, UIKit.MUTED)
 	_patience_bar = ProgressBar.new()
 	_patience_bar.position = Vector2(400, 11)
@@ -102,11 +102,11 @@ func _build_ui() -> void:
 		var btn := UIKit.button(st2, names[i], Vector2(8, 24 + i * 26), Vector2(152, 23), func(): _toggle_pastry(idx))
 		_pastry_btns.append(btn)
 
-	# Estación 3: Prensa del día
-	var st3 := _station_panel(Vector2(364, 82), Vector2(150, 106), "3. PRENSA (Tecla F)")
+	# Estación 3: Repostería casera
+	var st3 := _station_panel(Vector2(364, 82), Vector2(150, 106), "3. REPOSTERÍA (Tecla F)")
 	_paper_state_lbl = UIKit.label(st3, "No requerido", Vector2(8, 34), Vector2(134, 24), 16, UIKit.MUTED)
 	_paper_state_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_paper_btn = UIKit.button(st3, "[F] Dar Diario", Vector2(8, 69), Vector2(134, 28), _toggle_paper)
+	_paper_btn = UIKit.button(st3, "[F] Servir Queque", Vector2(8, 69), Vector2(134, 28), _toggle_paper)
 
 	_hint_lbl = UIKit.label(_card, "", Vector2(14, 198), Vector2(320, 32), 16, UIKit.MUTED)
 	_hint_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -139,7 +139,7 @@ func open(orders: Array[Dictionary], audio_node: Node = null) -> void:
 func _load_customer(idx: int) -> void:
 	_index = idx
 	var o := _orders[idx]
-	_header_lbl.text = "MOSTRADOR DEL QUIOSCO · %d / %d" % [idx + 1, _orders.size()]
+	_header_lbl.text = "MOSTRADOR DE LA CAFETERÍA · %d / %d" % [idx + 1, _orders.size()]
 	_customer_lbl.text = str(o.get("name", "Cliente"))
 	_line_lbl.text = "«%s»" % str(o.get("line", ""))
 	_coffee_level = 0.0
@@ -236,7 +236,7 @@ func _toggle_pastry(kind: int) -> void:
 
 func _toggle_paper() -> void:
 	_selected_paper = not _selected_paper
-	_play("paper_fold", 0.04)
+	_play("wood_tap", 0.04)
 	_refresh_visuals()
 
 
@@ -247,8 +247,8 @@ func _refresh_visuals() -> void:
 		var active := _selected_pastry == (i + 1)
 		_pastry_btns[i].text = ("> " + base_names[i]) if active else base_names[i]
 		_pastry_btns[i].add_theme_color_override("font_color", UIKit.GOLD_BRIGHT if active else Color("f6ecd5"))
-	_paper_btn.text = "[F] Quitar Diario" if _selected_paper else "[F] Dar Diario"
-	_paper_state_lbl.text = "Diario doblado ✓" if _selected_paper else "En la pila"
+	_paper_btn.text = "[F] Quitar Queque" if _selected_paper else "[F] Servir Queque"
+	_paper_state_lbl.text = "Queque servido ✓" if _selected_paper else "En la campana"
 	_paper_state_lbl.add_theme_color_override("font_color", UIKit.GREEN if _selected_paper else UIKit.MUTED)
 
 

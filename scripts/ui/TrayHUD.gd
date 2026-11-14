@@ -15,7 +15,8 @@ const ICONS := {
 	"cafe_negro_tibio": preload("res://assets/sprites/ui/icon_cafe_tibio.png"),
 	"cafe_negro_quemado": preload("res://assets/sprites/ui/icon_cafe_quemado.png"),
 	"cafe_leche": preload("res://assets/sprites/ui/icon_cafe_leche.png"),
-	"diario": preload("res://assets/sprites/ui/icon_diario.png")
+	"diario": preload("res://assets/sprites/ui/icon_diario.png"),
+	"queque": preload("res://assets/sprites/ui/icon_queque.png")
 }
 
 const ITEM_NAMES := {
@@ -26,7 +27,8 @@ const ITEM_NAMES := {
 	"cafe_negro_tibio": "Café Tibio ❄",
 	"cafe_negro_quemado": "Café Pasado/Quemado ♨",
 	"cafe_leche": "Café c/ Leche",
-	"diario": "Diario Presencia"
+	"diario": "Diario Presencia",
+	"queque": "Porción de Queque Casero"
 }
 
 var items: Array[String] = []

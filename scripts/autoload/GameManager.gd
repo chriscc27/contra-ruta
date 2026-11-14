@@ -21,7 +21,7 @@ const DAY_TITLES := [
 	"El Ultimátum",
 	"Cobradores en la Mira",
 	"Cazar al Cerrajero",
-	"El Sobrino del Quiosco",
+	"El Sobrino de la Cafetería",
 	"La Foto en el Mostrador",
 	"El Golpe en Pura Pura",
 	"Contra-Ruta",
@@ -246,7 +246,7 @@ func clue_count() -> int:
 
 ## Estado acumulado con el que se entra a cada día desde el menú de capítulos
 ## (lo que dejaron los días anteriores jugados "bien"). Dinero plausible por día:
-## Miércoles 35 Bs. · Jueves 25 (adelanto a El Choco) · Viernes 105 (ventas del quiosco)
+## Miércoles 35 Bs. · Jueves 25 (adelanto a El Choco) · Viernes 105 (ventas de la cafetería)
 ## · Sábado 13 (saldo de la llave + ferretería) · Domingo 13 + botín completo.
 func load_checkpoint(day: Day) -> void:
 	new_game()
@@ -262,7 +262,7 @@ func load_checkpoint(day: Day) -> void:
 	if day >= Day.VIERNES:
 		money_bs = 70
 		inventory["saw_contador_key"] = true
-		add_note(&"llavero_contador", "Lic. Méndez lleva el llavero dorado con llave maestra en el bolsillo derecho del saco.", "plan", "Observado en la confitería")
+		add_note(&"llavero_contador", "Lic. Méndez lleva el llavero dorado con llave maestra en el bolsillo derecho del saco.", "plan", "Observado en la cafetería")
 		add_note(&"rutina_contador", "Viernes 17:00 en punto pasa por su café en El Prado antes de subir al depósito de Pura Pura.", "plan", "Lic. Méndez")
 	if day >= Day.SABADO:
 		grant_key_photo()

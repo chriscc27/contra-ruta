@@ -1,16 +1,16 @@
 extends DayLevel
-## JUEVES · Tarde en El Prado Paceño (Av. 16 de Julio) — "El Sobrino de la Confitería".
+## JUEVES · Tarde en El Prado Paceño (Av. 16 de Julio) — "El Sobrino de la Cafetería".
 ## Mapa más extenso del juego (3200x960 · 100x30 tiles · >3.3x mayor que Martes/Miércoles):
 ## - Acera Norte con edificios reales de La Paz (Edif. Alameda, Multicentro, Discolandia +
 ##   Edif. 16 de Julio, Brosso, Cine Monje Campero, Pizzas Pelis, Galería El Prado,
-##   Snack & Confitería Doña Julia, Valdivia S.A., Banco BISA, Bits & Ice, Burger Queen,
+##   Cafetería Doña Julia, Valdivia S.A., Banco BISA, Bits & Ice, Burger Queen,
 ##   Hotel Plaza, Basílica María Auxiliadora).
 ## - Calzada Norte: 3 carriles de subida (hacia Obelisco, dir = -1).
 ## - Paseo Peatonal Central (La Alameda): jardineras republicanas de piedra y forjado verde,
 ##   árboles frondosos, faroles de 5 globos, bancas clásicas, fuentes y bandadas de palomas.
 ## - Calzada Sur: 3 carriles de bajada (hacia Plaza del Estudiante, dir = +1).
 ## - Acera Sur con plazoletas comerciales y fachadas emblemáticas.
-## - Interior explorable de la Confitería de Doña Julia (480x288 px en coordenadas de sub-escenario).
+## - Interior explorable de la Cafetería de Doña Julia (480x288 px en coordenadas de sub-escenario).
 
 enum Phase { EXPLORE, SHIFT, CONTADOR, CLOSE }
 
@@ -89,8 +89,8 @@ const SHOP_CUSTOMERS := [
 		"name": "Mariana",
 		"title": "Cajera de la Zona Comercial",
 		"sheet": "senora",
-		"line": "Una llauchita caliente recién salida y el diario de hoy, por favor.",
-		"order": ["llaucha", "diario"],
+		"line": "Una llauchita caliente recién salida y una porción de queque, por favor.",
+		"order": ["llaucha", "queque"],
 		"pay": 12,
 	},
 	{
@@ -125,8 +125,8 @@ const SHOP_CUSTOMERS := [
 		"name": "Lic. Méndez",
 		"title": "Contador de Valdivia",
 		"sheet": "contador",
-		"line": "Buenas tardes, Doña Julia. Mi café negro bien caliente y el diario de la tarde.",
-		"order": ["cafe_negro", "diario"],
+		"line": "Buenas tardes, Doña Julia. Mi café negro bien caliente y mi porción de queque casero.",
+		"order": ["cafe_negro", "queque"],
 		"pay": 16,
 	},
 ]
@@ -419,7 +419,7 @@ func build_level() -> void:
 	add_city_prop("bocacalle_bueno", Vector2(1600, 192), Vector2.ZERO)
 	# BLOQUE 3 NORTE: 800 px exactos entre Bueno y Reyes Ortiz (1696..2496)
 	add_facade("galeria_prado_128", 1760)          # 1696..1824 (128 px, Galería El Prado + BAÑOS ->)
-	add_facade("tienda_julia_facade", 1896)        # 1824..1968 (144 px, Snack & Confitería Doña Julia)
+	add_facade("tienda_julia_facade", 1896)        # 1824..1968 (144 px, Cafetería Doña Julia)
 	add_facade("edif_valdivia_208", 2072)          # 1968..2176 (208 px, Inversiones Valdivia S.A. + CARGA)
 	add_facade("heladeria_bits_and_ice_160", 2256) # 2176..2336 (160 px, Bits & Ice)
 	add_facade("fastfood_burger_queen_160", 2416)  # 2336..2496 (160 px, Burger Queen)
@@ -433,7 +433,7 @@ func build_level() -> void:
 	door_out.name = "PuertaTiendaExterior"
 	door_out.position = SHOP_DOOR_OUTSIDE
 	world.add_child(door_out)
-	register(door_out, "Entrar a la Confitería de Doña Julia", enter_shop, func(): return not is_inside_shop, 48.0)
+	register(door_out, "Entrar a la Cafetería de Doña Julia", enter_shop, func(): return not is_inside_shop, 48.0)
 
 	# Vendedor NPC de Pizza Cono integrado en la planta baja del Hotel Plaza (x = 2724, y = 202)
 	var pizzero_cono := add_street_npc("vendedor_pizzacono", "Pizzero de Pizza Cono", "pizzero", Vector2(2724, 202))
@@ -631,7 +631,7 @@ func build_level() -> void:
 
 	florista = add_street_npc("florista", "Florista del Prado", "vendedora", Vector2(2080, 486))
 	register(florista, "Hablar con la florista", func():
-		note(&"florista_cafe", "El contador de Valdivia no perdona su café negro y diario a las cinco.", "prado", "Florista")
+		note(&"florista_cafe", "El contador de Valdivia no perdona su café negro y queque casero a las cinco.", "prado", "Florista")
 		say("ju_florista"))
 
 	lustrabotas = add_scene_npc("res://scenes/entities/NPCLustrabotas.tscn", Vector2(1230, 474))
@@ -915,7 +915,7 @@ func build_level() -> void:
 	# Transeúntes paseando por las aceras y La Alameda
 	setup_walkers([PRADO_NORTH_WALK_Y, PRADO_PASEO_NORTH_Y, PRADO_PASEO_SOUTH_Y, PRADO_SOUTH_WALK_Y], 32, 24)
 
-	# --- 8. SUB-ESCENARIO INTERIOR: TIENDA & CONFITERÍA DOÑA JULIA ---
+	# --- 8. SUB-ESCENARIO INTERIOR: TIENDA & CAFETERÍA DOÑA JULIA ---
 	_build_shop_interior()
 
 	# HUD de Bandeja de Servicio
@@ -990,10 +990,10 @@ func _build_shop_interior() -> void:
 	cafetera.name = "EstacionCafetera"
 	register(cafetera, "Servir Café caliente en la cafetera", _open_coffee_minigame, func(): return is_inside_shop and (phase == Phase.SHIFT or phase == Phase.CONTADOR), 42.0)
 
-	# 4. Estante de Periódicos Presencia / El Diario (apoyado en la pared trasera)
-	var diarios := add_city_prop("tienda_diarios", Vector2(1950, -276), Vector2(30, 16))
-	diarios.name = "EstacionDiarios"
-	register(diarios, "Tomar Periódico Presencia", _pick_up_paper, func(): return is_inside_shop and (phase == Phase.SHIFT or phase == Phase.CONTADOR), 42.0)
+	# 4. Campana de Queque Casero Tradicional (apoyada en la mesada trasera)
+	var queque_prop := add_city_prop("tienda_queque", Vector2(1950, -276), Vector2(30, 16))
+	queque_prop.name = "EstacionQueque"
+	register(queque_prop, "Servir Porción de Queque Casero", _pick_up_queque, func(): return is_inside_shop and (phase == Phase.SHIFT or phase == Phase.CONTADOR), 42.0)
 
 	# 5. Banquetas de bar en el mostrador (asientos altos funcionales)
 	# Base del pie de la banqueta con colisión estrecha (10x6) para permitir acercarse y levantarse con total fluidez
@@ -1118,7 +1118,7 @@ func enter_shop() -> void:
 	camera.reset_smoothing()
 	_update_tray_visibility()
 	audio.play("bell_counter")
-	hud.toast("Entras a la Confitería de Doña Julia.", UIKit.GOLD)
+	hud.toast("Entras a la Cafetería de Doña Julia.", UIKit.GOLD)
 
 
 func exit_shop() -> void:
@@ -1188,7 +1188,7 @@ func _talk_julia() -> void:
 	if phase == Phase.EXPLORE:
 		choose("¿Qué quieres hacer con Doña Julia?", [
 			"Repasar el tutorial de atención al cliente",
-			"Abrir turno de tarde en la confitería",
+			"Abrir turno de tarde en la cafetería",
 			"Seguir reconociendo El Prado",
 		] as Array[String], func(choice: int):
 			if choice == 0:
@@ -1226,7 +1226,7 @@ func _start_shift() -> void:
 	phase = Phase.SHIFT
 	_update_objective()
 	_update_tray_visibility()
-	hud.set_title("JUEVES  ·  EL PRADO  ·  16:30 (TURNO EN LA CONFITERÍA)")
+	hud.set_title("JUEVES  ·  EL PRADO  ·  16:30 (TURNO EN LA CAFETERÍA)")
 	current_customer_idx = 0
 	_spawn_shop_customer(0)
 
@@ -1319,12 +1319,16 @@ func _open_coffee_minigame() -> void:
 	)
 
 
-func _pick_up_paper() -> void:
-	if tray_hud.add_item("diario"):
-		audio.play("paper_fold")
-		hud.toast("Tomas un ejemplar doblado de El Diario.", UIKit.GREEN)
+func _pick_up_queque() -> void:
+	if tray_hud.add_item("queque"):
+		audio.play("wood_tap")
+		hud.toast("Sirves una porción de queque casero en un platillo.", UIKit.GREEN)
 	else:
 		hud.toast("Bandeja llena. [Q] para descartar.", UIKit.MUTED)
+
+
+func _pick_up_paper() -> void:
+	_pick_up_queque()
 
 
 func _deliver_to_customer() -> void:
@@ -1465,7 +1469,7 @@ func _on_contador_served(cust: StreetNPC) -> void:
 	audio.play("clink")
 	GameManager.inventory["saw_contador_key"] = true
 	_show_key_discovery_card()
-	note(&"llavero_contador", "Lic. Méndez lleva el llavero dorado con llave maestra en el bolsillo derecho del saco.", "plan", "Observado en la confitería")
+	note(&"llavero_contador", "Lic. Méndez lleva el llavero dorado con llave maestra en el bolsillo derecho del saco.", "plan", "Observado en la cafetería")
 	note(&"rutina_contador", "Viernes 17:00 en punto pasa por su café en El Prado antes de subir al depósito de Pura Pura.", "plan", "Lic. Méndez")
 	GameManager.complete_plan(&"dato_contador")
 
@@ -1485,7 +1489,7 @@ func _on_shift_complete() -> void:
 	_collect_cash()
 	_update_tray_visibility()
 	hud.set_title("JUEVES  ·  EL PRADO  ·  17:30 (CIERRE)")
-	hud.toast("Turno concluido exitosamente en la Confitería.", UIKit.GOLD_BRIGHT)
+	hud.toast("Turno concluido exitosamente en la Cafetería.", UIKit.GOLD_BRIGHT)
 	say("ju_cierre", complete_stage)
 
 
@@ -1530,9 +1534,9 @@ func _show_key_discovery_card() -> void:
 func _update_objective() -> void:
 	match phase:
 		Phase.EXPLORE:
-			set_objective("Explora El Prado (cruza con semáforo/Cebra) o entra a la Confitería de Doña Julia")
+			set_objective("Explora El Prado (cruza con semáforo/Cebra) o entra a la Cafetería de Doña Julia")
 		Phase.SHIFT:
-			set_objective("Atiende a los clientes en la confitería (meta: juntar 60+ Bs. en caja)")
+			set_objective("Atiende a los clientes en la cafetería (meta: juntar 60+ Bs. en caja)")
 		Phase.CONTADOR:
 			set_objective("Sirve al Lic. Méndez y observa su rutina y llavero sin levantar sospechas")
 		Phase.CLOSE:

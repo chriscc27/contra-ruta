@@ -8,7 +8,7 @@ extends "res://scripts/days/JuevesPrado.gd"
 ##   (recogen archivos semanales para Pura Pura) con escolta armado vigilando.
 ## - Samuel decide avisar al Varita de Tránsito en el cruce central sobre la infracción.
 ## - El Varita acude a hacer circular la vagoneta y discute con los escoltas, despejando la entrada.
-## - Samuel entra a la confitería antes de las 17:00 para alistarse y hablar con Doña Julia con [E].
+## - Samuel entra a la cafetería antes de las 17:00 para alistarse y hablar con Doña Julia con [E].
 ## - Llega el Contador Méndez apresurado antes de subir a Pura Pura.
 ## - Samuel finge un traspié al servir el café caliente, salpicando el puño y la manga de Méndez.
 ## - Para salvar su saco de alpaca, Méndez se lo quita y lo apoya en el mostrador ("cuídenme esto"),
@@ -16,7 +16,7 @@ extends "res://scripts/days/JuevesPrado.gd"
 ## - Minijuego de fotografía cenital de la llave sobre la plantilla milimetrada.
 ## - Méndez regresa furioso porque el baño público estaba cerrado por mantenimiento; viaja manchado por prisa.
 ## - Méndez recoge su saco del mostrador, deja propina y sale apresuradamente por la puerta.
-## - Solo una vez que Méndez ha salido completamente de la confitería, Doña Julia felicita a Samuel
+## - Solo una vez que Méndez ha salido completamente de la cafetería, Doña Julia felicita a Samuel
 ##   y le indica el fin de turno (el reloj avanza a las 18:00).
 ## - Samuel sale a El Prado con apetito, compra un api con pastel caliente en la Alameda (18:00 a 19:00),
 ##   se sienta en una banca y presencia el atardecer paceño y el encendido de luces nocturnas.
@@ -26,8 +26,8 @@ enum ViernesPhase {
 	LLEGADA_PRADO,       # Samuel inicia en la acera sur y cruza El Prado
 	AVISAR_VARITA,       # Vagoneta vista, debe avisar al Varita de Tránsito
 	DISCUSION_TRANSITO,  # Varita discute con el escolta, vía libre para entrar
-	HABLAR_CON_JULIA,    # Samuel entra a la confitería libremente y habla con Julia con [E]
-	PREPARAR_PEDIDO,     # Dentro: preparar café y diario antes de que entre Méndez
+	HABLAR_CON_JULIA,    # Samuel entra a la cafetería libremente y habla con Julia con [E]
+	PREPARAR_PEDIDO,     # Dentro: preparar café y queque casero antes de que entre Méndez
 	SERVIR_CAFE,         # Méndez en mostrador esperando pedido
 	BANO_FOTO,           # Méndez en baño exterior: foto sobre el saco
 	RETORNO_MENDEZ,      # Foto tomada: Méndez retorna furioso, recoge su saco y sale
@@ -222,7 +222,7 @@ func _process_mendez_bano_timer(delta: float) -> void:
 			mendez_bano_timer = active_photo_mg.get_remaining_time()
 		return
 
-	# En la confitería antes de abrir el minijuego (apenas Méndez salió al baño):
+	# En la cafetería antes de abrir el minijuego (apenas Méndez salió al baño):
 	mendez_bano_timer = maxf(0.0, mendez_bano_timer - delta)
 
 	if mendez_bano_timer > 6.0:
@@ -303,7 +303,7 @@ func _setup_night_lighting() -> void:
 	world.add_child(l_queen)
 	store_lights.append(l_queen)
 
-	# Galería El Prado / Confitería exterior (Vereda norte)
+	# Galería El Prado / Cafetería exterior (Vereda norte)
 	var l_gal := PointLight2D.new()
 	l_gal.name = "LuzGaleriaExterior"
 	l_gal.texture = light_128
@@ -397,7 +397,7 @@ func _build_shop_interior() -> void:
 	var cafetera := add_city_prop("tienda_cafetera", Vector2(1880, -276), Vector2(36, 16))
 	cafetera.name = "EstacionCafetera"
 	var cafetera_prompt := func():
-		return "Servir Café Negro caliente en la cafetera [E]" if v_phase == ViernesPhase.PREPARAR_PEDIDO else "Cafetera de la confitería"
+		return "Servir Café Negro caliente en la cafetera [E]" if v_phase == ViernesPhase.PREPARAR_PEDIDO else "Cafetera de la cafetería"
 	var cafetera_action := func():
 		if v_phase == ViernesPhase.PREPARAR_PEDIDO:
 			_open_coffee_minigame()
@@ -405,16 +405,16 @@ func _build_shop_interior() -> void:
 			hud.toast("Ya no necesitas preparar más café en este turno.", UIKit.MUTED)
 	register(cafetera, cafetera_prompt, cafetera_action, func(): return is_inside_shop and not is_in_cutscene(), 42.0)
 
-	var diarios := add_city_prop("tienda_diarios", Vector2(1950, -276), Vector2(30, 16))
-	diarios.name = "EstacionDiarios"
-	var diarios_prompt := func():
-		return "Tomar ejemplar de El Diario [E]" if v_phase == ViernesPhase.PREPARAR_PEDIDO else "Pila de periódicos El Diario"
-	var diarios_action := func():
+	var queque_prop := add_city_prop("tienda_queque", Vector2(1950, -276), Vector2(30, 16))
+	queque_prop.name = "EstacionQueque"
+	var queque_prompt := func():
+		return "Servir Porción de Queque Casero [E]" if v_phase == ViernesPhase.PREPARAR_PEDIDO else "Campana de Queque Casero"
+	var queque_action := func():
 		if v_phase == ViernesPhase.PREPARAR_PEDIDO:
-			_pick_up_paper()
+			_pick_up_queque()
 		else:
-			hud.toast("Ya tienes o no requieres más periódicos.", UIKit.MUTED)
-	register(diarios, diarios_prompt, diarios_action, func(): return is_inside_shop and not is_in_cutscene(), 42.0)
+			hud.toast("Ya tienes o no requieres más queque casero.", UIKit.MUTED)
+	register(queque_prop, queque_prompt, queque_action, func(): return is_inside_shop and not is_in_cutscene(), 42.0)
 
 	# Asientos decorativos y funcionales (deshabilitados durante momentos críticos del operativo)
 	var can_sit := func() -> bool:
@@ -592,7 +592,7 @@ func _start_discussion() -> void:
 
 
 func _on_varita_discute_done() -> void:
-	hud.toast("¡Vía libre! Entra a la confitería antes de que llegue Méndez.", UIKit.GOLD_BRIGHT)
+	hud.toast("¡Vía libre! Entra a la cafetería antes de que llegue Méndez.", UIKit.GOLD_BRIGHT)
 
 
 func _trigger_varita_distraction() -> void:
@@ -604,17 +604,17 @@ func _trigger_varita_distraction() -> void:
 func _update_objective() -> void:
 	match v_phase:
 		ViernesPhase.LLEGADA_PRADO:
-			set_objective("Cruza El Prado hacia la Confitería de Doña Julia en la acera norte")
+			set_objective("Cruza El Prado hacia la Cafetería de Doña Julia en la acera norte")
 		ViernesPhase.AVISAR_VARITA:
 			set_objective("Avisa al Varita de Tránsito en el cruce central [E] sobre la vagoneta mal aparcada")
 		ViernesPhase.DISCUSION_TRANSITO:
-			set_objective("Aprovecha la discusión para entrar a la Confitería de Doña Julia [E]")
+			set_objective("Aprovecha la discusión para entrar a la Cafetería de Doña Julia [E]")
 		ViernesPhase.HABLAR_CON_JULIA:
 			set_objective("Acércate a Doña Julia y habla con ella sobre el operativo [E]")
 		ViernesPhase.PREPARAR_PEDIDO:
-			set_objective("Prepara Café Negro [E] y recoge El Diario [E] antes de las 17:00")
+			set_objective("Prepara Café Negro [E] y sirve Queque Casero [E] antes de las 17:00")
 		ViernesPhase.SERVIR_CAFE:
-			set_objective("Sírvele el café y el diario al Lic. Méndez en el mostrador [E]")
+			set_objective("Sírvele el café y el queque al Lic. Méndez en el mostrador [E]")
 		ViernesPhase.BANO_FOTO:
 			set_objective("¡Fotografía la llave sobre el saco en el mostrador! [E]")
 		ViernesPhase.RETORNO_MENDEZ:
@@ -650,9 +650,9 @@ func enter_shop() -> void:
 		v_phase = ViernesPhase.HABLAR_CON_JULIA
 		_update_objective()
 		_update_tray_visibility()
-		hud.toast("Entraste a la confitería. Acércate a Doña Julia.", UIKit.GOLD)
+		hud.toast("Entraste a la cafetería. Acércate a Doña Julia.", UIKit.GOLD)
 	elif v_phase == ViernesPhase.PREPARAR_PEDIDO:
-		hud.toast("Prepara Café Negro en la cafetera y recoge El Diario.", UIKit.GOLD_BRIGHT)
+		hud.toast("Prepara Café Negro en la cafetera y sirve Queque Casero.", UIKit.GOLD_BRIGHT)
 	_update_tray_visibility()
 
 
@@ -660,7 +660,7 @@ func _on_julia_saludo_done() -> void:
 	v_phase = ViernesPhase.PREPARAR_PEDIDO
 	_update_objective()
 	_update_tray_visibility()
-	hud.toast("Prepara Café Negro en la cafetera y recoge El Diario.", UIKit.GOLD_BRIGHT)
+	hud.toast("Prepara Café Negro en la cafetera y sirve Queque Casero.", UIKit.GOLD_BRIGHT)
 	_spawn_mendez_friday()
 
 
@@ -750,7 +750,7 @@ func _on_contador_arrived(_pos: Vector2 = Vector2.ZERO) -> void:
 	active_bubble = ORDER_BUBBLE_SCRIPT.new()
 	active_bubble.position = contador.position + Vector2(0, -56)
 	shop_room.add_child(active_bubble)
-	active_bubble.set_items(["cafe_negro", "diario"] as Array[String])
+	active_bubble.set_items(["cafe_negro", "queque"] as Array[String])
 
 	v_phase = ViernesPhase.SERVIR_CAFE
 	_update_objective()
@@ -767,12 +767,12 @@ func _on_contador_llega_done() -> void:
 
 func _get_mendez_delivery_prompt() -> String:
 	var has_coffee: bool = tray_hud.has_item("cafe_negro")
-	var has_paper: bool = tray_hud.has_item("diario")
-	if has_coffee and has_paper:
-		return "Servir Café y Diario al Lic. Méndez [E]"
+	var has_queque: bool = tray_hud.has_item("queque")
+	if has_coffee and has_queque:
+		return "Servir Café y Queque Casero al Lic. Méndez [E]"
 	var faltan: Array[String] = []
 	if not has_coffee: faltan.append("café negro")
-	if not has_paper: faltan.append("diario")
+	if not has_queque: faltan.append("queque casero")
 	return "Falta en bandeja: %s" % ", ".join(faltan)
 
 
@@ -915,8 +915,8 @@ func _advance_time_to_18() -> void:
 func _deliver_mendez_coffee() -> void:
 	if _mendez_coffee_delivered or v_phase != ViernesPhase.SERVIR_CAFE or is_in_cutscene():
 		return
-	if not tray_hud.has_item("cafe_negro") or not tray_hud.has_item("diario"):
-		hud.toast("Necesitas llevar el café negro y el diario en la bandeja.", UIKit.MUTED)
+	if not tray_hud.has_item("cafe_negro") or not tray_hud.has_item("queque"):
+		hud.toast("Necesitas llevar el café negro y el queque en la bandeja.", UIKit.MUTED)
 		return
 
 	_mendez_coffee_delivered = true
@@ -926,7 +926,7 @@ func _deliver_mendez_coffee() -> void:
 	begin_cutscene()
 
 	tray_hud.remove_item("cafe_negro")
-	tray_hud.remove_item("diario")
+	tray_hud.remove_item("queque")
 
 	if is_instance_valid(active_bubble):
 		active_bubble.queue_free()
@@ -1048,7 +1048,7 @@ func _on_mendez_bano_timeout() -> void:
 func _on_photo_sequence_complete() -> void:
 	_animate_key_return_to_pocket()
 
-	# Méndez reingresa por la puerta principal de la confitería (en camisa)
+	# Méndez reingresa por la puerta principal de la cafetería (en camisa)
 	if is_instance_valid(contador):
 		contador.position = SHOP_DOOR_INSIDE
 		contador.visible = true
