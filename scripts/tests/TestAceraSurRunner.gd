@@ -47,6 +47,7 @@ func _run() -> void:
 	# 1. Verificar registro de paradas y vendedores
 	check(prado.transit_stops.size() == 4, "Hay 4 paradas de transporte en la acera sur (total %d)" % prado.transit_stops.size())
 	check(prado.ambient_vendors.size() >= 7, "Hay al menos 7 vendedores ambulantes con voceo (total %d)" % prado.ambient_vendors.size())
+	gm.money_bs = 100
 
 	# 2. Probar interacción [E] con NPCs de la acera sur
 	var targets := [

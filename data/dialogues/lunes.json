@@ -6,7 +6,7 @@
     },
     {
       "speaker": "PUERTA",
-      "text": "Tres golpes apurados sacuden la madera. Alguien llama como si hubiera pasado algo grave."
+      "text": "Tres golpes apurados sacuden la puerta. Alguien llama como si hubiera pasado algo grave."
     },
     {
       "speaker": "DON TORRICO (AFUERA)",
@@ -28,7 +28,7 @@
     },
     {
       "speaker": "DON TORRICO",
-      "text": "Dice que el domingo a las 07:00 AM nos rematan las casas del pasaje... y mi minibús 131."
+      "text": "Dice que el domingo a las 07:00 AM nos rematan las casas de la zona... y mi minibús 131."
     },
     {
       "speaker": "DOÑA JULIA",
@@ -60,7 +60,7 @@
     },
     {
       "speaker": "DON TORRICO",
-      "text": "Mañana martes a las 06:00 AM te espero en la Plaza San Pedro con la 131. Descansa bien hoy, Sam."
+      "text": "Mañana martes a las 06:00 AM te espero en la Plaza de San Pedro con la 131. Descansa bien hoy, Sam."
     },
     {
       "speaker": "DOÑA JULIA",
@@ -70,7 +70,7 @@
   "despedida_lunes": [
     {
       "speaker": "SAMUEL",
-      "text": "Seis días... Primero reviso la notificación de embargo, ordeno mis ideas y preparo todo antes de descansar."
+      "text": "Seis días... Revisaré la notificación de embargo, ordeno mis ideas y preparo todo antes de descansar."
     }
   ],
   "chamarra_recogida": [
@@ -82,7 +82,7 @@
   "perchero_inspeccion_lunes": [
     {
       "speaker": "SAMUEL",
-      "text": "La chamarra está colgada y lista. Llaves, monedas pal pasaje y credencial en el bolsillo."
+      "text": "La chamarra está colgada y lista. Llaves y monedas para el pasaje."
     },
     {
       "speaker": "SAMUEL",
@@ -148,7 +148,7 @@
   "radio_estatica": [
     {
       "speaker": "RADIO TRANSISTOR",
-      "text": "Chshhhh... zzzzt... Ruido blanco e interferencias nocturnas cruzan el dial de la radio."
+      "text": "Chshhhh... zzzzt... Ruido blanco e interferencias nocturnas cruzan la señal de la radio."
     },
     {
       "speaker": "SAMUEL",
@@ -208,7 +208,7 @@
   "caldera_beber_2": [
     {
       "speaker": "SAMUEL",
-      "text": "El té de sultana ya está tibio. Tomé suficiente; no quiero pasarme la madrugada levantándome si tengo que madrugar."
+      "text": "El té de sultana ya está tibio. Tomé suficiente; no quiero pasarme la madrugada levantándome."
     }
   ],
   "caldera_beber_3": [
@@ -244,7 +244,7 @@
   "periodicos_lore": [
     {
       "speaker": "SAMUEL",
-      "text": "Puros avisos de cobranza y remates judiciales... Valdivia viene comprando medio barrio."
+      "text": "Puros avisos de cobranza y remates judiciales... Valdivia viene comprando media ciudad."
     }
   ],
   "periodicos_lore_2": [
@@ -262,13 +262,13 @@
   "lavamanos_fresco": [
     {
       "speaker": "SAMUEL",
-      "text": "El agua fría de la palangana me despabila. Mente fría y pulso firme para lo que se viene."
+      "text": "El agua fría de la pila me despierta. Mente fría y pulso firme para lo que se viene."
     }
   ],
   "puerta_bloqueada_falta": [
     {
       "speaker": "SAMUEL",
-      "text": "Todavía no salgo. Quedé con don Torrico mañana martes a las 06:00 AM; antes debo alistar mis cosas."
+      "text": "Recién llegué. Para mañana quedé con don Torrico a las 06:00 AM; antes debo alistar mis cosas."
     }
   ],
   "puerta_bloqueada_lista": [

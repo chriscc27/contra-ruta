@@ -990,8 +990,8 @@ def draw_poncho(f: Image.Image, row: int, bob: int) -> None:
 
 def build_yatiri(sam: Image.Image) -> Image.Image:
     """4x8 sheet: 0=WalkDown, 1=WalkUp, 2=WalkSide, 3=CHALLA, 4=IdleDown, 5=IdleUp, 6=IdleSide, 7=COCA."""
-    from craft_yatiri_masterpiece import render_masterpiece_sheet
-    return render_masterpiece_sheet(sam)
+    from craft_yatiri_complete import build_yatiri_sheet
+    return build_yatiri_sheet(sam)
 
 
 # ==============================================================================

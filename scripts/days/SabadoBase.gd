@@ -169,7 +169,7 @@ const PROP_SIZES := {
 	"archivador": Vector2i(32, 60), "estante_cajas": Vector2i(64, 80), "estante_alto": Vector2i(64, 96),
 	"sillon": Vector2i(48, 52), "planta": Vector2i(24, 44), "cuadro_valdivia": Vector2i(32, 36),
 	"mesa_guardia": Vector2i(64, 48), "silla": Vector2i(20, 32), "cama_perro": Vector2i(40, 20),
-	"puerta_interior": Vector2i(32, 60), "puerta_interior_abierta": Vector2i(32, 60), "puerta_boveda": Vector2i(64, 88),
+	"puerta_interior": Vector2i(64, 64), "puerta_interior_abierta": Vector2i(64, 64), "puerta_boveda": Vector2i(64, 88),
 	"puerta_boveda_abierta": Vector2i(64, 88), "casilleros_boveda": Vector2i(96, 72), "caja_escrituras_prop": Vector2i(32, 28),
 }
 
@@ -1054,18 +1054,38 @@ func add_alarm_wire(a: Vector2, b: Vector2) -> AlarmWire:
 	return w
 
 
+func add_scrap_hazard(a: Vector2, b: Vector2) -> AlarmWire:
+	return add_alarm_wire(a, b)
+
+
+func add_scrap_pile(pos: Vector2, pile_type := "auto") -> AlarmWire:
+	var w := AlarmWire.new()
+	w.a = pos - Vector2(10, 0)
+	w.b = pos + Vector2(10, 0)
+	w.hazard_type = pile_type
+	add_ground_overlay(w)
+	alarm_wires.append(w)
+	return w
+
+
 func _trip_wire(w: AlarmWire) -> void:
 	w.trip()
 	GameManager.add_suspicion(AlarmWire.TRIP_SUSPICION)
-	audio.play("alarm_bell")
-	hud.toast("¡Pisaste un cable de alarma! +%d" % int(AlarmWire.TRIP_SUSPICION), UIKit.RED)
+	audio.play("clang")
+	hud.toast("¡Pisaste chatarra ruidosa! +%d" % int(AlarmWire.TRIP_SUSPICION), UIKit.RED)
 	emit_noise(player.position, WIRE_NOISE, 5.0)
 	on_wire_tripped(w)
 
 
 func add_guard_dog(pos: Vector2, with_bed := true) -> GuardDog:
 	if with_bed:
-		add_night_prop("cama_perro", pos + Vector2(0, 6), Vector2.ZERO)
+		var bed := Sprite2D.new()
+		var bed_tex := NightFX.load_texture(PROPS_DIR % "cama_perro")
+		if bed_tex == null:
+			bed_tex = _placeholder_texture("cama_perro")
+		bed.texture = bed_tex
+		bed.position = pos + Vector2(0, -8)
+		add_ground_overlay(bed)
 	var d := GuardDog.new()
 	d.level = self
 	d.position = pos
@@ -1115,6 +1135,14 @@ func add_door(pos: Vector2, closed_sprite := "puerta_interior", open_sprite := "
 	door.level = self
 	world.add_child(door)
 	return door
+
+
+func add_vent_wall_prop(pos: Vector2, label: String, inspect_text: String) -> Node2D:
+	var v := VentWallProp.new()
+	v.position = pos
+	world.add_child(v)
+	register(v, label, func(): say([{"speaker": "SAMUEL", "text": inspect_text}]), Callable(), 42.0)
+	return v
 
 
 ## Salida del tramo. reqs: [[chequeo, "lo que falta"], ...]; ver missing_requirements().
@@ -1462,6 +1490,8 @@ class NightPickup extends Node2D:
 
 ## Puerta con colisión que se abre (sprites cerrada/abierta o respaldo dibujado).
 class NightDoor extends StaticBody2D:
+	signal opened
+
 	var closed_tex: Texture2D
 	var open_tex: Texture2D
 	var collision := Vector2(32, 12)
@@ -1488,9 +1518,11 @@ class NightDoor extends StaticBody2D:
 			return
 		is_open = true
 		shape.set_deferred("disabled", true)
+		z_index = 0
 		if level != null:
 			level.audio.play(sound)
 		_refresh()
+		opened.emit()
 
 	func _refresh() -> void:
 		var tex := open_tex if is_open and open_tex != null else closed_tex
@@ -1530,77 +1562,46 @@ class ExitMarker extends Node2D:
 				_draw_fence_hole()
 
 	func _draw_vent() -> void:
-		# Conducto / rejilla de ventilación industrial de chapa remachada
-		draw_rect(Rect2(-20, -16, 40, 32), Color(0.12, 0.14, 0.18, 1.0))
-		draw_rect(Rect2(-19, -15, 38, 30), Color(0.35, 0.40, 0.48, 1.0))
-		draw_rect(Rect2(-17, -13, 34, 26), Color(0.05, 0.06, 0.08, 1.0))
-		# 4 pernos hexagonales plateados en las esquinas
-		var bolt_col := Color(0.85, 0.90, 0.98, 1.0)
-		var bolt_shadow := Color(0.18, 0.20, 0.25, 1.0)
-		for p in [Vector2(-17, -13), Vector2(15, -13), Vector2(-17, 11), Vector2(15, 11)]:
-			draw_rect(Rect2(p.x, p.y, 2, 2), bolt_col)
-			draw_rect(Rect2(p.x, p.y + 2, 2, 1), bolt_shadow)
-		# Filtración de luz cálida interior a través de la rejilla
-		var pulse := 0.25 + 0.15 * sin(t * 2.8)
-		draw_rect(Rect2(-15, -11, 30, 22), Color(1.0, 0.82, 0.45, pulse * 0.45))
-		# Lamas de ventilación metálicas con brillo y sombra de caída
-		for i in 5:
-			var ly := -9.0 + i * 4.5
-			draw_line(Vector2(-15, ly), Vector2(15, ly), Color(0.52, 0.58, 0.68, 1.0), 1.5)
-			draw_line(Vector2(-15, ly + 1.2), Vector2(15, ly + 1.2), Color(0.08, 0.10, 0.14, 1.0), 1.0)
-		# Destello de salida/acceso (flecha de escape sutil)
-		var glow_a := 0.4 + 0.3 * sin(t * 3.5)
-		draw_line(Vector2(-5, 9), Vector2(0, 13), Color(0.55, 0.95, 0.65, glow_a), 1.2)
-		draw_line(Vector2(0, 13), Vector2(5, 9), Color(0.55, 0.95, 0.65, glow_a), 1.2)
+		# Conducto / rejilla de ventilación industrial con sprite pixel-art dedicado
+		var tex := NightFX.load_texture("res://assets/sprites/props/purapura/conducto_ventilacion_mural.png")
+		if tex:
+			draw_texture(tex, Vector2(-16, -22))
+		# Filtración sutil de luz cálida interior
+		var pulse := 0.20 + 0.08 * sin(t * 2.4)
+		draw_rect(Rect2(-8, -12, 16, 20), Color(0.95, 0.78, 0.38, pulse * 0.28))
 
 	func _draw_trapdoor() -> void:
-		# Trampilla de piso industrial pesada con franjas de advertencia amarillo/negro
-		# Marco exterior con franjas diagonales de peligro
-		draw_rect(Rect2(-22, -16, 44, 32), Color(0.10, 0.11, 0.14, 1.0))
-		var yellow := Color(0.96, 0.76, 0.15, 1.0)
-		var dark := Color(0.12, 0.13, 0.16, 1.0)
-		for s in 7:
-			var sx := -20.0 + s * 6.0
-			draw_line(Vector2(sx, -15), Vector2(sx + 4.0, -13), yellow, 2.0)
-			draw_line(Vector2(sx, 13), Vector2(sx + 4.0, 15), yellow, 2.0)
-		# Placa metálica de fundición (chapa estriada)
-		draw_rect(Rect2(-18, -12, 36, 24), Color(0.24, 0.28, 0.34, 1.0))
-		draw_rect(Rect2(-17, -11, 34, 22), Color(0.16, 0.18, 0.22, 1.0))
-		# Bisagras dobles de hierro macizo reforzado
-		for hx in [-11.0, 6.0]:
-			draw_rect(Rect2(hx, -15, 5, 4), Color(0.48, 0.52, 0.60, 1.0))
-			draw_rect(Rect2(hx + 1, -14, 3, 2), Color(0.75, 0.80, 0.88, 1.0))
-			draw_rect(Rect2(hx + 2, -12, 1, 1), Color(0.10, 0.10, 0.12, 1.0))
-		# Trama antideslizante diamond-plate en relieve
-		var tread_col := Color(0.38, 0.44, 0.52, 0.9)
+		# Trampilla de piso industrial sobria y realista (hierro fundido y chapa estriada)
+		# Marco exterior de acero oscuro empotrado al suelo
+		draw_rect(Rect2(-20, -14, 40, 28), Color(0.14, 0.16, 0.20, 1.0))
+		draw_rect(Rect2(-19, -13, 38, 26), Color(0.24, 0.28, 0.34, 1.0))
+		# Placa metálica de fundición interior
+		draw_rect(Rect2(-16, -10, 32, 20), Color(0.16, 0.18, 0.22, 1.0))
+		# Bisagras de hierro macizo
+		for hx in [-10.0, 5.0]:
+			draw_rect(Rect2(hx, -13, 5, 3), Color(0.42, 0.46, 0.54, 1.0))
+			draw_rect(Rect2(hx + 1, -12, 3, 1), Color(0.68, 0.72, 0.80, 1.0))
+		# Trama antideslizante diamond-plate
+		var tread_col := Color(0.30, 0.35, 0.42, 0.85)
 		for k in 4:
-			var x0 := -14.0 + k * 8.0
-			draw_line(Vector2(x0, -7), Vector2(x0 + 4, -2), tread_col, 1.0)
-			draw_line(Vector2(x0, 2), Vector2(x0 + 4, 7), tread_col, 1.0)
-		# Argolla de elevación empotrada en copa circular
-		draw_circle(Vector2(0, 0), 4.5, Color(0.08, 0.09, 0.12, 1.0))
-		var ring_col := Color(0.88, 0.72, 0.28, 0.9)
-		draw_arc(Vector2(0, 0), 3.2, 0, TAU, 16, ring_col, 1.2)
-		draw_line(Vector2(-1, 0), Vector2(1, 0), Color(0.95, 0.95, 1.0, 0.9), 1.0)
-		# Luz que se filtra por la ranura inferior (acceso a la siguiente zona)
-		var light_a := 0.35 + 0.25 * sin(t * 3.0)
-		draw_line(Vector2(-16, 11), Vector2(16, 11), Color(1.0, 0.88, 0.50, light_a), 1.2)
-		# Flecha animada de acceso
-		var chevron_y := -19.0 + sin(t * 4.0) * 2.0
-		draw_line(Vector2(-4, chevron_y), Vector2(0, chevron_y + 3.0), Color(0.55, 0.95, 0.65, light_a), 1.2)
-		draw_line(Vector2(0, chevron_y + 3.0), Vector2(4, chevron_y), Color(0.55, 0.95, 0.65, light_a), 1.2)
+			var x0 := -12.0 + k * 7.0
+			draw_line(Vector2(x0, -6), Vector2(x0 + 3, -2), tread_col, 1.0)
+			draw_line(Vector2(x0, 2), Vector2(x0 + 3, 6), tread_col, 1.0)
+		# Argolla de elevación empotrada
+		draw_circle(Vector2(0, 0), 4.0, Color(0.08, 0.09, 0.12, 1.0))
+		draw_arc(Vector2(0, 0), 2.8, 0, TAU, 16, Color(0.65, 0.68, 0.75, 0.9), 1.2)
+		# Luz que se filtra suavemente por la ranura inferior
+		var light_a := 0.25 + 0.15 * sin(t * 2.8)
+		draw_line(Vector2(-14, 10), Vector2(14, 10), Color(0.95, 0.82, 0.45, light_a), 1.0)
 
 	func _draw_catwalk() -> void:
-		# Pasarela / cancela metálica de salida
-		draw_rect(Rect2(-16, -20, 32, 24), Color(0.12, 0.14, 0.18, 1.0))
-		for x in range(-12, 13, 5):
-			draw_line(Vector2(x, -20), Vector2(x, 4), Color(0.45, 0.50, 0.58, 0.9), 1.5)
-		draw_line(Vector2(-16, -20), Vector2(16, -20), Color(0.60, 0.65, 0.72, 1.0), 2.0)
-		draw_line(Vector2(-16, -8), Vector2(16, -8), Color(0.60, 0.65, 0.72, 1.0), 2.0)
-		draw_line(Vector2(-16, 4), Vector2(16, 4), Color(0.30, 0.34, 0.40, 1.0), 2.0)
-		draw_rect(Rect2(-3, -10, 6, 5), Color(0.85, 0.72, 0.35, 1.0))
-		var a := 0.25 + 0.2 * sin(t * 2.5)
-		draw_rect(Rect2(-14, -18, 28, 20), Color(0.56, 0.86, 0.62, a * 0.3))
+		# Pasarela industrial elevada con escaleras, barandillas y puerta exterior de emergencia
+		var tex := NightFX.load_texture("res://assets/sprites/props/purapura/pasarela_extraccion.png")
+		if tex:
+			draw_texture(tex, Vector2(-48, -60))
+		# Destello suave del cartel de 'SALIDA' de emergencia
+		var a := 0.45 + 0.35 * sin(t * 3.5)
+		draw_rect(Rect2(24, -48, 18, 5), Color(0.40, 1.0, 0.65, a * 0.45))
 
 	func _draw_fence_hole() -> void:
 		draw_rect(Rect2(-16, -12, 32, 24), Color(0.12, 0.12, 0.16, 1.0))
@@ -1608,6 +1609,27 @@ class ExitMarker extends Node2D:
 		draw_line(Vector2(-16, 12), Vector2(16, 12), Color(0.4, 0.42, 0.48, 1.0), 1.0)
 		var a := 0.3 + 0.2 * sin(t * 3.0)
 		draw_circle(Vector2.ZERO, 6.0, Color(0.56, 0.86, 0.62, a * 0.4))
+
+
+## Rejilla de ventilación decorativa e interactiva en la pared
+class VentWallProp extends Node2D:
+	var sprite: Sprite2D
+	var t := 0.0
+
+	func _ready() -> void:
+		sprite = Sprite2D.new()
+		sprite.texture = NightFX.load_texture("res://assets/sprites/props/purapura/conducto_ventilacion_mural.png")
+		sprite.centered = true
+		add_child(sprite)
+
+	func _process(delta: float) -> void:
+		t += delta
+		queue_redraw()
+
+	func _draw() -> void:
+		# Corriente sutil de aire
+		var wisp := 0.25 + 0.18 * sin(t * 3.0)
+		draw_line(Vector2(-6, -6), Vector2(6, -4), Color(0.65, 0.75, 0.85, wisp * 0.4), 1.0)
 
 
 ## Inventario nocturno en el HUD: linterna, señuelos, carne, alicate, llave y botín.

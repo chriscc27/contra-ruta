@@ -68,30 +68,32 @@ func build_level() -> void:
 
 	add_lamp(Vector2(384, 224), 130, Color("b3cbbb"), 0.65, "galpon")
 	add_lamp(Vector2(832, 180), 130, Color("ffe4aa"), 0.85, "boveda")
-	add_streetlamp(Vector2(944, 656), "pasarela")
+	add_streetlamp(Vector2(880, 656), "pasarela")
 	add_fuse_box(Vector2(80, 336), "galpon")
 
-	# Cuatro guardias en patrullas coordinadas de alta dificultad
+	# Cámara de vigilancia industrial anclada al muro norte (se desactiva saboteando los fusibles)
+	add_security_camera(Vector2(480, 96), "galpon", Vector2.DOWN, 55.0, 160.0, 4.6)
+
+	# Seis guardias en patrullas coordinadas de alta dificultad
 	add_guard("guardia_galpon_uno", [Vector2(280, 400), Vector2(680, 400), Vector2(680, 530), Vector2(280, 530)], [2.0, 2.5, 1.5, 2.0])
 	add_guard("guardia_galpon_dos", [Vector2(540, 520), Vector2(900, 520), Vector2(900, 680), Vector2(540, 680)], [2.0, 2.0, 2.5, 1.5])
 	add_guard("guardia_galpon_boveda", [Vector2(680, 320), Vector2(860, 320), Vector2(860, 420), Vector2(680, 420)], [2.5, 2.0, 2.0, 2.0])
 	add_guard("guardia_galpon_caseta", [Vector2(144, 340), Vector2(260, 340), Vector2(260, 450), Vector2(144, 450)], [2.0, 1.5, 2.0, 2.0])
+	add_guard("guardia_galpon_norte", [Vector2(240, 260), Vector2(460, 260), Vector2(460, 340), Vector2(240, 340)], [2.2, 1.8, 2.0, 1.8])
+	add_guard("guardia_galpon_pasarela", [Vector2(720, 580), Vector2(920, 580), Vector2(920, 680), Vector2(720, 680)], [2.0, 2.2, 1.6, 2.0])
 
-	# Dos perros guardianes: uno frente a la bóveda y otro en el pasillo central
+	# Cuatro perros guardianes patrullando sectores clave
 	dog = add_guard_dog(Vector2(832, 368))
 	add_guard_dog(Vector2(464, 496))
+	add_guard_dog(Vector2(200, 570))
+	add_guard_dog(Vector2(650, 250))
 
-	# Cables de alarma invisibles a oscuras (requieren linterna para detectarse)
-	add_alarm_wire(Vector2(416, 640), Vector2(512, 640))
-	add_alarm_wire(Vector2(740, 320), Vector2(810, 320))
-	add_alarm_wire(Vector2(860, 660), Vector2(930, 660))
-
-	# Salida mediante cancela / pasarela de extracción
-	exit_marker = add_exit(Vector2(944, 704), "Salir por la pasarela de extracción", [
+	# Salida mediante la pasarela industrial elevada hacia el portón exterior
+	exit_marker = add_exit(Vector2(944, 704), "Subir a la pasarela y escapar al portón exterior", [
 		["has_fraud_folder", "la Carpeta Roja"],
 		["has_deeds_box", "la caja de escrituras y pagarés"],
 		["note:" + str(GameManager.VAULT_NOTE_ID), "la combinación de la bóveda"],
-	], _leave_depot, 44.0, "catwalk")
+	], _leave_depot, 52.0, "catwalk")
 
 	_update_objective()
 	say("galpon_intro")
@@ -120,7 +122,7 @@ func _take_deeds() -> void:
 
 
 func _update_objective() -> void:
-	set_objective("Lleva ambos documentos a la pasarela del extremo derecho." if GameManager.has_item("has_deeds_box")
+	set_objective("Lleva ambos documentos a la pasarela del extremo derecho para escapar al portón." if GameManager.has_item("has_deeds_box")
 		else "Burlar al perro y a los guardias. Abre la bóveda con la llave y la combinación de la libreta.")
 
 

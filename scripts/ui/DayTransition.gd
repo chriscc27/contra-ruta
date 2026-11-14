@@ -5,6 +5,7 @@ extends Control
 ## 2) Modo tarjeta (show_day): pantalla negra con título, cuenta regresiva y ubicación.
 
 signal finished
+signal jump_stage_requested(stage_idx: int)
 
 const CELL := Vector2(78, 64)
 
@@ -122,7 +123,10 @@ func _setup_calendar_ui() -> void:
 		UIKit.label(self, "Plantilla milimetrada", Vector2(516, 280), Vector2(90, 20), 16, UIKit.INK)
 
 	# Instrucción para continuar
-	_stamp = UIKit.label(self, "Pulsa E o Espacio para comenzar la jornada", Vector2(32, 326), Vector2(576, 20), 16, UIKit.GOLD_BRIGHT)
+	var prompt_text := "Pulsa E o Espacio para comenzar la jornada"
+	if day == GameManager.Day.MARTES:
+		prompt_text = "Pulsa E para San Pedro  ·  Pulsa 2 para ir directo a Obelisco"
+	_stamp = UIKit.label(self, prompt_text, Vector2(32, 326), Vector2(576, 20), 16, UIKit.GOLD_BRIGHT)
 	_stamp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stamp.modulate.a = 0.0
 
@@ -241,6 +245,18 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if day == GameManager.Day.MARTES and event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_2 or event.keycode == KEY_KP_2:
+			get_viewport().set_input_as_handled()
+			jump_stage_requested.emit(1)
+			close()
+			return
+		if event.keycode == KEY_1 or event.keycode == KEY_KP_1:
+			get_viewport().set_input_as_handled()
+			jump_stage_requested.emit(0)
+			close()
+			return
+
 	if _is_show_day_mode:
 		if not _can_skip or not _waiting:
 			return

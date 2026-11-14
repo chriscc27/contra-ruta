@@ -28,7 +28,7 @@ const LANE_WEST_Y := 344.0   ## Carril inferior (línea de ruedas): hacia la izq
 const CITY_PROPS := "res://assets/sprites/props/city/%s.png"
 const PROP_SCRIPT := preload("res://scripts/entities/Prop.gd")
 ## Hojas de peatones que pasean por las aceras.
-const WALKER_SHEETS := ["oficinista", "estudiante", "senora", "joven_chompa", "obrero", "pasajero", "cholita", "vendedora", "saltenera", "yatiri"]
+const WALKER_SHEETS := ["oficinista", "estudiante", "senora", "joven_chompa", "obrero", "pasajero", "cholita", "vendedora", "saltenera"]
 const NORTH_WALK_Y := 232.0
 const SOUTH_WALK_Y := 372.0
 
@@ -250,8 +250,11 @@ func add_city_prop(sprite_name: String, at: Vector2, collision := Vector2(24, 8)
 	prop.name = sprite_name.to_pascal_case()
 	prop.snap_to_grid = false
 	var tex: Texture2D = load(CITY_PROPS % sprite_name)
+	if sprite_name in ["quiosco_comida_abierto", "quiosco_comida_azul", "carrito_helados", "carrito_empanadas", "carrito_salchipapas"]:
+		prop.set("hframes", 2)
 	prop.texture = tex
-	prop.footprint_tiles = Vector2i(maxi(1, int(tex.get_width() / 32.0)), 2)
+	var frame_w: float = tex.get_width() / float(prop.get("hframes")) if prop.get("hframes") != null else tex.get_width()
+	prop.footprint_tiles = Vector2i(maxi(1, int(frame_w / 32.0)), 2)
 	if collision == Vector2.ZERO:
 		prop.solid = false
 	else:
@@ -604,6 +607,11 @@ func _build_ui() -> void:
 func set_objective(text: String) -> void:
 	hud.set_objective(text)
 	notebook.objective_text = text
+
+
+func show_tutorial(title: String, text: String, seconds := 4.8) -> void:
+	if is_instance_valid(hud):
+		hud.show_tutorial(title, text, seconds)
 
 
 func note(id: StringName, text: String, category := "pista", source := "", reliable := true) -> void:

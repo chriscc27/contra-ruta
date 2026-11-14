@@ -42,6 +42,16 @@ var _anim_time := 0.0
 var _move_direction := Vector2.ZERO
 var _player_in_range: CharacterBody2D = null
 var _is_interacting := false
+var _pregon_timer := 1.5
+var _bubble_time := 0.0
+
+const PREGONES: Array[String] = [
+	"¡Salteñas, salteñas!",
+	"¡Salteñitas calientes de carne y pollo!",
+	"¡Salteñas, salteñas! ¡Bien jugosas!",
+	"¡Salteñita caliente, casero!",
+	"¡Salteñas, salteñas!"
+]
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var speech_bubble: Node2D = $Globo
@@ -70,7 +80,21 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	_state_timer -= delta
 	_anim_time += delta
-	
+
+	if _bubble_time > 0.0:
+		_bubble_time -= delta
+		if _bubble_time <= 0.0 and speech_bubble and not _is_interacting:
+			speech_bubble.hide()
+
+	if not _is_interacting:
+		_pregon_timer -= delta
+		if _pregon_timer <= 0.0:
+			_pregon_timer = randf_range(4.0, 6.5)
+			if speech_bubble:
+				speech_bubble.text = PREGONES.pick_random()
+				speech_bubble.show()
+				_bubble_time = 2.8
+
 	if _is_interacting:
 		velocity = Vector2.ZERO
 		if _state_timer <= 0.0:
@@ -123,9 +147,6 @@ func _enter_calling(duration: float) -> void:
 	state = State.IDLE_OFFERING
 	_state_timer = duration
 	velocity = Vector2.ZERO
-	if speech_bubble and randf() < 0.6:
-		speech_bubble.text = "¡Salteñas jugosas, casero!"
-		speech_bubble.show()
 
 
 func _enter_serving(duration: float) -> void:
@@ -185,4 +206,6 @@ func _finish_interaction() -> void:
 	_is_interacting = false
 	if speech_bubble:
 		speech_bubble.hide()
+	_bubble_time = 0.0
+	_pregon_timer = randf_range(3.0, 5.0)
 	_decide_next_action()

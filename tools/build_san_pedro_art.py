@@ -62,7 +62,11 @@ def school():
     for x in (20, 86, 218, 284):
         arch_window(img, x, 117, 36, 44, bars=True)
     door(img, 151, 121, 37, 70, WOOD_DARK)
-    sign(img, 106, 96, 140, 12, "U.E. GRAN BRETAÑA", WHITE_PAINT, rgb("8e4c48"))
+    # Letrero oficial U.E. GRAN BRETAÑA nítido, sin cortes ni interferencias
+    rect(img, 100, 93, 252, 111, WHITE_PAINT.hl)
+    frame(img, 99, 92, 253, 112, OUT)
+    frame(img, 100, 93, 252, 111, ramp("d89848", "b87830", "885018", "58300c").base)
+    text(img, 106, 97, "U.E. GRAN BRETAÑA", rgb("6c1818"))
     for x in (136, 202):
         bevel(img, x, 122, x + 6, 131, GLASS_DARK)
     for x, y in ((75, 169), (260, 173), (211, 166)):

@@ -8,6 +8,9 @@ const GROUND_SCRIPT := preload("res://scripts/levels/SanPedroGround.gd")
 enum Step { TALK_TORRICO, VOICE, BOARD }
 var step: Step = Step.TALK_TORRICO
 var cebras: Array[NPCCebraVial] = []
+var torrico_guide: TorricoGuide
+var _cutscene_active := false
+var _intro_tween: Tween
 
 
 func _init() -> void:
@@ -21,13 +24,62 @@ func crossing_columns() -> Array[int]:
 	return [12, 38]
 
 
+func _build_floor() -> void:
+	super._build_floor()
+	var vertical_cols := [8, 9, 10, 41, 42, 43]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(stage_title) + 99
+	var rows := world_height / TILE
+	for y in rows:
+		for x in vertical_cols:
+			var tile := Vector2i(0, 2) if rng.randf() < 0.88 else Vector2i(1, 2)
+			floor_layer.set_cell(Vector2i(x, y), 0, tile)
+
+
 func _build_backdrop() -> void:
-	var sky := Polygon2D.new()
-	sky.name = "CieloSanPedro"
-	sky.polygon = PackedVector2Array([Vector2.ZERO, Vector2(world_width, 0),
-		Vector2(world_width, 192), Vector2(0, 192)])
-	sky.color = Color("aab7b5")
-	add_child(sky)
+	# El cielo cubre detrás de las fachadas, dejando libres los dos corredores de las calles verticales
+	for span in [Rect2(0, 0, 256, 192), Rect2(352, 0, 960, 192), Rect2(1408, 0, world_width - 1408, 192)]:
+		var sky := Polygon2D.new()
+		sky.name = "CieloSanPedro_%d" % int(span.position.x)
+		sky.polygon = PackedVector2Array([
+			span.position,
+			Vector2(span.end.x, span.position.y),
+			span.end,
+			Vector2(span.position.x, span.end.y)
+		])
+		sky.color = Color("aab7b5")
+		add_child(sky)
+
+
+func _build_borders() -> void:
+	var borders := StaticBody2D.new()
+	borders.name = "Bordes"
+	add_child(borders)
+
+	# 1. Bloque izquierdo (x=0..256): Comercio colonial frente al penal
+	_wall(borders, Vector2(128, 180), Vector2(256, 32))
+
+	# 2. Bloque central (x=352..1312): Hotel, Colegio Gran Bretaña, Atrio Iglesia San Pedro
+	_wall(borders, Vector2(832, 180), Vector2(960, 32))
+
+	# 3. Bloque derecho (x=1408..world_width): Casona esquina Gonzales
+	var right_w: float = float(world_width) - 1408.0
+	_wall(borders, Vector2(1408.0 + right_w / 2.0, 180), Vector2(right_w, 32))
+
+	# 4. Paredes de Calle Nicolás Acosta (x=256..352)
+	_wall(borders, Vector2(252, 96), Vector2(8, 192))
+	_wall(borders, Vector2(356, 96), Vector2(8, 192))
+	_wall(borders, Vector2(304, 10), Vector2(96, 20))
+
+	# 5. Paredes de Calle Colombia (x=1312..1408, por donde baja Samuel)
+	_wall(borders, Vector2(1308, 96), Vector2(8, 192))
+	_wall(borders, Vector2(1412, 96), Vector2(8, 192))
+	_wall(borders, Vector2(1360, 10), Vector2(96, 20))
+
+	# 6. Muros perimetrales del mapa
+	_wall(borders, Vector2(world_width / 2.0, world_height + 16.0), Vector2(world_width, 32))
+	_wall(borders, Vector2(-16.0, world_height / 2.0), Vector2(32, world_height))
+	_wall(borders, Vector2(world_width + 16.0, world_height / 2.0), Vector2(32, world_height))
 
 
 func build_level() -> void:
@@ -44,7 +96,7 @@ func build_level() -> void:
 	# El penal ocupa el bloque inferior izquierdo, al otro lado de G. Gonzales.
 	add_city_prop("muro_penal_san_pedro", Vector2(128, world_height), Vector2(256, 192))
 	add_child(OverheadWires.new())
-	for x in [96, 352, 976, 1424, 1680]:
+	for x in [96, 368, 976, 1424, 1680]:
 		add_city_prop("farol", Vector2(x, 238), Vector2(4, 4))
 	add_prop("res://scenes/props/Basurero.tscn", Vector2(608, 236))
 	for x in [416, 1264, 1632]:
@@ -56,10 +108,8 @@ func build_level() -> void:
 	for col in crossing_columns():
 		var cw := add_crosswalk(col)
 		# Cebra en acera sur
-		var south_x := cw.position.x - 44
-		var z_south := add_scene_npc("res://scenes/entities/NPCCebraVial.tscn", Vector2(south_x, SOUTH_WALK_Y + 4)) as NPCCebraVial
-		z_south.wander_radius = 0.0
-		z_south.speed = 0.0
+		var z_south := add_scene_npc("res://scenes/entities/NPCCebraVial.tscn", Vector2(cw.position.x + 44, SOUTH_WALK_Y + 4)) as NPCCebraVial
+		z_south.wander_radius = 14.0
 		z_south.calm_amount = 0.0
 		z_south.crosswalk = cw
 		cebras.append(z_south)
@@ -68,10 +118,9 @@ func build_level() -> void:
 			audio.play("whistle"))
 
 		# Cebra en acera norte para cruzar de vuelta
-		var north_x := south_x
+		var north_x := cw.position.x + 44
 		var z_north := add_scene_npc("res://scenes/entities/NPCCebraVial.tscn", Vector2(north_x, NORTH_WALK_Y + 4)) as NPCCebraVial
-		z_north.wander_radius = 0.0
-		z_north.speed = 0.0
+		z_north.wander_radius = 14.0
 		z_north.calm_amount = 0.0
 		z_north.crosswalk = cw
 		cebras.append(z_north)
@@ -132,8 +181,10 @@ func build_level() -> void:
 		add_city_prop("cajas_fruta", at, Vector2(26, 6))
 
 	setup_bus(560.0)
-	add_traffic_lane(LANE_EAST_Y, 1, ["minibus_verde", "minibus_celeste", "taxi_blanco", "auto_rojo", "auto_gris", "micro_azul", "minibus_rojo", "taxi_radio", "auto_beige"], Vector2(1.1, 2.0))
-	add_traffic_lane(LANE_WEST_Y, -1, ["taxi_blanco", "auto_beige", "minibus_verde", "micro_rojo", "auto_verde", "taxi_radio", "minibus_celeste"], Vector2(1.2, 2.2))
+	# Carril superior (LANE_EAST_Y = 300): hacia la izquierda
+	add_traffic_lane(LANE_EAST_Y, -1, ["taxi_blanco", "auto_beige", "minibus_verde", "micro_rojo", "auto_verde", "taxi_radio", "minibus_celeste"], Vector2(1.2, 2.2))
+	# Carril inferior (LANE_WEST_Y = 344): hacia la derecha
+	add_traffic_lane(LANE_WEST_Y, 1, ["minibus_verde", "minibus_celeste", "taxi_blanco", "auto_rojo", "auto_gris", "micro_azul", "minibus_rojo", "taxi_radio", "auto_beige"], Vector2(1.1, 2.0))
 	# Los peatones circulan por delante de la parada, sin atravesar a Torrico.
 	setup_walkers([NORTH_WALK_Y + 4.0, 462.0] as Array[float], 12, 8)
 	# Separación horizontal de 48 px entre pasajeros, a más de 60 px de Torrico.
@@ -146,19 +197,105 @@ func build_level() -> void:
 
 	register(torrico, "Hablar con Don Torrico", _talk_torrico)
 	register(bus, func(): return "Subir a la 131" if step == Step.BOARD else "La 131 (todavía no)", _try_board, Callable(), 46.0)
-	player.position = Vector2(420, SOUTH_WALK_Y + 14)
-	player.face(Vector2.RIGHT)
-	_update_objective()
+
+	torrico_guide = TorricoGuide.new()
+	ui.add_child(torrico_guide)
+
+	var is_auto: bool = DisplayServer.get_name() == "headless" or "--capture" in OS.get_cmdline_args() or "--capture" in OS.get_cmdline_user_args()
+	if is_auto:
+		player.position = Vector2(1285, NORTH_WALK_Y)
+		player.face(Vector2.LEFT)
+		_cutscene_active = false
+		_update_objective()
+		say("sp_intro")
+	else:
+		player.position = Vector2(1360, 48)
+		player.face(Vector2.DOWN)
+		player.can_move = false
+		_cutscene_active = true
+		_update_objective()
+		call_deferred("_start_intro_cutscene")
+
+
+func _start_intro_cutscene() -> void:
+	if not _cutscene_active or not is_instance_valid(player):
+		return
+	player.can_move = false
+	player.scripted_moving = true
+	player.face(Vector2.DOWN)
+
+	_intro_tween = create_tween()
+	# Tramo 1: bajar por Calle Colombia (x=1360, y=48 -> y=232)
+	var t1: float = (232.0 - 48.0) / 92.0
+	_intro_tween.tween_property(player, "position", Vector2(1360, 232), t1).set_trans(Tween.TRANS_LINEAR)
+
+	# Tramo 2: girar a la izquierda y cruzar el paso peatonal hasta la esquina de la iglesia
+	_intro_tween.tween_callback(func():
+		if is_instance_valid(player):
+			player.face(Vector2.LEFT)
+	)
+	var t2: float = (1360.0 - 1285.0) / 92.0
+	_intro_tween.tween_property(player, "position", Vector2(1285, 232), t2).set_trans(Tween.TRANS_LINEAR)
+
+	# Fin de la caminata: quedarse parado en la esquina y lanzar diálogo de intro
+	_intro_tween.tween_callback(func():
+		_finish_intro_cutscene()
+	)
+
+
+func _skip_intro_cutscene() -> void:
+	if not _cutscene_active:
+		return
+	if is_instance_valid(_intro_tween) and _intro_tween.is_valid():
+		_intro_tween.kill()
+	_finish_intro_cutscene()
+
+
+func _finish_intro_cutscene() -> void:
+	_cutscene_active = false
+	if is_instance_valid(player):
+		player.position = Vector2(1285, 232)
+		player.scripted_moving = false
+		player.face(Vector2.LEFT)
 	say("sp_intro")
 
 
-func _spawn_walker(start_x := -1.0) -> void:
-	super._spawn_walker(start_x)
-	var walker := walkers.back() as StreetNPC
-	if walker.position.y > ROAD_BOTTOM:
-		# La acera de la plaza empieza después del bloque del penal.
-		walker.position.x = maxf(352.0, walker.position.x)
-		walker.go_to(Vector2(maxf(352.0, walker.target.x), walker.target.y))
+func setup_bus(x: float) -> void:
+	var at := Vector2(x, add_bus_bay(x - 96.0, x + 96.0))
+	bus = StaticBody2D.new()
+	bus.name = "Minibus131"
+	var tex: Texture2D = load("res://assets/sprites/vehicles/v2/minibus_131.png")
+	var half := tex.get_width() / 4.0
+	bus.set_meta("half_length", half)
+	var s := Sprite2D.new()
+	s.name = "Sprite2D"
+	s.texture = tex
+	s.hframes = 2
+	s.offset = Vector2(0, -tex.get_height() / 2.0 + 1.0)
+	bus.add_child(s)
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(half * 2.0 - 10.0, 10)
+	shape.shape = rect
+	shape.position = Vector2(0, -6)
+	bus.add_child(shape)
+	bus.position = at
+	world.add_child(bus)
+	# Minibús mirando a la derecha: puerta corrediza de pasajeros hacia la acera sur
+	bus_door = at + Vector2(16, 20)
+	# Llega frenando desde la izquierda hacia la derecha con las ruedas girando
+	bus.position.x = -140.0
+	var arrival := create_tween()
+	arrival.tween_property(bus, "position:x", at.x, 1.1).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	arrival.parallel().tween_method(func(t: float): s.frame = int(t * 14.0) % 2, 0.0, 1.0, 1.1)
+	torrico = add_street_npc("torrico", "Don Torrico", "torrico", at + Vector2(-64, 24))
+	torrico.set_facing(CharacterNPC.Facing.DOWN)
+	route_bubble = SpeechBubble.new()
+	route_bubble.text = "¡Centro, Obelisco, Pérez!"
+	route_bubble.position = Vector2(0, -50)
+	route_bubble.hide()
+	player.add_child(route_bubble)
+	audio.play("bus")
 
 
 func spawn_passenger(spot: Vector2, from_edge := true) -> StreetNPC:
@@ -186,7 +323,8 @@ func _talk_torrico() -> void:
 		Step.TALK_TORRICO:
 			say("sp_torrico", func():
 				step = Step.VOICE
-				_update_objective())
+				_update_objective()
+				show_tutorial("Mecánica · Voceo", "Párate cerca de la puerta de la 131 y pulsa [X] o [Espacio] para llamar pasajeros."))
 		Step.VOICE:
 			say("sp_torrico_espera")
 		Step.BOARD:
@@ -228,6 +366,10 @@ func _update_objective() -> void:
 
 
 func level_process(delta: float) -> void:
+	if is_instance_valid(torrico_guide):
+		var target := torrico.position if is_instance_valid(torrico) else Vector2(496, 428)
+		torrico_guide.update_guide(delta, step == Step.TALK_TORRICO and not _cutscene_active, target)
+
 	if step == Step.TALK_TORRICO:
 		# Antes del tutorial nadie sube: los pasajeros esperan.
 		cover_time = maxf(0.0, cover_time - delta)
@@ -239,6 +381,15 @@ func level_process(delta: float) -> void:
 	else:
 		tick_martes(delta)
 	hud.set_status("E · hablar / sentarse   X · vocear   Shift · correr   Esc · libreta   " + cover_status())
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _cutscene_active:
+		if event.is_action_pressed("interact") or event.is_action_pressed("ui_accept") or (event is InputEventMouseButton and event.pressed):
+			get_viewport().set_input_as_handled()
+			_skip_intro_cutscene()
+			return
+	super._unhandled_input(event)
 
 
 func on_secondary_action() -> bool:
@@ -259,14 +410,128 @@ func on_secondary_action() -> bool:
 class OverheadWires extends Node2D:
 	func _draw() -> void:
 		for x in [352, 1424]:
-			draw_rect(Rect2(x - 2, 56, 4, 188), Color("4b6359"))
-			draw_rect(Rect2(x - 2, 56, 1, 188), Color("9caaa0"))
-			draw_rect(Rect2(x - 12, 64, 24, 3), Color("4c5150"))
+			draw_rect(Rect2(x - 2, 42, 4, 202), Color("4b6359"))
+			draw_rect(Rect2(x - 2, 42, 1, 202), Color("9caaa0"))
+			draw_rect(Rect2(x - 12, 48, 24, 3), Color("4c5150"))
 			for dx in [-10, 0, 10]:
-				draw_rect(Rect2(x + dx, 59, 3, 6), Color("979b90"))
-		for strand in 5:
+				draw_rect(Rect2(x + dx, 43, 3, 6), Color("979b90"))
+		for strand in 4:
 			var points := PackedVector2Array()
 			for x in range(0, GROUND_SCRIPT.WIDTH + 1, 16):
 				var t := fposmod(float(x - 352), 1072.0) / 1072.0
-				points.append(Vector2(x, 64 + strand * 4 + roundf(sin(t * PI) * (18 + strand * 2))))
+				# Los cables cuelgan más altos (y=46..72) para no tapar el letrero de la U.E. Gran Bretaña
+				points.append(Vector2(x, 46 + strand * 3 + roundf(sin(t * PI) * (14 + strand * 2))))
 			draw_polyline(points, Color("414746"), 1.0)
+
+
+class TorricoGuide extends Control:
+	var alpha := 0.0
+	var pulse := 0.0
+	var guide_pos := Vector2.ZERO
+	var guide_angle := 0.0
+	var label: Label
+	var label_bg: ColorRect
+
+	func _ready() -> void:
+		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		z_index = 2
+		visible = false
+
+		label_bg = ColorRect.new()
+		label_bg.color = Color(0.06, 0.08, 0.11, 0.88)
+		label_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(label_bg)
+
+		label = Label.new()
+		label.text = "Don Torrico · 131"
+		label.add_theme_font_size_override("font_size", 12)
+		label.add_theme_color_override("font_color", Color("dfba78"))
+		label.add_theme_color_override("font_outline_color", Color("1a140e"))
+		label.add_theme_constant_override("outline_size", 2)
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(label)
+
+	func update_guide(delta: float, active: bool, target: Vector2) -> void:
+		pulse += delta
+		if not active:
+			alpha = move_toward(alpha, 0.0, delta * 5.0)
+			modulate.a = alpha
+			visible = alpha > 0.002
+			queue_redraw()
+			return
+
+		var cam := get_viewport().get_camera_2d()
+		if cam == null:
+			alpha = move_toward(alpha, 0.0, delta * 5.0)
+			modulate.a = alpha
+			visible = alpha > 0.002
+			queue_redraw()
+			return
+
+		var cam_center := cam.get_screen_center_position()
+		var screen_target := (target - cam_center) + Vector2(320.0, 180.0)
+
+		# ¿Está dentro de la pantalla y ya lo está viendo el jugador?
+		var on_screen := (screen_target.x >= 45.0 and screen_target.x <= 595.0 and screen_target.y >= 65.0 and screen_target.y <= 315.0) or (target.distance_to(cam_center) < 220.0)
+		if on_screen:
+			# Ya está a la vista: desvanecer suavemente hasta desaparecer
+			alpha = move_toward(alpha, 0.0, delta * 4.0)
+		else:
+			# Fuera de vista: guía sutil para orientar al jugador
+			alpha = move_toward(alpha, 1.0, delta * 2.5)
+
+		modulate.a = alpha
+		visible = alpha > 0.002
+		if not visible:
+			queue_redraw()
+			return
+
+		var center := Vector2(320.0, 180.0)
+		var dir := (screen_target - center).normalized()
+		if dir.length_squared() < 0.001:
+			dir = Vector2.LEFT
+
+		# Clampear en los bordes de la pantalla (zona segura de gameplay)
+		var dx: float = 274.0 / absf(dir.x) if absf(dir.x) > 0.001 else 9999.0
+		var dy: float = 114.0 / absf(dir.y) if absf(dir.y) > 0.001 else 9999.0
+		var dist: float = minf(dx, dy)
+
+		var bounce := sin(pulse * 4.0) * 2.0
+		guide_pos = center + dir * (dist + bounce)
+		guide_angle = dir.angle()
+
+		var l_size := Vector2(100, 16)
+		var l_pos := guide_pos + Vector2(-l_size.x * 0.5, 10.0)
+		if guide_pos.y > 270.0:
+			l_pos.y = guide_pos.y - 24.0
+		l_pos.x = clampf(l_pos.x, 12.0, 640.0 - l_size.x - 12.0)
+		label_bg.position = l_pos + Vector2(-2, 0)
+		label_bg.size = l_size + Vector2(4, 0)
+		label.position = l_pos + Vector2(2, 0)
+		label.size = l_size
+		queue_redraw()
+
+	func _draw() -> void:
+		if alpha <= 0.002:
+			return
+		draw_set_transform(guide_pos, guide_angle, Vector2.ONE)
+
+		var col_arrow := Color(0.96, 0.82, 0.44, 0.88)
+		var col_border := Color(0.12, 0.09, 0.06, 0.95)
+		var col_shadow := Color(0.0, 0.0, 0.0, 0.35)
+
+		var shadow_poly: PackedVector2Array = [
+			Vector2(8, 1), Vector2(-6, -6), Vector2(-3, 1), Vector2(-6, 8)
+		]
+		draw_colored_polygon(shadow_poly, col_shadow)
+
+		var border_poly: PackedVector2Array = [
+			Vector2(9, 0), Vector2(-7, -7), Vector2(-3.5, 0), Vector2(-7, 7)
+		]
+		draw_colored_polygon(border_poly, col_border)
+
+		var arrow_poly: PackedVector2Array = [
+			Vector2(7, 0), Vector2(-5, -5), Vector2(-2, 0), Vector2(-5, 5)
+		]
+		draw_colored_polygon(arrow_poly, col_arrow)

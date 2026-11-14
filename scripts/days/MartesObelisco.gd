@@ -44,6 +44,12 @@ var lustrabotas: CharacterBody2D
 var paid_lustrabotas := false
 var _seen_by := ""
 var _close_warned := false
+var cobrador_guide: CobradorGuide
+var passenger_bubble: SpeechBubble
+var _passenger_complaint_timer := 3.5
+var police_distracted := false
+var police_distract_timer := 0.0
+var police_distract_count := 0
 
 
 func _init() -> void:
@@ -68,14 +74,34 @@ func _build_floor() -> void:
 				if x == column or x == column + 1:
 					tile = Vector2i(3, 2)
 			floor_layer.set_cell(Vector2i(x, y), 0, tile)
+	# Bahía de asfalto en la fila 19 para la parada de la 131 junto al bordillo sur
+	for x in range(6, 17):
+		floor_layer.set_cell(Vector2i(x, 19), 0, Vector2i(0, 2))
+
+	# Pavimentar con textura de asfalto las dos calles transversales (Camacho cols 14..16 y cruce este cols 49..51)
+	var vertical_cols := [14, 15, 16, 49, 50, 51]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(stage_title) + 99
+	var rows := world_height / TILE
+	for y in rows:
+		for x in vertical_cols:
+			var tile := Vector2i(0, 2) if rng.randf() < 0.88 else Vector2i(1, 2)
+			floor_layer.set_cell(Vector2i(x, y), 0, tile)
 
 
 func _build_backdrop() -> void:
-	var sky := Polygon2D.new()
-	sky.polygon = PackedVector2Array([Vector2.ZERO, Vector2(world_width, 0),
-		Vector2(world_width, 192), Vector2(0, 192)])
-	sky.color = Color("aab7b5")
-	add_child(sky)
+	# El cielo cubre detrás de las fachadas, dejando libres los dos corredores de las calles verticales
+	for span in [Rect2(0, 0, 448, 192), Rect2(544, 0, 1024, 192), Rect2(1664, 0, world_width - 1664, 192)]:
+		var sky := Polygon2D.new()
+		sky.name = "CieloObelisco_%d" % int(span.position.x)
+		sky.polygon = PackedVector2Array([
+			span.position,
+			Vector2(span.end.x, span.position.y),
+			span.end,
+			Vector2(span.position.x, span.end.y)
+		])
+		sky.color = Color("aab7b5")
+		add_child(sky)
 
 
 func plaza_tile(x: int, y: int, rng: RandomNumberGenerator) -> Vector2i:
@@ -103,7 +129,7 @@ func build_level() -> void:
 	for x in [64, 576, 1056, 1312, 1872]:
 		add_city_prop("farol", Vector2(x, 240), Vector2(4, 4))
 	add_city_prop("telefono", Vector2(1832, 236), Vector2(18, 6))
-	add_city_prop("puesto_periodicos", Vector2(1488, 236), Vector2(40, 8))
+	add_city_prop("puesto_periodicos", Vector2(1420, 236), Vector2(40, 8))
 	# Cambistas con su calculadora en la vereda
 	for at in [Vector2(300, 240), Vector2(1808, 238)]:
 		var cambista := add_street_npc("cambista_%d" % int(at.x), "Cambista", "cambista", at)
@@ -121,13 +147,14 @@ func build_level() -> void:
 		add_city_prop("jardinera_paseo_obelisco", at, Vector2(88, 8))
 	for x in [128, 288, 784, 928, 1056, 1440]:
 		add_city_prop("arbusto_paseo_obelisco", Vector2(x, 488), Vector2(24, 8))
-	for at in [Vector2(64, 704), Vector2(416, 704), Vector2(736, 704), Vector2(1456, 704), Vector2(1856, 704)]:
+	for at in [Vector2(64, 704), Vector2(736, 704), Vector2(1456, 704), Vector2(1856, 704)]:
 		add_city_prop("arbol_sucre", at, Vector2(10, 6))
-	add_prop("res://scenes/props/PuestoApi.tscn", Vector2(1520, 420))
-	add_prop("res://scenes/props/Basurero.tscn", Vector2(1072, 416))
+	add_prop("res://scenes/props/PuestoApi.tscn", Vector2(1280, 420))
+	add_prop("res://scenes/props/Basurero.tscn", Vector2(1072, 388))
 	add_city_prop("carrito_salchipapas", Vector2(1520, 488), Vector2(44, 6))
 	add_city_prop("puesto_periodicos", Vector2(1760, 420), Vector2(40, 8))
-	add_city_prop("senal_parada", Vector2(432, 404), Vector2(4, 4))
+	add_bench(Vector2(260, 412))
+	add_city_prop("jardinera_paseo_obelisco", Vector2(340, 412), Vector2(88, 8))
 	for x in [176, 864, 1312, 1824]:
 		add_city_prop("farol", Vector2(x, 412), Vector2(4, 4))
 	for at in [Vector2(1376, 664), Vector2(1408, 664)]:
@@ -136,11 +163,25 @@ func build_level() -> void:
 	salchi.set_facing(CharacterNPC.Facing.DOWN)
 	register(salchi, "Hablar con la salchipapera", func(): say([{"speaker": "SALCHIPAPERA", "text": "¡Salchipapa con harta mayonesa! Los de las oficinas bajan a las doce y se acaba todo."}]))
 
-	# Zona roja (parada prohibida) pintada en el bordillo sur
+	# Mobiliario y vida en la acera sur (inferior):
+	for x in [140, 560, 880, 1240, 1680]:
+		add_city_prop("farol", Vector2(x, 656), Vector2(4, 4))
+	for at in [Vector2(580, 692), Vector2(960, 692), Vector2(1360, 692)]:
+		add_bench(at)
+	add_city_prop("puesto_periodicos", Vector2(760, 668), Vector2(40, 8))
+	add_city_prop("carrito_helados", Vector2(1100, 676), Vector2(36, 6))
+	add_city_prop("telefono", Vector2(1040, 664), Vector2(18, 6))
+	add_prop("res://scenes/props/Basurero.tscn", Vector2(568, 668))
+	add_prop("res://scenes/props/Basurero.tscn", Vector2(1300, 668))
+	for at in [Vector2(820, 692), Vector2(1520, 692)]:
+		add_city_prop("jardinera_flores", at, Vector2(56, 10))
+
+	# Zona roja (parada prohibida) pintada en el bordillo de la acera sur
 	var red := RedZone.new()
-	red.position = Vector2(192, ROAD_BOTTOM + 30)
-	red.length = 224.0
+	red.position = Vector2(180, 638)
+	red.length = 260.0
 	add_ground_overlay(red)
+	add_city_prop("senal_parada", Vector2(434, 656), Vector2(4, 4))
 
 	# Vagoneta negra de Valdivia estacionada frente a la parada: los cobradores
 	# bajaron a buscar la 131 y la ven desde ahí (a la vista de Torrico).
@@ -180,23 +221,23 @@ func build_level() -> void:
 	lustrabotas.set("dialogue_lines", ["¿Lustre, jefe?", "¡Lustre, lustre!", "Pomada negra y café."] as Array[String])
 	register(lustrabotas, "Hablar con el Lustrabotas", _talk_lustrabotas)
 
-	# 131 en la zona roja
-	setup_bus(300.0)
+	# 131 en la zona roja de la calzada inferior (mirando a la derecha hacia San Francisco/Pérez)
+	setup_bus(340.0)
 	register(torrico, "Hablar con Don Torrico", _talk_torrico)
 	register(bus, func(): return "Subir a la 131" if step == Step.BOARD else "La 131", _try_board, Callable(), 44.0)
 
-	# Policía de Tránsito: ronda la acera de la parada mirando a la 131
-	police = add_street_npc("policia", "Policía de Tránsito", "policia_transito", Vector2(500, 404))
+	# Policía de Tránsito: ronda la acera sur vigilando la parada de la 131
+	police = add_street_npc("policia", "Policía de Tránsito", "policia_transito", Vector2(100, 656))
 	police.walk_speed = 26.0
 	police.stop_rows.assign([StreetNPC.ROW_TALK, 3])
-	police.start_route([Vector2(520, 404), Vector2(170, 410)] as Array[Vector2], [3.0, 3.0] as Array[float])
+	police.start_route([Vector2(100, 656), Vector2(380, 656)] as Array[Vector2], [4.0, 3.0] as Array[float])
 	police.cone = VisionCone.new()
 	police.cone.reach = 110.0
 	police.cone.half_angle = 0.62
 	police.cone.show_behind_parent = true
 	police.add_child(police.cone)
 	police.stop_started.connect(func(_i): police.look_at_point(bus_door + Vector2(randf_range(-80, 80), 0)))
-	register(police, "Hablar con el policía", func(): say("ob_policia"))
+	register(police, "Hablar con el policía", _talk_police)
 
 	# Cobradores de Valdivia: empiezan junto a su vagoneta (frente a Torrico) y hacen la ronda
 	# de cobranza: vagoneta → cruce → paseo central → anticuchera → cruce → oficinas.
@@ -209,14 +250,14 @@ func build_level() -> void:
 	for i in 2:
 		var c := add_street_npc("cobrador_%d" % i, "Cobrador de Valdivia", "cobrador", route[0] + Vector2(i * 20 - 10, i * 6))
 		c.walk_speed = 30.0
-		c.stop_rows.assign([StreetNPC.ROW_TALK, 3])
+		c.stop_rows.assign([StreetNPC.ROW_TALK, -1])
 		var shifted: Array[Vector2] = []
 		for p in route:
 			shifted.append(p + Vector2(i * 20 - 10, i * 8 - 4))
 		c.start_route(shifted, waits)
 		c.cone = VisionCone.new()
-		c.cone.reach = 84.0
-		c.cone.half_angle = 0.5
+		c.cone.reach = 96.0
+		c.cone.half_angle = 0.54
 		c.cone.show_behind_parent = true
 		c.cone.tint = Color(0.62, 0.42, 0.78, 0.16)
 		c.add_child(c.cone)
@@ -229,24 +270,66 @@ func build_level() -> void:
 	listen_ring.inner = LISTEN_MIN
 	listen_ring.outer = LISTEN_MAX
 	world.add_child(listen_ring)
+	cobrador_guide = CobradorGuide.new()
+	ui.add_child(cobrador_guide)
 
 	# Tráfico continuo del centro, con PumaKatari y micros que tapan la vista al pasar
 	add_traffic_lane(LANE_EAST_Y, -1, ["pumakatari", "taxi_blanco", "taxi_radio", "auto_gris", "vagoneta_plata", "minibus_celeste", "micro_azul", "taxi_blanco", "auto_beige"], Vector2(1.1, 2.0))
 	add_traffic_lane(LANE_WEST_Y, -1, ["taxi_blanco", "auto_rojo", "minibus_verde", "pumakatari", "vagoneta_plata", "taxi_radio", "micro_rojo"], Vector2(1.2, 2.2))
-	add_traffic_lane(556.0, 1, ["minibus_verde", "taxi_radio", "micro_azul", "auto_gris", "pumakatari"], Vector2(1.2, 2.2))
-	add_traffic_lane(600.0, 1, ["minibus_celeste", "taxi_blanco", "auto_rojo", "micro_rojo"], Vector2(1.3, 2.3))
-	setup_walkers([236.0, 414.0, 652.0] as Array[float], 16, 10)
+	add_traffic_lane(540.0, 1, ["minibus_verde", "taxi_radio", "micro_azul", "auto_gris", "pumakatari"], Vector2(1.2, 2.2))
+	add_traffic_lane(576.0, 1, ["minibus_celeste", "taxi_blanco", "auto_rojo", "micro_rojo"], Vector2(1.3, 2.3))
+	setup_walkers([236.0, 414.0, 664.0] as Array[float], 18, 12)
 
-	passenger_spots.assign([Vector2(220, 402), Vector2(262, 412), Vector2(330, 404), Vector2(382, 412), Vector2(430, 402), Vector2(180, 410), Vector2(470, 408)])
-	for i in 3:
-		spawn_passenger(passenger_spots[i], false)
-	max_waiting = 5
-	spawn_interval = 2.6
+	# El minibús ya viene lleno con los 14 pasajeros desde San Pedro (14/14)
+	boarded = MAX_SEATS
+	max_waiting = 0
+	passenger_spots.clear()
 
-	player.position = bus_door + Vector2(-30, 8)
+	player.position = bus_door + Vector2(-25, 8)
 	player.face(Vector2.RIGHT)
 	_update_objective()
 	say("ob_intro", func(): clock_running = true)
+
+
+func setup_bus(x: float) -> void:
+	var at := Vector2(x, 626.0)
+	bus = StaticBody2D.new()
+	bus.name = "Minibus131"
+	var tex: Texture2D = load("res://assets/sprites/vehicles/v2/minibus_131.png")
+	var half := tex.get_width() / 4.0
+	bus.set_meta("half_length", half)
+	var s := Sprite2D.new()
+	s.name = "Sprite2D"
+	s.texture = tex
+	s.hframes = 2
+	s.offset = Vector2(0, -tex.get_height() / 2.0 + 1.0)
+	bus.add_child(s)
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(half * 2.0 - 10.0, 10)
+	shape.shape = rect
+	shape.position = Vector2(0, -6)
+	bus.add_child(shape)
+	bus.position = at
+	world.add_child(bus)
+	bus_door = at + Vector2(16, 22)
+	bus.position.x = -140.0
+	var arrival := create_tween()
+	arrival.tween_property(bus, "position:x", at.x, 1.1).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	arrival.parallel().tween_method(func(t: float): s.frame = int(t * 14.0) % 2, 0.0, 1.0, 1.1)
+	torrico = add_street_npc("torrico", "Don Torrico", "torrico", at + Vector2(half + 14, 18))
+	torrico.set_facing(CharacterNPC.Facing.SIDE, true)
+	route_bubble = SpeechBubble.new()
+	route_bubble.text = "¡Paciencia, vecinos, ya casi arranca!"
+	route_bubble.position = Vector2(0, -50)
+	route_bubble.hide()
+	player.add_child(route_bubble)
+	audio.play("bus")
+
+	passenger_bubble = SpeechBubble.new()
+	passenger_bubble.position = Vector2(0, -42)
+	passenger_bubble.hide()
+	bus.add_child(passenger_bubble)
 
 
 func _add_crossing_cebra(crossing: Crosswalk, at: Vector2) -> void:
@@ -264,7 +347,7 @@ func _add_crossing_cebra(crossing: Crosswalk, at: Vector2) -> void:
 func spawn_passenger(spot: Vector2, from_edge := true) -> StreetNPC:
 	var passenger := super.spawn_passenger(spot, false)
 	if from_edge:
-		passenger.position = Vector2(-24, 414)
+		passenger.position = Vector2(-24, 660)
 		passenger.set_meta("waiting", false)
 		passenger.set_meta("walking_in", true)
 		passenger.go_to(spot)
@@ -272,7 +355,7 @@ func spawn_passenger(spot: Vector2, from_edge := true) -> StreetNPC:
 
 
 func is_on_road(point: Vector2) -> bool:
-	return super.is_on_road(point) or (point.y > LOWER_ROAD_TOP + 4 and point.y < LOWER_ROAD_BOTTOM + 6)
+	return super.is_on_road(point) or (point.y > LOWER_ROAD_TOP + 4 and point.y < LOWER_ROAD_BOTTOM - 2)
 
 
 func _on_vehicle_hit(vehicle: TrafficVehicle) -> void:
@@ -281,7 +364,7 @@ func _on_vehicle_hit(vehicle: TrafficVehicle) -> void:
 		return
 	if finished or not is_instance_valid(player) or is_busy():
 		return
-	var safe_y := 496.0 if player.position.y < 560.0 else 632.0
+	var safe_y := 496.0 if player.position.y < 560.0 else 644.0
 	player.stumble(0.8)
 	var push := create_tween()
 	push.tween_property(player, "position:y", safe_y, 0.22)
@@ -368,6 +451,107 @@ func _try_board() -> void:
 		complete_stage())
 
 
+func _talk_police() -> void:
+	police.look_at_point(player.position)
+	if police_distracted:
+		say("ob_policia_distraido")
+		return
+
+	police_distract_count += 1
+	var key := "ob_policia_pelea" if police_distract_count % 2 == 1 else "ob_policia_pelea_2"
+	say(key, func():
+		_distract_police())
+
+
+func _distract_police() -> void:
+	police_distracted = true
+	police_distract_timer = 10.0
+	police.hold(0.0)
+	police.cone.reach = 0.0
+	police.cone.alerted = false
+	police.go_to(Vector2(-80, 656), 85.0)
+	tolerance = minf(TOLERANCE_MAX, tolerance + 35.0)
+	audio.play("whistle")
+	hud.toast("¡Policía distraído! +35 s de tolerancia", UIKit.GREEN)
+
+
+func _tick_police_distraction(delta: float) -> void:
+	if not police_distracted:
+		return
+	police_distract_timer -= delta
+	if police_distract_timer <= 0.0:
+		police_distracted = false
+		police.position.x = minf(police.position.x, -30.0)
+		police.walk_speed = 28.0
+		police.start_route([Vector2(100, 656), Vector2(380, 656)] as Array[Vector2], [4.0, 3.0] as Array[float])
+		police.cone.reach = 110.0
+		police.say("¡Falsa alarma! No había nada.", 2.4)
+		hud.toast("El policía volvió a su puesto.", UIKit.MUTED)
+
+
+func _tick_passenger_complaints(delta: float) -> void:
+	if not clock_running or step != Step.LISTEN:
+		if is_instance_valid(passenger_bubble) and passenger_bubble.visible:
+			passenger_bubble.hide()
+		return
+	_passenger_complaint_timer -= delta
+	if _passenger_complaint_timer <= 0.0:
+		_passenger_complaint_timer = randf_range(4.0, 6.5)
+		_show_passenger_complaint()
+
+
+func _show_passenger_complaint() -> void:
+	if not is_instance_valid(passenger_bubble):
+		return
+	var text: String
+	if tolerance < 20.0:
+		text = [
+			"¡Esto ya es el colmo, bájennos a todos!",
+			"¡Llamen al policía de tránsito pues!",
+			"¡Devuélvanos los 3 pesos del pasaje!",
+			"¡Señor chofer, voy a perder mi trabajo!"
+		].pick_random()
+	else:
+		text = [
+			"¡Apure maestrito, voy a llegar tarde!",
+			"¡Siempre lo mismo con esta máquina!",
+			"¡Tengo que marcar tarjeta en la oficina!",
+			"¡Nos van a multar, don, muévase pues!",
+			"¡Qué calor hace aquí adentro!",
+			"¡Si no arranca me bajo y tomo otro micro!",
+			"¡Chofer, la hora! ¡Tengo trámite en Correos!",
+			"¡Meta chapa, maestrito, no se duerma!"
+		].pick_random()
+	passenger_bubble.text = text
+	passenger_bubble.position = Vector2(randf_range(-36, 24), -40)
+	passenger_bubble.show()
+	get_tree().create_timer(2.4, false).timeout.connect(func():
+		if is_instance_valid(passenger_bubble):
+			passenger_bubble.hide()
+	)
+
+
+func on_secondary_action() -> bool:
+	if voice_cooldown > 0.0:
+		return false
+	voice_cooldown = VOICE_COOLDOWN
+	_voice_bubble_time = 2.0
+	audio.play("voice")
+	if near_bus(player.position):
+		cover_time = COVER_TIME
+		tolerance = minf(TOLERANCE_MAX, tolerance + 2.0)
+		route_bubble.text = [
+			"¡Paciencia, vecinos, ya casi arranca!",
+			"¡Un minutito, ya revisamos el capot!",
+			"¡Tranquilos, no se bajen que ya salimos!"
+		].pick_random()
+		route_bubble.show()
+		return true
+	route_bubble.text = "¡Al Obelisco, Pérez!"
+	route_bubble.show()
+	return true
+
+
 func on_passenger_boarded() -> void:
 	if clock_running:
 		tolerance = minf(TOLERANCE_MAX, tolerance + TOLERANCE_PER_PASSENGER)
@@ -377,13 +561,13 @@ func on_passenger_boarded() -> void:
 func _update_objective() -> void:
 	match step:
 		Step.LISTEN:
-			set_objective("Escucha a los cobradores a media distancia. Vocear en la 131 da más tiempo.")
+			set_objective("Cruza a la acera norte y sigue a los cobradores. Si te falta tiempo, distrae al policía.")
 		Step.TALK_TORRICO:
 			set_objective("Vuelve a la 131 y cuéntale a Don Torrico lo que escuchaste.")
 		Step.FIND_LUSTRABOTAS:
 			set_objective("Busca al Lustrabotas: anda en la plaza, al pie del Obelisco.")
 		Step.BOARD:
-			set_objective("Sube a la 131 antes de que el tránsito pierda la paciencia.")
+			set_objective("Sube a la 131 antes de que los pasajeros pierdan la paciencia.")
 
 
 # --- Lógica por frame --------------------------------------------------------------
@@ -392,10 +576,26 @@ func level_process(delta: float) -> void:
 	tick_martes(delta)
 	_tick_clock(delta)
 	_tick_police(delta)
+	_tick_police_distraction(delta)
+	_tick_passenger_complaints(delta)
 	_tick_cobradores(delta)
 	_tick_cobrador_crossings(delta)
 	var listening := step == Step.LISTEN
 	listen_ring.visible = listening
+	var guide_active := false
+	var guide_target := Vector2.ZERO
+	var guide_text := "Cobradores"
+	if step == Step.LISTEN and not cobradores.is_empty():
+		guide_active = true
+		guide_target = (cobradores[0].global_position + cobradores[1].global_position) * 0.5
+		guide_text = "Cobradores"
+	elif step == Step.FIND_LUSTRABOTAS and is_instance_valid(lustrabotas):
+		guide_active = true
+		guide_target = lustrabotas.global_position
+		guide_text = "Lustrabotas"
+
+	if cobrador_guide:
+		cobrador_guide.update_guide(delta, guide_active, guide_target, player.global_position, guide_text)
 	if listening:
 		hud.set_meter("intel", "ESCUCHA", intel, 100.0, Color("8fb7d6"))
 	elif hud.meters.has("intel"):
@@ -403,7 +603,7 @@ func level_process(delta: float) -> void:
 	var where := ""
 	if smoke.covers(player.position):
 		where = "   EN EL HUMO"
-	hud.set_status("E · hablar   X · vocear   Shift · correr   Esc · libreta     " + cover_status() + where)
+	hud.set_status("E · hablar   X · calmar pasajeros   Shift · correr   Esc · libreta     " + cover_status() + where)
 
 
 func _tick_clock(delta: float) -> void:
@@ -413,9 +613,9 @@ func _tick_clock(delta: float) -> void:
 	var color := Color("8fc27a") if tolerance > 25.0 else (Color("e0b85a") if tolerance > 10.0 else Color("d76a52"))
 	hud.set_meter("tolerancia", "TOLERANCIA %02d" % int(ceil(tolerance)), tolerance, TOLERANCE_MAX, color)
 	if tolerance <= 10.0 and int(tolerance * 2.0) % 4 == 0:
-		torrico.say("¡Apúrate, hijo!", 1.0)
+		torrico.say("¡No arranca! ¡Apúrate, hijo!", 1.0)
 	if tolerance <= 0.0:
-		fail("El policía de tránsito obligó a Torrico a sacar la 131 de la zona roja. Sin minibús, no hay tapadera.")
+		fail("Los pasajeros se amotinaron y el policía obligó a Torrico a retirar la 131. Sin minibús, no hay tapadera.")
 
 
 func _hidden(point: Vector2) -> bool:
@@ -423,6 +623,8 @@ func _hidden(point: Vector2) -> bool:
 
 
 func _tick_police(delta: float) -> void:
+	if police_distracted:
+		return
 	var seen := police.cone.sees(player) and not has_cover() and not _hidden(player.position)
 	# Solo es sospechoso si merodea cerca de la parada sin trabajar.
 	if seen and near_bus(player.position, COVER_RADIUS):
@@ -432,6 +634,7 @@ func _tick_police(delta: float) -> void:
 			police.say("¿Y usted qué hace?", 1.6)
 	else:
 		police.cone.alerted = false
+		GameManager.add_suspicion(-3.0 * delta)
 		GameManager.add_suspicion(-3.0 * delta)
 
 
@@ -448,12 +651,7 @@ func _tick_cobradores(delta: float) -> void:
 		if back_warning <= 0.0:
 			for c in cobradores:
 				c.check_back(2.5)
-				c.cone.reach = 140.0
-				c.cone.half_angle = 0.7
 	elif lead.looking_back <= 0.0:
-		for c in cobradores:
-			c.cone.reach = 84.0
-			c.cone.half_angle = 0.5
 		back_check_timer -= delta
 		if back_check_timer <= 0.0:
 			back_check_timer = randf_range(6.0, 8.0)
@@ -653,3 +851,127 @@ class Brasero extends StaticBody2D:
 		for i in 3:
 			draw_line(Vector2(-8 + i * 6, -17), Vector2(-2 + i * 6, -21), Color("b89060"), 1.0)
 			draw_rect(Rect2(-6 + i * 6, -20, 3, 2), Color("7a3424"))
+
+
+class CobradorGuide extends Control:
+	var alpha := 0.0
+	var pulse := 0.0
+	var guide_pos := Vector2.ZERO
+	var guide_angle := 0.0
+	var label: Label
+	var label_bg: ColorRect
+
+	func _ready() -> void:
+		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		z_index = 2
+		visible = false
+
+		label_bg = ColorRect.new()
+		label_bg.color = Color(0.06, 0.08, 0.11, 0.88)
+		label_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(label_bg)
+
+		label = Label.new()
+		label.text = "Cobradores"
+		label.add_theme_font_size_override("font_size", 12)
+		label.add_theme_color_override("font_color", Color("dfba78"))
+		label.add_theme_color_override("font_outline_color", Color("1a140e"))
+		label.add_theme_constant_override("outline_size", 2)
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(label)
+
+	func update_guide(delta: float, active: bool, target: Vector2, player_pos := Vector2.ZERO, text_label := "Cobradores") -> void:
+		pulse += delta
+		if not active:
+			alpha = move_toward(alpha, 0.0, delta * 6.0)
+			modulate.a = alpha
+			visible = alpha > 0.002
+			queue_redraw()
+			return
+
+		if label and label.text != text_label:
+			label.text = text_label
+
+		var cam := get_viewport().get_camera_2d()
+		if cam == null:
+			alpha = move_toward(alpha, 0.0, delta * 6.0)
+			modulate.a = alpha
+			visible = alpha > 0.002
+			queue_redraw()
+			return
+
+		var cam_center := cam.get_screen_center_position()
+		var screen_target := (target - cam_center) + Vector2(320.0, 180.0)
+
+		# ¿Están dentro de la pantalla y ya los está viendo el jugador, o el jugador está cerca?
+		var on_screen := (screen_target.x >= 20.0 and screen_target.x <= 620.0 and screen_target.y >= 20.0 and screen_target.y <= 340.0)
+		var near_player := (player_pos != Vector2.ZERO and player_pos.distance_to(target) < 220.0)
+
+		if on_screen or near_player:
+			# Ya están a la vista o estamos cerca: desvanecer de inmediato hasta desaparecer
+			if (player_pos != Vector2.ZERO and player_pos.distance_to(target) < 160.0) or (screen_target.x >= 40.0 and screen_target.x <= 600.0 and screen_target.y >= 40.0 and screen_target.y <= 320.0):
+				alpha = 0.0
+			else:
+				alpha = move_toward(alpha, 0.0, delta * 8.0)
+		else:
+			# Fuera de vista y lejos: guía sutil para orientar al jugador hacia ellos
+			alpha = move_toward(alpha, 1.0, delta * 2.5)
+
+		modulate.a = alpha
+		visible = alpha > 0.002
+		if not visible:
+			queue_redraw()
+			return
+
+		var center := Vector2(320.0, 180.0)
+		var dir := (screen_target - center).normalized()
+		if dir.length_squared() < 0.001:
+			dir = Vector2.UP
+
+		# Clampear en los bordes de la pantalla (zona segura de gameplay)
+		var dx: float = 280.0 / absf(dir.x) if absf(dir.x) > 0.001 else 9999.0
+		var dy: float = 145.0 / absf(dir.y) if absf(dir.y) > 0.001 else 9999.0
+		var dist: float = minf(dx, dy)
+
+		var bounce := sin(pulse * 4.0) * 2.0
+		guide_pos = center + dir * (dist + bounce)
+		guide_angle = dir.angle()
+
+		var text_w := maxf(70.0, label.get_minimum_size().x + 8.0)
+		var l_size := Vector2(text_w, 16)
+		var l_pos := guide_pos + Vector2(-l_size.x * 0.5, 10.0)
+		if guide_pos.y > 270.0:
+			l_pos.y = guide_pos.y - 24.0
+		l_pos.x = clampf(l_pos.x, 12.0, 640.0 - l_size.x - 12.0)
+		label_bg.position = l_pos + Vector2(-2, 0)
+		label_bg.size = l_size + Vector2(4, 0)
+		label.position = l_pos + Vector2(2, 0)
+		label.size = l_size
+		queue_redraw()
+
+	func _draw() -> void:
+		if alpha <= 0.002:
+			return
+		draw_set_transform(guide_pos, guide_angle, Vector2.ONE)
+
+		var col_arrow := Color(0.96, 0.82, 0.44, 0.88)
+		var col_border := Color(0.12, 0.09, 0.06, 0.95)
+		var col_shadow := Color(0.0, 0.0, 0.0, 0.35)
+
+		var shadow_poly: PackedVector2Array = [
+			Vector2(8, 1), Vector2(-6, -6), Vector2(-3, 1), Vector2(-6, 8)
+		]
+		draw_colored_polygon(shadow_poly, col_shadow)
+
+		var poly: PackedVector2Array = [
+			Vector2(7, 0), Vector2(-5, -6), Vector2(-2, 0), Vector2(-5, 6)
+		]
+		draw_colored_polygon(poly, col_arrow)
+
+		var outline: PackedVector2Array = [
+			Vector2(7, 0), Vector2(-5, -6), Vector2(-2, 0), Vector2(-5, 6), Vector2(7, 0)
+		]
+		draw_polyline(outline, col_border, 1.2)
+
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

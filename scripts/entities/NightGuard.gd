@@ -367,11 +367,16 @@ class GuardCone extends VisionCone:
 	var strong := false
 
 	func _draw() -> void:
-		var steps := 18
 		var space := get_world_2d().direct_space_state
-		var outer := PackedVector2Array([Vector2.ZERO])
-		var inner := PackedVector2Array([Vector2.ZERO])
+		if space == null:
+			return
+		var steps := 18
+		var outer_pts: Array[Vector2] = []
+		var inner_pts: Array[Vector2] = []
 		var exclude: Array[RID] = []
+		if get_parent() is CollisionObject2D:
+			exclude.append(get_parent().get_rid())
+
 		for i in steps + 1:
 			var angle := direction.angle() - half_angle + half_angle * 2.0 * i / steps
 			var dir := Vector2.from_angle(angle)
@@ -380,15 +385,32 @@ class GuardCone extends VisionCone:
 			query.exclude = exclude
 			var hit := space.intersect_ray(query)
 			if not hit.is_empty():
-				r = (hit["position"] - global_position).length()
-			outer.append(dir * r)
-			inner.append(dir * minf(r, detect_range))
+				r = maxf(0.0, (hit["position"] - global_position).length())
+			outer_pts.append(dir * r)
+			inner_pts.append(dir * minf(r, detect_range))
+
 		var c := level_color
-		draw_colored_polygon(outer, Color(c.r, c.g, c.b, 0.10 if not strong else 0.16))
-		draw_colored_polygon(inner, Color(c.r, c.g, c.b, 0.24 if not strong else 0.34))
-		draw_polyline(outer, Color(c.r, c.g, c.b, 0.42), 1.0)
-		# Arco del alcance efectivo: "hasta aquí te pueden ver".
-		var arc := PackedVector2Array()
-		for i in range(1, inner.size()):
-			arc.append(inner[i])
-		draw_polyline(arc, Color(c.r, c.g, c.b, 0.85), 1.0)
+		var col_outer := Color(c.r, c.g, c.b, 0.10 if not strong else 0.16)
+		var col_inner := Color(c.r, c.g, c.b, 0.24 if not strong else 0.34)
+
+		# Dibujar como abanico de triángulos individuales (Triangle Fan) para evitar que
+		# el algoritmo de triangulación de Godot falle si rayos intermedios colapsan contra
+		# obstáculos u oclusores cercanos (polígonos auto-intersecados o auto-tangentes).
+		for i in steps:
+			var o1 := outer_pts[i]
+			var o2 := outer_pts[i + 1]
+			if o1.length_squared() > 1.0 and o2.length_squared() > 1.0:
+				draw_colored_polygon(PackedVector2Array([Vector2.ZERO, o1, o2]), col_outer)
+				draw_line(o1, o2, Color(c.r, c.g, c.b, 0.42), 1.0)
+
+			var i1 := inner_pts[i]
+			var i2 := inner_pts[i + 1]
+			if i1.length_squared() > 1.0 and i2.length_squared() > 1.0:
+				draw_colored_polygon(PackedVector2Array([Vector2.ZERO, i1, i2]), col_inner)
+				draw_line(i1, i2, Color(c.r, c.g, c.b, 0.85), 1.0)
+
+		# Rayos laterales del borde exterior del cono
+		if outer_pts[0].length_squared() > 1.0:
+			draw_line(Vector2.ZERO, outer_pts[0], Color(c.r, c.g, c.b, 0.42), 1.0)
+		if outer_pts[steps].length_squared() > 1.0:
+			draw_line(Vector2.ZERO, outer_pts[steps], Color(c.r, c.g, c.b, 0.42), 1.0)

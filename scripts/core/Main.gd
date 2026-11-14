@@ -416,18 +416,19 @@ func _show_controls() -> void:
 
 func _show_chapters() -> void:
 	var days := [
-		[GameManager.Day.MARTES, "Martes · San Pedro y Obelisco"],
-		[GameManager.Day.MIERCOLES, "Miércoles · Pérez Velasco"],
-		[GameManager.Day.JUEVES, "Jueves · El Prado"],
-		[GameManager.Day.VIERNES, "Viernes · Calle Linares"],
-		[GameManager.Day.SABADO, "Sábado · El golpe en Pura Pura"],
-		[GameManager.Day.DOMINGO, "Domingo · El portón y los dos finales"],
+		[GameManager.Day.MARTES, 0, "Martes (1) · San Pedro"],
+		[GameManager.Day.MARTES, 1, "Martes (2) · Obelisco"],
+		[GameManager.Day.MIERCOLES, 0, "Miércoles · Pérez Velasco"],
+		[GameManager.Day.JUEVES, 0, "Jueves · El Prado"],
+		[GameManager.Day.VIERNES, 0, "Viernes · Calle Linares"],
+		[GameManager.Day.SABADO, 0, "Sábado · El golpe en Pura Pura"],
+		[GameManager.Day.DOMINGO, 0, "Domingo · El portón y los dos finales"],
 	]
 	var playable: Array = days.filter(func(d): return _day_playable(d[0]))
 	var panel := Panel.new()
 	panel.name = "ChaptersPanel"
-	panel.size = Vector2(340, 76 + playable.size() * 34)
-	panel.position = Vector2(38, 300 - panel.size.y)
+	panel.size = Vector2(340, minf(340.0, 56 + playable.size() * 32))
+	panel.position = Vector2(38, clampf(350 - panel.size.y, 8.0, 300.0))
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.08, 0.08, 0.11, 0.98)
 	style.border_color = Color("ffd685")
@@ -435,15 +436,16 @@ func _show_chapters() -> void:
 	panel.add_theme_stylebox_override("panel", style)
 	ui.add_child(panel)
 
-	var title := UIKit.label(panel, "SELECCIONAR DÍA", Vector2(16, 10), Vector2(308, 20), 16, UIKit.GOLD)
+	var title := UIKit.label(panel, "SELECCIONAR DÍA", Vector2(16, 6), Vector2(308, 18), 16, UIKit.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var buttons: Array[Button] = []
 	for i in playable.size():
 		var day: int = playable[i][0]
-		buttons.append(UIKit.button(panel, playable[i][1], Vector2(16, 36 + i * 34), Vector2(308, 30), func():
+		var stg: int = playable[i][1]
+		buttons.append(UIKit.button(panel, playable[i][2], Vector2(16, 28 + i * 32), Vector2(308, 28), func():
 			panel.queue_free()
-			start_day_from_menu(day)))
-	buttons.append(UIKit.button(panel, "Cerrar", Vector2(16, 40 + playable.size() * 34), Vector2(308, 26), func(): panel.queue_free()))
+			start_day_from_menu(day, stg)))
+	buttons.append(UIKit.button(panel, "Cerrar", Vector2(16, 30 + playable.size() * 32), Vector2(308, 24), func(): panel.queue_free()))
 	for i in buttons.size():
 		buttons[i].focus_neighbor_top = buttons[(i - 1 + buttons.size()) % buttons.size()].get_path()
 		buttons[i].focus_neighbor_bottom = buttons[(i + 1) % buttons.size()].get_path()
@@ -1145,6 +1147,42 @@ func _can_board() -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Atajo para pruebas: al pulsar 2 al ingresar o jugar el Martes va directo a Obelisco
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_2 or event.keycode == KEY_KP_2:
+			if stage == Stage.DAY_TRANSITION and GameManager.current_day == GameManager.Day.MARTES:
+				day_stage_index = 1
+				GameManager.money_bs = max(GameManager.money_bs, 7)
+				if is_instance_valid(day_transition):
+					day_transition.close()
+				get_viewport().set_input_as_handled()
+				return
+			if stage == Stage.DAY and is_instance_valid(level) and level.name == "MartesSanPedro":
+				day_stage_index = 1
+				GameManager.money_bs = max(GameManager.money_bs, 7)
+				_load_stage()
+				get_viewport().set_input_as_handled()
+				return
+			if ui.has_node("ChaptersPanel"):
+				var cp := ui.get_node_or_null("ChaptersPanel")
+				if is_instance_valid(cp):
+					cp.queue_free()
+				start_day_from_menu(GameManager.Day.MARTES, 1)
+				get_viewport().set_input_as_handled()
+				return
+			if stage == Stage.TITLE:
+				start_day_from_menu(GameManager.Day.MARTES, 1)
+				get_viewport().set_input_as_handled()
+				return
+		elif event.keycode == KEY_1 or event.keycode == KEY_KP_1:
+			if ui.has_node("ChaptersPanel"):
+				var cp := ui.get_node_or_null("ChaptersPanel")
+				if is_instance_valid(cp):
+					cp.queue_free()
+				start_day_from_menu(GameManager.Day.MARTES, 0)
+				get_viewport().set_input_as_handled()
+				return
+
 	if stage == Stage.SPLASH:
 		if (event is InputEventKey and event.pressed) or (event is InputEventMouseButton and event.pressed) or event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
 			_finish_splash()
@@ -1417,19 +1455,29 @@ func _depart() -> void:
 
 # --- Flujo de días de la semana ----------------------------------------------
 
-func start_day_from_menu(day: int) -> void:
+func start_day_from_menu(day: int, initial_stage: int = 0) -> void:
 	GameManager.load_checkpoint(day as GameManager.Day)
-	start_day(day)
+	if day == GameManager.Day.MARTES and initial_stage == 1:
+		GameManager.money_bs = max(GameManager.money_bs, 7)
+	start_day(day, initial_stage)
 
 
-func start_day(day: int) -> void:
+func start_day(day: int, initial_stage: int = 0) -> void:
 	GameManager.set_day(day as GameManager.Day)
-	day_stage_index = 0
+	day_stage_index = initial_stage
+	if day == GameManager.Day.MARTES and initial_stage == 1:
+		GameManager.money_bs = max(GameManager.money_bs, 7)
 	_clear()
 	stage = Stage.DAY_TRANSITION
 	audio.play("stamp")
-	var transition := DayTransition.open(ui, day)
-	transition.finished.connect(_on_day_transition_finished.bind(day))
+	day_transition = DayTransition.open(ui, day)
+	if day_transition.has_signal("jump_stage_requested"):
+		day_transition.connect("jump_stage_requested", func(stg: int):
+			day_stage_index = stg
+			if day == GameManager.Day.MARTES and stg == 1:
+				GameManager.money_bs = max(GameManager.money_bs, 7)
+		)
+	day_transition.finished.connect(_on_day_transition_finished.bind(day))
 
 
 func _on_day_transition_finished(day: int) -> void:

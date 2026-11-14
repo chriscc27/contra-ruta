@@ -91,9 +91,9 @@ static func cone_texture(half_angle: float, size := 256) -> Texture2D:
 			var ang := absf(p.angle())
 			var edge := clampf((half_angle - ang) / (half_angle * 0.45), 0.0, 1.0)
 			var fall := clampf(1.0 - d, 0.0, 1.0)
-			# Brillo concentrado cerca de la fuente, cola larga y suave.
-			var v := edge * (0.35 + 0.65 * pow(fall, 0.7))
-			v *= clampf(d * 9.0, 0.0, 1.0) * 0.6 + 0.4
+			# Brillo concentrado con arranque limpio en el origen (sin mancha parásita en la base del poste)
+			var start_fall := clampf(d * 12.0, 0.0, 1.0)
+			var v := edge * (0.35 + 0.65 * pow(fall, 0.7)) * start_fall
 			img.set_pixel(x, y, Color(1, 1, 1, _band(v, 6)))
 	var tex := ImageTexture.create_from_image(img)
 	_cache[key] = tex

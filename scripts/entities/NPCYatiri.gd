@@ -166,7 +166,7 @@ func _finish_interaction() -> void:
 
 
 func _update_facing(dir: Vector2) -> void:
-	if state == State.READING_COCA:
+	if state == State.READING_COCA or state == State.PRAYING_CHALLA:
 		sprite.flip_h = false
 	elif absf(dir.x) > 2.0:
 		sprite.flip_h = dir.x < 0.0

@@ -196,7 +196,7 @@ func _must_stop_for_crosswalk() -> bool:
 			for p in get_tree().get_nodes_in_group("pedestrian_crossing"):
 				if is_instance_valid(p) and p is Node2D:
 					if absf(p.global_position.x - node.global_position.x) <= node.half_width + 12.0:
-						if p.global_position.y >= 244.0 and p.global_position.y <= 360.0:
+						if absf(p.global_position.y - node.global_position.y) <= node.half_height + 6.0:
 							has_pedestrian = true
 							break
 		if not node.is_active() and not has_pedestrian:

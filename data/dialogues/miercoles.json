@@ -1,17 +1,20 @@
 {
   "mi_intro": [
     {"speaker": "SAN FRANCISCO · MIÉRCOLES 09:20", "text": "El atrio de San Francisco hierve: el humo de los yatiris, las vendedoras de la Sagárnaga y el rugido de micros por la avenida."},
-    {"speaker": "SAMUEL VILLCA", "text": "El lustrabotas me dijo que busque aquí. Hay varios hombres de gorra entre la multitud, pero no sé cuál es El Choco."},
-    {"speaker": "SAMUEL VILLCA", "text": "Primero tengo que hablar con los caseros de San Francisco para saber sus señas reales. Nada de quemar la seña a ciegas."}
+    {"speaker": "SAMUEL VILLCA", "text": "El lustrabotas me dijo que busque a tres caseros: la salteñera de la comida, la cholita de artesanías en la Sagárnaga y el yatiri del atrio."},
+    {"speaker": "SAMUEL VILLCA", "text": "Hay varios hombres de gorra entre la multitud. Tengo que hablar con los tres para conocer sus señas antes de acercarme a ciegas."}
   ],
   "mi_saltenera": [
-    {"speaker": "SALTEÑERA", "text": "¿El de la gorra amarilla que me compra salteña de pollo? Ese camina y le suena el morral: tlin, tlin, como llaves."}
+    {"speaker": "SAMUEL VILLCA", "text": "Buen día, casera. Me dijeron que por aquí para El Choco, el cerrajero... ¿lo ha visto bajar hoy?"},
+    {"speaker": "SALTEÑERA", "text": "¿El cerrajero de gorra que siempre me compra salteña de pollo? Sí, recién nomás pasó. Camina apurado y le suena el morral: tlin, tlin, lleno de llaves."}
   ],
   "mi_yatiri": [
-    {"speaker": "YATIRI", "text": "Ayer le leí la coca a uno de gorra. Tenía los dedos negros, negros de aceite. Dijo que eran de abrir chapas ajenas... y se rió."}
+    {"speaker": "SAMUEL VILLCA", "text": "Buenas tardes, tatay. Disculpe la molestia, ando buscando a El Choco, un cerrajero mañudo del centro. ¿No lo ha visto por su mesa?"},
+    {"speaker": "YATIRI", "text": "Ayer vino uno de gorra a hacerse leer la coca, hijo. Tenía los dedos tiznados, negros de aceite. Decía que eran de abrir chapas ajenas... y se reía."}
   ],
   "mi_cholita": [
-    {"speaker": "CHOLITA", "text": "Ese caballero se ríe de todo, joven. Y cuando se ríe le brilla un diente de oro, clarito, como moneda de las antiguas."}
+    {"speaker": "SAMUEL VILLCA", "text": "Buenas tardes, caserita. Qué lindas sus artesanías. Una consulta: ¿conoce a un cerrajero al que le dicen El Choco?"},
+    {"speaker": "CHOLITA", "text": "¡Ah, ese caballero tan alegre! Siempre baja bromeando por la Sagárnaga. Se ríe de todo el mundo y cuando se ríe le brilla un diente de oro, clarito como moneda antigua."}
   ],
   "mi_pasajero": [
     {"speaker": "TRANSEÚNTE APURADO", "text": "¿El Choco? Sí, sí, lo vi hace rato cargando una caja blanca de cartón. ¿O era otro? Bueno, se me va el micro."}

@@ -279,95 +279,12 @@ def deco_cambista(f, r, dr, c, bob):
 # ---------------------------------------------------------------- SAMUEL SENTADO
 
 def build_samuel_sit(sam: Image.Image) -> Image.Image:
-    """Copia de la hoja de Samuel con la fila 7 = SENTADO natural con postura de banco (4 frames)."""
+    from craft_samuel_sitting_perfect import f0, f1, f2, f3
     sheet = sam.copy()
-    rect(sheet, 0, 7 * H, SHEET_W - 1, 8 * H - 1, (0, 0, 0, 0))
-    OUTLINE = (16, 16, 22, 255)
-    SKIN_MID = (201, 137, 91, 255)
-    SKIN_DARK = (151, 116, 95, 255)
-    JEANS_LIGHT = (51, 81, 124, 255)
-    JEANS_MID = (41, 63, 100, 255)
-    JEANS_DARK = (34, 47, 75, 255)
-    JACKET_MID = (35, 42, 60, 255)
-    JACKET_DARK = (24, 28, 42, 255)
-
-    for c in range(4):
-        src = sam.crop((c * W, 4 * H, (c + 1) * W, 5 * H))
-        f = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        bob = 1 if c == 1 else 0
-
-        # Cabeza natural en su proporción real
-        head = src.crop((0, 2, W, 17))
-        f.paste(head, (0, 3 - bob), head)
-
-        # Parpadeo / relajo en frame 2
-        if c == 2:
-            eye_y = 10 + 1 - bob
-            for ex in (13, 14, 18, 19):
-                f.putpixel((ex, eye_y), SKIN_DARK)
-                f.putpixel((ex, eye_y + 1), SKIN_MID)
-
-        # Torso completo
-        torso = src.crop((8, 17, 24, 32))
-        f.paste(torso, (8, 18 - bob), torso)
-
-        # Brazos hacia el regazo / rodillas
-        f.paste(src.crop((5, 17, 8, 25)), (5, 18 - bob))
-        f.paste(src.crop((24, 17, 27, 25)), (24, 18 - bob))
-        for dy in range(6):
-            y = 26 - bob + dy
-            f.putpixel((6 + dy // 3, y), OUTLINE)
-            f.putpixel((7 + dy // 3, y), JACKET_MID)
-            f.putpixel((8 + dy // 3, y), JACKET_DARK)
-            f.putpixel((25 - dy // 3, y), OUTLINE)
-            f.putpixel((24 - dy // 3, y), JACKET_MID)
-            f.putpixel((23 - dy // 3, y), JACKET_DARK)
-
-        # Manos descansando en las rodillas
-        for hy in (32 - bob, 33 - bob):
-            for hx in (8, 9, 10, 11):
-                f.putpixel((hx, hy), SKIN_MID if hy == 32 - bob else SKIN_DARK)
-            for hx in (20, 21, 22, 23):
-                f.putpixel((hx, hy), SKIN_MID if hy == 32 - bob else SKIN_DARK)
-        f.putpixel((7, 33 - bob), OUTLINE)
-        f.putpixel((12, 33 - bob), OUTLINE)
-        f.putpixel((19, 33 - bob), OUTLINE)
-        f.putpixel((24, 33 - bob), OUTLINE)
-
-        # Muslos / regazo sentado horizontal (y=32..36)
-        for y in range(32, 36):
-            for x in range(8, 24):
-                if f.getpixel((x, y))[3] == 0:
-                    color = JEANS_LIGHT if y == 32 else (JEANS_MID if y == 33 else JEANS_DARK)
-                    f.putpixel((x, y), color)
-
-        # Rodillas redondeadas
-        for y in (35, 36):
-            for x in range(8, 14):
-                f.putpixel((x, y), JEANS_LIGHT if y == 35 and 9 <= x <= 12 else JEANS_MID)
-            for x in range(18, 24):
-                f.putpixel((x, y), JEANS_LIGHT if y == 35 and 19 <= x <= 22 else JEANS_MID)
-        f.putpixel((7, 35), OUTLINE); f.putpixel((7, 36), OUTLINE)
-        f.putpixel((14, 35), OUTLINE); f.putpixel((14, 36), OUTLINE)
-        f.putpixel((17, 35), OUTLINE); f.putpixel((17, 36), OUTLINE)
-        f.putpixel((24, 35), OUTLINE); f.putpixel((24, 36), OUTLINE)
-
-        # Pantorrillas cayendo del asiento del banco (y=37..41)
-        for y in range(37, 42):
-            f.putpixel((8, y), OUTLINE)
-            for x in range(9, 13):
-                f.putpixel((x, y), JEANS_MID if x in (10, 11) else JEANS_DARK)
-            f.putpixel((13, y), OUTLINE)
-            f.putpixel((18, y), OUTLINE)
-            for x in range(19, 23):
-                f.putpixel((x, y), JEANS_MID if x in (20, 21) else JEANS_DARK)
-            f.putpixel((23, y), OUTLINE)
-
-        # Zapatillas blancas en el suelo (y=42..45)
-        shoes = src.crop((0, 42, W, H))
-        f.paste(shoes, (0, 42), shoes)
-
-        sheet.paste(f, (c * W, 7 * H))
+    sheet.paste(f0, (0 * W, 7 * H))
+    sheet.paste(f1, (1 * W, 7 * H))
+    sheet.paste(f2, (2 * W, 7 * H))
+    sheet.paste(f3, (3 * W, 7 * H))
     return sheet
 
 

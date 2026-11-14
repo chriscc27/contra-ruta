@@ -527,107 +527,13 @@ def build_puesto_artesanias():
 
 
 def build_quiosco_comida_azul():
-    """Caseta de comida callejera de chapa ondulada azul (96x72).
-    Basada exactamente en la foto 6 del usuario:
-    - Chapa de calamina ondulada galvanizada pintada de azul profundo.
-    - Barra de candado, visera superior con alero, mostrador abatible.
-    """
-    w, h = 96, 72
-    img = new(w, h)
-
-    # Alero / techo de calamina azul sobresaliente (y=6..14)
-    rect(img, 4, 6, w - 5, 14, CORRUGATED_BLUE.hl)
-    frame(img, 3, 5, w - 4, 15, OUT)
-    # Ondas de calamina en el techo
-    for x in range(6, w - 6, 4):
-        vline(img, x, 6, 14, CORRUGATED_BLUE.shadow)
-        vline(img, x + 1, 6, 14, CORRUGATED_BLUE.hl)
-
-    # Cuerpo principal de chapa azul ondulada (y=15..h-4)
-    for x in range(8, w - 8):
-        c = CORRUGATED_BLUE.base
-        if x % 3 == 0:
-            c = CORRUGATED_BLUE.hl
-        elif x % 3 == 2:
-            c = CORRUGATED_BLUE.shadow
-        vline(img, x, 15, h - 4, c)
-    frame(img, 7, 14, w - 8, h - 3, OUT)
-
-    # Ventana de atención / mostrador central
-    rect(img, 18, 24, w - 19, 46, rgb("1a202c"))
-    frame(img, 17, 23, w - 18, 47, IRON.base)
-    
-    # Barra de seguridad de acero con candado (foto 6)
-    hline(img, 14, w - 15, 35, IRON.hl)
-    rect(img, w // 2 - 4, 33, w // 2 + 3, 39, ramp("e0b040", "b08020", "805810", "4c3408").base) # Candado dorado
-
-    # Mostrador inferior con repisa de acero inoxidable
-    rect(img, 14, 46, w - 15, 50, METAL.hl)
-    hline(img, 14, w - 15, 50, METAL.shadow)
-
-    # Base con patas metálicas elevadas sobre la acera (foto 6)
-    for bx in (12, w - 16):
-        rect(img, bx, h - 4, bx + 5, h - 1, DARK_CONCRETE.dark)
-
-    return outline(img)
+    from build_authentic_paceño_food_props import build_quiosco_comida_azul as _build
+    return _build()
 
 
 def build_quiosco_comida_abierto():
-    """Quiosco móvil de salchipapas y hamburguesas (112x80).
-    Basado exactamente en la foto 7 del usuario:
-    - Remolque blanco/crema con ruedas pequeñas y patas estabilizadoras.
-    - Toldos laterales abatibles con brazos de soporte metálicos.
-    - Mostrador iluminado con vitrina de comida caliente, botellas de salsas.
-    - Letrero superior: SALCHIPAPAS · HAMBURGUESAS.
-    """
-    w, h = 112, 80
-    img = new(w, h)
-    draw = ImageDraw.Draw(img)
-
-    # 1. Toldos abatibles desplegados hacia arriba (foto 7, y=4..20)
-    for x in range(4, w - 4):
-        c = WHITE_PAINT.hl if (x // 6) % 2 == 0 else RED.base
-        vline(img, x, 4, 18, c)
-    frame(img, 3, 3, w - 4, 19, OUT)
-    # Brazos metálicos de soporte del toldo
-    draw.line((8, 20, 20, 34), fill=IRON.hl)
-    draw.line((w - 9, 20, w - 21, 34), fill=IRON.hl)
-
-    # 2. Cartel publicitario del menú
-    sign(img, 18, 12, w - 36, 12, "SALCHIPAPAS - HAMBURGUESAS", RED, rgb("ffffff"))
-
-    # 3. Estructura del quiosco móvil crema/blanco (y=20..h-8)
-    rect(img, 12, 20, w - 13, h - 8, CREAM.hl)
-    frame(img, 11, 19, w - 12, h - 7, OUT)
-
-    # 4. Vitrina de vidrio iluminada con comida caliente (y=28..52)
-    rect(img, 18, 28, w - 19, 50, rgb("fff8dc"))
-    frame(img, 17, 27, w - 18, 51, IRON.base)
-    # Luz cálida interior
-    rect(img, 20, 30, w - 21, 48, rgb("fffae8"))
-    
-    # Salchichas doradas y papas fritas en la bandeja
-    for sx in range(24, w - 24, 8):
-        rect(img, sx, 42, sx + 5, 46, ramp("c85030", "9c3418", "6c200c", "401004").base)
-        px(img, sx + 2, 41, ramp("f8c040", "c89020", "886010", "4c3408").hl)
-
-    # Mostrador de atención con botellas de salsas (mostaza, kétchup, llajwa)
-    rect(img, 14, 50, w - 15, 54, METAL.hl)
-    # Botellas dosificadoras de plástico (roja, amarilla, verde)
-    put_px(img, 24, 48, RED.base); put_px(img, 24, 49, RED.base)
-    put_px(img, 28, 48, YELLOW.base); put_px(img, 28, 49, YELLOW.base)
-    put_px(img, 32, 48, GREEN.base); put_px(img, 32, 49, GREEN.base)
-
-    # Faldón inferior del remolque con franja roja decorativa
-    rect(img, 12, 56, w - 13, 62, RED.base)
-    hline(img, 12, w - 13, 56, RED.hl)
-
-    # 5. Ruedas pequeñas de remolque en la base (foto 7)
-    for wx in (26, w - 32):
-        draw.ellipse((wx - 6, h - 14, wx + 6, h - 2), fill=DARK_CONCRETE.dark, outline=OUT)
-        draw.ellipse((wx - 3, h - 11, wx + 3, h - 5), fill=METAL.base)
-
-    return outline(img)
+    from build_authentic_paceño_food_props import build_quiosco_comida_abierto as _build
+    return _build()
 
 
 def build_fondo_san_francisco_sky():

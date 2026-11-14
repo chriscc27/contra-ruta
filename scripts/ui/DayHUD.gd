@@ -26,18 +26,21 @@ func _ready() -> void:
 	objective.autowrap_mode = TextServer.AUTOWRAP_OFF
 	objective.clip_text = true
 	_coin = TextureRect.new()
-	_coin.texture = load("res://assets/sprites/items/monedas_bs.png")
-	_coin.position = Vector2(488, 4)
-	_coin.size = Vector2(16, 16)
+	_coin.texture = load("res://assets/sprites/items/moneda_hud_16.png")
 	_coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_coin.custom_minimum_size = Vector2(16, 16)
+	_coin.size = Vector2(16, 16)
+	_coin.position = Vector2(484, 5)
 	_coin.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_coin)
-	money = UIKit.label(self, "0 Bs.", Vector2(508, 2), Vector2(124, 20), 16, UIKit.GOLD_BRIGHT)
-	UIKit.label(self, "SOSPECHA", Vector2(488, 26), Vector2(70, 20), 16, UIKit.MUTED)
+	money = UIKit.label(self, "0 Bs.", Vector2(504, 3), Vector2(126, 20), 16, UIKit.GOLD_BRIGHT)
+	UIKit.label(self, "SOSPECHA", Vector2(484, 27), Vector2(70, 20), 16, UIKit.MUTED)
 	suspicion_bar = ProgressBar.new()
-	suspicion_bar.position = Vector2(554, 31)
-	suspicion_bar.size = Vector2(78, 12)
+	suspicion_bar.position = Vector2(556, 31)
+	suspicion_bar.size = Vector2(74, 12)
+	suspicion_bar.custom_minimum_size = Vector2(74, 12)
 	UIKit.bar_styles(suspicion_bar, Color("c97951"))
 	add_child(suspicion_bar)
 	UIKit.rect(self, Vector2(0, 334), Vector2(640, 26), Color(0.04, 0.06, 0.08, 0.9))
@@ -119,6 +122,29 @@ func subtitle(speaker: String, text: String, seconds := 3.6) -> void:
 	var tween := box.create_tween()
 	tween.tween_interval(seconds)
 	tween.tween_property(box, "modulate:a", 0.0, 0.4)
+	tween.tween_callback(box.queue_free)
+
+
+## Banner tutorial o instrucción del sistema (separado de la narrativa).
+func show_tutorial(title: String, text: String, seconds := 4.8) -> void:
+	var old := get_node_or_null("TutorialBanner")
+	if old:
+		old.name = "TutorialBannerOld"
+		old.queue_free()
+	var box := Control.new()
+	box.name = "TutorialBanner"
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(box)
+	UIKit.rect(box, Vector2(90, 58), Vector2(460, 44), Color(0.05, 0.07, 0.11, 0.94))
+	UIKit.rect(box, Vector2(90, 58), Vector2(4, 44), UIKit.GOLD_BRIGHT)
+	UIKit.label(box, title.to_upper(), Vector2(104, 61), Vector2(436, 16), 16, UIKit.GOLD_BRIGHT)
+	var body := UIKit.label(box, text, Vector2(104, 79), Vector2(436, 18), 16, UIKit.INK)
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.modulate.a = 0.0
+	var tween := box.create_tween()
+	tween.tween_property(box, "modulate:a", 1.0, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_interval(seconds)
+	tween.tween_property(box, "modulate:a", 0.0, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	tween.tween_callback(box.queue_free)
 
 

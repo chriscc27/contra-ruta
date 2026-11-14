@@ -267,14 +267,6 @@ func _build_hotspots() -> void:
 			"face": Vector2.UP,
 		},
 		{
-			"id": "chamarra",
-			"points": [Vector2(492, 110), Vector2(492, 134), Vector2(156, 224)],
-			"radius": 46.0,
-			"prompt": perchero_prompt,
-			"badge": Vector2(482, 54),
-			"face": Vector2.UP,
-		},
-		{
 			"id": "aviso_embargo",
 			"points": [Vector2(349, 196)],
 			"radius": 42.0,

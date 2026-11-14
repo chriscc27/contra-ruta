@@ -39,16 +39,41 @@ const TILE := 32
 		_refresh()
 ## Solo en el editor: alinea la posición a la cuadrícula al moverlo.
 @export var snap_to_grid := true
+## Fotogramas horizontales de la hoja (para animación de props).
+@export var hframes := 1:
+	set(v):
+		hframes = maxi(1, v)
+		_refresh()
+## Si es true, el prop realiza respiración / animación de vida.
+## Si hframes > 1, cicla fotogramas manteniendo la estructura rígida.
+@export var breathing := false:
+	set(v):
+		breathing = v
+		set_process(breathing)
 
 var _sprite: Sprite2D
 var _shape: CollisionShape2D
+var _breath_time := 0.0
 
 
 func _ready() -> void:
 	_ensure_children()
 	_refresh()
+	_breath_time = randf_range(0.0, TAU)
+	set_process(breathing)
 	if Engine.is_editor_hint():
 		set_notify_transform(true)
+
+
+func _process(delta: float) -> void:
+	if not breathing or _sprite == null or texture == null:
+		return
+	_breath_time += delta
+	if hframes > 1:
+		_sprite.scale = Vector2.ONE
+		_sprite.frame = int(_breath_time * 1.8) % hframes
+	else:
+		_sprite.scale = Vector2.ONE
 
 
 func _notification(what: int) -> void:
@@ -88,10 +113,12 @@ func _refresh() -> void:
 		return
 	_ensure_children()
 	_sprite.texture = texture
+	_sprite.hframes = hframes
 	if texture:
-		var size := texture.get_size()
+		var frame_w := texture.get_width() / float(hframes)
+		var frame_h := texture.get_height()
 		# Apoya el dibujo sobre el origen, centrado en la base.
-		_sprite.position = Vector2(-floorf(size.x * 0.5), -size.y)
+		_sprite.position = Vector2(-floorf(frame_w * 0.5), -frame_h)
 	var base := Vector2(footprint_tiles * TILE)
 	var rect := _shape.shape as RectangleShape2D
 	if collision_size != Vector2.ZERO:

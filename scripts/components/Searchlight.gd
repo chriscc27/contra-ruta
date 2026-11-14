@@ -58,7 +58,9 @@ func covers(point: Vector2) -> bool:
 	if not powered or not is_inside_tree():
 		return false
 	var offset := point - global_position
-	if offset.length() > reach or absf(beam_direction().angle_to(offset)) > half_angle:
+	var min_dist := 20.0 if head_offset != Vector2.ZERO else 0.0
+	var dist := offset.length()
+	if dist < min_dist or dist > reach or absf(beam_direction().angle_to(offset)) > half_angle:
 		return false
 	var query := PhysicsRayQueryParameters2D.create(global_position, point - Vector2(0, 4), NightFX.OCCLUDER_LAYER)
 	return get_world_2d().direct_space_state.intersect_ray(query).is_empty()
@@ -75,6 +77,10 @@ func _update() -> void:
 		light.enabled = powered
 		light.rotation = _angle
 		light.color = Color("fff1c8") if not alerted else Color("ffb4a0")
+		if head_offset != Vector2.ZERO:
+			light.position = beam_direction() * 16.0
+		else:
+			light.position = Vector2.ZERO
 	if _shaft:
 		_shaft.visible = powered
 		_shaft.queue_redraw()
@@ -88,21 +94,27 @@ func _draw() -> void:
 		return
 	var steps := 16
 	var space := get_world_2d().direct_space_state
-	var pts := PackedVector2Array([Vector2.ZERO])
+	var start_origin := beam_direction() * (14.0 if head_offset != Vector2.ZERO else 0.0)
+	var pts := PackedVector2Array()
+	pts.append(start_origin)
+
 	for i in steps + 1:
-		var a := _angle - half_angle + half_angle * 2.0 * i / steps
+		var frac := float(i) / steps
+		var a := _angle - half_angle + half_angle * 2.0 * frac
 		var dir := Vector2.from_angle(a)
 		var r := reach
-		var q := PhysicsRayQueryParameters2D.create(global_position, global_position + dir * reach, NightFX.OCCLUDER_LAYER)
+		var q := PhysicsRayQueryParameters2D.create(global_position + start_origin, global_position + start_origin + dir * reach, NightFX.OCCLUDER_LAYER)
 		var hit := space.intersect_ray(q)
 		if not hit.is_empty():
-			r = (hit["position"] - global_position).length()
-		pts.append(dir * r)
+			r = (hit["position"] - (global_position + start_origin)).length()
+		pts.append(start_origin + dir * r)
+
 	var c := Color(1.0, 0.95, 0.72) if not alerted else Color(1.0, 0.32, 0.25)
 	draw_colored_polygon(pts, Color(c.r, c.g, c.b, 0.13 if not alerted else 0.24))
 	draw_polyline(pts, Color(c.r, c.g, c.b, 0.5), 1.0)
 	# Mancha más intensa donde el haz toca el suelo.
-	var tip := Vector2.from_angle(_angle) * (pts[floori(steps / 2.0) + 1].length() * 0.78)
+	var center_dist := (pts[1 + floori(steps / 2.0)] - start_origin).length() * 0.78
+	var tip := start_origin + Vector2.from_angle(_angle) * center_dist
 	var spot := PackedVector2Array()
 	for i in 20:
 		var a := TAU * i / 20.0
@@ -116,15 +128,33 @@ class Shaft extends Node2D:
 
 	func _draw() -> void:
 		var s := light_owner
+		if not s.powered:
+			return
 		var head := s.head_offset
 		var dir := s.beam_direction()
-		var far := dir * s.reach * 0.8
 		var side := dir.orthogonal()
-		var w := s.reach * tan(s.half_angle) * 0.75
+		var reach_eff := s.reach * 0.82
+		var w := reach_eff * tan(s.half_angle)
+		var ground_center := dir * reach_eff
 		var c := Color(1.0, 0.94, 0.72) if not s.alerted else Color(1.0, 0.45, 0.35)
-		var outer := PackedVector2Array([head + side * 3.0, far + side * w, far - side * w, head - side * 3.0])
-		draw_colored_polygon(outer, Color(c.r, c.g, c.b, 0.07))
-		var inner := PackedVector2Array([head + side * 1.5, far + side * w * 0.45, far - side * w * 0.45, head - side * 1.5])
-		draw_colored_polygon(inner, Color(c.r, c.g, c.b, 0.06))
-		draw_circle(head, 5.0, Color(c.r, c.g, c.b, 0.55))
-		draw_circle(head, 9.0, Color(c.r, c.g, c.b, 0.18))
+
+		# Haz volumétrico continuo que desciende desde el foco de la torre hasta el suelo
+		var outer := PackedVector2Array([
+			head + side * 4.0,
+			ground_center + side * w,
+			ground_center - side * w,
+			head - side * 4.0
+		])
+		draw_colored_polygon(outer, Color(c.r, c.g, c.b, 0.08 if not s.alerted else 0.16))
+
+		var inner := PackedVector2Array([
+			head + side * 2.0,
+			ground_center + side * (w * 0.45),
+			ground_center - side * (w * 0.45),
+			head - side * 2.0
+		])
+		draw_colored_polygon(inner, Color(c.r, c.g, c.b, 0.07 if not s.alerted else 0.14))
+
+		# Foco brillante en la copa de la torre
+		draw_circle(head, 6.0, Color(1.0, 0.98, 0.85, 0.92))
+		draw_circle(head, 11.0, Color(c.r, c.g, c.b, 0.35))

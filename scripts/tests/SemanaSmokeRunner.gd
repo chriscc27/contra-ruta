@@ -150,7 +150,9 @@ func _run() -> void:
 		for v in get_tree().get_nodes_in_group("traffic"):
 			if v._overtaking:
 				invaded += 1
-			if v.move_direction.x < 0 and absf(v.position.y - DayLevel.LANE_WEST_Y) < 4.0 and v.position.x < sp.bus.position.x - 120.0 and v.position.x > 0.0:
+			var in_lane: bool = absf(v.position.y - DayLevel.LANE_WEST_Y) < 4.0
+			var passed: bool = (v.move_direction.x > 0.0 and v.position.x > sp.bus.position.x + 120.0) or (v.move_direction.x < 0.0 and v.position.x < sp.bus.position.x - 120.0)
+			if in_lane and passed and v.position.x > 0.0 and v.position.x < sp.world_width:
 				overtook = true
 		if overtook:
 			break
@@ -169,14 +171,23 @@ func _run() -> void:
 	var t0: float = ob.tolerance
 	await wait(0.6)
 	check(ob.tolerance < t0, "El reloj baja con el tiempo")
-	# Un pasajero suma tolerancia
+	# Calmar a los pasajeros recarga tolerancia
 	ob.player.position = ob.bus_door + Vector2(60, 10)
 	var before_tol: float = ob.tolerance
 	for i in 4:
 		ob.voice_cooldown = 0.0
 		await key("action_secondary")
 		await wait(1.3)
-	check(ob.tolerance > before_tol - 5.0, "Subir pasajeros recarga la tolerancia")
+	check(ob.tolerance > before_tol - 5.0, "Calmar pasajeros recarga la tolerancia")
+	# Distraer al policía hablando con él suma tolerancia
+	ob.tolerance = 40.0
+	var tol_before_distract: float = ob.tolerance
+	ob._talk_police()
+	await get_tree().process_frame
+	await finish_dialogue()
+	check(ob.tolerance >= tol_before_distract + 30.0 and ob.police_distracted, "Hablar con el policía lo distrae y suma tolerancia")
+	ob.police_distracted = false
+	ob.police.cone.reach = 110.0
 	# Policía: merodear en su cono sin tapadera sube la sospecha
 	gm.reset_suspicion()
 	ob.cover_time = 0.0

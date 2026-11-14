@@ -658,8 +658,10 @@ def main():
     save(corner_sign("LOAYZA"), D + "esquina_loayza.png", 2)
     save(corner_sign("BUENO"), D + "esquina_bueno.png", 2)
     save(corner_sign("R. ORTIZ"), D + "esquina_reyes.png", 2)
-    save(carrito("helados", ramp("f8f8f4", "e4e8ec", "c0c6cc", "8a9098"), "HELADOS"), D + "carrito_helados.png", 3)
-    save(carrito("salchi", ramp("f08a4a", "d86a2a", "a84e1e", "703414"), "SALCHI", w=56, h=60, glass=True), D + "carrito_salchipapas.png", 3)
+    from build_authentic_paceño_food_props import build_carrito_helados, build_carrito_empanadas
+    save(build_carrito_helados(), D + "carrito_helados.png", 3)
+    save(build_carrito_empanadas(), D + "carrito_salchipapas.png", 3)
+    save(build_carrito_empanadas(), D + "carrito_empanadas.png", 3)
     save(fuente(), D + "fuente.png", 3)
     save(monumento(), D + "monumento.png", 3)
     save(farol(), D + "farol.png", 3)

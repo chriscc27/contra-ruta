@@ -8,6 +8,7 @@ var streams: Dictionary = {}
 ## normalizan al mismo pico; el volumen relativo se ajusta en NIGHT_DB.
 const NIGHT_CUES := {
 	"flashlight": 0.12, "buzz": 0.7, "spark": 0.42, "cut": 0.26, "alarm_bell": 0.9,
+	"clang": 0.55,
 	"bark": 0.5, "growl": 0.9, "chew": 0.7, "decoy_ring": 0.95, "throw": 0.32,
 	"dial_click": 0.05, "dial_thunk": 0.16, "vault_open": 1.7, "guard_alert": 0.38,
 	"guard_curious": 0.42, "metal_door": 1.0, "siren": 1.5, "engine": 1.6, "crash": 1.0,
@@ -15,6 +16,7 @@ const NIGHT_CUES := {
 }
 const NIGHT_DB := {
 	"flashlight": -14.0, "buzz": -15.0, "spark": -13.0, "cut": -12.0, "alarm_bell": -14.0,
+	"clang": -10.0,
 	"bark": -10.0, "growl": -11.0, "chew": -13.0, "decoy_ring": -15.0, "throw": -14.0,
 	"dial_click": -15.0, "dial_thunk": -11.0, "vault_open": -10.0, "guard_alert": -13.0,
 	"guard_curious": -13.0, "metal_door": -11.0, "siren": -16.0, "engine": -11.0, "crash": -10.0,
@@ -390,6 +392,13 @@ func night_samples(cue: String) -> PackedFloat32Array:
 				s = tone * (0.3 + 0.7 * strike)
 				if t > 0.75:
 					s *= exp(-(t - 0.75) * 25.0)
+			"clang":
+				# Estruendo metálico de calamina / chatarra pisada
+				var impact := exp(-t * 22.0)
+				var clatter := (sin(TAU * 190.0 * t) * 0.45 + sin(TAU * 680.0 * t) * 0.35 + sin(TAU * 1340.0 * t) * 0.25)
+				var rattle := white * exp(-t * 26.0) * (0.6 + 0.4 * sin(TAU * 85.0 * t))
+				var ring := (sin(TAU * 940.0 * t) * 0.4 + sin(TAU * 2200.0 * t) * 0.2) * exp(-t * 8.0)
+				s = (impact * clatter + rattle * 0.5 + ring * 0.35)
 			"bark":
 				for k in 2:
 					var t0 := 0.0 if k == 0 else 0.24
