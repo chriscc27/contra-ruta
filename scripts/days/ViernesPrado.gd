@@ -50,7 +50,9 @@ func build_level() -> void:
 	if is_instance_valid(player):
 		player.position = Vector2(140, PRADO_NORTH_WALK_Y)
 		player.face(Vector2.RIGHT)
-		camera.position = player.position
+		player.visible = true
+		player.modulate = Color.WHITE
+		camera.position = Vector2(0, -10)
 		camera.reset_smoothing()
 
 	# Asegurar que la bandeja empiece oculta en la calle

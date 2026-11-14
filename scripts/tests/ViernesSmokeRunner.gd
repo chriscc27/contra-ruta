@@ -24,6 +24,14 @@ func wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
 
 
+func screenshot(filename: String) -> void:
+	if capture and DisplayServer.get_name() != "headless":
+		DirAccess.make_dir_recursive_absolute("res://export/viernes")
+		await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_tree().root.get_texture().get_image().save_png("res://export/viernes/" + filename + ".png")
+
+
 func finish_dialogue() -> void:
 	var guard := 0
 	while is_instance_valid(game.level) and game.level.dialogue.active and guard < 150:
@@ -81,10 +89,13 @@ func _run() -> void:
 
 	check(vp.world_width == 3200 and vp.world_height == 960, "Mapa de El Prado cargado con tamaño completo (3200x960)")
 	check(not vp.is_inside_shop, "Samuel inicia afuera en la acera de El Prado (X=140)")
+	check(vp.player.visible, "Samuel está visible en pantalla")
+	check(vp.camera.position.length() < 30.0, "Cámara correctamente centrada en Samuel (offset local Vector2(0, -10))")
 	check(vp.v_phase == vp.ViernesPhase.LLEGADA_PRADO, "Fase inicial es LLEGADA_PRADO")
 	check(is_instance_valid(vp.vagoneta_valdivia_prop), "Vagoneta Valdivia estacionada en la rampa exterior")
 	check(is_instance_valid(vp.escolta_viernes), "Escolta armado de Valdivia custodiando afuera")
 	check(is_instance_valid(vp.cajas_distraccion), "Cajas de archivo presentes en la rampa como distracción")
+	await screenshot("01_viernes_prado_inicio_samuel")
 
 	await finish_dialogue()
 
