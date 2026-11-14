@@ -62,6 +62,18 @@ func _ready() -> void:
 	_update_visuals()
 
 
+func set_remaining_time(time_left: float, max_time: float = 22.0) -> void:
+	_tension_max = max_time
+	_tension_timer = clampf(time_left, 1.0, max_time)
+	if is_instance_valid(_tension_bar):
+		_tension_bar.max_value = _tension_max
+		_tension_bar.value = _tension_timer
+
+
+func get_remaining_time() -> float:
+	return _tension_timer
+
+
 func _build_ui() -> void:
 	# 1. Fondo de mesa de mármol y madera caoba del mostrador
 	_desk_bg = Panel.new()

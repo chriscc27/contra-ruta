@@ -51,6 +51,12 @@ var _spotted_vagoneta := false
 var _dispute_timer := 2.5
 var _dispute_step := 0
 
+# Temporizador de Méndez en el baño exterior
+var mendez_bano_timer := 22.0
+var mendez_bano_max := 22.0
+var mendez_bano_active := false
+var mendez_bano_warned := false
+
 # Sistema de Iluminación Nocturna
 var night_modulate: CanvasModulate
 var prado_lights: Array[PointLight2D] = []
@@ -143,18 +149,13 @@ func build_level() -> void:
 	# 4. Saco del Contador sobre el mostrador (visible sólo durante Fase BANO_FOTO)
 	saco_mendez_prop = Node2D.new()
 	saco_mendez_prop.name = "SacoContadorMostrador"
-	saco_mendez_prop.position = Vector2(1880, -188)
-
-	var coat_cloth := ColorRect.new()
-	coat_cloth.size = Vector2(38, 20)
-	coat_cloth.position = Vector2(-19, -10)
-	coat_cloth.color = Color(0.12, 0.13, 0.16, 0.95)
-	saco_mendez_prop.add_child(coat_cloth)
+	saco_mendez_prop.position = Vector2(1880, -222)
+	saco_mendez_prop.z_index = 5
 
 	var saco_spr := Sprite2D.new()
-	saco_spr.texture = load("res://assets/sprites/items/llavero_dorado.png")
-	saco_spr.position = Vector2(5, -2)
-	saco_spr.scale = Vector2(0.85, 0.85)
+	saco_spr.name = "SpriteSaco"
+	saco_spr.texture = load("res://assets/sprites/items/saco_mostrador.png")
+	saco_spr.centered = true
 	saco_mendez_prop.add_child(saco_spr)
 	saco_mendez_prop.visible = false
 	world.add_child(saco_mendez_prop)
@@ -194,6 +195,37 @@ func build_level() -> void:
 
 	# Monólogo situacional en la acera sur
 	say("vie_intro_calle")
+
+
+func _process(delta: float) -> void:
+	super._process(delta)
+	_process_mendez_bano_timer(delta)
+
+
+func _process_mendez_bano_timer(delta: float) -> void:
+	if not mendez_bano_active or v_phase != ViernesPhase.BANO_FOTO:
+		return
+
+	# Si el minijuego de fotos está activo, sincronizamos con su temporizador
+	if is_instance_valid(active_photo_mg):
+		if active_photo_mg.has_method("get_remaining_time"):
+			mendez_bano_timer = active_photo_mg.get_remaining_time()
+		return
+
+	# En la confitería antes de abrir el minijuego (apenas Méndez salió al baño):
+	mendez_bano_timer = maxf(0.0, mendez_bano_timer - delta)
+
+	if mendez_bano_timer > 6.0:
+		set_objective("¡Fotografía la llave sobre el saco en el mostrador! [E] (Méndez vuelve en %.0fs)" % ceilf(mendez_bano_timer))
+	elif mendez_bano_timer > 0.0:
+		set_objective("¡PASOS EN PASILLO! Méndez vuelve en %.1fs ¡Fotografía la llave ya! [E]" % mendez_bano_timer)
+		if not mendez_bano_warned:
+			mendez_bano_warned = true
+			audio.play("water_faucet")
+			hud.toast("¡Se escuchan pasos apresurados volviendo por la galería!", UIKit.RED)
+	else:
+		mendez_bano_active = false
+		_on_mendez_bano_timeout()
 
 
 func _setup_night_lighting() -> void:
@@ -743,25 +775,36 @@ func _animate_saco_drop() -> void:
 	if not is_instance_valid(contador):
 		return
 
-	# 1. Méndez se encoge y estira simulando sacarse el saco
+	# 1. Méndez se sacude el saco caliente, se desabrocha y se lo quita
+	audio.play("paper_fold")
+	audio.play("clink")
 	var tw_c := create_tween()
-	tw_c.tween_property(contador, "scale:y", 0.88, 0.14)
-	tw_c.tween_property(contador, "scale:y", 1.0, 0.14)
+	tw_c.tween_property(contador, "scale:x", 1.15, 0.14)
+	tw_c.tween_property(contador, "scale:y", 0.90, 0.14)
+	tw_c.tween_callback(func():
+		if is_instance_valid(contador) and is_instance_valid(contador.sprite):
+			contador.sprite.texture = load("res://assets/sprites/characters/contador_sin_saco_32x48.png")
+	)
+	tw_c.tween_property(contador, "scale", Vector2.ONE, 0.16)
 
-	# 2. El saco nace a la altura del pecho de Méndez y vuela en parábola al mostrador
+	# 2. El saco nace a la altura de las manos de Méndez y se apoya en parábola en la superficie de mármol del mostrador (Y = -222)
 	saco_mendez_prop.visible = true
-	saco_mendez_prop.position = Vector2(1880, -165)
-	saco_mendez_prop.rotation_degrees = -14.0
-	saco_mendez_prop.scale = Vector2(0.7, 0.7)
+	saco_mendez_prop.position = Vector2(1880, -178)
+	saco_mendez_prop.rotation_degrees = -18.0
+	saco_mendez_prop.scale = Vector2(0.65, 0.65)
+	saco_mendez_prop.modulate.a = 0.6
 
 	var tw_s := create_tween().set_parallel(true)
-	tw_s.tween_property(saco_mendez_prop, "position:y", -212.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw_s.chain().tween_property(saco_mendez_prop, "position:y", -188.0, 0.24).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	tw_s.tween_property(saco_mendez_prop, "position:y", -238.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw_s.chain().tween_property(saco_mendez_prop, "position:y", -222.0, 0.24).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	tw_s.tween_property(saco_mendez_prop, "scale", Vector2(1.0, 1.0), 0.46)
 	tw_s.tween_property(saco_mendez_prop, "rotation_degrees", 0.0, 0.46)
+	tw_s.tween_property(saco_mendez_prop, "modulate:a", 1.0, 0.25)
 
-	audio.play("ceramic")
-	audio.play("clink")
+	tw_s.chain().tween_callback(func():
+		audio.play("clink")
+		audio.play("ceramic")
+	)
 
 	# 3. Tras posarse el saco en el mostrador, Méndez avisa y se va al baño
 	get_tree().create_timer(0.55, false).timeout.connect(_on_saco_drop_completed)
@@ -782,23 +825,27 @@ func _on_saco_drop_completed() -> void:
 func _animate_saco_pickup() -> void:
 	if not is_instance_valid(saco_mendez_prop):
 		return
-	# Méndez se inclina y recoge el saco
+	# Méndez se inclina y recoge el saco del mostrador
 	if is_instance_valid(contador):
 		var tw_c := create_tween()
 		tw_c.tween_property(contador, "position:y", SHOP_COUNTER_CUSTOMER.y - 6.0, 0.12)
 		tw_c.tween_property(contador, "position:y", SHOP_COUNTER_CUSTOMER.y, 0.18)
 
 	var tw_s := create_tween().set_parallel(true)
-	tw_s.tween_property(saco_mendez_prop, "position:y", -168.0, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw_s.tween_property(saco_mendez_prop, "scale", Vector2(0.7, 0.7), 0.28)
+	tw_s.tween_property(saco_mendez_prop, "position:y", -178.0, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw_s.tween_property(saco_mendez_prop, "scale", Vector2(0.65, 0.65), 0.28)
 	tw_s.tween_property(saco_mendez_prop, "modulate:a", 0.0, 0.28)
 
+	audio.play("paper_fold")
 	audio.play("clink")
 	tw_s.chain().tween_callback(func():
 		saco_mendez_prop.visible = false
 		saco_mendez_prop.modulate.a = 1.0
 		saco_mendez_prop.scale = Vector2.ONE
-		saco_mendez_prop.position = Vector2(1880, -188)
+		saco_mendez_prop.position = Vector2(1880, -222)
+		# Méndez se pone el saco y vuelve a su apariencia con terno completo
+		if is_instance_valid(contador) and is_instance_valid(contador.sprite):
+			contador.sprite.texture = load("res://assets/sprites/characters/contador_32x48.png")
 	)
 
 
@@ -865,7 +912,12 @@ func _on_contador_exit_to_restroom(_pos: Vector2 = Vector2.ZERO) -> void:
 
 
 func _on_contador_al_bano_done() -> void:
-	hud.toast("¡Méndez salió a los baños! Acércate al saco y presiona [E] para fotografiar.", UIKit.GOLD_BRIGHT)
+	# El tiempo de Méndez en el baño comienza a correr inmediatamente
+	mendez_bano_timer = 22.0
+	mendez_bano_max = 22.0
+	mendez_bano_active = true
+	mendez_bano_warned = false
+	hud.toast("¡Méndez salió a los baños! Tienes poco tiempo. Acércate al saco y presiona [E] para fotografiar.", UIKit.GOLD_BRIGHT)
 
 
 func _open_photo_minigame() -> void:
@@ -877,6 +929,7 @@ func _open_photo_minigame() -> void:
 	mg.audio = audio
 	active_photo_mg = mg
 	ui.add_child(mg)
+	mg.set_remaining_time(mendez_bano_timer, mendez_bano_max)
 	mg.completed.connect(_on_photo_minigame_completed)
 
 
@@ -885,27 +938,61 @@ func _on_photo_minigame_completed(success: bool) -> void:
 	end_cutscene()
 
 	if success:
+		mendez_bano_active = false
 		GameManager.set_item("has_photo_key", true)
 		GameManager.complete_plan(&"foto_llave")
 		GameManager.add_note(&"foto_escala_llave", "Foto nítida a escala 1:1 de frente y dorso de la llave maestra sobre la plantilla milimetrada.", "plan", "Cámara de Samuel")
 		audio.play("ting")
 		say("vie_foto_lista", _on_photo_sequence_complete)
 	else:
+		mendez_bano_active = false
 		say("vie_descubierto_panico", _on_photo_panico_done)
 
 
 func _on_photo_panico_done() -> void:
-	GameManager.add_suspicion(45.0)
+	GameManager.add_suspicion(35.0)
 	hud.toast("¡Méndez casi te descubre! Inténtalo de nuevo con rapidez y usa [Shift].", UIKit.RED)
+	# Reiniciar el temporizador para la segunda oportunidad
+	mendez_bano_timer = 20.0
+	mendez_bano_active = true
+	mendez_bano_warned = false
+
+
+func _on_mendez_bano_timeout() -> void:
+	if not is_inside_shop or v_phase != ViernesPhase.BANO_FOTO:
+		return
+	mendez_bano_active = false
+	audio.play("bell_counter")
+	if is_instance_valid(contador):
+		contador.position = SHOP_DOOR_INSIDE
+		contador.visible = true
+		if is_instance_valid(contador.sprite):
+			contador.sprite.texture = load("res://assets/sprites/characters/contador_sin_saco_32x48.png")
+		contador.set_facing(CharacterNPC.Facing.UP)
+		contador.say("¡Muchacho! ¿Qué haces ahí parado? Pensé que te habías llevado mi saco...", 2.2)
+	say("vie_descubierto_panico", func():
+		GameManager.add_suspicion(35.0)
+		hud.toast("¡Méndez regresó antes de que fotografiaras la llave! No te demores.", UIKit.RED)
+		if is_instance_valid(contador):
+			contador.say("Iré a buscar la llave del conserje... cuiden el saco.", 2.0)
+			get_tree().create_timer(1.2, false).timeout.connect(func():
+				if is_instance_valid(contador):
+					contador.set_facing(CharacterNPC.Facing.DOWN)
+					contador.go_to(SHOP_DOOR_INSIDE, 130.0)
+					contador.arrived.connect(_on_contador_exit_to_restroom, CONNECT_ONE_SHOT)
+			)
+	)
 
 
 func _on_photo_sequence_complete() -> void:
 	_animate_key_return_to_pocket()
 
-	# Méndez reingresa por la puerta principal de la confitería (el baño estaba con candado)
+	# Méndez reingresa por la puerta principal de la confitería (en camisa)
 	if is_instance_valid(contador):
 		contador.position = SHOP_DOOR_INSIDE
 		contador.visible = true
+		if is_instance_valid(contador.sprite):
+			contador.sprite.texture = load("res://assets/sprites/characters/contador_sin_saco_32x48.png")
 		audio.play("bell_counter")
 		contador.say("¡Maldita sea! ¡El baño de la galería está trancado con candado!", 2.2)
 		contador.go_to(SHOP_COUNTER_CUSTOMER, 135.0)
