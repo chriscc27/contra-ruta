@@ -203,6 +203,12 @@ func _run() -> void:
 
 	check(gm.has_item("has_photo_key"), "Inventario registra 'has_photo_key'")
 	check(gm.has_plan(&"foto_llave"), "Libreta completa la pieza del plan 'foto_llave'")
+
+	# Verificación anti-bugs/huecos: no debe permitirse reabrir el minijuego de fotos ni interactuar de nuevo con el saco
+	vp._open_photo_minigame()
+	check(not is_instance_valid(vp.active_photo_mg), "Hueco evitado: KeyPhotoMinigame no se puede reabrir una vez obtenida la foto")
+	check(not vp.mendez_bano_active, "Temporizador de baño desactivado tras tomar la foto")
+
 	if is_instance_valid(game.level) and game.level.dialogue.active:
 		await finish_dialogue()
 

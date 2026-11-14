@@ -581,6 +581,10 @@ func is_busy() -> bool:
 	return paused or finished or dialogue.active or _choice_open or _busy_overlays > 0
 
 
+func is_in_cutscene() -> bool:
+	return _busy_overlays > 0 or is_busy()
+
+
 ## Bloquea la lógica del nivel durante una pequeña cinemática.
 func begin_cutscene() -> void:
 	_busy_overlays += 1

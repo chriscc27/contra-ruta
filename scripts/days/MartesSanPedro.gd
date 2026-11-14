@@ -11,6 +11,7 @@ var cebras: Array[NPCCebraVial] = []
 var torrico_guide: TorricoGuide
 var _cutscene_active := false
 var _intro_tween: Tween
+var _boarding := false
 
 
 func _init() -> void:
@@ -332,9 +333,11 @@ func _talk_torrico() -> void:
 
 
 func _try_board() -> void:
-	if step != Step.BOARD:
-		hud.toast("Torrico todavía necesita pasajeros.", UIKit.MUTED)
+	if _boarding or step != Step.BOARD:
+		if not _boarding:
+			hud.toast("Torrico todavía necesita pasajeros.", UIKit.MUTED)
 		return
+	_boarding = true
 	say("sp_subir", func():
 		audio.play("bus")
 		complete_stage())

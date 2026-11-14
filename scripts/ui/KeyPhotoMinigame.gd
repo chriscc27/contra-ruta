@@ -46,6 +46,7 @@ var _tension_timer := 22.0
 var _tension_max := 22.0
 var _faucet_audio_cooldown := 0.0
 var _is_finished := false
+var _completed_emitted := false
 var _has_played_beep := false
 
 
@@ -63,6 +64,8 @@ func _ready() -> void:
 
 
 func set_remaining_time(time_left: float, max_time: float = 22.0) -> void:
+	if _is_finished or _completed_emitted:
+		return
 	_tension_max = max_time
 	_tension_timer = clampf(time_left, 1.0, max_time)
 	if is_instance_valid(_tension_bar):
@@ -501,6 +504,8 @@ func _update_polaroid(card: Panel, text: String, done: bool) -> void:
 
 
 func _complete_success() -> void:
+	if _is_finished or _completed_emitted:
+		return
 	_is_finished = true
 	if audio and audio.has_method("play"):
 		audio.play("ting")
@@ -508,12 +513,16 @@ func _complete_success() -> void:
 	var tw := create_tween()
 	tw.tween_interval(0.65)
 	tw.tween_callback(func():
-		completed.emit(true)
+		if not _completed_emitted:
+			_completed_emitted = true
+			completed.emit(true)
 		queue_free()
 	)
 
 
 func _fail_caught() -> void:
+	if _is_finished or _completed_emitted:
+		return
 	_is_finished = true
 	if audio and audio.has_method("play"):
 		audio.play("alarm")
@@ -521,6 +530,8 @@ func _fail_caught() -> void:
 	var tw := create_tween()
 	tw.tween_interval(0.85)
 	tw.tween_callback(func():
-		completed.emit(false)
+		if not _completed_emitted:
+			_completed_emitted = true
+			completed.emit(false)
 		queue_free()
 	)

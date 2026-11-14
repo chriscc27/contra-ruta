@@ -44,6 +44,8 @@ var choco_contacted := false
 var choco_code_known := false
 var key_duplicated := false
 var supplies_bought := false
+var _choco_door_in_progress := false
+var _ferreteria_open := false
 var _intro_triggered := false
 var _lamp_time := 0.0
 
@@ -838,6 +840,9 @@ func _trigger_patrol_alert() -> void:
 # --- Manejadores de interacción y cinemáticas enriquecidos -----------------------
 
 func _on_choco_door_interacted() -> void:
+	if key_duplicated or _choco_door_in_progress or is_in_cutscene():
+		return
+
 	if not choco_code_known:
 		audio.play("door")
 		say("choco_puerta_bloqueada", func():
@@ -856,6 +861,7 @@ func _on_choco_door_interacted() -> void:
 		)
 		return
 
+	_choco_door_in_progress = true
 	begin_cutscene()
 	player.can_move = false
 	player.velocity = Vector2.ZERO
@@ -932,6 +938,9 @@ func _on_choco_duplication_complete() -> void:
 
 
 func _on_ferreteria_interacted() -> void:
+	if _ferreteria_open or is_in_cutscene():
+		return
+	_ferreteria_open = true
 	say("ferreteria_tuerca_oro", func():
 		_open_ferreteria_shop()
 	)
@@ -945,6 +954,7 @@ func _open_ferreteria_shop() -> void:
 	
 	var shop = FerreteriaShopUI.open(ui)
 	shop.closed.connect(func():
+		_ferreteria_open = false
 		world.process_mode = Node.PROCESS_MODE_INHERIT
 		if is_instance_valid(player):
 			player.can_move = true

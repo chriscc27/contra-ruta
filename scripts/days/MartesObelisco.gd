@@ -48,6 +48,7 @@ var cobrador_guide: CobradorGuide
 var passenger_bubble: SpeechBubble
 var _passenger_complaint_timer := 3.5
 var police_distracted := false
+var _boarding := false
 var police_distract_timer := 0.0
 var police_distract_count := 0
 
@@ -442,9 +443,11 @@ func _talk_lustrabotas() -> void:
 
 
 func _try_board() -> void:
-	if step != Step.BOARD:
-		hud.toast("Todavía no: Torrico espera noticias.", UIKit.MUTED)
+	if _boarding or step != Step.BOARD:
+		if not _boarding:
+			hud.toast("Todavía no: Torrico espera noticias.", UIKit.MUTED)
 		return
+	_boarding = true
 	clock_running = false
 	say("ob_subir", func():
 		audio.play("bus")

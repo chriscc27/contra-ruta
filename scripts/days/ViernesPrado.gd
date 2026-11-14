@@ -30,6 +30,7 @@ enum ViernesPhase {
 	PREPARAR_PEDIDO,     # Dentro: preparar café y diario antes de que entre Méndez
 	SERVIR_CAFE,         # Méndez en mostrador esperando pedido
 	BANO_FOTO,           # Méndez en baño exterior: foto sobre el saco
+	RETORNO_MENDEZ,      # Foto tomada: Méndez retorna furioso, recoge su saco y sale
 	DESPACHO_JULIA,      # Méndez salió por completo: Julia felicita y despacha turno (18:00)
 	MERIENDA_PRADO,      # En El Prado (18:00): Comprar api con pastel caliente en la Alameda
 	BANCA_TIME_LAPSE,    # Sentado en banca de la Alameda: time-lapse de 18:00 a 19:00 con caída de la noche
@@ -50,6 +51,15 @@ var varita_original_pos := Vector2(1560, 430)
 var _spotted_vagoneta := false
 var _dispute_timer := 2.5
 var _dispute_step := 0
+
+# Banderas de protección contra dobles activaciones
+var _varita_denounced := false
+var _julia_saludo_done := false
+var _mendez_coffee_delivered := false
+var _photo_minigame_running := false
+var _merienda_comprada := false
+var _timelapse_started := false
+var _exiting_level := false
 
 # Temporizador de Méndez en el baño exterior
 var mendez_bano_timer := 22.0
@@ -161,8 +171,8 @@ func build_level() -> void:
 	world.add_child(saco_mendez_prop)
 
 	register(saco_mendez_prop, func():
-		return "Fotografiar Llave Maestra sobre plantilla milimetrada [E]" if v_phase == ViernesPhase.BANO_FOTO else ""
-	, _open_photo_minigame, func(): return is_inside_shop and v_phase == ViernesPhase.BANO_FOTO, 50.0)
+		return "Fotografiar Llave Maestra sobre plantilla milimetrada [E]" if (v_phase == ViernesPhase.BANO_FOTO and not GameManager.has_item("has_photo_key") and not is_in_cutscene() and not _photo_minigame_running) else ""
+	, _open_photo_minigame, func(): return is_inside_shop and v_phase == ViernesPhase.BANO_FOTO and not GameManager.has_item("has_photo_key") and not is_in_cutscene() and not _photo_minigame_running, 50.0)
 
 	# 5. Puesto de Api y Pasteles de Doña Gregoria en La Alameda (X = 1720, Y = 500)
 	# Usamos el sprite pixel-art oficial de la ciudad (aguayo_venta de 64x26 px) y la NPC casera_api (32x48 px)
@@ -174,9 +184,9 @@ func build_level() -> void:
 	casera_gregoria.set_facing(CharacterNPC.Facing.DOWN)
 
 	var buy_prompt := func():
-		return "Comprar Api morado con pastel caliente (5 Bs.) [E]" if v_phase == ViernesPhase.MERIENDA_PRADO else "Puesto de Api de Doña Gregoria"
-	register(puesto_api_prop, buy_prompt, _buy_merienda_api, func(): return not is_inside_shop and v_phase == ViernesPhase.MERIENDA_PRADO, 55.0)
-	register(casera_gregoria, buy_prompt, _buy_merienda_api, func(): return not is_inside_shop and v_phase == ViernesPhase.MERIENDA_PRADO, 55.0)
+		return "Comprar Api morado con pastel caliente (5 Bs.) [E]" if (v_phase == ViernesPhase.MERIENDA_PRADO and not _merienda_comprada and not is_in_cutscene()) else "Puesto de Api de Doña Gregoria"
+	register(puesto_api_prop, buy_prompt, _buy_merienda_api, func(): return not is_inside_shop and v_phase == ViernesPhase.MERIENDA_PRADO and not _merienda_comprada and not is_in_cutscene(), 55.0)
+	register(casera_gregoria, buy_prompt, _buy_merienda_api, func(): return not is_inside_shop and v_phase == ViernesPhase.MERIENDA_PRADO and not _merienda_comprada and not is_in_cutscene(), 55.0)
 
 	# 6. Punto de salida de El Prado hacia la Calle Linares
 	exit_linares_point = Node2D.new()
@@ -185,8 +195,8 @@ func build_level() -> void:
 	world.add_child(exit_linares_point)
 
 	register(exit_linares_point, func():
-		return "Ir a Calle Linares · Mercado de las Brujas [E]" if v_phase == ViernesPhase.RUMBO_PARAGUAS else ""
-	, _exit_to_calle_linares, func(): return v_phase == ViernesPhase.RUMBO_PARAGUAS and not is_inside_shop, 60.0)
+		return "Ir a Calle Linares · Mercado de las Brujas [E]" if (v_phase == ViernesPhase.RUMBO_PARAGUAS and not _exiting_level) else ""
+	, _exit_to_calle_linares, func(): return v_phase == ViernesPhase.RUMBO_PARAGUAS and not is_inside_shop and not _exiting_level, 60.0)
 
 	# 7. Configuración de luces nocturnas y CanvasModulate
 	_setup_night_lighting()
@@ -386,19 +396,36 @@ func _build_shop_interior() -> void:
 
 	var cafetera := add_city_prop("tienda_cafetera", Vector2(1880, -276), Vector2(36, 16))
 	cafetera.name = "EstacionCafetera"
-	register(cafetera, "Servir Café Negro caliente en la cafetera", _open_coffee_minigame, func(): return is_inside_shop, 42.0)
+	var cafetera_prompt := func():
+		return "Servir Café Negro caliente en la cafetera [E]" if v_phase == ViernesPhase.PREPARAR_PEDIDO else "Cafetera de la confitería"
+	var cafetera_action := func():
+		if v_phase == ViernesPhase.PREPARAR_PEDIDO:
+			_open_coffee_minigame()
+		else:
+			hud.toast("Ya no necesitas preparar más café en este turno.", UIKit.MUTED)
+	register(cafetera, cafetera_prompt, cafetera_action, func(): return is_inside_shop and not is_in_cutscene(), 42.0)
 
 	var diarios := add_city_prop("tienda_diarios", Vector2(1950, -276), Vector2(30, 16))
 	diarios.name = "EstacionDiarios"
-	register(diarios, "Tomar ejemplar de El Diario", _pick_up_paper, func(): return is_inside_shop, 42.0)
+	var diarios_prompt := func():
+		return "Tomar ejemplar de El Diario [E]" if v_phase == ViernesPhase.PREPARAR_PEDIDO else "Pila de periódicos El Diario"
+	var diarios_action := func():
+		if v_phase == ViernesPhase.PREPARAR_PEDIDO:
+			_pick_up_paper()
+		else:
+			hud.toast("Ya tienes o no requieres más periódicos.", UIKit.MUTED)
+	register(diarios, diarios_prompt, diarios_action, func(): return is_inside_shop and not is_in_cutscene(), 42.0)
 
-	# Asientos decorativos y funcionales
+	# Asientos decorativos y funcionales (deshabilitados durante momentos críticos del operativo)
+	var can_sit := func() -> bool:
+		return not player.sitting and is_inside_shop and not is_in_cutscene() and v_phase != ViernesPhase.BANO_FOTO and v_phase != ViernesPhase.RETORNO_MENDEZ and v_phase != ViernesPhase.SERVIR_CAFE
+
 	var stool_xs := [1784.0, 1836.0, 1888.0, 1940.0]
 	for i in range(stool_xs.size()):
 		var sx: float = stool_xs[i]
 		var stool := add_city_prop("tienda_banqueta", Vector2(sx, -172), Vector2(10, 6))
 		stool.name = "Banqueta%d" % (i + 1)
-		register(stool, "Sentarse en la banqueta del mostrador", _sit_on_stool.bind(stool), func(): return not player.sitting and is_inside_shop, 26.0)
+		register(stool, "Sentarse en la banqueta del mostrador", _sit_on_stool.bind(stool), can_sit, 26.0)
 
 	var table_positions := [
 		Vector2(1670, -220),
@@ -409,7 +436,7 @@ func _build_shop_interior() -> void:
 		var t_pos: Vector2 = table_positions[i]
 		var mesa := add_city_prop("tienda_mesa", t_pos, Vector2(28, 14))
 		mesa.name = "MesaCafe%d" % (i + 1)
-		register(mesa, "Sentarse a la mesa de café", _sit_at_table_center.bind(mesa), func(): return not player.sitting and is_inside_shop, 32.0)
+		register(mesa, "Sentarse a la mesa de café", _sit_at_table_center.bind(mesa), can_sit, 32.0)
 
 	# Doña Julia (con diálogo exclusivo de Viernes)
 	julia = add_street_npc("julia", "Doña Julia", "julia", Vector2(2025, -254))
@@ -457,7 +484,7 @@ func level_process(delta: float) -> void:
 				l.energy = 1.15 + sin(_lamp_time * 4.0 + float(i)) * 0.06
 
 	# Salida automática al caminar al extremo oeste de El Prado a las 19:00
-	if v_phase == ViernesPhase.RUMBO_PARAGUAS and not is_inside_shop:
+	if v_phase == ViernesPhase.RUMBO_PARAGUAS and not is_inside_shop and not _exiting_level:
 		if player.position.x <= 160.0:
 			_exit_to_calle_linares()
 
@@ -476,22 +503,28 @@ func _update_varita_interaction() -> void:
 	if not is_instance_valid(varita):
 		return
 	unregister(varita)
-	if v_phase == ViernesPhase.AVISAR_VARITA:
-		register(varita, "Denunciar vagoneta mal aparcada al Varita [E]", _talk_varita_denuncia, func(): return not is_inside_shop, 55.0)
+	if v_phase == ViernesPhase.AVISAR_VARITA and not _varita_denounced:
+		register(varita, "Denunciar vagoneta mal aparcada al Varita [E]", _talk_varita_denuncia, func(): return not is_inside_shop and not _varita_denounced and not is_in_cutscene(), 55.0)
+	elif v_phase == ViernesPhase.AVISAR_VARITA and _varita_denounced:
+		register(varita, "Varita de Tránsito (acudiendo a despejar la rampa)", func():
+			hud.toast("El Varita va camino a intervenir al chofer de la vagoneta.", UIKit.MUTED)
+		, func(): return not is_inside_shop, 55.0)
 	elif v_phase == ViernesPhase.DISCUSION_TRANSITO:
-		register(varita, "Varita de Tránsito (discutiendo con el escolta)", func(): say("vie_varita_discute"), func(): return not is_inside_shop, 55.0)
+		register(varita, "Varita de Tránsito (discutiendo con el escolta)", func(): say("vie_varita_discute"), func(): return not is_inside_shop and not is_in_cutscene(), 55.0)
 	else:
 		register(varita, "Hablar con el Varita de Tránsito", func():
 			if v_phase == ViernesPhase.LLEGADA_PRADO:
 				hud.toast("El Varita está controlando el tráfico del cruce central.", UIKit.MUTED)
 			else:
 				hud.toast("El Varita ya despejó la rampa de acceso.", UIKit.MUTED)
-		, func(): return not is_inside_shop, 55.0)
+		, func(): return not is_inside_shop and not is_in_cutscene(), 55.0)
 
 
 func _talk_varita_denuncia() -> void:
-	if v_phase != ViernesPhase.AVISAR_VARITA:
+	if v_phase != ViernesPhase.AVISAR_VARITA or _varita_denounced or is_in_cutscene():
 		return
+	_varita_denounced = true
+	_update_varita_interaction()
 	say("vie_varita_denuncia", _on_varita_denuncia_done)
 
 
@@ -584,6 +617,8 @@ func _update_objective() -> void:
 			set_objective("Sírvele el café y el diario al Lic. Méndez en el mostrador [E]")
 		ViernesPhase.BANO_FOTO:
 			set_objective("¡Fotografía la llave sobre el saco en el mostrador! [E]")
+		ViernesPhase.RETORNO_MENDEZ:
+			set_objective("Guarda la cámara. Méndez regresa del baño...")
 		ViernesPhase.DESPACHO_JULIA:
 			set_objective("Terminó tu turno de la tarde (18:00). Sal a El Prado [E]")
 		ViernesPhase.MERIENDA_PRADO:
@@ -630,10 +665,13 @@ func _on_julia_saludo_done() -> void:
 
 
 func exit_shop() -> void:
-	if not is_inside_shop:
+	if not is_inside_shop or is_in_cutscene():
 		return
 	if v_phase == ViernesPhase.BANO_FOTO:
 		hud.toast("¡No salgas ahora! Méndez está en el baño, debes fotografiar la llave.", UIKit.RED)
+		return
+	if v_phase == ViernesPhase.RETORNO_MENDEZ:
+		hud.toast("¡Espera a que Méndez recoja su saco y se retire!", UIKit.RED)
 		return
 	if v_phase == ViernesPhase.SERVIR_CAFE:
 		hud.toast("¡Méndez está en el mostrador! Entrégale su café.", UIKit.MUTED)
@@ -668,6 +706,8 @@ func _get_julia_prompt() -> String:
 			return "Doña Julia (vigilando el mostrador)"
 		ViernesPhase.BANO_FOTO:
 			return "Doña Julia: «¡Rápido, fotografía la llave sobre la plantilla!»"
+		ViernesPhase.RETORNO_MENDEZ:
+			return "Doña Julia (atenta al mostrador)"
 		ViernesPhase.DESPACHO_JULIA:
 			return "Despedirse de Doña Julia [E]"
 		_:
@@ -675,8 +715,13 @@ func _get_julia_prompt() -> String:
 
 
 func _talk_julia() -> void:
+	if is_in_cutscene():
+		return
 	match v_phase:
 		ViernesPhase.HABLAR_CON_JULIA:
+			if _julia_saludo_done:
+				return
+			_julia_saludo_done = true
 			say("vie_julia_saludo_turno", _on_julia_saludo_done)
 		ViernesPhase.PREPARAR_PEDIDO:
 			say("vie_julia_preparar_cafe")
@@ -868,9 +913,17 @@ func _advance_time_to_18() -> void:
 
 
 func _deliver_mendez_coffee() -> void:
+	if _mendez_coffee_delivered or v_phase != ViernesPhase.SERVIR_CAFE or is_in_cutscene():
+		return
 	if not tray_hud.has_item("cafe_negro") or not tray_hud.has_item("diario"):
 		hud.toast("Necesitas llevar el café negro y el diario en la bandeja.", UIKit.MUTED)
 		return
+
+	_mendez_coffee_delivered = true
+	if is_instance_valid(contador):
+		unregister(contador)
+
+	begin_cutscene()
 
 	tray_hud.remove_item("cafe_negro")
 	tray_hud.remove_item("diario")
@@ -912,7 +965,8 @@ func _on_contador_exit_to_restroom(_pos: Vector2 = Vector2.ZERO) -> void:
 
 
 func _on_contador_al_bano_done() -> void:
-	# El tiempo de Méndez en el baño comienza a correr inmediatamente
+	# El tiempo de Méndez en el baño comienza a correr inmediatamente y Samuel recupera el control
+	end_cutscene()
 	mendez_bano_timer = 22.0
 	mendez_bano_max = 22.0
 	mendez_bano_active = true
@@ -921,9 +975,10 @@ func _on_contador_al_bano_done() -> void:
 
 
 func _open_photo_minigame() -> void:
-	if is_instance_valid(active_photo_mg):
+	if is_instance_valid(active_photo_mg) or _photo_minigame_running or GameManager.has_item("has_photo_key") or is_in_cutscene() or v_phase != ViernesPhase.BANO_FOTO:
 		return
 
+	_photo_minigame_running = true
 	begin_cutscene()
 	var mg := KEY_PHOTO_MINIGAME_SCRIPT.new()
 	mg.audio = audio
@@ -935,17 +990,23 @@ func _open_photo_minigame() -> void:
 
 func _on_photo_minigame_completed(success: bool) -> void:
 	active_photo_mg = null
-	end_cutscene()
+	_photo_minigame_running = false
 
 	if success:
 		mendez_bano_active = false
+		v_phase = ViernesPhase.RETORNO_MENDEZ
+		if is_instance_valid(saco_mendez_prop):
+			unregister(saco_mendez_prop)
 		GameManager.set_item("has_photo_key", true)
 		GameManager.complete_plan(&"foto_llave")
 		GameManager.add_note(&"foto_escala_llave", "Foto nítida a escala 1:1 de frente y dorso de la llave maestra sobre la plantilla milimetrada.", "plan", "Cámara de Samuel")
 		audio.play("ting")
+		set_objective("Guarda la cámara. Méndez regresa del baño...")
+		# Mantenemos cutscene activa para impedir cualquier interacción mientras Méndez vuelve
 		say("vie_foto_lista", _on_photo_sequence_complete)
 	else:
 		mendez_bano_active = false
+		end_cutscene()
 		say("vie_descubierto_panico", _on_photo_panico_done)
 
 
@@ -1047,7 +1108,10 @@ func _on_mendez_departed_door(_pos: Vector2 = Vector2.ZERO) -> void:
 	# 1. El reloj avanza a las 18:00
 	_advance_time_to_18()
 
-	# 2. Doña Julia le habla a Samuel felicitándolo y dando fin al turno
+	# 2. Termina la cinemática de retorno
+	end_cutscene()
+
+	# 3. Doña Julia le habla a Samuel felicitándolo y dando fin al turno
 	get_tree().create_timer(0.4, false).timeout.connect(func():
 		if is_instance_valid(julia):
 			julia.set_facing(CharacterNPC.Facing.SIDE, true)
@@ -1087,9 +1151,10 @@ func _on_julia_despacho_done() -> void:
 
 
 func _buy_merienda_api() -> void:
-	if v_phase != ViernesPhase.MERIENDA_PRADO:
+	if v_phase != ViernesPhase.MERIENDA_PRADO or _merienda_comprada or is_in_cutscene():
 		return
 	if GameManager.money_bs >= 5:
+		_merienda_comprada = true
 		GameManager.add_money(-5)
 		audio.play("coins")
 		audio.play("ting")
@@ -1112,6 +1177,9 @@ func on_sat_down() -> void:
 
 
 func _start_merienda_timelapse() -> void:
+	if _timelapse_started or v_phase != ViernesPhase.BANCA_TIME_LAPSE:
+		return
+	_timelapse_started = true
 	begin_cutscene()
 	say("vie_merienda_banca", _run_nightfall_timelapse)
 
@@ -1158,6 +1226,9 @@ func _on_timelapse_completed() -> void:
 
 
 func _exit_to_calle_linares() -> void:
+	if _exiting_level or v_phase != ViernesPhase.RUMBO_PARAGUAS:
+		return
+	_exiting_level = true
 	v_phase = ViernesPhase.CLOSE
 	_update_objective()
 	_update_tray_visibility()
