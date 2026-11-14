@@ -22,9 +22,10 @@ func _ready() -> void:
 	UIKit.rect(self, Vector2.ZERO, Vector2(640, 52), Color(0.04, 0.06, 0.08, 0.92))
 	UIKit.rect(self, Vector2(0, 52), Vector2(640, 1), Color("5a4a34"))
 	title = UIKit.label(self, "", Vector2(10, 2), Vector2(440, 20), 16, UIKit.GOLD)
-	objective = UIKit.label(self, "", Vector2(10, 24), Vector2(440, 24), 16)
+	objective = UIKit.label(self, "", Vector2(10, 24), Vector2(420, 22), 16)
 	objective.autowrap_mode = TextServer.AUTOWRAP_OFF
 	objective.clip_text = true
+	objective.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_coin = TextureRect.new()
 	_coin.texture = load("res://assets/sprites/items/monedas_bs.png")
 	_coin.position = Vector2(462, 4)

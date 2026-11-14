@@ -467,6 +467,12 @@ func register(node: Node2D, label: Variant, action: Callable, enabled: Callable 
 	interactables.append({"node": node, "label": label, "action": action, "enabled": enabled, "radius": radius})
 
 
+func unregister(node: Node2D) -> void:
+	for i in range(interactables.size() - 1, -1, -1):
+		if interactables[i].get("node") == node:
+			interactables.remove_at(i)
+
+
 func _nearest_interactable() -> Dictionary:
 	var best: Dictionary = {}
 	var best_d := INF
@@ -526,6 +532,12 @@ func _on_dialogue_finished() -> void:
 	_resume_world()
 	if cb.is_valid():
 		cb.call()
+	on_dialogue_finished()
+
+
+## Gancho: se llama al terminar un diálogo.
+func on_dialogue_finished() -> void:
+	pass
 
 
 func _resume_world() -> void:
@@ -541,11 +553,23 @@ func choose(prompt: String, options: Array[String], on_choice: Callable) -> void
 	world.process_mode = Node.PROCESS_MODE_DISABLED
 	player.can_move = false
 	hud.set_prompt("")
+	on_choice_opened()
 	var menu := ChoiceMenu.open(ui, prompt, options)
 	menu.chosen.connect(func(index: int):
 		_choice_open = false
 		_resume_world()
+		on_choice_closed()
 		on_choice.call(index))
+
+
+## Gancho: se llama al abrir un menú de opciones.
+func on_choice_opened() -> void:
+	pass
+
+
+## Gancho: se llama al cerrar un menú de opciones.
+func on_choice_closed() -> void:
+	pass
 
 
 func is_busy() -> bool:

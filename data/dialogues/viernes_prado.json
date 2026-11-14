@@ -6,57 +6,105 @@
     },
     {
       "speaker": "SAMUEL VILLCA",
-      "text": "(En quince minutos el Licenciado Méndez saldrá de Valdivia S.A. para tomar su café de las cinco antes de subir a Pura Pura)."
+      "text": "Debo cruzar la avenida hacia la acera norte para cumplir mi turno en la confitería de Doña Julia."
     },
     {
       "speaker": "SAMUEL VILLCA",
-      "text": "(Es nuestra única oportunidad para fotografiar la llave maestra sobre la plantilla milimetrada de El Choco. Doña Julia me espera en su confitería)."
+      "text": "(A las cinco vendrá el Licenciado Méndez por su café. Es nuestra oportunidad para fotografiar la llave maestra)."
+    }
+  ],
+  "vie_spot_vagoneta": [
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "(Un momento... Esa es la vagoneta blindada de Valdivia aparcada en la rampa exterior de la acera norte)."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "(Claro... los viernes a esta hora vienen a recoger archivos y bultos de la oficina para llevarlos a Pura Pura. ¡No contaba con que los escoltas estuvieran plantados en la entrada!)"
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "(Fíjate en cómo aparcaron esa mole: invadiendo la rampa peatonal y la franja amarilla. El Varita de Tránsito del cruce central no tolera eso... Voy a avisarle para que los mueva)."
+    }
+  ],
+  "vie_varita_denuncia": [
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Buenas tardes, oficial. Disculpe la molestia, pero esa vagoneta negra con vidrios polarizados está aparcada sobre la rampa peatonal y la franja amarilla."
+    },
+    {
+      "speaker": "VARITA DE TRÁNSITO",
+      "text": "¡Pero qué barbaridad! Se creen dueños de la avenida por andar en blindado. En mi guardia nadie bloquea los pasos peatonales. ¡Ahorita mismo voy a hacerlos circular!"
+    }
+  ],
+  "vie_varita_discute": [
+    {
+      "speaker": "VARITA DE TRÁNSITO",
+      "text": "¡Piiiip! ¡Buenas tardes, chofer! ¡Documentos del vehículo y licencia! ¡Está prohibido aparcar sobre la rampa de acceso peatonal!"
+    },
+    {
+      "speaker": "ESCOLTA DE VALDIVIA",
+      "text": "¡Oiga, oficial, este vehículo es de Inversiones Valdivia S.A., tenemos orden de carga de la gerencia!"
+    },
+    {
+      "speaker": "VARITA DE TRÁNSITO",
+      "text": "¡A mí no me importa de quién sea! ¡O mueven el vehículo inmediatamente o les clavo cepo y boleta de infracción ahora mismo!"
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "(¡Perfecto! Los escoltas quedaron totalmente ocupados discutiendo con el Varita. Es mi oportunidad para entrar a la confitería antes de que llegue Méndez)."
+    }
+  ],
+  "vie_julia_saludo_turno": [
+    {
+      "speaker": "DOÑA JULIA",
+      "text": "¡Llegaste justo a tiempo, Samuelito! Ponte detrás del mostrador."
+    },
+    {
+      "speaker": "DOÑA JULIA",
+      "text": "A las cinco en punto entra el Licenciado Méndez a recoger su café de siempre antes de subir a Pura Pura."
+    },
+    {
+      "speaker": "DOÑA JULIA",
+      "text": "Prepara el café negro bien caliente en la cafetera y saca un ejemplar de El Diario del estante. ¡Hay que tener el pedido listo sobre el mostrador!"
     }
   ],
   "vie_julia_briefing": [
     {
       "speaker": "DOÑA JULIA",
-      "text": "¡Samuelito, pasa y tranca la puerta! Hoy colgamos el cartel de CERRADO. No atendemos a nadie más."
+      "text": "¡Llegaste justo a tiempo, Samuelito! Ponte tu delantal detrás del mostrador."
     },
     {
       "speaker": "DOÑA JULIA",
-      "text": "Todo este turno es para una sola persona: el Licenciado Méndez. Pero asómate con cuidado a la ventana..."
+      "text": "A las cinco en punto entra el Licenciado Méndez a recoger su café de siempre antes de subir a Pura Pura."
     },
     {
       "speaker": "DOÑA JULIA",
-      "text": "Valdivia mandó su vagoneta blindada con un escolta armado. El matón está apostado en la rampa mirando directamente hacia acá."
-    },
-    {
-      "speaker": "DOÑA JULIA",
-      "text": "Si ese matón ve por el ventanal que tocamos el saco de Méndez, estamos fritos. Necesitamos sacarlo de ahí antes de las cinco."
-    },
-    {
-      "speaker": "DOÑA JULIA",
-      "text": "En la rampa de carga hay unas cajas de archivo pesadas. Si las empujas para bloquear el paso de la vagoneta, el escolta tendrá que ir a despejar la calle y nos dejará el mostrador libre."
+      "text": "Prepara el café negro bien caliente en la cafetera y saca un ejemplar de El Diario del estante. ¡Hay que tener el pedido listo sobre el mostrador!"
     }
   ],
   "vie_julia_espera_distraccion": [
     {
       "speaker": "DOÑA JULIA",
-      "text": "Sal a la rampa de Valdivia, Samuel. Empuja esas cajas de archivo para que caigan frente a la vagoneta. ¡Apúrate antes de que baje Méndez!"
+      "text": "Avisa al Varita de Tránsito del cruce central, Samuel. Esa vagoneta está mal aparcada en la rampa."
     }
   ],
   "vie_cajas_derrumbe": [
     {
-      "speaker": "SAMUEL VILLCA",
-      "text": "(Fijo la mirada en la esquina y empujo con fuerza las cajas de archivo mal estibadas de la rampa...)"
-    },
-    {
-      "speaker": "EL PRADO",
-      "text": "(¡CRASH! Las cajas y fardos de periódicos caen al pavimento bloqueando el parachoques de la vagoneta)."
+      "speaker": "VARITA DE TRÁNSITO",
+      "text": "¡Piiiip! ¡Buenas tardes, chofer! ¡Documentos del vehículo y licencia! ¡Está prohibido aparcar sobre la rampa de acceso peatonal!"
     },
     {
       "speaker": "ESCOLTA DE VALDIVIA",
-      "text": "¡Pero qué carajos...! ¡Cuidado con el vehículo blindado del directorio! ¡Abran paso, despejen eso de la rampa ya!"
+      "text": "¡Oiga, oficial, este vehículo es de Inversiones Valdivia S.A., tenemos orden de carga de la gerencia!"
+    },
+    {
+      "speaker": "VARITA DE TRÁNSITO",
+      "text": "¡A mí no me importa de quién sea! ¡O mueven el vehículo inmediatamente o les clavo cepo y boleta de infracción ahora mismo!"
     },
     {
       "speaker": "SAMUEL VILLCA",
-      "text": "(El escolta camina apurado hacia la esquina a apartar las cajas. ¡El frente de la confitería quedó totalmente despejado!)"
+      "text": "(¡Perfecto! Los escoltas quedaron totalmente ocupados discutiendo con el Varita. Es mi oportunidad para entrar a la confitería antes de que llegue Méndez)."
     }
   ],
   "vie_julia_preparar_cafe": [
@@ -85,68 +133,92 @@
       "text": "Aquí tiene su café bien cargado y el periódico, Licenciado..."
     },
     {
-      "speaker": "SAMUEL VILLCA",
-      "text": "(Finjo un leve traspié contra el borde de la bandeja al apoyarla sobre el mármol...)"
-    },
-    {
       "speaker": "LIC. MÉNDEZ",
       "text": "¡Agh! ¡Muchacho torpe! ¡Me salpicaste el puño y la manga de la camisa con café caliente!"
     },
     {
       "speaker": "DOÑA JULIA",
-      "text": "¡Ay, perdónelo licenciado, es su segundo día de ayudante! Pase volando al baño de la galería a enjuagarse con agua fría antes de que manche."
+      "text": "¡Ay, perdónelo licenciado, es su segundo día de ayudante! Pase volando al baño público de la galería de al lado a lavarse antes de que manche."
     },
     {
       "speaker": "LIC. MÉNDEZ",
-      "text": "Menos mal no le cayó al saco de alpaca... Doña Julia, cuídenme el saco un segundo en el mostrador, no lo muevan. Vuelvo enseguida."
+      "text": "Menos mal no le cayó a mi saco de alpaca... Doña Julia, cuídenme el saco un segundo en el mostrador, no lo muevan. Vuelvo enseguida."
     }
   ],
   "vie_contador_al_bano": [
-    {
-      "speaker": "SAMUEL VILLCA",
-      "text": "(Méndez apoya el saco doblado en el mostrador y entra al baño de la galería. Se escucha correr el agua del grifo)."
-    },
     {
       "speaker": "DOÑA JULIA",
       "text": "¡Samuelito, ahora! El llavero dorado con la llave maestra está asomando del bolsillo exterior. Sácalo, colócalo sobre la plantilla milimetrada de El Choco y tómale fotos nítidas con tu celular."
     },
     {
       "speaker": "DOÑA JULIA",
-      "text": "¡Pero mucho ojo con el grifo! Cuando deje de sonar el agua, Méndez va a salir. Si alguien mira, tápalo con El Diario de inmediato usando [Shift]."
+      "text": "¡Pero date prisa! Méndez no tardará nada en volver. Si alguien asoma, tápalo con El Diario usando [Shift]."
     }
   ],
   "vie_foto_lista": [
     {
       "speaker": "SAMUEL VILLCA",
-      "text": "(¡Perfecto! Foto Cara A y Cara B registradas con total nitidez sobre la cuadrícula milimétrica de El Choco)."
-    },
-    {
-      "speaker": "SAMUEL VILLCA",
-      "text": "(Devuelvo el llavero dorado exactamente a su lugar dentro del bolsillo del saco sin dejar rastro)."
+      "text": "Fotos Cara A y Cara B registradas con total nitidez. Devolví el llavero dorado exactamente al bolsillo del saco."
     }
   ],
   "vie_contador_sale": [
     {
       "speaker": "LIC. MÉNDEZ",
-      "text": "Uff... salió la mancha con el agua fría. Gracias, Doña Julia."
+      "text": "¡Maldita sea! ¡El baño de la galería está trancado con candado por mantenimiento! ¡Qué pésimo servicio en este edificio!"
     },
     {
       "speaker": "LIC. MÉNDEZ",
-      "text": "Aquí está lo del café y el diario, y dos pesos de propina para el muchacho por el susto. Me voy volando que me esperan en Pura Pura."
+      "text": "No tengo tiempo para buscar otro baño en El Prado... La autopista a Pura Pura se va a colapsar y Valdivia no perdona retrasos. Tendré que viajar con la camisa manchada."
+    },
+    {
+      "speaker": "LIC. MÉNDEZ",
+      "text": "Aquí está lo del café y el diario, y dos pesos de propina para el muchacho por el susto. Me voy volando antes de que el escolta se impaciente."
     },
     {
       "speaker": "DOÑA JULIA",
-      "text": "¡Que le vaya excelente, Licenciado! Buen viaje por la autopista."
+      "text": "¡Que le vaya excelente, Licenciado! Mil disculpas nuevamente por el descuido."
     }
   ],
   "vie_julia_despacho": [
     {
       "speaker": "DOÑA JULIA",
-      "text": "¡Lo lograste, hijo! Tenemos la llave maestra grabada al milímetro en tu celular. El Choco te citó a las 20:30 en la Calle Linares, en el Mercado de las Brujas."
+      "text": "¡Lo lograste, hijo! Tenemos la llave maestra grabada al milímetro en tu celular."
     },
     {
       "speaker": "DOÑA JULIA",
-      "text": "Toma tus cosas y anda directo hacia allá. En su taller clandestino te duplicará la llave maestra para entrar mañana a Pura Pura. ¡Ve con cuidado, Samuel!"
+      "text": "El Choco me avisó que recién abrirá su taller clandestino en la Calle Linares pasadas las ocho de la noche, cuando el Mercado de las Brujas esté más tranquilo."
+    },
+    {
+      "speaker": "DOÑA JULIA",
+      "text": "Tu turno de la tarde terminó por hoy. Sal a tomar aire a El Prado, merienda algo caliente en los puestos de la Alameda y haz hora. A las siete de la noche baja hacia la Calle de los Paraguas."
+    }
+  ],
+  "vie_hambre_prado": [
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "(Vaya turno... Son las seis de la tarde y tengo el estómago vacío. Debería comprarme un api caliente con pastel en el puesto de la Alameda para hacer hora hasta las siete de la noche)."
+    }
+  ],
+  "vie_merienda_comprada": [
+    {
+      "speaker": "CASERA DOÑA GREGORIA",
+      "text": "¡Aquí tienes, joven! Un humeante vaso de api morado con canela y su pastel de queso inflado recién frito. ¡Que te caliente el alma!"
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Muchas gracias, casera. Me sentaré en una de las bancas de la Alameda a merendar tranquilo."
+    }
+  ],
+  "vie_merienda_banca": [
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "(El api caliente combate el frío de la tarde mientras el cielo paceño se tiñe de violeta y El Prado empieza a encender todas sus luces)."
+    }
+  ],
+  "vie_hora_paraguas": [
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "(Ya son las siete de la noche. El Prado está completamente iluminado. Es el momento perfecto para dirigirme a la Calle de los Paraguas y encontrarme con El Choco)."
     }
   ],
   "vie_descubierto_panico": [

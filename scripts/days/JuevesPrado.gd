@@ -922,6 +922,9 @@ func build_level() -> void:
 	tray_hud = TRAY_HUD_SCRIPT.new()
 	ui.add_child(tray_hud)
 	tray_hud.visible = false
+	tray_hud.items_changed.connect(_update_tray_visibility)
+	if dialogue:
+		dialogue.visibility_changed.connect(_update_tray_visibility)
 
 	# CounterOrderUI como respaldo compatible
 	counter_ui = CounterOrderUI.new()
@@ -1113,7 +1116,7 @@ func enter_shop() -> void:
 	camera.limit_right = 2090
 	camera.limit_bottom = -110
 	camera.reset_smoothing()
-	tray_hud.visible = true
+	_update_tray_visibility()
 	audio.play("bell_counter")
 	hud.toast("Entras a la Confitería de Doña Julia.", UIKit.GOLD)
 
@@ -1132,9 +1135,53 @@ func exit_shop() -> void:
 	camera.limit_right = world_width
 	camera.limit_bottom = world_height
 	camera.reset_smoothing()
-	tray_hud.visible = false
+	_update_tray_visibility()
 	audio.play("bell_counter")
 	hud.toast("Sales a El Prado.", UIKit.MUTED)
+
+
+func has_active_orders() -> bool:
+	return phase == Phase.SHIFT or phase == Phase.CONTADOR or active_customer != null or not active_order.is_empty()
+
+
+func should_show_tray() -> bool:
+	if not is_instance_valid(tray_hud):
+		return false
+	if not is_inside_shop:
+		return false
+	if paused or _choice_open:
+		return false
+	if dialogue != null and (dialogue.active or dialogue.visible):
+		return false
+	if tray_hud.items.size() > 0:
+		return true
+	return has_active_orders()
+
+
+func _update_tray_visibility() -> void:
+	if not is_instance_valid(tray_hud):
+		return
+	tray_hud.visible = should_show_tray()
+
+
+func on_dialogue_started() -> void:
+	super.on_dialogue_started()
+	_update_tray_visibility()
+
+
+func on_dialogue_finished() -> void:
+	super.on_dialogue_finished()
+	_update_tray_visibility()
+
+
+func on_choice_opened() -> void:
+	super.on_choice_opened()
+	_update_tray_visibility()
+
+
+func on_choice_closed() -> void:
+	super.on_choice_closed()
+	_update_tray_visibility()
 
 
 func _talk_julia() -> void:
@@ -1178,6 +1225,7 @@ func _start_shift() -> void:
 	player.face(Vector2.DOWN)
 	phase = Phase.SHIFT
 	_update_objective()
+	_update_tray_visibility()
 	hud.set_title("JUEVES  ·  EL PRADO  ·  16:30 (TURNO EN LA CONFITERÍA)")
 	current_customer_idx = 0
 	_spawn_shop_customer(0)
@@ -1203,6 +1251,7 @@ func _spawn_shop_customer(idx: int) -> void:
 	active_customer.collision_layer = 0
 	active_customer.collision_mask = 0
 	active_customer.go_to(SHOP_COUNTER_CUSTOMER, 95.0)
+	_update_tray_visibility()
 	var cust := active_customer
 	cust.arrived.connect(func(_pos):
 		if not is_instance_valid(cust):
@@ -1434,6 +1483,7 @@ func _on_shift_complete() -> void:
 	phase = Phase.CLOSE
 	_update_objective()
 	_collect_cash()
+	_update_tray_visibility()
 	hud.set_title("JUEVES  ·  EL PRADO  ·  17:30 (CIERRE)")
 	hud.toast("Turno concluido exitosamente en la Confitería.", UIKit.GOLD_BRIGHT)
 	say("ju_cierre", complete_stage)
@@ -1454,8 +1504,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	super._unhandled_input(event)
 	if is_inside_shop and event is InputEventKey and event.pressed and event.keycode == KEY_Q:
 		if tray_hud and tray_hud.items.size() > 0:
-			var dropped: String = tray_hud.items.pop_back()
-			tray_hud._refresh()
+			var dropped: String = tray_hud.pop_item()
+			_update_tray_visibility()
 			hud.toast("Descartas %s de la bandeja." % dropped.replace("_", " "), UIKit.MUTED)
 
 
@@ -1541,6 +1591,7 @@ func _build_intersections() -> void:
 
 
 func level_process(delta: float) -> void:
+	_update_tray_visibility()
 	_escolta_cooldown = maxf(_escolta_cooldown - delta, 0.0)
 	_jaywalk_cooldown = maxf(_jaywalk_cooldown - delta, 0.0)
 

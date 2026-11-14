@@ -88,33 +88,48 @@ func _run() -> void:
 	var vp: ViernesPrado = game.level as ViernesPrado
 
 	check(vp.world_width == 3200 and vp.world_height == 960, "Mapa de El Prado cargado con tamaño completo (3200x960)")
-	check(not vp.is_inside_shop, "Samuel inicia afuera en la acera de El Prado (X=140)")
+	check(not vp.is_inside_shop, "Samuel inicia afuera en la acera sur de El Prado (X=240)")
 	check(vp.player.visible, "Samuel está visible en pantalla")
 	check(vp.camera.position.length() < 30.0, "Cámara correctamente centrada en Samuel (offset local Vector2(0, -10))")
 	check(vp.v_phase == vp.ViernesPhase.LLEGADA_PRADO, "Fase inicial es LLEGADA_PRADO")
 	check(is_instance_valid(vp.vagoneta_valdivia_prop), "Vagoneta Valdivia estacionada en la rampa exterior")
 	check(is_instance_valid(vp.escolta_viernes), "Escolta armado de Valdivia custodiando afuera")
-	check(is_instance_valid(vp.cajas_distraccion), "Cajas de archivo presentes en la rampa como distracción")
+	check(is_instance_valid(vp.varita), "Varita de Tránsito presente en el cruce central de El Prado")
 	await screenshot("01_viernes_prado_inicio_samuel")
 
 	await finish_dialogue()
 
-	# Entrada a la confitería y briefing de Doña Julia
-	print("\n--- 3b. Entrada a la Confitería y Briefing de Doña Julia ---")
+	# Intentar entrar antes de distraer al escolta debe estar bloqueado
+	print("\n--- 3b. Intento de entrada y avistamiento de vagoneta ---")
+	vp.enter_shop()
+	await get_tree().process_frame
+	check(not vp.is_inside_shop, "Entrada a confitería bloqueada mientras el escolta vigila la rampa")
+
+	# Avistar vagoneta y pasar a AVISAR_VARITA
+	vp._spot_vagoneta()
+	check(vp.v_phase == vp.ViernesPhase.AVISAR_VARITA, "Fase avanzada a AVISAR_VARITA al divisar la vagoneta mal aparcada")
+	await finish_dialogue()
+
+	# 4. Denuncia al Varita de Tránsito y discusión con el escolta
+	print("\n--- 4. Denuncia al Varita y despeje de la rampa ---")
+	vp._trigger_varita_distraction()
+	await get_tree().process_frame
+	check(vp.v_phase == vp.ViernesPhase.DISCUSION_TRANSITO, "Fase avanzada a DISCUSION_TRANSITO con Varita confrontando al chofer")
+	await finish_dialogue()
+
+	# Entrada limpia a la confitería con los guardias distraídos
 	vp.enter_shop()
 	await get_tree().process_frame
 	check(vp.is_inside_shop, "Samuel entra a la Confitería de Doña Julia")
-	check(vp.v_phase == vp.ViernesPhase.BRIEFING or vp.v_phase == vp.ViernesPhase.DISTRACCION, "Fase de briefing o distracción activa")
-	await finish_dialogue()
-	check(vp.v_phase == vp.ViernesPhase.DISTRACCION, "Fase avanzada a DISTRACCION tras el diálogo de Doña Julia")
+	check(vp.v_phase == vp.ViernesPhase.HABLAR_CON_JULIA, "Fase inicial en confitería es HABLAR_CON_JULIA (movimiento libre sin bloqueo)")
 
-	# 4. Fase 2: Distracción de la Esquina
-	print("\n--- 4. Probando Distracción en la Rampa ---")
-	vp._trigger_distraction()
+	# Samuel se aproxima a Doña Julia y presiona [E]
+	vp._talk_julia()
 	await get_tree().process_frame
-	check(vp.v_phase == vp.ViernesPhase.PREPARAR_PEDIDO, "Fase avanzada a PREPARAR_PEDIDO tras caída de cajas")
-	check(vp.distraction_timer > 0.0, "Temporizador de distracción activo")
+	check(not vp.tray_hud.visible, "Bandeja oculta durante saludo de Doña Julia (no tapa diálogos)")
 	await finish_dialogue()
+	check(vp.v_phase == vp.ViernesPhase.PREPARAR_PEDIDO, "Fase avanzada a PREPARAR_PEDIDO tras hablar con Doña Julia")
+	check(vp.tray_hud.visible, "Bandeja visible al preparar pedido de café y diario para Méndez")
 
 	# Esperar llegada de Méndez al mostrador
 	guard = 0
@@ -131,6 +146,7 @@ func _run() -> void:
 	check(vp.v_phase == vp.ViernesPhase.SERVIR_CAFE, "Fase avanzada a SERVIR_CAFE con Méndez en el mostrador")
 	await wait(0.1)
 	await finish_dialogue()
+	check(vp.tray_hud.visible, "Bandeja visible con pedido activo de Méndez en el mostrador")
 
 	# 5. Fase 3: Servicio de Café y Manchón Accidental
 	print("\n--- 5. Probando Servicio de Café y Manchón Accidental ---")
@@ -138,9 +154,20 @@ func _run() -> void:
 	vp.tray_hud.add_item("diario")
 	vp._deliver_mendez_coffee()
 	await get_tree().process_frame
-	check(vp.v_phase == vp.ViernesPhase.BANO_FOTO, "Fase avanzada a BANO_FOTO tras tropiezo y manchón")
-	check(is_instance_valid(vp.saco_mendez_prop) and vp.saco_mendez_prop.visible, "Saco del Contador apoyado en el mostrador")
 	await finish_dialogue()
+
+	# Méndez sale al baño exterior y Julia da la instrucción
+	guard = 0
+	while vp.v_phase != vp.ViernesPhase.BANO_FOTO and guard < 100:
+		if is_instance_valid(game.level) and game.level.dialogue.active:
+			await finish_dialogue()
+		await wait(0.05)
+		guard += 1
+	check(vp.v_phase == vp.ViernesPhase.BANO_FOTO, "Fase avanzada a BANO_FOTO tras tropiezo y salida de Méndez al baño")
+	check(is_instance_valid(vp.saco_mendez_prop) and vp.saco_mendez_prop.visible, "Saco del Contador apoyado en el mostrador")
+	if is_instance_valid(game.level) and game.level.dialogue.active:
+		await finish_dialogue()
+	check(not vp.tray_hud.visible, "Bandeja oculta tras entregar pedido durante minijuego de foto")
 
 	# 6. Fase 4: Minijuego Cenital de Foto en el Mostrador
 	print("\n--- 6. Probando Minijuego KeyPhotoMinigame ---")
@@ -176,18 +203,61 @@ func _run() -> void:
 
 	check(gm.has_item("has_photo_key"), "Inventario registra 'has_photo_key'")
 	check(gm.has_plan(&"foto_llave"), "Libreta completa la pieza del plan 'foto_llave'")
-	await finish_dialogue()
+	if is_instance_valid(game.level) and game.level.dialogue.active:
+		await finish_dialogue()
 
-	# 7. Fase 5: Salida del Contador y Cierre hacia Calle Linares
-	print("\n--- 7. Probando Salida Limpia del Contador ---")
+	# 7. Fase 5: Salida del Contador, Despacho de Doña Julia (18:00) y Merienda
+	print("\n--- 7. Probando Salida Limpia del Contador y Recogida del Saco ---")
 	guard = 0
-	while vp.v_phase != vp.ViernesPhase.DESPACHO_LINARES and guard < 120:
+	while vp.v_phase != vp.ViernesPhase.DESPACHO_JULIA and guard < 160:
 		if is_instance_valid(game.level) and game.level.dialogue.active:
 			await finish_dialogue()
 		await wait(0.05)
 		guard += 1
-	check(vp.v_phase == vp.ViernesPhase.DESPACHO_LINARES, "Fase avanzada a DESPACHO_LINARES tras despedida de Méndez")
-	await finish_dialogue()
+	check(vp.v_phase == vp.ViernesPhase.DESPACHO_JULIA, "Fase avanzada a DESPACHO_JULIA tras salida física total de Méndez")
+	check(not is_instance_valid(vp.contador), "Lic. Méndez ha salido completamente de la confitería")
+	check(not vp.saco_mendez_prop.visible, "Saco recogido del mostrador por Méndez (ya no está visible)")
+	if is_instance_valid(game.level) and game.level.dialogue.active:
+		await finish_dialogue()
+
+	# 7b. Salida a El Prado al atardecer (18:00) y Compra de Merienda
+	print("\n--- 7b. Salida a El Prado (18:00) y Compra de Merienda en La Alameda ---")
+	vp.exit_shop()
+	await get_tree().process_frame
+	check(not vp.is_inside_shop, "Samuel sale a El Prado a las 18:00")
+	check(vp.v_phase == vp.ViernesPhase.MERIENDA_PRADO, "Fase avanzada a MERIENDA_PRADO al salir a la calle")
+	if is_instance_valid(game.level) and game.level.dialogue.active:
+		await finish_dialogue()
+
+	# Comprar Api caliente en el puesto tradicional
+	check(is_instance_valid(vp.puesto_api_prop), "Puesto de Api de Doña Gregoria presente en La Alameda")
+	vp._buy_merienda_api()
+	await get_tree().process_frame
+	if is_instance_valid(game.level) and game.level.dialogue.active:
+		await finish_dialogue()
+	check(vp.v_phase == vp.ViernesPhase.BANCA_TIME_LAPSE, "Fase avanzada a BANCA_TIME_LAPSE tras comprar api")
+
+	# 7c. Sentarse en la banca, Time-lapse de 18:00 a 19:00 y Encendido Nocturno
+	print("\n--- 7c. Descanso en Banca de La Alameda y Caída de la Noche (18:00 a 19:00) ---")
+	vp.on_sat_down()
+	await get_tree().process_frame
+	if is_instance_valid(game.level) and game.level.dialogue.active:
+		await finish_dialogue()
+
+	# Esperar a que el time-lapse complete la transición hacia las 19:00
+	guard = 0
+	while vp.v_phase != vp.ViernesPhase.RUMBO_PARAGUAS and guard < 180:
+		if is_instance_valid(game.level) and game.level.dialogue.active:
+			await finish_dialogue()
+		await wait(0.05)
+		guard += 1
+
+	check(vp.v_phase == vp.ViernesPhase.RUMBO_PARAGUAS, "Fase avanzada a RUMBO_PARAGUAS a las 19:00")
+	check(vp._night_active, "Sistema de iluminación nocturna activado en El Prado")
+	check(TrafficVehicle.night_mode_enabled, "Tráfico vehicular con faros y luces traseras nocturnas activadas")
+	check(vp.prado_lights.size() > 0 and vp.prado_lights[0].enabled, "Faroles de La Alameda y aceras encendidos")
+	if is_instance_valid(game.level) and game.level.dialogue.active:
+		await finish_dialogue()
 
 	# Ejecutar salida a Calle Linares
 	vp._exit_to_calle_linares()

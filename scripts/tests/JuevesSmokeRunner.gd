@@ -313,13 +313,14 @@ func _run() -> void:
 	jp.enter_shop()
 	await get_tree().process_frame
 	check(jp.is_inside_shop, "Samuel entra físicamente a la Confitería de Doña Julia")
-	check(jp.tray_hud.visible, "Bandeja de servicio visible en pantalla")
+	check(not jp.tray_hud.visible, "Bandeja oculta al entrar sin pedidos activos (no tapa diálogos)")
 	await screenshot("04_interior_confiteria")
 
 	# Iniciar turno de la tarde
 	jp._start_shift()
 	await get_tree().process_frame
 	check(jp.phase == jp.Phase.SHIFT, "Fase de turno activa en el mostrador")
+	check(jp.tray_hud.visible, "Bandeja de servicio visible en pantalla durante el turno con pedidos")
 
 	# Servir a los clientes que van entrando a la tienda hasta juntar 60+ Bs.
 	for i in range(5):
