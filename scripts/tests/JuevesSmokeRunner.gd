@@ -313,16 +313,17 @@ func _run() -> void:
 	jp.enter_shop()
 	await get_tree().process_frame
 	check(jp.is_inside_shop, "Samuel entra físicamente a la Confitería de Doña Julia")
-	check(jp.tray_hud.visible, "Bandeja de servicio visible en pantalla")
+	check(not jp.tray_hud.visible, "Bandeja oculta al entrar sin pedidos activos (no tapa diálogos)")
 	await screenshot("04_interior_confiteria")
 
 	# Iniciar turno de la tarde
 	jp._start_shift()
 	await get_tree().process_frame
 	check(jp.phase == jp.Phase.SHIFT, "Fase de turno activa en el mostrador")
+	check(jp.tray_hud.visible, "Bandeja de servicio visible en pantalla durante el turno con pedidos")
 
-	# Servir a los clientes que van entrando a la tienda
-	for i in range(3):
+	# Servir a los clientes que van entrando a la tienda hasta juntar 60+ Bs.
+	for i in range(5):
 		var guard_c := 0
 		while jp.active_customer == null and guard_c < 120:
 			await wait(0.05)
@@ -332,7 +333,7 @@ func _run() -> void:
 		await get_tree().process_frame
 		await wait(0.1)
 
-	check(gm.money_bs >= 40, "Samuel junta más de 40 Bs. durante el turno (%d Bs.)" % gm.money_bs)
+	check(gm.money_bs >= 60, "Samuel junta más de 60 Bs. durante el turno (%d Bs.)" % gm.money_bs)
 
 	# 6. Fase 3: Llegada del Lic. Méndez
 	var guard := 0

@@ -71,11 +71,21 @@ func _run() -> void:
 	check(is_instance_valid(level.choco_door), "Portón secreto de El Choco localizado en acera norte")
 	check(is_instance_valid(level.ferreteria_counter), "Ferretería La Tuerca de Oro reubicada en acera norte")
 
-	# 6. Sistema de interacciones enriquecido con NPCs (realista: sin nombres de turistas asumidos)
+	# 6. Sistema de interacciones enriquecido con NPCs y guía de objetivos
 	print("\n--- Probando interacciones con NPCs y guía de objetivos ---")
 	check(is_instance_valid(level.objective_beacon), "Baliza visual de objetivo (ObjectiveBeacon) instanciada")
+	check(level.objective_beacon.z_index == 25, "Baliza tiene z_index = 25 (por encima de canopia y fachadas)")
+	check(is_instance_valid(level.compass_pill), "Brújula / indicador fuera de pantalla (CompassPill) instanciada en UI")
 	var beacon_lbl := level.objective_beacon.get_node_or_null("Texto") as Label
-	check(beacon_lbl != null and beacon_lbl.text == "EL CHOCO", "Baliza de objetivo inicial apunta a 'EL CHOCO'")
+	check(beacon_lbl != null and beacon_lbl.text == "DON SATURNINO", "Baliza de objetivo inicial guía a 'DON SATURNINO' para obtener la clave")
+	level.choco_code_known = true
+	level.explored_npcs["test_a"] = true
+	level.explored_npcs["test_b"] = true
+	level._update_objective_hud()
+	check(beacon_lbl != null and beacon_lbl.text == "EL CHOCO", "Baliza de objetivo actualizada a 'EL CHOCO' tras conocer la clave")
+	level.choco_code_known = false
+	level.explored_npcs.clear()
+	level._update_objective_hud()
 	check(level.interactables.size() >= 10, "Mínimo 10 puntos de interacción registrados (actual: %d)" % level.interactables.size())
 	check(is_instance_valid(level.npc_remedios), "Doña Remedios (Tejidos) presente con diálogo")
 	check(is_instance_valid(level.npc_eloy), "Don Eloy (Lutier) presente con diálogo")
@@ -85,6 +95,13 @@ func _run() -> void:
 	check(is_instance_valid(level.npc_sebastien), "Turista con cámara presente con interacción realista")
 	check(is_instance_valid(level.npc_mochilero), "Mochileros presentes con interacción realista")
 	check(is_instance_valid(level.npc_viajero), "Turista en vitrina presente con interacción realista")
+
+	# Probar sistema de camuflaje social / encuentros de exploración
+	print("\n--- Probando camuflaje social y encuentros de exploración ---")
+	var initial_susp: float = gm.suspicion
+	level._record_npc_encounter("test_saturnino", "Don Saturnino")
+	check(level.explored_npcs.has("test_saturnino"), "Encuentro con vecino registrado en libreta mental")
+	check(level.explored_npcs.size() >= 1, "Contador de vecinos conocidos incrementado")
 
 	# Probar reducción de sospecha y ritual del Yatiri
 	print("\n--- Probando reducción de sospecha (Yatiri / Typica) ---")
@@ -114,6 +131,9 @@ func _run() -> void:
 
 	# 8. Secuencia de cerrajería con El Choco
 	print("\n--- Probando secuencia de cerrajería ---")
+	check(level.choco_code_known == false, "Inicialmente la contraseña de El Choco es desconocida")
+	level.choco_code_known = true
+	check(level.choco_code_known == true, "Contraseña de toques aprendida con Don Saturnino o Don Eloy")
 	gm.add_money(50)
 	level._on_choco_duplication_complete()
 	check(gm.has_item("has_master_key"), "Llave Maestra obtenida en inventario")

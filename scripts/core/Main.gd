@@ -27,7 +27,8 @@ var DAY_STAGES := {
 		{"scene": "res://scenes/levels/JuevesPrado.tscn", "caption": "EL PRADO  ·  AV. 16 DE JULIO"},
 	],
 	GameManager.Day.VIERNES: [
-		{"scene": "res://scenes/levels/CalleLinaresNoche.tscn", "caption": "CALLE LINARES  ·  MERCADO DE LAS BRUJAS"},
+		{"scene": "res://scenes/levels/ViernesPrado.tscn", "caption": "EL PRADO  ·  AV. 16 DE JULIO  ·  16:45"},
+		{"scene": "res://scenes/levels/CalleLinaresNoche.tscn", "caption": "CALLE LINARES  ·  MERCADO DE LAS BRUJAS  ·  20:30"},
 	],
 	GameManager.Day.SABADO: [
 		{"scene": "res://scenes/levels/SabadoPatio.tscn", "caption": "PURA PURA  ·  PATIO DE CARGA"},
@@ -416,18 +417,21 @@ func _show_controls() -> void:
 
 func _show_chapters() -> void:
 	var days := [
+		[GameManager.Day.LUNES, 0, "Lunes · San Pedro (El Ultimátum)"],
 		[GameManager.Day.MARTES, 0, "Martes (1) · San Pedro"],
 		[GameManager.Day.MARTES, 1, "Martes (2) · Obelisco"],
 		[GameManager.Day.MIERCOLES, 0, "Miércoles · Pérez Velasco"],
 		[GameManager.Day.JUEVES, 0, "Jueves · El Prado"],
-		[GameManager.Day.VIERNES, 0, "Viernes · Calle Linares"],
+		[GameManager.Day.VIERNES, 0, "Viernes · El Prado y Calle Linares"],
 		[GameManager.Day.SABADO, 0, "Sábado · El golpe en Pura Pura"],
 		[GameManager.Day.DOMINGO, 0, "Domingo · El portón y los dos finales"],
 	]
 	var playable: Array = days.filter(func(d): return _day_playable(d[0]))
 	var panel := Panel.new()
 	panel.name = "ChaptersPanel"
-	panel.size = Vector2(340, minf(340.0, 56 + playable.size() * 32))
+	var btn_h := 26
+	var btn_gap := 29
+	panel.size = Vector2(340, minf(340.0, 48 + playable.size() * btn_gap))
 	panel.position = Vector2(38, clampf(350 - panel.size.y, 8.0, 300.0))
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.08, 0.08, 0.11, 0.98)
@@ -442,10 +446,10 @@ func _show_chapters() -> void:
 	for i in playable.size():
 		var day: int = playable[i][0]
 		var stg: int = playable[i][1]
-		buttons.append(UIKit.button(panel, playable[i][2], Vector2(16, 28 + i * 32), Vector2(308, 28), func():
+		buttons.append(UIKit.button(panel, playable[i][2], Vector2(16, 26 + i * btn_gap), Vector2(308, btn_h), func():
 			panel.queue_free()
 			start_day_from_menu(day, stg)))
-	buttons.append(UIKit.button(panel, "Cerrar", Vector2(16, 30 + playable.size() * 32), Vector2(308, 24), func(): panel.queue_free()))
+	buttons.append(UIKit.button(panel, "Cerrar", Vector2(16, 28 + playable.size() * btn_gap), Vector2(308, 22), func(): panel.queue_free()))
 	for i in buttons.size():
 		buttons[i].focus_neighbor_top = buttons[(i - 1 + buttons.size()) % buttons.size()].get_path()
 		buttons[i].focus_neighbor_bottom = buttons[(i + 1) % buttons.size()].get_path()
@@ -1456,6 +1460,9 @@ func _depart() -> void:
 # --- Flujo de días de la semana ----------------------------------------------
 
 func start_day_from_menu(day: int, initial_stage: int = 0) -> void:
+	if day == GameManager.Day.LUNES:
+		_start_game()
+		return
 	GameManager.load_checkpoint(day as GameManager.Day)
 	if day == GameManager.Day.MARTES and initial_stage == 1:
 		GameManager.money_bs = max(GameManager.money_bs, 7)
@@ -1489,6 +1496,8 @@ func _on_day_transition_finished(day: int) -> void:
 
 ## Un día es jugable si tiene tramos y la escena del primero ya existe en el proyecto.
 func _day_playable(day: int) -> bool:
+	if day == GameManager.Day.LUNES:
+		return true
 	if not DAY_STAGES.has(day):
 		return false
 	var stages: Array = DAY_STAGES[day]

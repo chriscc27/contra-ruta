@@ -39,7 +39,7 @@ func play(cue: String, pitch_jitter: float = 0.0, volume_offset_db: float = 0.0)
 			base_db = -21.0
 		"night_breeze":
 			base_db = -18.0
-		"ceramic", "wood_tap", "notebook", "door_locked", "coffee_pour", "paper_fold", "water_splash", "tea_sip", "yawn":
+		"ceramic", "wood_tap", "notebook", "door_locked", "coffee_pour", "paper_fold", "water_splash", "tea_sip", "yawn", "camera_shutter", "water_faucet":
 			base_db = -14.0
 		"radio_tune":
 			base_db = -16.0
@@ -155,6 +155,12 @@ func _make(cue: String) -> AudioStreamWAV:
 		"yawn":
 			duration = 0.55
 			frequency = 210.0
+		"camera_shutter":
+			duration = 0.18
+			frequency = 2800.0
+		"water_faucet":
+			duration = 1.10
+			frequency = 450.0
 	var bytes := PackedByteArray()
 	var noise_state := 13791
 	var breeze_lp := 0.0
@@ -312,6 +318,19 @@ func _make(cue: String) -> AudioStreamWAV:
 			var pitch := 260.0 * exp(-t * 2.5) + 95.0
 			var breath_env := sin(PI * clampf(t / duration, 0.0, 1.0))
 			sample = (sin(TAU * pitch * t) * 0.35 + sin(TAU * pitch * 1.5 * t) * 0.15) * breath_env * 0.65
+		elif cue == "camera_shutter":
+			var c1 := exp(-t * 110.0) * sin(TAU * 2800.0 * t) * 0.65 if t < 0.035 else 0.0
+			var c2 := exp(-(t - 0.065) * 85.0) * sin(TAU * 1650.0 * (t - 0.065)) * 0.55 if t >= 0.065 and t < 0.11 else 0.0
+			var c3 := exp(-(t - 0.11) * 60.0) * sin(TAU * 880.0 * (t - 0.11)) * 0.4 if t >= 0.11 else 0.0
+			sample = c1 + c2 + c3
+		elif cue == "water_faucet":
+			noise_state = (noise_state * 1103515245 + 12345) & 0x7fffffff
+			var w_noise := (float(noise_state % 2000) / 1000.0) - 1.0
+			breeze_lp = lerpf(breeze_lp, w_noise, 0.28)
+			var stream_tone := sin(TAU * (380.0 + 45.0 * sin(TAU * 7.5 * t)) * t) * 0.16
+			var gurgle := sin(TAU * (140.0 + 25.0 * sin(TAU * 11.0 * t)) * t) * 0.12
+			var stream_env := sin(PI * clampf(t / duration, 0.0, 1.0))
+			sample = (breeze_lp * 0.48 + stream_tone + gurgle) * stream_env * 0.72
 		var pcm := clampi(int(sample * 32767.0), -32768, 32767) & 0xffff
 		bytes.append(pcm & 0xff)
 		bytes.append((pcm >> 8) & 0xff)

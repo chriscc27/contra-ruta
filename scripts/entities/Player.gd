@@ -193,6 +193,7 @@ func stand_up() -> void:
 		position = _stand_position
 	else:
 		position.y += 12.0
+	_stand_position = Vector2.ZERO
 	_anim_time = 0.0
 
 

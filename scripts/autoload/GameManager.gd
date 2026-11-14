@@ -260,7 +260,10 @@ func load_checkpoint(day: Day) -> void:
 		money_bs = 25
 		grant_choco_deal()
 	if day >= Day.VIERNES:
-		money_bs = 105
+		money_bs = 70
+		inventory["saw_contador_key"] = true
+		add_note(&"llavero_contador", "Lic. Méndez lleva el llavero dorado con llave maestra en el bolsillo derecho del saco.", "plan", "Observado en la confitería")
+		add_note(&"rutina_contador", "Viernes 17:00 en punto pasa por su café en El Prado antes de subir al depósito de Pura Pura.", "plan", "Lic. Méndez")
 	if day >= Day.SABADO:
 		grant_key_photo()
 		grant_master_key()
