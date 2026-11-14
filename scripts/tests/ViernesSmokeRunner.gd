@@ -80,18 +80,28 @@ func _run() -> void:
 	var vp: ViernesPrado = game.level as ViernesPrado
 
 	check(vp.world_width == 3200 and vp.world_height == 960, "Mapa de El Prado cargado con tamaño completo (3200x960)")
-	check(vp.is_inside_shop, "Samuel inicia dentro de la Confitería de Doña Julia")
+	check(not vp.is_inside_shop, "Samuel inicia afuera en la acera de El Prado (X=140)")
+	check(vp.v_phase == vp.ViernesPhase.LLEGADA_PRADO, "Fase inicial es LLEGADA_PRADO")
 	check(is_instance_valid(vp.vagoneta_valdivia_prop), "Vagoneta Valdivia estacionada en la rampa exterior")
 	check(is_instance_valid(vp.escolta_viernes), "Escolta armado de Valdivia custodiando afuera")
 	check(is_instance_valid(vp.cajas_distraccion), "Cajas de archivo presentes en la rampa como distracción")
 
 	await finish_dialogue()
 
+	# Entrada a la confitería y briefing de Doña Julia
+	print("\n--- 3b. Entrada a la Confitería y Briefing de Doña Julia ---")
+	vp.enter_shop()
+	await get_tree().process_frame
+	check(vp.is_inside_shop, "Samuel entra a la Confitería de Doña Julia")
+	check(vp.v_phase == vp.ViernesPhase.BRIEFING or vp.v_phase == vp.ViernesPhase.DISTRACCION, "Fase de briefing o distracción activa")
+	await finish_dialogue()
+	check(vp.v_phase == vp.ViernesPhase.DISTRACCION, "Fase avanzada a DISTRACCION tras el diálogo de Doña Julia")
+
 	# 4. Fase 2: Distracción de la Esquina
 	print("\n--- 4. Probando Distracción en la Rampa ---")
 	vp._trigger_distraction()
 	await get_tree().process_frame
-	check(vp.v_phase == vp.ViernesPhase.SERVIR_CAFE, "Fase avanzada a SERVIR_CAFE tras caída de cajas")
+	check(vp.v_phase == vp.ViernesPhase.PREPARAR_PEDIDO, "Fase avanzada a PREPARAR_PEDIDO tras caída de cajas")
 	check(vp.distraction_timer > 0.0, "Temporizador de distracción activo")
 	await finish_dialogue()
 
@@ -101,6 +111,13 @@ func _run() -> void:
 		await wait(0.05)
 		guard += 1
 	check(is_instance_valid(vp.contador), "Lic. Méndez entra físicamente a la confitería")
+
+	# Esperar a que Méndez llegue al mostrador y active SERVIR_CAFE
+	guard = 0
+	while vp.v_phase != vp.ViernesPhase.SERVIR_CAFE and guard < 100:
+		await wait(0.05)
+		guard += 1
+	check(vp.v_phase == vp.ViernesPhase.SERVIR_CAFE, "Fase avanzada a SERVIR_CAFE con Méndez en el mostrador")
 	await wait(0.1)
 	await finish_dialogue()
 

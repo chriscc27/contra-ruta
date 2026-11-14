@@ -643,7 +643,8 @@ func build_level() -> void:
 			hud.toast("Zapatos relucientes (-8 sospecha).", UIKit.GREEN)
 			say("ju_lustrabotas")
 		else:
-			hud.toast("Cuesta 2 Bs. la lustrada.", UIKit.MUTED))
+			hud.toast("Cuesta 2 Bs. la lustrada.", UIKit.MUTED)
+	, Callable(), 52.0)
 
 	var yatiri := add_street_npc("yatiri", "Yatiri del Prado", "yatiri", Vector2(1460, 520))
 	register(yatiri, "Pedir lectura de coca (3 Bs.)", func():
@@ -652,7 +653,8 @@ func build_level() -> void:
 			note(&"yatiri_profecia", "Yatiri profetiza que una llave dorada abrirá las puertas del galpón de Pura Pura.", "prado", "Yatiri")
 			say("ju_yatiri")
 		else:
-			hud.toast("La consulta de coca cuesta 3 Bs.", UIKit.MUTED))
+			hud.toast("La consulta de coca cuesta 3 Bs.", UIKit.MUTED)
+	, Callable(), 52.0)
 
 	varita = add_street_npc("varita", "Varita de Tránsito", "policia_transito", Vector2(1560, 430))
 	register(varita, "Hablar con el Varita de Tránsito", func(): say("ju_varita"))

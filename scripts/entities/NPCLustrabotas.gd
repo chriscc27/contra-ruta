@@ -48,6 +48,7 @@ var _is_interacting := false
 
 
 func _ready() -> void:
+	set_process_unhandled_input(false)
 	spawn_position = global_position
 	if speech_bubble:
 		speech_bubble.hide()

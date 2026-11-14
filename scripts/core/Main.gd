@@ -406,8 +406,8 @@ func _show_controls() -> void:
 func _show_chapters() -> void:
 	var panel := Panel.new()
 	panel.name = "ChaptersPanel"
-	panel.position = Vector2(38, 100)
-	panel.size = Vector2(320, 224)
+	panel.position = Vector2(38, 55)
+	panel.size = Vector2(320, 262)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.08, 0.08, 0.11, 0.98)
 	style.border_color = Color("ffd685")
@@ -415,27 +415,31 @@ func _show_chapters() -> void:
 	panel.add_theme_stylebox_override("panel", style)
 	ui.add_child(panel)
 
-	var title := UIKit.label(panel, "SELECCIONAR DÍA", Vector2(16, 12), Vector2(288, 20), 16, UIKit.GOLD)
+	var title := UIKit.label(panel, "SELECCIONAR DÍA", Vector2(16, 10), Vector2(288, 20), 16, UIKit.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
-	var b_mar := UIKit.button(panel, "Martes · San Pedro y Obelisco", Vector2(16, 40), Vector2(288, 30), func():
+	var b_lun := UIKit.button(panel, "Lunes · San Pedro (El Ultimátum)", Vector2(16, 36), Vector2(288, 28), func():
+		panel.queue_free()
+		_start_game()
+	)
+	var _b_mar := UIKit.button(panel, "Martes · San Pedro y Obelisco", Vector2(16, 70), Vector2(288, 28), func():
 		panel.queue_free()
 		start_day_from_menu(GameManager.Day.MARTES)
 	)
-	var _b_mie := UIKit.button(panel, "Miércoles · Pérez Velasco", Vector2(16, 76), Vector2(288, 30), func():
+	var _b_mie := UIKit.button(panel, "Miércoles · Pérez Velasco", Vector2(16, 104), Vector2(288, 28), func():
 		panel.queue_free()
 		start_day_from_menu(GameManager.Day.MIERCOLES)
 	)
-	var _b_jue := UIKit.button(panel, "Jueves · El Prado", Vector2(16, 112), Vector2(288, 30), func():
+	var _b_jue := UIKit.button(panel, "Jueves · El Prado", Vector2(16, 138), Vector2(288, 28), func():
 		panel.queue_free()
 		start_day_from_menu(GameManager.Day.JUEVES)
 	)
-	var _b_vie := UIKit.button(panel, "Viernes · El Prado y Calle Linares", Vector2(16, 148), Vector2(288, 30), func():
+	var _b_vie := UIKit.button(panel, "Viernes · El Prado y Calle Linares", Vector2(16, 172), Vector2(288, 28), func():
 		panel.queue_free()
 		start_day_from_menu(GameManager.Day.VIERNES)
 	)
-	var _b_close := UIKit.button(panel, "Cerrar", Vector2(16, 184), Vector2(288, 26), func(): panel.queue_free())
-	b_mar.grab_focus()
+	var _b_close := UIKit.button(panel, "Cerrar", Vector2(16, 210), Vector2(288, 26), func(): panel.queue_free())
+	b_lun.grab_focus()
 
 
 func _start_game() -> void:
@@ -1405,6 +1409,9 @@ func _depart() -> void:
 # --- Flujo de días de la semana ----------------------------------------------
 
 func start_day_from_menu(day: int) -> void:
+	if day == GameManager.Day.LUNES:
+		_start_game()
+		return
 	GameManager.load_checkpoint(day as GameManager.Day)
 	start_day(day)
 
