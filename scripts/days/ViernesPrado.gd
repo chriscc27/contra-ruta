@@ -75,7 +75,7 @@ var _night_active := false
 var _lamp_time := 0.0
 
 const DISPUTE_LINES: Array[Dictionary] = [
-	{"speaker": "varita", "text": "¡Circule, le digo! ¡Está bloqueando la rampa peatonal!"},
+	{"speaker": "varita", "text": "¡Circule, le digo! ¡Está bloqueando toda la vereda!"},
 	{"speaker": "escolta", "text": "¡Es vehículo oficial de Inversiones Valdivia, oficial!"},
 	{"speaker": "varita", "text": "¡Me da igual de quién sea! ¡Licencia y documentos!"},
 	{"speaker": "escolta", "text": "¡Tenemos orden de gerencia para recoger archivos!"},
@@ -114,7 +114,7 @@ func build_level() -> void:
 	# Bandeja empieza oculta en la calle
 	_update_tray_visibility()
 
-	# 1. Vagoneta Valdivia estacionada en la rampa exterior (acera norte, X = 1700, Y = 224)
+	# 1. Vagoneta Valdivia estacionada encima de la vereda (acera norte, X = 1700, Y = 224)
 	var vag_tex: Texture2D = load("res://assets/sprites/vehicles/v2/vagoneta_valdivia.png")
 	if vag_tex == null:
 		vag_tex = load("res://assets/sprites/vehicles/vagoneta_valdivia.png")
@@ -526,7 +526,7 @@ func _update_varita_interaction() -> void:
 	if v_phase == ViernesPhase.AVISAR_VARITA and not _varita_denounced:
 		register(varita, "Denunciar vagoneta mal aparcada al Varita [E]", _talk_varita_denuncia, func(): return not is_inside_shop and not _varita_denounced and not is_in_cutscene(), 55.0)
 	elif v_phase == ViernesPhase.AVISAR_VARITA and _varita_denounced:
-		register(varita, "Varita de Tránsito (acudiendo a despejar la rampa)", func():
+		register(varita, "Varita de Tránsito (acudiendo a despejar la vereda)", func():
 			hud.toast("El Varita va camino a intervenir al chofer de la vagoneta.", UIKit.MUTED)
 		, func(): return not is_inside_shop, 55.0)
 	elif v_phase == ViernesPhase.DISCUSION_TRANSITO:
@@ -536,7 +536,7 @@ func _update_varita_interaction() -> void:
 			if v_phase == ViernesPhase.LLEGADA_PRADO:
 				hud.toast("El Varita está controlando el tráfico del cruce central.", UIKit.MUTED)
 			else:
-				hud.toast("El Varita ya despejó la rampa de acceso.", UIKit.MUTED)
+				hud.toast("El Varita ya despejó la vereda de acceso.", UIKit.MUTED)
 		, func(): return not is_inside_shop and not is_in_cutscene(), 55.0)
 
 
@@ -662,7 +662,7 @@ func enter_shop() -> void:
 		_spot_vagoneta()
 		return
 	elif v_phase == ViernesPhase.AVISAR_VARITA:
-		hud.toast("¡El escolta armado vigila la rampa! Denuncia la vagoneta al Varita primero.", UIKit.RED)
+		hud.toast("¡El escolta armado vigila la vereda! Denuncia la vagoneta al Varita primero.", UIKit.RED)
 		return
 
 	super.enter_shop()

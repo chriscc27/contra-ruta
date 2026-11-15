@@ -16,7 +16,7 @@
   "vie_spot_vagoneta": [
     {
       "speaker": "SAMUEL VILLCA",
-      "text": "(Un momento... Esa es la vagoneta blindada de Valdivia aparcada en plena rampa exterior)."
+      "text": "(Un momento... Esa es la vagoneta blindada de Valdivia aparcada en plena vereda)."
     },
     {
       "speaker": "SAMUEL VILLCA",
@@ -24,13 +24,13 @@
     },
     {
       "speaker": "SAMUEL VILLCA",
-      "text": "(Tengo que distraerlos para que no miren hacia adentro. Aparcaron invadiendo la rampa peatonal... El Varita de Tránsito del cruce central no perdona eso. Voy a darle la queja para que los encare y arme lío)."
+      "text": "(Tengo que distraerlos para que no miren hacia adentro. Se subieron a la vereda bloqueando el paso peatonal... El Varita de Tránsito del cruce central no perdona eso. Voy a darle la queja para que los encare y arme lío)."
     }
   ],
   "vie_varita_denuncia": [
     {
       "speaker": "SAMUEL VILLCA",
-      "text": "Buenas tardes, oficial. En la rampa de enfrente hay una vagoneta negra blindada cruzada sobre el paso peatonal. Los choferes están prepotentes y no dejan cruzar a nadie."
+      "text": "Buenas tardes, oficial. En la vereda de enfrente hay una vagoneta negra blindada subida sobre el paso peatonal. Los choferes están prepotentes y no dejan pasar a nadie."
     },
     {
       "speaker": "VARITA DE TRÁNSITO",
@@ -40,7 +40,7 @@
   "vie_varita_discute": [
     {
       "speaker": "VARITA DE TRÁNSITO",
-      "text": "¡Piiiip! ¡Buenas tardes, chofer! ¡Documentos del vehículo y licencia! ¡Está prohibido aparcar sobre la rampa de acceso peatonal!"
+      "text": "¡Piiiip! ¡Buenas tardes, chofer! ¡Documentos del vehículo y licencia! ¡Está prohibido estacionarse encima de la vereda peatonal!"
     },
     {
       "speaker": "ESCOLTA DE VALDIVIA",
@@ -86,13 +86,13 @@
   "vie_julia_espera_distraccion": [
     {
       "speaker": "DOÑA JULIA",
-      "text": "Avisa al Varita de Tránsito del cruce central, Samuel. Esa vagoneta está mal aparcada en la rampa."
+      "text": "Avisa al Varita de Tránsito del cruce central, Samuel. Esa vagoneta está mal estacionada encima de la vereda."
     }
   ],
   "vie_cajas_derrumbe": [
     {
       "speaker": "VARITA DE TRÁNSITO",
-      "text": "¡Piiiip! ¡Buenas tardes, chofer! ¡Documentos del vehículo y licencia! ¡Está prohibido aparcar sobre la rampa de acceso peatonal!"
+      "text": "¡Piiiip! ¡Buenas tardes, chofer! ¡Documentos del vehículo y licencia! ¡Está prohibido estacionarse encima de la vereda peatonal!"
     },
     {
       "speaker": "ESCOLTA DE VALDIVIA",
@@ -230,7 +230,7 @@
   "vie_escolta_alerta": [
     {
       "speaker": "ESCOLTA DE VALDIVIA",
-      "text": "Circulen, circulen. Esta zona de rampa está reservada para ejecutivos de Inversiones Valdivia S.A. No se queden parados mirando."
+      "text": "Circulen, circulen. Esta vereda está reservada para ejecutivos de Inversiones Valdivia S.A. No se queden parados mirando."
     }
   ],
   "ju_galeria_bano": [
