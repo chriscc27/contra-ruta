@@ -759,102 +759,184 @@ func _show_interactive_credits() -> void:
 	dbar.color = Color("8c734b")
 	root.add_child(dbar)
 
-	# Secciones realistas de créditos
+	# Ventana de recorte para el desplazamiento continuo
+	var viewport := Control.new()
+	viewport.position = Vector2(24, 48)
+	viewport.size = Vector2(592, 244)
+	viewport.clip_contents = true
+	viewport.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(viewport)
+
+	var roll := Control.new()
+	roll.name = "Roll"
+	roll.position = Vector2(0, 30.0)
+	roll.size = Vector2(592, 100)
+	viewport.add_child(roll)
+
+	# Secciones con atribución compartida a ambos desarrolladores en cada una
 	var sections := [
 		{
+			"category": "DIRECCIÓN Y PRODUCCIÓN GENERAL",
+			"items": [
+				{
+					"role": "Dirección Creativa y Producción General",
+					"names": "Alan Franz Flores Campos   ·   Christian Kevin Coronel Condori"
+				},
+				{
+					"role": "Concepto Original y Diseño de Experiencia",
+					"names": "Christian Kevin Coronel Condori   ·   Alan Franz Flores Campos"
+				}
+			]
+		},
+		{
 			"category": "HISTORIA, GUIÓN Y NARRATIVA",
-			"roles": [
-				{"role": "Dirección Narrativa y Lore Paceño", "name": "Alan Franz Flores Campos"},
-				{"role": "Diseño de Misiones y Diálogos", "name": "Christian Kevin Coronel Condori"}
+			"items": [
+				{
+					"role": "Dirección Narrativa, Guión y Lore Paceño",
+					"names": "Alan Franz Flores Campos   ·   Christian Kevin Coronel Condori"
+				},
+				{
+					"role": "Diseño de Misiones, Diálogos y Ramas Argumentales",
+					"names": "Christian Kevin Coronel Condori   ·   Alan Franz Flores Campos"
+				}
 			]
 		},
 		{
 			"category": "DIRECCIÓN DE ARTE Y PIXEL ART",
-			"roles": [
-				{"role": "Concept Art, Personajes y Escenarios", "name": "Alan Franz Flores Campos"},
-				{"role": "Animación, Vehículos y Props Paceños", "name": "Christian Kevin Coronel Condori"}
+			"items": [
+				{
+					"role": "Concept Art y Diseño Visual de La Paz",
+					"names": "Alan Franz Flores Campos   ·   Christian Kevin Coronel Condori"
+				},
+				{
+					"role": "Sprites de Personajes, Animación y Minibuses",
+					"names": "Christian Kevin Coronel Condori   ·   Alan Franz Flores Campos"
+				},
+				{
+					"role": "Iluminación de Escenarios y Props Urbanos",
+					"names": "Alan Franz Flores Campos   ·   Christian Kevin Coronel Condori"
+				}
 			]
 		},
 		{
 			"category": "PROGRAMACIÓN Y DISEÑO DE SISTEMAS",
-			"roles": [
-				{"role": "Lógica de Juego, Fuga y Minijuegos", "name": "Christian Kevin Coronel Condori"},
-				{"role": "Arquitectura, Cinemáticas y UI/UX", "name": "Alan Franz Flores Campos"}
+			"items": [
+				{
+					"role": "Lógica de Juego, Misiones y Minijuegos",
+					"names": "Christian Kevin Coronel Condori   ·   Alan Franz Flores Campos"
+				},
+				{
+					"role": "Arquitectura en Godot 4, Cinemáticas y UI/UX",
+					"names": "Alan Franz Flores Campos   ·   Christian Kevin Coronel Condori"
+				},
+				{
+					"role": "Mecánicas de Sigilo, Persecución y Calle",
+					"names": "Christian Kevin Coronel Condori   ·   Alan Franz Flores Campos"
+				}
 			]
 		},
 		{
-			"category": "DISEÑO SONORO Y MÚSICA",
-			"roles": [
-				{"role": "Banda Sonora Original", "name": "Illimani Horizon"},
-				{"role": "Efectos de Sonido y Síntesis", "name": "Equipo Contra-Ruta"}
+			"category": "DISEÑO SONORO Y AMBIENTACIÓN",
+			"items": [
+				{
+					"role": "Tema Musical Principal",
+					"names": "\"Illimani Horizon\" · Original Soundtrack"
+				},
+				{
+					"role": "Montaje Sonoro, Efectos SFX y Foley Paceño",
+					"names": "Alan Franz Flores Campos   ·   Christian Kevin Coronel Condori"
+				},
+				{
+					"role": "Mezcla e Integración de Audio en Tiempo Real",
+					"names": "Christian Kevin Coronel Condori   ·   Alan Franz Flores Campos"
+				}
 			]
 		},
 		{
 			"category": "AGRADECIMIENTOS ESPECIALES",
-			"roles": [
-				{"role": "Inspiración Urbana y Cultural", "name": "La Paz, Chuquiago Marka"},
-				{"role": "Transporte Tradicional", "name": "Sindicato de Choferes y Línea 131"},
-				{"role": "Game Jam 2026", "name": "\"Al otro lado de la ley\""}
+			"items": [
+				{
+					"role": "Inspiración Cultural y Urbana",
+					"names": "Nuestra ciudad de La Paz, Chuquiago Marka"
+				},
+				{
+					"role": "Transporte Tradicional",
+					"names": "Sindicato de Choferes de Minibuses y Línea 131"
+				},
+				{
+					"role": "Game Jam 2026",
+					"names": "Tema: \"Al otro lado de la ley\" (Noviembre 2026)"
+				}
+			]
+		},
+		{
+			"category": "CONTRA-RUTA",
+			"items": [
+				{
+					"role": "Desarrollado con orgullo y pasión por",
+					"names": "Alan Franz Flores Campos   ·   Christian Kevin Coronel Condori"
+				},
+				{
+					"role": "¡Gracias por jugar!",
+					"names": "La Paz, Bolivia · 2026"
+				}
 			]
 		}
 	]
 
-	var current_idx := [0]
-	var cat_lbl := UIKit.label(root, "", Vector2(40, 56), Vector2(560, 22), 16, UIKit.GOLD_BRIGHT)
-	cat_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var cur_y := 0.0
+	for sec in sections:
+		var cat_lbl := UIKit.label(roll, sec["category"], Vector2(10, cur_y), Vector2(572, 22), 16, UIKit.GOLD_BRIGHT)
+		cat_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cur_y += 24.0
 
-	var page_indicator := UIKit.label(root, "", Vector2(40, 80), Vector2(560, 16), 14, UIKit.MUTED)
-	page_indicator.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var bar := ColorRect.new()
+		bar.position = Vector2(176, cur_y)
+		bar.size = Vector2(240, 1)
+		bar.color = Color(0.55, 0.45, 0.30, 0.6)
+		roll.add_child(bar)
+		cur_y += 14.0
 
-	var content_container := Control.new()
-	content_container.position = Vector2(40, 102)
-	content_container.size = Vector2(560, 170)
-	root.add_child(content_container)
-
-	var prev_btn: Button
-	var next_btn: Button
-
-	var render_page = func():
-		for ch in content_container.get_children():
-			ch.queue_free()
-		var sec = sections[current_idx[0]]
-		cat_lbl.text = sec["category"]
-		page_indicator.text = "Página %d de %d" % [current_idx[0] + 1, sections.size()]
-
-		var roles: Array = sec["roles"]
-		var y_offset := 10.0
-		for item in roles:
-			var r_lbl := UIKit.label(content_container, item["role"], Vector2(10, y_offset), Vector2(540, 18), 14, Color("d2ba8e"))
+		var items: Array = sec["items"]
+		for item in items:
+			var r_lbl := UIKit.label(roll, item["role"], Vector2(10, cur_y), Vector2(572, 18), 13, Color("d2ba8e"))
 			r_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			var n_lbl := UIKit.label(content_container, item["name"], Vector2(10, y_offset + 20), Vector2(540, 22), 16, Color("ffffff"))
+			cur_y += 18.0
+
+			var n_lbl := UIKit.label(roll, item["names"], Vector2(10, cur_y), Vector2(572, 20), 14, Color("ffffff"))
 			n_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			y_offset += 50.0
+			cur_y += 28.0
 
-		if is_instance_valid(prev_btn):
-			prev_btn.disabled = current_idx[0] == 0
-		if is_instance_valid(next_btn):
-			next_btn.disabled = current_idx[0] >= sections.size() - 1
+		cur_y += 26.0
 
-	prev_btn = _ui_button(root, "<< ANTERIOR", Vector2(40, 290), Vector2(150, 38), func():
-		if current_idx[0] > 0:
-			current_idx[0] -= 1
-			render_page.call()
-			if is_instance_valid(audio): audio.play("blip")
+	var total_height := cur_y
+	var target_y := -(total_height - 180.0)
+	var scroll_distance := 30.0 - target_y
+	var scroll_duration := maxf(10.0, scroll_distance / 25.0)
+
+	var tween := root.create_tween()
+	tween.tween_interval(2.0)
+	tween.tween_property(roll, "position:y", target_y, scroll_duration).set_trans(Tween.TRANS_LINEAR)
+
+	# Control manual con rueda de ratón o Escape
+	root.gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseButton and event.is_pressed():
+			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+				if is_instance_valid(tween) and tween.is_running():
+					tween.kill()
+				roll.position.y = minf(40.0, roll.position.y + 40.0)
+			elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				if is_instance_valid(tween) and tween.is_running():
+					tween.kill()
+				roll.position.y = maxf(target_y - 20.0, roll.position.y - 40.0)
+		elif event is InputEventKey and event.is_pressed() and event.keycode == KEY_ESCAPE:
+			root.queue_free()
 	)
 
-	var close_btn := _ui_button(root, "VOLVER AL MENÚ", Vector2(210, 290), Vector2(220, 38), func():
+	var close_btn := _ui_button(root, "VOLVER AL MENÚ", Vector2(210, 298), Vector2(220, 38), func():
 		root.queue_free()
 	)
-
-	next_btn = _ui_button(root, "SIGUIENTE >>", Vector2(450, 290), Vector2(150, 38), func():
-		if current_idx[0] < sections.size() - 1:
-			current_idx[0] += 1
-			render_page.call()
-			if is_instance_valid(audio): audio.play("blip")
-	)
-
-	render_page.call()
-	next_btn.grab_focus()
+	close_btn.grab_focus()
 
 
 func _show_chapters() -> void:
