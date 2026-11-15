@@ -136,13 +136,14 @@ func _run() -> void:
 	check(level.choco_code_known == false, "Inicialmente la contraseña de El Choco es desconocida")
 	level.choco_code_known = true
 	check(level.choco_code_known == true, "Contraseña de toques aprendida con Don Saturnino o Don Eloy")
-	gm.add_money(50)
-	level._on_choco_duplication_complete()
-	check(gm.has_item("has_master_key"), "Llave Maestra obtenida en inventario")
-	check(gm.has_item("has_lockpicks"), "Estuche de ganzúas obtenido en inventario")
-	check(gm.has_plan(&"llave_maestra"), "Pieza del plan 'llave_maestra' completada")
-	check(level.key_duplicated == true, "Bandera key_duplicated activada")
-	check(beacon_lbl != null and beacon_lbl.text == "FERRETERÍA", "Baliza de objetivo actualizada a 'FERRETERÍA'")
+	level._update_objective_hud()
+	check(beacon_lbl != null and beacon_lbl.text == "EL CHOCO", "Baliza de objetivo actualizada a 'EL CHOCO'")
+	
+	# Simular encargo de la llave con El Choco
+	level.choco_order_placed = true
+	level._update_objective_hud()
+	check(level.choco_order_placed == true, "Encargo de la llave realizado en el portón")
+	check(beacon_lbl != null and beacon_lbl.text == "FERRETERÍA", "Baliza de objetivo actualizada a 'FERRETERÍA' mientras El Choco calibra")
 	
 	# 6. Compras temáticas (Ferretería, Doña Pastora, Café Typica)
 	print("\n--- Probando compras temáticas de preparativos ---")
@@ -156,6 +157,8 @@ func _run() -> void:
 	check(gm.has_item("has_wire_cutters"), "Alicate aislado comprado")
 	check(gm.inventory["decoy_charges"] >= 1, "Señuelo sonoro en inventario")
 	shop._close()
+	level._ferreteria_done = true
+	level._update_objective_hud()
 	await get_tree().process_frame
 	
 	# Guía a Doña Pastora
@@ -171,6 +174,15 @@ func _run() -> void:
 	# Verificación de preparativos completos
 	check(gm.has_plan(&"equipo_noche"), "Pieza del plan 'equipo_noche' completada")
 	check(level.supplies_bought == true, "Bandera supplies_bought activada")
+	check(beacon_lbl != null and beacon_lbl.text == "EL CHOCO", "Baliza de objetivo regresa a 'EL CHOCO' para recoger la llave")
+	
+	# Recogida de la llave
+	gm.add_money(50)
+	level._on_choco_duplication_complete()
+	check(gm.has_item("has_master_key"), "Llave Maestra obtenida en inventario")
+	check(gm.has_item("has_lockpicks"), "Estuche de ganzúas obtenido en inventario")
+	check(gm.has_plan(&"llave_maestra"), "Pieza del plan 'llave_maestra' completada")
+	check(level.key_duplicated == true, "Bandera key_duplicated activada")
 	check(beacon_lbl != null and beacon_lbl.text == "SALIDA", "Baliza de objetivo actualizada a 'SALIDA'")
 	
 	# 8. Verificación de colisiones físicas activas (Samuel no puede atravesar bolardos ni músicos)

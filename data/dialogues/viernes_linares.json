@@ -67,22 +67,40 @@
   ],
   "puerta_choco_secreta": [
     {"speaker": "PORTÓN COLONIAL", "text": "*[TOC... TOC... TOC... PAUSA... TOC]* Golpeas los pesados maderos de roble con el ritmo clandestino acordado."},
-    {"speaker": "VOZ DESDE ADENTRO", "text": "¿Quién carajos es a esta hora? El taller está cerrado."},
-    {"speaker": "SAMUEL VILLCA", "text": "Busco un duplicado sin factura. Vengo del cajón tres del Obelisco."},
-    {"speaker": "EL CHOCO", "text": "¿Samuel? ¡Pasa rápido antes de que asome la patrulla de la esquina!"}
+    {"speaker": "MIRILLA METÁLICA", "text": "*[CHIRRIDO METÁLICO]* Se desliza una pequeña mirilla de hierro en el portón. Unos ojos desconfiados asoman entre la penumbra."},
+    {"speaker": "EL CHOCO", "text": "¿Quién carajos es a esta hora? El taller está cerrado."},
+    {"speaker": "SAMUEL VILLCA", "text": "Busco un duplicado sin factura. Vengo del cajón tres del Obelisco con las fotos de la llave."},
+    {"speaker": "EL CHOCO", "text": "¡Samuel! Pásame las fotos por la mirilla... A ver... Cara A, cara B sobre el papel milimetrado. ¡Impecable! Se notan claritos los seis dientes de la combinación."}
   ],
-  "choco_taller_duplicado": [
-    {"speaker": "EL CHOCO", "text": "A ver esas fotos del celular... Foto cara A... foto cara B sobre el papel milimetrado. ¡Impecable! Se notan claritos los seis dientes de la combinación."},
-    {"speaker": "EL CHOCO", "text": "Dame dos minutos. Fijo la llave en bruto en el torno suizo..."},
-    {"speaker": "TORNO DE CERRAJERÍA", "text": "*[CHISPAS METÁLICAS Y ZUMBIDO AGUDO DE CORTE: BRRRRR-KLINK]*"},
-    {"speaker": "EL CHOCO", "text": "¡Listo! Aquí tienes la Llave Maestra física del depósito de Pura Pura. Dientes templados al micrómetro."},
+  "choco_encargo_espera": [
+    {"speaker": "EL CHOCO", "text": "Pero tallar y templar una llave de doble paleta al micrómetro no es cosa de dos segundos. Me tomará un buen rato calibrar los dientes en el torno suizo."},
+    {"speaker": "EL CHOCO", "text": "No te quedes aquí parado en la acera llamando la atención de la guardia municipal. Aprovecha este tiempo para equiparte bien en la calle para mañana:"},
+    {"speaker": "EL CHOCO", "text": "1. Ve a la Ferretería 'La Tuerca de Oro': linterna táctica para ver en los galpones, alicate para cables y señuelos sonoros."},
+    {"speaker": "EL CHOCO", "text": "2. Pasa por el puesto de Doña Pastora, la anticuchera: cómprale recortes de carne y grasa para apaciguar al perro guardián del patio exterior."},
+    {"speaker": "EL CHOCO", "text": "3. Ve a Café Typica con Matea: haz que te llene un termo con café bien cargado. Correr en la noche te agotará y con [T] recobras energía al instante."},
+    {"speaker": "EL CHOCO", "text": "Anoté la lista en tu libreta [TAB]. Cuando tengas todo listo, vuelve a tocar la mirilla. Para entonces tendré tu llave maestra y las ganzúas templadas."}
+  ],
+  "choco_aun_trabajando": [
+    {"speaker": "MIRILLA METÁLICA", "text": "*[CHIRRIDO METÁLICO]* El Choco asoma brevemente con gafas de protección y una lima de precisión en la mano."},
+    {"speaker": "EL CHOCO", "text": "¡Calma, muchacho! Todavía estoy templando los dientes de la llave en el torno suizo. No te quedes parado en la calle."},
+    {"speaker": "EL CHOCO", "text": "Termina de conseguir tus pertrechos (Ferretería, carne de Doña Pastora y el termo de Typica). Vuelve cuando tengas todo listo."}
+  ],
+  "choco_entrega_llave": [
+    {"speaker": "PORTÓN COLONIAL", "text": "*[TOC... TOC... TOC... PAUSA... TOC]* Golpeas la mirilla con la señal clandestina acordada."},
+    {"speaker": "MIRILLA METÁLICA", "text": "*[CHIRRIDO METÁLICO]* La mirilla se abre de golpe. Un olor a limaduras de bronce y aceite templado escapa del taller."},
+    {"speaker": "EL CHOCO", "text": "¡Justo a tiempo, Samuel! Acabo de pulir el último diente en el torno suizo. Mira esta belleza: Llave Maestra física de Pura Pura templada en bronce y acero."},
     {"speaker": "EL CHOCO", "text": "Y toma este estuche con dos ganzúas de acero templado para la caja fuerte de los pagarés."},
     {"speaker": "SAMUEL VILLCA", "text": "Cumpliste, Choco. Aquí tienes los treinta bolivianos del saldo acordado."},
-    {"speaker": "EL CHOCO", "text": "Trato cerrado. Ahora escucha bien, Samuel: para infiltrarte mañana en el depósito de Pura Pura necesitas tres preparativos indispensables si quieres salir vivo:"},
-    {"speaker": "EL CHOCO", "text": "1. Ve a la Ferretería 'La Tuerca de Oro' aquí al lado: cómprate una linterna táctica para ver en la oscuridad de los galpones, un alicate para cables y señuelos sonoros."},
-    {"speaker": "EL CHOCO", "text": "2. Pasa por el puesto de Doña Pastora, la anticuchera: cómprale recortes de carne y grasa para distraer al perro guardián que patrulla el patio exterior."},
-    {"speaker": "EL CHOCO", "text": "3. Ve a Café Typica con Matea: haz que te llene un termo con café bien cargado. Correr en la noche te agotará la energía y un sorbo caliente con [T] te devolverá el aliento."},
-    {"speaker": "EL CHOCO", "text": "Anoté la lista en tu libreta [TAB]. ¡No te descuides y equípate bien antes de salir de la calle!"}
+    {"speaker": "EL CHOCO", "text": "Trato cerrado. Ya tienes la llave, las ganzúas y todo tu equipo listo para infiltrarte en Pura Pura."},
+    {"speaker": "EL CHOCO", "text": "Ahora sal de la calle Linares hacia la Plaza San Francisco antes de que la guardia municipal cierre el paso."}
+  ],
+  "choco_entrega_inmediata": [
+    {"speaker": "EL CHOCO", "text": "Y veo que ya fuiste precavido y compraste tus herramientas, la carne y el termo de café. Excelente."},
+    {"speaker": "EL CHOCO", "text": "Dame dos minutos mientras fijo la llave en bruto en el torno suizo..."},
+    {"speaker": "TORNO DE CERRAJERÍA", "text": "*[CHISPAS METÁLICAS Y ZUMBIDO AGUDO DE CORTE: BRRRRR-KLINK]*"},
+    {"speaker": "EL CHOCO", "text": "¡Listo! Aquí tienes la Llave Maestra física de Pura Pura y tu estuche con dos ganzúas."},
+    {"speaker": "SAMUEL VILLCA", "text": "Cumpliste, Choco. Aquí tienes los treinta bolivianos del saldo acordado."},
+    {"speaker": "EL CHOCO", "text": "Trato cerrado. Tienes todo tu equipo completo. Ahora sal de la calle Linares hacia la Plaza San Francisco antes de que la guardia cierre el paso."}
   ],
   "ferreteria_tuerca_oro": [
     {"speaker": "DON HILARIÓN (FERRETERO)", "text": "Buenas noches, Samuel. ¿Trabajando tarde como tu padrino Torrico?"},
