@@ -1008,43 +1008,97 @@ func _show_interactive_credits() -> void:
 
 
 func _show_chapters() -> void:
-	var days := [
+	# Lista completa de todas las etapas para salto directo
+	var col_left: Array = [
 		[GameManager.Day.LUNES, 0, "Lunes · San Pedro (El Ultimátum)"],
-		[GameManager.Day.MARTES, 0, "Martes (1) · San Pedro"],
-		[GameManager.Day.MARTES, 1, "Martes (2) · Obelisco"],
-		[GameManager.Day.MIERCOLES, 0, "Miércoles · Pérez Velasco"],
-		[GameManager.Day.JUEVES, 0, "Jueves · El Prado"],
-		[GameManager.Day.VIERNES, 0, "Viernes · El Prado y Calle Linares"],
-		[GameManager.Day.SABADO, 0, "Sábado · El golpe en Pura Pura"],
-		[GameManager.Day.DOMINGO, 0, "Domingo · El portón y los dos finales"],
+		[GameManager.Day.MARTES, 0, "Martes (1) · San Pedro (Voceo 131)"],
+		[GameManager.Day.MARTES, 1, "Martes (2) · El Obelisco (Cobradores)"],
+		[GameManager.Day.MIERCOLES, 0, "Miércoles · Pérez Velasco (El Choco)"],
+		[GameManager.Day.JUEVES, 0, "Jueves · El Prado (Cafetería)"],
+		[GameManager.Day.VIERNES, 0, "Viernes (1) · El Prado (La Foto)"],
 	]
-	var playable: Array = days.filter(func(d): return _day_playable(d[0]))
+	var col_right: Array = [
+		[GameManager.Day.VIERNES, 1, "★ Viernes (2) · Calle Linares (Las Brujas)"],
+		[GameManager.Day.SABADO, 0, "Sábado (1) · Pura Pura (Patio)"],
+		[GameManager.Day.SABADO, 1, "Sábado (2) · Pura Pura (Despacho)"],
+		[GameManager.Day.SABADO, 2, "Sábado (3) · Pura Pura (Bóveda)"],
+		[GameManager.Day.DOMINGO, 0, "Domingo (1) · Pura Pura (El Portón)"],
+		[GameManager.Day.DOMINGO, 2, "Domingo (2) · Final B (A Contra-Ruta)"],
+	]
+
 	var panel := Panel.new()
 	panel.name = "ChaptersPanel"
-	var btn_h := 26
-	var btn_gap := 29
-	panel.size = Vector2(340, minf(340.0, 48 + playable.size() * btn_gap))
-	panel.position = Vector2(38, clampf(350 - panel.size.y, 8.0, 300.0))
+	panel.size = Vector2(590, 240)
+	panel.position = Vector2(25, 45)
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.08, 0.11, 0.98)
+	style.bg_color = Color(0.06, 0.07, 0.10, 0.98)
 	style.border_color = Color("ffd685")
 	style.set_border_width_all(2)
+	style.set_corner_radius_all(6)
 	panel.add_theme_stylebox_override("panel", style)
 	ui.add_child(panel)
 
-	var title := UIKit.label(panel, "SELECCIONAR DÍA", Vector2(16, 6), Vector2(308, 18), 16, UIKit.GOLD)
+	var title := UIKit.label(panel, "SELECCIONAR DÍA Y ETAPA (SALTO DIRECTO)", Vector2(16, 6), Vector2(558, 20), 16, UIKit.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+	var btn_w := 270
+	var btn_h := 24
+	var btn_gap := 27
 	var buttons: Array[Button] = []
-	for i in playable.size():
-		var day: int = playable[i][0]
-		var stg: int = playable[i][1]
-		buttons.append(UIKit.button(panel, playable[i][2], Vector2(16, 26 + i * btn_gap), Vector2(308, btn_h), func():
+	var left_buttons: Array[Button] = []
+	var right_buttons: Array[Button] = []
+
+	# Columna Izquierda (Lunes a Viernes 1)
+	for i in col_left.size():
+		var day: int = col_left[i][0]
+		var stg: int = col_left[i][1]
+		var text: String = col_left[i][2]
+		var btn = UIKit.button(panel, text, Vector2(16, 30 + i * btn_gap), Vector2(btn_w, btn_h), func():
 			panel.queue_free()
-			start_day_from_menu(day, stg)))
-	buttons.append(UIKit.button(panel, "Cerrar", Vector2(16, 28 + playable.size() * btn_gap), Vector2(308, 22), func(): panel.queue_free()))
-	for i in buttons.size():
-		buttons[i].focus_neighbor_top = buttons[(i - 1 + buttons.size()) % buttons.size()].get_path()
-		buttons[i].focus_neighbor_bottom = buttons[(i + 1) % buttons.size()].get_path()
+			start_day_from_menu(day, stg)
+		)
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		buttons.append(btn)
+		left_buttons.append(btn)
+
+	# Columna Derecha (Viernes 2 · Calle Linares a Domingo)
+	for i in col_right.size():
+		var day: int = col_right[i][0]
+		var stg: int = col_right[i][1]
+		var text: String = col_right[i][2]
+		var btn = UIKit.button(panel, text, Vector2(304, 30 + i * btn_gap), Vector2(btn_w, btn_h), func():
+			panel.queue_free()
+			start_day_from_menu(day, stg)
+		)
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		if day == GameManager.Day.VIERNES and stg == 1:
+			btn.add_theme_color_override("font_color", Color("ffd685"))
+			btn.add_theme_color_override("font_hover_color", Color("ffffff"))
+		buttons.append(btn)
+		right_buttons.append(btn)
+
+	# Botón Cerrar
+	var close_btn = UIKit.button(panel, "Cerrar", Vector2(215, 200), Vector2(160, 24), func(): panel.queue_free())
+	buttons.append(close_btn)
+
+	# Navegación por teclado
+	for i in left_buttons.size():
+		var lb := left_buttons[i]
+		lb.focus_neighbor_top = left_buttons[(i - 1 + left_buttons.size()) % left_buttons.size()].get_path()
+		lb.focus_neighbor_bottom = close_btn.get_path() if i == left_buttons.size() - 1 else left_buttons[i + 1].get_path()
+		if i < right_buttons.size():
+			lb.focus_neighbor_right = right_buttons[i].get_path()
+
+	for i in right_buttons.size():
+		var rb := right_buttons[i]
+		rb.focus_neighbor_top = right_buttons[(i - 1 + right_buttons.size()) % right_buttons.size()].get_path()
+		rb.focus_neighbor_bottom = close_btn.get_path() if i == right_buttons.size() - 1 else right_buttons[i + 1].get_path()
+		if i < left_buttons.size():
+			rb.focus_neighbor_left = left_buttons[i].get_path()
+
+	close_btn.focus_neighbor_top = left_buttons[left_buttons.size() - 1].get_path()
+	close_btn.focus_neighbor_bottom = left_buttons[0].get_path()
+
 	if not buttons.is_empty():
 		buttons[0].grab_focus()
 
@@ -2107,6 +2161,20 @@ func start_day_from_menu(day: int, initial_stage: int = 0) -> void:
 	GameManager.load_checkpoint(day as GameManager.Day)
 	if day == GameManager.Day.MARTES and initial_stage == 1:
 		GameManager.money_bs = max(GameManager.money_bs, 7)
+	if day == GameManager.Day.VIERNES and initial_stage == 1:
+		GameManager.grant_key_photo()
+		GameManager.money_bs = max(GameManager.money_bs, 70)
+	if day == GameManager.Day.SABADO:
+		if initial_stage == 1:
+			GameManager.set_item("has_patio_card", true)
+		elif initial_stage == 2:
+			GameManager.set_item("has_patio_card", true)
+			GameManager.set_item("has_office_docs", true)
+	if day == GameManager.Day.DOMINGO:
+		if initial_stage == 1:
+			GameManager.ending = GameManager.Ending.A_PONER_LA_CARA
+		elif initial_stage >= 2:
+			GameManager.ending = GameManager.Ending.B_CONTRARUTA
 	start_day(day, initial_stage)
 
 
@@ -2116,6 +2184,20 @@ func start_day(day: int, initial_stage: int = 0) -> void:
 	day_stage_index = initial_stage
 	if day == GameManager.Day.MARTES and initial_stage == 1:
 		GameManager.money_bs = max(GameManager.money_bs, 7)
+	if day == GameManager.Day.VIERNES and initial_stage == 1:
+		GameManager.grant_key_photo()
+		GameManager.money_bs = max(GameManager.money_bs, 70)
+	if day == GameManager.Day.SABADO:
+		if initial_stage == 1:
+			GameManager.set_item("has_patio_card", true)
+		elif initial_stage == 2:
+			GameManager.set_item("has_patio_card", true)
+			GameManager.set_item("has_office_docs", true)
+	if day == GameManager.Day.DOMINGO:
+		if initial_stage == 1:
+			GameManager.ending = GameManager.Ending.A_PONER_LA_CARA
+		elif initial_stage >= 2:
+			GameManager.ending = GameManager.Ending.B_CONTRARUTA
 	_clear()
 	stage = Stage.DAY_TRANSITION
 	audio.play("stamp")

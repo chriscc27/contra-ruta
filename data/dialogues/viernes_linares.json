@@ -1,9 +1,9 @@
 {
   "intro_linares": [
-    {"speaker": "CALLE LINARES · VIERNES 20:30", "text": "El corazón colonial de La Paz brilla bajo un cielo suspendido de sombrillas de colores, pompones de lana y mantos de aguayo."},
+    {"speaker": "CALLE LINARES · VIERNES 20:30", "text": "El corazón colonial de La Paz brilla bajo un cielo suspendido de sombrillas de colores, pompones de lana y faroles cálidos."},
     {"speaker": "SAMUEL VILLCA", "text": "Méndez ya cayó en la trampa de la cafetería y tengo las fotos de la llave en el teléfono."},
-    {"speaker": "SAMUEL VILLCA", "text": "El zaguán clandestino de El Choco está al fondo de la calle (hacia el este). Pero antes de ir directo, me conviene recorrer la calle y hablar con los artesanos, el Yatiri y los turistas."},
-    {"speaker": "SAMUEL VILLCA", "text": "Mimetizarme con la gente reduce las sospechas de la patrulla municipal. Además, varios vecinos tienen datos clave, amuletos de protección y monedas extras que necesitaré para la ferretería."}
+    {"speaker": "SAMUEL VILLCA", "text": "El taller clandestino de El Choco está al fondo de la calle. Don Saturnino en el taller de máscaras conoce la contraseña de toques para que me abra el portón."},
+    {"speaker": "SAMUEL VILLCA", "text": "Con lo que cobré en la cafetería podré pagar el equipo en la ferretería y el saldo de la llave."}
   ],
   "remedios_textiles": [
     {"speaker": "DOÑA REMEDIOS", "text": "¡Pasa pues caserito, mira qué linda chompa de alpaca baby tejida a mano! Nada de sintético chino, pura lana andina."},
@@ -37,7 +37,7 @@
   ],
   "sebastien_foto_posar": [
     {"speaker": "TURISTA CON CÁMARA", "text": "¡Clac! ¡Magnifique! Esa luz dorada sobre tu chamarra bajo el techo de sombrillas... ¡C'est de la poésie pure!"},
-    {"speaker": "TURISTA CON CÁMARA", "text": "Merci beaucoup, amigo. Me llamo Sébastien, viajo desde Lyon. Toma 5 Bs. por tu tiempo como modelo paceño auténtico. Esta foto irá a mi exposición."}
+    {"speaker": "TURISTA CON CÁMARA", "text": "Merci beaucoup, amigo. Me llamo Sébastien, viajo desde Lyon. Esta foto irá a mi exposición de Sudamérica. ¡Bonne chance!"}
   ],
   "gareth_mochilero": [
     {"speaker": "SAMUEL VILLCA", "text": "Buenas noches. ¿Qué tal el viaje, amigos?"},
@@ -63,7 +63,7 @@
   "choco_puerta_bloqueada": [
     {"speaker": "VOZ TRAS EL PORTÓN", "text": "¡Largo de aquí! No abro a desconocidos ni a soplones de la policía. ¡Circule antes de que suelte a los perros!"},
     {"speaker": "SAMUEL VILLCA", "text": "(Maldición... El Choco desconfía de cualquiera que llegue sin la contraseña clandestina)."},
-    {"speaker": "SAMUEL VILLCA", "text": "(Don Saturnino en el taller de máscaras de La Diablada o Don Eloy en la luthería son del barrio y deben saber la clave de golpes. Además, necesito hablar con los vecinos para juntar plata y mimetizarme)."}
+    {"speaker": "SAMUEL VILLCA", "text": "(Don Saturnino en el taller de máscaras de La Diablada o Don Eloy en la luthería son del barrio y deben saber la clave de golpes)."}
   ],
   "puerta_choco_secreta": [
     {"speaker": "PORTÓN COLONIAL", "text": "*[TOC... TOC... TOC... PAUSA... TOC]* Golpeas los pesados maderos de roble con el ritmo clandestino acordado."},
@@ -73,17 +73,15 @@
     {"speaker": "EL CHOCO", "text": "¡Samuel! Pásame las fotos por la mirilla... A ver... Cara A, cara B sobre el papel milimetrado. ¡Impecable! Se notan claritos los seis dientes de la combinación."}
   ],
   "choco_encargo_espera": [
-    {"speaker": "EL CHOCO", "text": "Pero tallar y templar una llave de doble paleta al micrómetro no es cosa de dos segundos. Me tomará un buen rato calibrar los dientes en el torno suizo."},
-    {"speaker": "EL CHOCO", "text": "No te quedes aquí parado en la acera llamando la atención de la guardia municipal. Aprovecha este tiempo para equiparte bien en la calle para mañana:"},
-    {"speaker": "EL CHOCO", "text": "1. Ve a la Ferretería 'La Tuerca de Oro': linterna táctica para ver en los galpones, alicate para cables y señuelos sonoros."},
-    {"speaker": "EL CHOCO", "text": "2. Pasa por el puesto de Doña Pastora, la anticuchera: cómprale recortes de carne y grasa para apaciguar al perro guardián del patio exterior."},
-    {"speaker": "EL CHOCO", "text": "3. Ve a Café Typica con Matea: haz que te llene un termo con café bien cargado. Correr en la noche te agotará y con [T] recobras energía al instante."},
-    {"speaker": "EL CHOCO", "text": "Anoté la lista en tu libreta [TAB]. Cuando tengas todo listo, vuelve a tocar la mirilla. Para entonces tendré tu llave maestra y las ganzúas templadas."}
+    {"speaker": "EL CHOCO", "text": "Tallar y templar una llave de doble paleta al micrómetro no es cosa de dos segundos. Me tomará unos minutos calibrar los dientes en el torno suizo."},
+    {"speaker": "EL CHOCO", "text": "No te quedes aquí parado en la acera llamando la atención de la guardia. Mientras termino, cruzá a la ferretería de Don Hilarión."},
+    {"speaker": "EL CHOCO", "text": "Dile que vas de mi parte. Él tiene listo tu equipo de infiltración: linterna táctica, alicate para los fusibles y pertrechos."},
+    {"speaker": "EL CHOCO", "text": "Cuando tengas tu equipo, vuelve a tocar la mirilla. Para entonces tendré tu llave maestra y las ganzúas listas."}
   ],
   "choco_aun_trabajando": [
     {"speaker": "MIRILLA METÁLICA", "text": "*[CHIRRIDO METÁLICO]* El Choco asoma brevemente con gafas de protección y una lima de precisión en la mano."},
     {"speaker": "EL CHOCO", "text": "¡Calma, muchacho! Todavía estoy templando los dientes de la llave en el torno suizo. No te quedes parado en la calle."},
-    {"speaker": "EL CHOCO", "text": "Termina de conseguir tus pertrechos (Ferretería, carne de Doña Pastora y el termo de Typica). Vuelve cuando tengas todo listo."}
+    {"speaker": "EL CHOCO", "text": "Cruza a la ferretería de Don Hilarión por tu equipo. Vuelve cuando lo tengas listo en mano."}
   ],
   "choco_entrega_llave": [
     {"speaker": "PORTÓN COLONIAL", "text": "*[TOC... TOC... TOC... PAUSA... TOC]* Golpeas la mirilla con la señal clandestina acordada."},
@@ -103,8 +101,8 @@
     {"speaker": "EL CHOCO", "text": "Trato cerrado. Tienes todo tu equipo completo. Ahora sal de la calle Linares hacia la Plaza San Francisco antes de que la guardia cierre el paso."}
   ],
   "ferreteria_tuerca_oro": [
-    {"speaker": "DON HILARIÓN (FERRETERO)", "text": "Buenas noches, Samuel. ¿Trabajando tarde como tu padrino Torrico?"},
-    {"speaker": "DON HILARIÓN (FERRETERO)", "text": "Tengo linternas tácticas de haz regulado, alicates aislados para cables y señuelos sonoros mecánicos. Elige lo que necesites en el mostrador."}
+    {"speaker": "DON HILARIÓN (FERRETERO)", "text": "Buenas noches, Samuel. El Choco me avisó que pasarías a recoger pertrechos."},
+    {"speaker": "DON HILARIÓN (FERRETERO)", "text": "Tengo listo el equipo para mañana: linterna táctica de haz regulado, alicate aislado para fusibles y pertrechos de apoyo. Elige en el mostrador."}
   ],
   "patrulla_alerta": [
     {"speaker": "GUARDIA MUNICIPAL", "text": "¡Atención peatones! Mantengan la circulación despejada. Ronda de control nocturno por orden de la subalcaldía."},
@@ -144,6 +142,6 @@
   ],
   "matea_termo_info": [
     {"speaker": "MATEA (BARISTA)", "text": "Te preparé un termo de acero con café Geisha de los Yungas bien concentrado."},
-    {"speaker": "MATEA (BARISTA)", "text": "Tiene 3 dosis de cafeína pura. Cuando sientas que te falta el aire al correr con Shift, dale un sorbo con [T] y tu energía subirá de golpe."}
+    {"speaker": "MATEA (BARISTA)", "text": "Tiene tres dosis de cafeína pura. Cuando sientas que el cuerpo no te da más o te falte el aire al correr, dale un buen trago al termo y vas a recuperar las fuerzas de golpe."}
   ]
 }

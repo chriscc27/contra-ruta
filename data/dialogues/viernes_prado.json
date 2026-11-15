@@ -16,25 +16,25 @@
   "vie_spot_vagoneta": [
     {
       "speaker": "SAMUEL VILLCA",
-      "text": "(Un momento... Esa es la vagoneta blindada de Valdivia aparcada en la rampa exterior de la acera norte)."
+      "text": "(Un momento... Esa es la vagoneta blindada de Valdivia aparcada en plena rampa exterior)."
     },
     {
       "speaker": "SAMUEL VILLCA",
-      "text": "(Claro... los viernes a esta hora vienen a recoger archivos y bultos de la oficina para llevarlos a Pura Pura. ¡No contaba con que los escoltas estuvieran plantados en la entrada!)"
+      "text": "(Los escoltas están plantados justo frente al ventanal de la cafetería. Si me pongo a fotografiar la llave maestra sobre el mostrador, me van a ver clarito desde la calle)."
     },
     {
       "speaker": "SAMUEL VILLCA",
-      "text": "(Fíjate en cómo aparcaron esa mole: invadiendo la rampa peatonal y la franja amarilla. El Varita de Tránsito del cruce central no tolera eso... Voy a avisarle para que los mueva)."
+      "text": "(Tengo que distraerlos para que no miren hacia adentro. Aparcaron invadiendo la rampa peatonal... El Varita de Tránsito del cruce central no perdona eso. Voy a darle la queja para que los encare y arme lío)."
     }
   ],
   "vie_varita_denuncia": [
     {
       "speaker": "SAMUEL VILLCA",
-      "text": "Buenas tardes, oficial. Disculpe la molestia, pero esa vagoneta negra con vidrios polarizados está aparcada sobre la rampa peatonal y la franja amarilla."
+      "text": "Buenas tardes, oficial. En la rampa de enfrente hay una vagoneta negra blindada cruzada sobre el paso peatonal. Los choferes están prepotentes y no dejan cruzar a nadie."
     },
     {
       "speaker": "VARITA DE TRÁNSITO",
-      "text": "¡Pero qué barbaridad! Se creen dueños de la avenida por andar en blindado. En mi guardia nadie bloquea los pasos peatonales. ¡Ahorita mismo voy a hacerlos circular!"
+      "text": "¡Pero qué descaro! Por andar en blindado creen que pueden pisotear la vereda pública. ¡En mi turno nadie bloquea el paso peatonal! ¡Ahorita mismo voy a ponerlos en su lugar!"
     }
   ],
   "vie_varita_discute": [
@@ -52,7 +52,7 @@
     },
     {
       "speaker": "SAMUEL VILLCA",
-      "text": "(¡Perfecto! Los escoltas quedaron totalmente ocupados discutiendo con el Varita. Es mi oportunidad para entrar a la cafetería antes de que llegue Méndez)."
+      "text": "(¡Perfecto! Los escoltas se quedaron discutiendo con el Varita de espaldas al ventanal. Es mi momento para entrar al snack y hacer la foto sin que nadie vigile desde afuera)."
     }
   ],
   "vie_julia_saludo_turno": [
@@ -152,7 +152,7 @@
     },
     {
       "speaker": "DOÑA JULIA",
-      "text": "¡Pero date prisa! Méndez no tardará nada en volver. Si alguien asoma, tápalo con el paño del mostrador usando [Shift]."
+      "text": "¡Pero date prisa! Méndez no tardará nada en lavarse las manos en la galería y volver. Saca las fotos rápido antes de que regrese."
     }
   ],
   "vie_foto_lista": [

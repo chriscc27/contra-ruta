@@ -52,6 +52,8 @@ var police_distract_timer := 0.0
 var police_distract_count := 0
 var _cutscene_active := false
 var _intro_tween: Tween
+var steam_particles: CPUParticles2D
+var _torrico_inspect_timer := 0.0
 
 
 func _init() -> void:
@@ -336,6 +338,55 @@ func build_level() -> void:
 		call_deferred("_start_intro_cutscene")
 
 
+func _open_bus_hood() -> void:
+	if not is_instance_valid(bus):
+		return
+	var s: Sprite2D = bus.get_node_or_null("Sprite2D")
+	if is_instance_valid(s):
+		s.texture = load("res://assets/sprites/vehicles/v2/minibus_131_open.png")
+		s.frame = 0
+
+	if not is_instance_valid(steam_particles):
+		steam_particles = CPUParticles2D.new()
+		steam_particles.name = "VaporRadiador"
+		steam_particles.amount = 14
+		steam_particles.lifetime = 1.3
+		steam_particles.preprocess = 0.4
+		steam_particles.explosiveness = 0.05
+		steam_particles.randomness = 0.35
+		steam_particles.direction = Vector2(0.25, -1.0).normalized()
+		steam_particles.spread = 24.0
+		steam_particles.gravity = Vector2(3, -16)
+		steam_particles.initial_velocity_min = 10.0
+		steam_particles.initial_velocity_max = 20.0
+		steam_particles.scale_amount_min = 2.0
+		steam_particles.scale_amount_max = 4.0
+		var grad := Gradient.new()
+		grad.set_color(0, Color(0.95, 0.95, 1.0, 0.60))
+		grad.set_color(1, Color(0.95, 0.95, 1.0, 0.0))
+		steam_particles.color_ramp = grad
+		steam_particles.position = Vector2(58, -32)
+		steam_particles.z_index = 2
+		bus.add_child(steam_particles)
+
+
+func _close_bus_hood() -> void:
+	if is_instance_valid(steam_particles):
+		steam_particles.emitting = false
+		steam_particles.queue_free()
+	if is_instance_valid(bus):
+		var s: Sprite2D = bus.get_node_or_null("Sprite2D")
+		if is_instance_valid(s):
+			s.texture = load("res://assets/sprites/vehicles/v2/minibus_131.png")
+			s.frame = 0
+
+
+func _start_torrico_inspecting() -> void:
+	if not is_instance_valid(torrico):
+		return
+	torrico.set_facing(CharacterNPC.Facing.SIDE, true)
+
+
 func _start_intro_cutscene() -> void:
 	if not _cutscene_active or not is_instance_valid(player) or not is_instance_valid(bus):
 		_finish_intro_cutscene()
@@ -347,48 +398,80 @@ func _start_intro_cutscene() -> void:
 		torrico.visible = false
 
 	var bus_target_x := 340.0
-	bus.position = Vector2(-90.0, 626.0)
+	var bus_target_y := 626.0
+
+	# Empezar con el sprite cerrado del minibús
 	var s: Sprite2D = bus.get_node_or_null("Sprite2D")
+	if is_instance_valid(s):
+		s.texture = load("res://assets/sprites/vehicles/v2/minibus_131.png")
+		s.frame = 0
+
+	# 1. El minibús entra por su carril vehicular (Y=576) desde fuera de la pantalla
+	bus.position = Vector2(-180.0, 576.0)
 
 	camera.position = Vector2(0, -32)
 	camera.reset_smoothing()
 
 	_intro_tween = create_tween()
 
-	# 1. Minibús entra rodando por la calzada inferior
-	var dur := 1.25
-	_intro_tween.tween_property(bus, "position:x", bus_target_x, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	# Tramo A: Avanza derecho por su carril de tráfico de la avenida hasta X=200 como un auto normal
+	var dur1 := 1.7
+	_intro_tween.tween_property(bus, "position:x", 200.0, dur1).set_trans(Tween.TRANS_LINEAR)
 	if is_instance_valid(s):
-		_intro_tween.parallel().tween_method(func(t: float): s.frame = int(t * 16.0) % 2, 0.0, 1.0, dur)
+		_intro_tween.parallel().tween_method(func(t: float): s.frame = int(t * 18.0) % 2, 0.0, 1.0, dur1)
 
-	# 2. "La 131 tose, da un tirón y se apaga en seco"
+	# Tramo B: Desacelera y se orilla suavemente hacia la parada (X: 200 -> 340, Y: 576 -> 626)
+	var dur2 := 1.6
+	_intro_tween.tween_property(bus, "position:x", bus_target_x, dur2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_intro_tween.parallel().tween_property(bus, "position:y", bus_target_y, dur2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if is_instance_valid(s):
+		_intro_tween.parallel().tween_method(func(t: float): s.frame = int(pow(1.0 - t, 0.6) * 12.0) % 2, 0.0, 1.0, dur2)
+
+	# 2. "La 131 frena, da un tirón con el radiador hirviendo y se apaga"
 	_intro_tween.tween_callback(func():
 		audio.play("bus")
+		if is_instance_valid(s):
+			s.frame = 0
 	)
-	_intro_tween.tween_property(bus, "position:y", 623.0, 0.07)
-	_intro_tween.tween_property(bus, "position:y", 627.0, 0.07)
-	_intro_tween.tween_property(bus, "position:y", 626.0, 0.07)
-	_intro_tween.tween_interval(0.2)
+	_intro_tween.tween_property(bus, "position:y", bus_target_y - 2.0, 0.08)
+	_intro_tween.tween_property(bus, "position:y", bus_target_y + 1.5, 0.08)
+	_intro_tween.tween_property(bus, "position:y", bus_target_y, 0.08)
+	_intro_tween.tween_interval(0.3)
 
-	# 3. Don Torrico baja y se asoma al capot del motor
+	# 3. Apertura de capó: se levanta la tapa frontal del motor y sale vapor
+	_intro_tween.tween_callback(func():
+		_open_bus_hood()
+		audio.play("clink")
+	)
+	_intro_tween.tween_interval(0.3)
+
+	# 4. Don Torrico baja por la puerta del conductor y va al frente a revisar el motor
 	_intro_tween.tween_callback(func():
 		if is_instance_valid(torrico):
 			torrico.visible = true
-			torrico.position = Vector2(bus_target_x + 36, 644)
-			torrico.set_facing(CharacterNPC.Facing.SIDE, true)
+			torrico.position = Vector2(bus_target_x - 12.0, 642.0)
+			torrico.set_facing(CharacterNPC.Facing.SIDE, false) # caminando a la derecha
+	)
+	var dur_walk := 0.65
+	_intro_tween.tween_property(torrico, "position", Vector2(414.0, 640.0), dur_walk)
+	_intro_tween.tween_callback(func():
+		if is_instance_valid(torrico):
+			torrico.set_facing(CharacterNPC.Facing.SIDE, true) # gira a la izquierda mirando al radiador
+			_start_torrico_inspecting()
 	)
 	_intro_tween.tween_interval(0.25)
 
-	# 4. Samuel sale por la puerta del minibús hacia la acera
+	# 5. Samuel sale por la puerta lateral deslizante del minibús hacia la acera
 	_intro_tween.tween_callback(func():
 		if is_instance_valid(player):
 			player.visible = true
 			player.position = bus_door + Vector2(-12, 4)
 			player.face(Vector2.RIGHT)
 	)
-	_intro_tween.tween_property(player, "position", bus_door + Vector2(-25, 8), 0.25)
+	_intro_tween.tween_property(player, "position", bus_door + Vector2(-25, 8), 0.28)
+	_intro_tween.tween_interval(0.15)
 
-	# 5. Termina la cinemática e inicia el diálogo explicativo (colocado arriba)
+	# 6. Termina la cinemática e inicia el diálogo explicativo con Don Torrico
 	_intro_tween.tween_callback(func():
 		_finish_intro_cutscene()
 	)
@@ -406,13 +489,13 @@ func _finish_intro_cutscene() -> void:
 	_cutscene_active = false
 	if is_instance_valid(bus):
 		bus.position = Vector2(340.0, 626.0)
-		var s: Sprite2D = bus.get_node_or_null("Sprite2D")
-		if is_instance_valid(s):
-			s.frame = 0
+		_open_bus_hood()
 	if is_instance_valid(torrico):
 		torrico.visible = true
-		torrico.position = Vector2(376.0, 644)
+		torrico.position = Vector2(414.0, 640.0)
 		torrico.set_facing(CharacterNPC.Facing.SIDE, true)
+		if is_instance_valid(torrico.sprite):
+			torrico.sprite.rotation_degrees = 0.0
 	if is_instance_valid(player):
 		player.visible = true
 		player.position = bus_door + Vector2(-25, 8)
@@ -428,6 +511,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed("interact") or event.is_action_pressed("ui_accept") or (event is InputEventMouseButton and event.pressed):
 			get_viewport().set_input_as_handled()
 			_skip_intro_cutscene()
+			return
+	super._unhandled_input(event)
 
 
 func setup_bus(x: float) -> void:
@@ -449,12 +534,21 @@ func setup_bus(x: float) -> void:
 	shape.shape = rect
 	shape.position = Vector2(0, -6)
 	bus.add_child(shape)
-	bus.position = at
+
+	var is_headless := DisplayServer.get_name() == "headless"
+	var is_skip_splash := "--skip-splash" in OS.get_cmdline_args() or "--skip-splash" in OS.get_cmdline_user_args()
+	if is_headless or is_skip_splash:
+		bus.position = at
+	else:
+		bus.position = Vector2(-180.0, 576.0)
+
 	world.add_child(bus)
 	bus_door = at + Vector2(16, 22)
 
-	torrico = add_street_npc("torrico", "Don Torrico", "torrico", at + Vector2(half + 14, 18))
+	torrico = add_street_npc("torrico", "Don Torrico", "torrico", at + Vector2(74, 14))
 	torrico.set_facing(CharacterNPC.Facing.SIDE, true)
+	if not is_headless and not is_skip_splash:
+		torrico.visible = false
 	route_bubble = SpeechBubble.new()
 	route_bubble.text = "¡Paciencia, vecinos, ya casi arranca!"
 	route_bubble.position = Vector2(0, -50)
@@ -529,6 +623,8 @@ func _add_parked_van(at: Vector2) -> void:
 # --- Interacciones ---------------------------------------------------------------
 
 func _talk_torrico() -> void:
+	if is_instance_valid(torrico) and is_instance_valid(torrico.sprite):
+		torrico.sprite.rotation_degrees = 0.0
 	match step:
 		Step.LISTEN:
 			say("ob_torrico_antes")
@@ -584,6 +680,10 @@ func _try_board() -> void:
 	_boarding = true
 	clock_running = false
 	say("ob_subir", func():
+		_close_bus_hood()
+		if is_instance_valid(torrico):
+			torrico.visible = false
+		audio.play("clink")
 		audio.play("bus")
 		complete_stage())
 
@@ -668,6 +768,23 @@ func _show_passenger_complaint() -> void:
 	)
 
 
+func _tick_torrico_inspection(delta: float) -> void:
+	if not is_instance_valid(torrico) or step == Step.BOARD:
+		return
+	if is_instance_valid(dialogue) and dialogue.active:
+		if is_instance_valid(torrico.sprite):
+			torrico.sprite.rotation_degrees = 0.0
+		return
+	_torrico_inspect_timer += delta
+	if _torrico_inspect_timer >= 3.2:
+		_torrico_inspect_timer = 0.0
+		if is_instance_valid(torrico.sprite):
+			var tw := create_tween()
+			tw.tween_property(torrico.sprite, "rotation_degrees", -7.0, 0.45).set_trans(Tween.TRANS_SINE)
+			tw.tween_interval(1.2)
+			tw.tween_property(torrico.sprite, "rotation_degrees", 0.0, 0.45).set_trans(Tween.TRANS_SINE)
+
+
 func on_secondary_action() -> bool:
 	if voice_cooldown > 0.0:
 		return false
@@ -722,6 +839,7 @@ func level_process(delta: float) -> void:
 	_tick_passenger_complaints(delta)
 	_tick_cobradores(delta)
 	_tick_cobrador_crossings(delta)
+	_tick_torrico_inspection(delta)
 	var listening := step == Step.LISTEN
 	listen_ring.visible = listening
 	if listening:

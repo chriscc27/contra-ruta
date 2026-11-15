@@ -161,20 +161,16 @@ func _run() -> void:
 	level._update_objective_hud()
 	await get_tree().process_frame
 	
-	# Guía a Doña Pastora
-	check(beacon_lbl != null and beacon_lbl.text == "DOÑA PASTORA", "Baliza de objetivo guía a 'DOÑA PASTORA'")
+	# Guía de retorno directo a El Choco con el equipo consolidado
+	check(beacon_lbl != null and beacon_lbl.text == "EL CHOCO", "Baliza de objetivo regresa a 'EL CHOCO' para recoger la llave")
 	level._buy_dog_meat()
-	check(gm.inventory["dog_meat_charges"] >= 1, "Carne de perro comprada donde Doña Pastora")
-	
-	# Guía a Café Typica
-	check(beacon_lbl != null and beacon_lbl.text == "CAFÉ TYPICA", "Baliza de objetivo guía a 'CAFÉ TYPICA'")
+	check(gm.inventory["dog_meat_charges"] >= 1, "Carne de perro disponible como apoyo donde Doña Pastora")
 	level._buy_coffee_thermos()
-	check(gm.inventory["coffee_charges"] >= 1, "Termo de café de los Yungas lleno en Typica")
+	check(gm.inventory["coffee_charges"] >= 1, "Termo de café disponible como apoyo en Typica")
 	
 	# Verificación de preparativos completos
 	check(gm.has_plan(&"equipo_noche"), "Pieza del plan 'equipo_noche' completada")
 	check(level.supplies_bought == true, "Bandera supplies_bought activada")
-	check(beacon_lbl != null and beacon_lbl.text == "EL CHOCO", "Baliza de objetivo regresa a 'EL CHOCO' para recoger la llave")
 	
 	# Recogida de la llave
 	gm.add_money(50)

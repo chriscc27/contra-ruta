@@ -48,6 +48,8 @@ func _ready() -> void:
 	bubble = SpeechBubble.new()
 	bubble.position = Vector2(0, -52)
 	bubble.font_size = 16
+	bubble.z_index = 30
+	bubble.z_as_relative = false
 	bubble.hide()
 	add_child(bubble)
 

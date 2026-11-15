@@ -557,7 +557,9 @@ func say(content: Variant, on_done: Callable = Callable(), on_top: Variant = nul
 	var place_on_top: bool = false
 	if on_top is bool:
 		place_on_top = on_top
-	elif is_instance_valid(player) and player.position.y > 540.0:
+	elif is_instance_valid(player) and world_height <= 600 and player.position.y > 540.0:
+		place_on_top = true
+	elif is_instance_valid(player) and world_height > 600 and player.position.y > (world_height - 110.0):
 		place_on_top = true
 	if is_instance_valid(dialogue):
 		dialogue.set_on_top(place_on_top)
