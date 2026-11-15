@@ -630,40 +630,87 @@ func _show_controls() -> void:
 	dbar.color = Color("8c734b")
 	root.add_child(dbar)
 
-	# --- Columna Izquierda ---
+	# --- Tarjeta Izquierda: Movimiento y Acción ---
+	var p_left := Panel.new()
+	p_left.position = Vector2(36, 52)
+	p_left.size = Vector2(276, 228)
+	var sb_left := StyleBoxFlat.new()
+	sb_left.bg_color = Color(0.07, 0.09, 0.13, 0.78)
+	sb_left.border_color = Color("8c734b")
+	sb_left.set_border_width_all(1)
+	sb_left.set_corner_radius_all(4)
+	p_left.add_theme_stylebox_override("panel", sb_left)
+	p_left.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(p_left)
+
+	var h_mov := UIKit.label(root, "MOVIMIENTO Y ACCIÓN", Vector2(46, 58), Vector2(256, 18), 15, UIKit.GOLD_BRIGHT)
+	h_mov.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+	var div_l := ColorRect.new()
+	div_l.position = Vector2(46, 78)
+	div_l.size = Vector2(256, 1)
+	div_l.color = Color(0.55, 0.45, 0.30, 0.6)
+	root.add_child(div_l)
+
 	# WASD
-	_create_key_badge(root, "W", Vector2(86, 62), Vector2(26, 24))
-	_create_key_badge(root, "A", Vector2(56, 90), Vector2(26, 24))
-	_create_key_badge(root, "S", Vector2(86, 90), Vector2(26, 24))
-	_create_key_badge(root, "D", Vector2(116, 90), Vector2(26, 24))
-	var lbl_mov := UIKit.label(root, "Moverse por las calles de La Paz", Vector2(154, 76), Vector2(400, 20), 16, UIKit.INK)
+	_create_key_badge(root, "W", Vector2(74, 88), Vector2(24, 22))
+	_create_key_badge(root, "A", Vector2(48, 112), Vector2(24, 22))
+	_create_key_badge(root, "S", Vector2(74, 112), Vector2(24, 22))
+	_create_key_badge(root, "D", Vector2(100, 112), Vector2(24, 22))
+	UIKit.label(root, "Moverse por La Paz", Vector2(132, 100), Vector2(165, 20), 14, UIKit.INK)
 
 	# Shift
-	_create_key_badge(root, "SHIFT", Vector2(56, 128), Vector2(86, 26))
-	UIKit.label(root, "Correr / Acelerar en persecución", Vector2(154, 131), Vector2(400, 20), 16, UIKit.INK)
-
-	# E / Enter
-	_create_key_badge(root, "E", Vector2(56, 166), Vector2(36, 26))
-	_create_key_badge(root, "ENTER", Vector2(98, 166), Vector2(64, 26))
-	UIKit.label(root, "Interactuar / Hablar / Confirmar acciones", Vector2(174, 169), Vector2(380, 20), 16, UIKit.INK)
+	_create_key_badge(root, "SHIFT", Vector2(48, 146), Vector2(72, 24))
+	UIKit.label(root, "Correr / Acelerar", Vector2(130, 148), Vector2(170, 20), 14, UIKit.INK)
 
 	# Espacio
-	_create_key_badge(root, "ESPACIO", Vector2(56, 204), Vector2(106, 26))
-	UIKit.label(root, "Vocear ruta de la Línea 131 / Acción secundaria", Vector2(174, 207), Vector2(380, 20), 16, UIKit.INK)
+	_create_key_badge(root, "ESPACIO", Vector2(48, 182), Vector2(86, 24))
+	UIKit.label(root, "Vocear ruta (L-131)", Vector2(142, 184), Vector2(160, 20), 14, UIKit.INK)
 
 	# Q
-	_create_key_badge(root, "Q", Vector2(56, 242), Vector2(36, 26))
-	UIKit.label(root, "Usar señuelo nocturno / Herramienta de infiltración", Vector2(104, 245), Vector2(450, 20), 16, UIKit.INK)
+	_create_key_badge(root, "Q", Vector2(48, 218), Vector2(32, 24))
+	UIKit.label(root, "Lanzar señuelo nocturno", Vector2(90, 220), Vector2(210, 20), 14, UIKit.INK)
 
-	# Esc
-	_create_key_badge(root, "ESC", Vector2(330, 128), Vector2(50, 26))
-	UIKit.label(root, "Pausar juego / Abrir libreta de notas", Vector2(390, 131), Vector2(210, 20), 16, UIKit.INK)
+	# --- Tarjeta Derecha: Interacción y Sistema ---
+	var p_right := Panel.new()
+	p_right.position = Vector2(328, 52)
+	p_right.size = Vector2(276, 228)
+	var sb_right := StyleBoxFlat.new()
+	sb_right.bg_color = Color(0.07, 0.09, 0.13, 0.78)
+	sb_right.border_color = Color("8c734b")
+	sb_right.set_border_width_all(1)
+	sb_right.set_corner_radius_all(4)
+	p_right.add_theme_stylebox_override("panel", sb_right)
+	p_right.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(p_right)
+
+	var h_sys := UIKit.label(root, "INTERACCIÓN Y SISTEMA", Vector2(338, 58), Vector2(256, 18), 15, UIKit.GOLD_BRIGHT)
+	h_sys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+	var div_r := ColorRect.new()
+	div_r.position = Vector2(338, 78)
+	div_r.size = Vector2(256, 1)
+	div_r.color = Color(0.55, 0.45, 0.30, 0.6)
+	root.add_child(div_r)
+
+	# E / Enter
+	_create_key_badge(root, "E", Vector2(342, 98), Vector2(26, 24))
+	_create_key_badge(root, "ENTER", Vector2(374, 98), Vector2(58, 24))
+	UIKit.label(root, "Interactuar / Hablar", Vector2(440, 100), Vector2(154, 20), 14, UIKit.INK)
 
 	# Click Izquierdo
-	_create_key_badge(root, "CLIC IZQ", Vector2(330, 166), Vector2(80, 26))
-	UIKit.label(root, "Seleccionar opciones en menús", Vector2(420, 169), Vector2(190, 20), 16, UIKit.INK)
+	_create_key_badge(root, "CLIC IZQ", Vector2(342, 134), Vector2(80, 24))
+	UIKit.label(root, "Seleccionar opciones", Vector2(430, 136), Vector2(164, 20), 14, UIKit.INK)
 
-	var close_btn := _ui_button(root, "VOLVER AL MENÚ", Vector2(40, 290), Vector2(560, 38), func():
+	# Esc
+	_create_key_badge(root, "ESC", Vector2(342, 172), Vector2(52, 24))
+	UIKit.label(root, "Pausa y libreta de notas", Vector2(404, 174), Vector2(190, 20), 14, UIKit.INK)
+
+	# Flechas
+	_create_key_badge(root, "FLECHAS", Vector2(342, 210), Vector2(76, 24))
+	UIKit.label(root, "Navegar menús y listas", Vector2(426, 212), Vector2(168, 20), 14, UIKit.INK)
+
+	var close_btn := _ui_button(root, "VOLVER AL MENÚ", Vector2(40, 292), Vector2(560, 38), func():
 		root.queue_free()
 	)
 	close_btn.grab_focus()
