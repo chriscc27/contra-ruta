@@ -17,6 +17,6 @@
     {"speaker": "SAMUEL", "text": "Ese perro escucha todo. Cuando levante la cabeza, me quedo quieto hasta que deje de olfatear. Con Q puedo darle carne si me queda."},
     {"speaker": "SAMUEL", "text": "La llave de El Choco y los cuatro números de la libreta abren la bóveda. Tengo que sacar ambas cosas: los pagarés y las pruebas."}
   ],
-  "galpon_botin": [{"speaker": "SAMUEL", "text": "Todas las escrituras y pagarés. Están los nombres de todo el barrio. Ahora a subir a la pasarela de extracción. Ya casi amanece."}],
-  "galpon_alarma": [{"speaker": "SAMUEL", "text": "¡Alarma silenciosa! La pasarela elevada cruza directo al patio del portón exterior... Valdivia ya bloquea la reja con sus matones. ¡Tengo que salir!"}]
+  "galpon_botin": [{"speaker": "SAMUEL", "text": "Todas las escrituras y pagarés. Están los nombres de todo el barrio. Ahora hacia la reja del portón exterior. Ya casi amanece."}],
+  "galpon_alarma": [{"speaker": "SAMUEL", "text": "¡Alarma silenciosa! Corté la reja y salí directo al patio del portón... Valdivia ya bloquea la salida con sus matones. ¡Tengo que salir!"}]
 }

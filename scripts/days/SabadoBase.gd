@@ -1604,11 +1604,12 @@ class ExitMarker extends Node2D:
 		draw_rect(Rect2(24, -48, 18, 5), Color(0.40, 1.0, 0.65, a * 0.45))
 
 	func _draw_fence_hole() -> void:
-		draw_rect(Rect2(-16, -12, 32, 24), Color(0.12, 0.12, 0.16, 1.0))
-		draw_line(Vector2(-16, -12), Vector2(16, -12), Color(0.4, 0.42, 0.48, 1.0), 1.0)
-		draw_line(Vector2(-16, 12), Vector2(16, 12), Color(0.4, 0.42, 0.48, 1.0), 1.0)
-		var a := 0.3 + 0.2 * sin(t * 3.0)
-		draw_circle(Vector2.ZERO, 6.0, Color(0.56, 0.86, 0.62, a * 0.4))
+		# Cerca perimetral de alambre con olla/corte forzado (escape hacia el portón)
+		var tex := NightFX.load_texture("res://assets/sprites/props/purapura/reja_corte_escape.png")
+		if tex:
+			draw_texture(tex, Vector2(-32, -48))
+		var a := 0.35 + 0.25 * sin(t * 3.0)
+		draw_circle(Vector2(0, -8), 6.0, Color(0.56, 0.95, 0.72, a * 0.45))
 
 
 ## Rejilla de ventilación decorativa e interactiva en la pared

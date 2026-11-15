@@ -30,8 +30,6 @@ func map_rows() -> PackedStringArray:
 					cell = "D" if y == 8 and (x == 25 or x == 26) else "V"
 			elif y == 19 and x == 2:
 				cell = "@"
-			elif y == 21 and x >= 25:
-				cell = "n"
 			elif y == 12 or y == 18:
 				cell = "y"
 			row += cell
@@ -68,7 +66,7 @@ func build_level() -> void:
 
 	add_lamp(Vector2(384, 224), 130, Color("b3cbbb"), 0.65, "galpon")
 	add_lamp(Vector2(832, 180), 130, Color("ffe4aa"), 0.85, "boveda")
-	add_streetlamp(Vector2(880, 656), "pasarela")
+	add_streetlamp(Vector2(920, 656), "galpon")
 	add_fuse_box(Vector2(80, 336), "galpon")
 
 	# Cámara de vigilancia industrial anclada al muro norte (se desactiva saboteando los fusibles)
@@ -80,20 +78,20 @@ func build_level() -> void:
 	add_guard("guardia_galpon_boveda", [Vector2(680, 320), Vector2(860, 320), Vector2(860, 420), Vector2(680, 420)], [2.5, 2.0, 2.0, 2.0])
 	add_guard("guardia_galpon_caseta", [Vector2(144, 340), Vector2(260, 340), Vector2(260, 450), Vector2(144, 450)], [2.0, 1.5, 2.0, 2.0])
 	add_guard("guardia_galpon_norte", [Vector2(240, 260), Vector2(460, 260), Vector2(460, 340), Vector2(240, 340)], [2.2, 1.8, 2.0, 1.8])
-	add_guard("guardia_galpon_pasarela", [Vector2(720, 580), Vector2(920, 580), Vector2(920, 680), Vector2(720, 680)], [2.0, 2.2, 1.6, 2.0])
+	add_guard("guardia_galpon_reja", [Vector2(720, 580), Vector2(920, 580), Vector2(920, 680), Vector2(720, 680)], [2.0, 2.2, 1.6, 2.0])
 
 	# Cuatro perros guardianes patrullando sectores clave
 	dog = add_guard_dog(Vector2(832, 368))
 	add_guard_dog(Vector2(464, 496))
-	add_guard_dog(Vector2(200, 570))
+	add_guard_dog(Vector2(260, 570))
 	add_guard_dog(Vector2(650, 250))
 
-	# Salida mediante la pasarela industrial elevada hacia el portón exterior
-	exit_marker = add_exit(Vector2(944, 704), "Subir a la pasarela y escapar al portón exterior", [
+	# Salida mediante la olla/corte en la reja perimetral hacia el portón exterior
+	exit_marker = add_exit(Vector2(976, 704), "Escapar por la olla en la reja hacia el portón exterior", [
 		["has_fraud_folder", "la Carpeta Roja"],
 		["has_deeds_box", "la caja de escrituras y pagarés"],
 		["note:" + str(GameManager.VAULT_NOTE_ID), "la combinación de la bóveda"],
-	], _leave_depot, 52.0, "catwalk")
+	], _leave_depot, 50.0, "fence_hole")
 
 	_update_objective()
 	say("galpon_intro")
@@ -122,7 +120,7 @@ func _take_deeds() -> void:
 
 
 func _update_objective() -> void:
-	set_objective("Lleva ambos documentos a la pasarela del extremo derecho para escapar al portón." if GameManager.has_item("has_deeds_box")
+	set_objective("Lleva ambos documentos a la olla en la reja del extremo derecho para escapar al portón exterior." if GameManager.has_item("has_deeds_box")
 		else "Burlar al perro y a los guardias. Abre la bóveda con la llave y la combinación de la libreta.")
 
 

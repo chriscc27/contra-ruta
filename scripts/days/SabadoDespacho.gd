@@ -28,8 +28,10 @@ func map_rows() -> PackedStringArray:
 			var cell := "p" if y < 12 else "g"
 			if y < 3 or y == 19 or x == 0 or x == 23:
 				cell = "O"
-			elif y == 12 or y == 13:
-				cell = "D" if x == 10 or x == 11 else "O"
+			elif y == 12:
+				cell = "p" if (x == 10 or x == 11) else "O"
+			elif y == 13:
+				cell = "g" if (x == 10 or x == 11) else "O"
 			elif y == 17 and x == 2:
 				cell = "@"
 			row += cell
