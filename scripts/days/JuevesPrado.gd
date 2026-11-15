@@ -443,7 +443,8 @@ func build_level() -> void:
 		if GameManager.money_bs >= 5:
 			GameManager.add_money(-5)
 			GameManager.add_suspicion(-8.0)
-			hud.toast("Pizza Cono bien caliente de puerquito (-8 sospecha).", UIKit.GREEN)
+			GameManager.add_energy(45.0)
+			hud.toast("Pizza Cono caliente (+45 Energía, -8 Sospecha)", UIKit.GREEN)
 			say("ju_pizzacono")
 		else:
 			hud.toast("Cuesta 5 Bs. el pizza cono.", UIKit.MUTED),
@@ -514,7 +515,8 @@ func build_level() -> void:
 		if GameManager.money_bs >= 3:
 			GameManager.add_money(-3)
 			GameManager.add_suspicion(-6.0)
-			hud.toast("Paleta refrescante de maracuyá (-6 sospecha).", UIKit.GREEN)
+			GameManager.add_energy(30.0)
+			hud.toast("Paleta refrescante (+30 Energía, -6 Sospecha)", UIKit.GREEN)
 			say("ju_bits_and_ice")
 		else:
 			hud.toast("Cuesta 3 Bs. la paleta de helado.", UIKit.MUTED),
@@ -529,7 +531,8 @@ func build_level() -> void:
 		if GameManager.money_bs >= 6:
 			GameManager.add_money(-6)
 			GameManager.add_suspicion(-9.0)
-			hud.toast("Combo Queen a la parrilla (-9 sospecha).", UIKit.GREEN)
+			GameManager.add_energy(55.0)
+			hud.toast("Combo Queen a la parrilla (+55 Energía, -9 Sospecha)", UIKit.GREEN)
 			say("ju_burger_queen")
 		else:
 			hud.toast("Cuesta 6 Bs. el combo de hamburguesa.", UIKit.MUTED),
@@ -588,7 +591,8 @@ func build_level() -> void:
 		if GameManager.money_bs >= 5:
 			GameManager.add_money(-5)
 			GameManager.add_suspicion(-8.0)
-			hud.toast("Copa helada disfrutada (-8 sospecha).", UIKit.GREEN)
+			GameManager.add_energy(45.0)
+			hud.toast("Copa helada Brosso (+45 Energía, -8 Sospecha)", UIKit.GREEN)
 			say("ju_heladeria_brosso")
 		else:
 			hud.toast("Cuesta 5 Bs. la copa de helado.", UIKit.MUTED),
@@ -606,7 +610,8 @@ func build_level() -> void:
 		if GameManager.money_bs >= 4:
 			GameManager.add_money(-4)
 			GameManager.add_suspicion(-7.0)
-			hud.toast("Porción de pizza crocante (-7 sospecha).", UIKit.GREEN)
+			GameManager.add_energy(40.0)
+			hud.toast("Porción de pizza crocante (+40 Energía, -7 Sospecha)", UIKit.GREEN)
 			say("ju_pizzas_pelis")
 		else:
 			hud.toast("Cuesta 4 Bs. la porción.", UIKit.MUTED),
@@ -696,7 +701,8 @@ func build_level() -> void:
 		if GameManager.money_bs >= 2:
 			GameManager.add_money(-2)
 			GameManager.add_suspicion(-4.0)
-			hud.toast("Helado de canela refrescante (-4 sospecha).", UIKit.GREEN)
+			GameManager.add_energy(25.0)
+			hud.toast("Helado de canela refrescante (+25 Energía, -4 Sospecha)", UIKit.GREEN)
 			say("ju_heladero_ambulante")
 		else:
 			hud.toast("Cuesta 2 Bs. el helado.", UIKit.MUTED)
@@ -716,7 +722,8 @@ func build_level() -> void:
 		if GameManager.money_bs >= 3:
 			GameManager.add_money(-3)
 			GameManager.add_suspicion(-5.0)
-			hud.toast("Api morado caliente con pastel inflado (-5 sospecha).", UIKit.GREEN)
+			GameManager.add_energy(40.0)
+			hud.toast("Api morado caliente con pastel inflado (+40 Energía, -5 Sospecha)", UIKit.GREEN)
 			say("ju_casera_api")
 		else:
 			hud.toast("Cuesta 3 Bs. el api con pastel.", UIKit.MUTED)
@@ -765,7 +772,8 @@ func build_level() -> void:
 		if GameManager.money_bs >= 4:
 			GameManager.add_money(-4)
 			GameManager.add_suspicion(-6.0)
-			hud.toast("Anticucho con papa y maní (-6 sospecha).", UIKit.GREEN)
+			GameManager.add_energy(45.0)
+			hud.toast("Anticucho con papa y maní (+45 Energía, -6 Sospecha)", UIKit.GREEN)
 			say("ju_anticuchera")
 		else:
 			hud.toast("Cuesta 4 Bs. el anticucho.", UIKit.MUTED),
@@ -781,7 +789,8 @@ func build_level() -> void:
 		if GameManager.money_bs >= 2:
 			GameManager.add_money(-2)
 			GameManager.add_suspicion(-3.0)
-			hud.toast("Maní tostadito a la leña (-3 sospecha).", UIKit.GREEN)
+			GameManager.add_energy(25.0)
+			hud.toast("Maní tostadito a la leña (+25 Energía, -3 Sospecha)", UIKit.GREEN)
 			say("ju_mani_tostado")
 		else:
 			hud.toast("Cuesta 2 Bs. la bolsita de maní.", UIKit.MUTED),
@@ -857,7 +866,8 @@ func build_level() -> void:
 		if GameManager.money_bs >= 5:
 			GameManager.add_money(-5)
 			GameManager.add_suspicion(-7.0)
-			hud.toast("Salchipapa caliente y bien servida (-7 sospecha).", UIKit.GREEN)
+			GameManager.add_energy(50.0)
+			hud.toast("Salchipapa caliente y bien servida (+50 Energía, -7 Sospecha)", UIKit.GREEN)
 			say("ju_salchipapas")
 		else:
 			hud.toast("Cuesta 5 Bs. la salchipapa.", UIKit.MUTED)

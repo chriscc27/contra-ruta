@@ -1160,6 +1160,7 @@ func _buy_merienda_api() -> void:
 	if GameManager.money_bs >= 5:
 		_merienda_comprada = true
 		GameManager.add_money(-5)
+		GameManager.add_energy(60.0)
 		audio.play("coins")
 		audio.play("ting")
 		say("vie_merienda_comprada", _on_merienda_comprada_done)
@@ -1170,7 +1171,7 @@ func _buy_merienda_api() -> void:
 func _on_merienda_comprada_done() -> void:
 	v_phase = ViernesPhase.BANCA_TIME_LAPSE
 	_update_objective()
-	hud.toast("Tienes tu merienda caliente. Siéntate en una banca de la Alameda a descansar.", UIKit.GOLD_BRIGHT)
+	hud.toast("Tienes tu merienda caliente (+60 Energía). Siéntate en una banca de la Alameda a descansar.", UIKit.GOLD_BRIGHT)
 
 
 ## Gancho cuando Samuel se sienta en una banca de La Alameda

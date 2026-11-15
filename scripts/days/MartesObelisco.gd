@@ -150,9 +150,20 @@ func build_level() -> void:
 		add_city_prop("arbusto_paseo_obelisco", Vector2(x, 488), Vector2(24, 8))
 	for at in [Vector2(64, 704), Vector2(736, 704), Vector2(1456, 704), Vector2(1856, 704)]:
 		add_city_prop("arbol_sucre", at, Vector2(10, 6))
-	add_prop("res://scenes/props/PuestoApi.tscn", Vector2(1280, 420))
+	var puesto_api_ob := add_prop("res://scenes/props/PuestoApi.tscn", Vector2(1280, 420))
+	var buy_api_ob := func():
+		if GameManager.money_bs >= 4:
+			GameManager.add_money(-4)
+			GameManager.add_energy(50.0)
+			audio.play("coin")
+			hud.toast("¡Api caliente con pastel! (+50 Energía)", UIKit.GREEN)
+			say([{"speaker": "VENDEDORA DE API", "text": "¡Api moradito bien espeso con su pastel caliente! Para aguantar la altura del Obelisco, joven."}])
+		else:
+			hud.toast("Cuesta 4 Bs. el api con pastel.", UIKit.MUTED)
+			say([{"speaker": "VENDEDORA DE API", "text": "¡Api con pastel, caserito! Pase nomás a servirse calientito."}])
+	register(puesto_api_ob, "Comprar api caliente con pastel (4 Bs.)", buy_api_ob, Callable(), 48.0)
 	add_prop("res://scenes/props/Basurero.tscn", Vector2(1072, 388))
-	add_city_prop("carrito_salchipapas", Vector2(1520, 488), Vector2(44, 6))
+	var carrito_salchi_ob := add_city_prop("carrito_salchipapas", Vector2(1520, 488), Vector2(44, 6))
 	add_city_prop("puesto_periodicos", Vector2(1760, 420), Vector2(40, 8))
 	add_bench(Vector2(260, 412))
 	add_city_prop("jardinera_paseo_obelisco", Vector2(340, 412), Vector2(88, 8))
@@ -162,7 +173,18 @@ func build_level() -> void:
 		add_prop("res://scenes/props/Caja.tscn", at)
 	var salchi := add_street_npc("salchipapera", "Salchipapera", "senora", Vector2(1552, 468))
 	salchi.set_facing(CharacterNPC.Facing.DOWN)
-	register(salchi, "Hablar con la salchipapera", func(): say([{"speaker": "SALCHIPAPERA", "text": "¡Salchipapa con harta mayonesa! Los de las oficinas bajan a las doce y se acaba todo."}]))
+	var buy_salchi_ob := func():
+		if GameManager.money_bs >= 5:
+			GameManager.add_money(-5)
+			GameManager.add_energy(45.0)
+			audio.play("coin")
+			hud.toast("Salchipapa con papas fritas al paso (+45 Energía)", UIKit.GREEN)
+			say([{"speaker": "SALCHIPAPERA", "text": "¡Salchipapa con harta mayonesa y llajua! Bien servida para que aguantes el trajín del centro."}])
+		else:
+			hud.toast("Cuesta 5 Bs. la salchipapa.", UIKit.MUTED)
+			say([{"speaker": "SALCHIPAPERA", "text": "¡Salchipapa con harta mayonesa! Los de las oficinas bajan a las doce y se acaba todo."}])
+	register(salchi, "Comprar salchipapa al paso (5 Bs.)", buy_salchi_ob, Callable(), 48.0)
+	register(carrito_salchi_ob, "Comprar salchipapa al paso (5 Bs.)", buy_salchi_ob, Callable(), 48.0)
 
 	# Mobiliario y vida en la acera sur (inferior):
 	for x in [140, 560, 880, 1240, 1680]:
@@ -212,7 +234,18 @@ func build_level() -> void:
 	world.add_child(smoke)
 	var anticuchera := add_scene_npc("res://scenes/entities/NPCAnticuchera.tscn", Vector2(1012, 410))
 	anticuchera.set("speed", 0.0)
-	register(anticuchera, "Hablar con la anticuchera", func(): say("ob_anticuchera"))
+	var buy_anticucho_ob := func():
+		if GameManager.money_bs >= 6:
+			GameManager.add_money(-6)
+			GameManager.add_energy(50.0)
+			GameManager.add_suspicion(-10.0)
+			audio.play("coin")
+			hud.toast("Anticucho caliente al carbón (+50 Energía, -10 Sospecha)", UIKit.GREEN)
+			say([{"speaker": "ANTICUCHERA", "text": "¡Aquí tiene casero! Con su papita y maní picante. Quédese aquí al calor del humo un ratito."}])
+		else:
+			hud.toast("Cuesta 6 Bs. el anticucho.", UIKit.MUTED)
+			say("ob_anticuchera")
+	register(anticuchera, "Comprar anticucho al carbón (6 Bs.)", buy_anticucho_ob, Callable(), 48.0)
 
 	# Lustrabotas del Obelisco (Cajón Tres)
 	# Atiende en la isla del monumento, con su cajón apartado de la calzada.

@@ -160,20 +160,42 @@ func build_level() -> void:
 		add_city_prop("jardinera_flores", at, Vector2(56, 10))
 
 	# Comercio vecinal en los bordes y senderos, lejos de la espera de pasajeros.
-	add_prop("res://scenes/props/PuestoApi.tscn", Vector2(384, 560))
+	var puesto_api_sp := add_prop("res://scenes/props/PuestoApi.tscn", Vector2(384, 560))
 	var api := add_street_npc("api", "Vendedora de api", "vendedora", Vector2(384, 584))
 	api.set_facing(CharacterNPC.Facing.DOWN)
-	register(api, "Hablar con la vendedora de api", func(): say([{"speaker": "VENDEDORA DE API", "text": "¡Api con pastel, caserito! Hoy no hay fiado, que el banco no me fía a mí tampoco."}]))
+	var buy_api_sp := func():
+		if GameManager.money_bs >= 4:
+			GameManager.add_money(-4)
+			GameManager.add_energy(50.0)
+			audio.play("coin")
+			hud.toast("¡Api caliente con pastel! (+50 Energía)", UIKit.GREEN)
+			say([{"speaker": "VENDEDORA DE API", "text": "¡Bien calientito el api morado con pastel con queso! Te va a dar fuerzas para toda la jornada, casero."}])
+		else:
+			hud.toast("Cuesta 4 Bs. el api con pastel.", UIKit.MUTED)
+			say([{"speaker": "VENDEDORA DE API", "text": "¡Api con pastel, caserito! Hoy no hay fiado, que el banco no me fía a mí tampoco."}])
+	register(api, "Comprar api caliente con pastel (4 Bs.)", buy_api_sp, Callable(), 48.0)
+	register(puesto_api_sp, "Comprar api caliente con pastel (4 Bs.)", buy_api_sp, Callable(), 48.0)
 	var abuelo := add_scene_npc("res://scenes/entities/NPCAbuelitoPalomas.tscn", Vector2(944, 608))
 	register(abuelo, "Hablar con el abuelito", func(): say("sp_abuelo"))
 	add_city_prop("aguayo_venta", Vector2(1624, 608), Vector2.ZERO)
 	var papera := add_street_npc("papera_sp", "Vendedora", "cholita", Vector2(1664, 616))
 	papera.set_facing(CharacterNPC.Facing.DOWN)
 	register(papera, "Hablar con la vendedora", func(): say([{"speaker": "VENDEDORA", "text": "¡Papa, haba, choclo! Para el almuerzo de don Torrico, llévese, caserito."}]))
-	add_city_prop("carrito_helados", Vector2(1200, 608), Vector2(36, 6))
+	var carrito_helados_sp := add_city_prop("carrito_helados", Vector2(1200, 608), Vector2(36, 6))
 	var heladero := add_street_npc("heladero", "Heladero", "joven_chompa", Vector2(1256, 612))
 	heladero.set_facing(CharacterNPC.Facing.DOWN)
-	register(heladero, "Hablar con el heladero", func(): say([{"speaker": "HELADERO", "text": "¿Helado a estas horas, joven? En San Pedro hasta con frío se vende. Canela o frutilla."}]))
+	var buy_helado_sp := func():
+		if GameManager.money_bs >= 2:
+			GameManager.add_money(-2)
+			GameManager.add_energy(25.0)
+			audio.play("coin")
+			hud.toast("Helado de canela artesanal (+25 Energía)", UIKit.GREEN)
+			say([{"speaker": "HELADERO", "text": "Aquí tienes tu helado de canela batido a mano. Refrescante para seguir caminando."}])
+		else:
+			hud.toast("Cuesta 2 Bs. el helado.", UIKit.MUTED)
+			say([{"speaker": "HELADERO", "text": "¿Helado a estas horas, joven? En San Pedro hasta con frío se vende. Canela o frutilla."}])
+	register(heladero, "Comprar helado de canela (2 Bs.)", buy_helado_sp, Callable(), 48.0)
+	register(carrito_helados_sp, "Comprar helado de canela (2 Bs.)", buy_helado_sp, Callable(), 48.0)
 	add_city_prop("puesto_frutas", Vector2(1568, 584), Vector2(52, 8))
 	var casera := add_street_npc("casera_mercado", "Casera del barrio", "cholita", Vector2(1568, 616))
 	casera.set_facing(CharacterNPC.Facing.DOWN)

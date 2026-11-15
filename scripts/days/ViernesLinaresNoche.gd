@@ -1030,7 +1030,8 @@ func _on_matea_interacted() -> void:
 					audio.play("coffee_pour")
 					player.speed = 135.0 # Buff de velocidad temporal
 					_speed_buff_timer = 45.0
-					hud.toast("¡Café Geisha de Caranavi! Sientes energía andina (+Velocidad).", UIKit.GOLD_BRIGHT)
+					GameManager.add_energy(60.0)
+					hud.toast("¡Café Geisha de Caranavi! Sientes energía andina (+Velocidad, +60 Energía).", UIKit.GOLD_BRIGHT)
 				else:
 					say([{"speaker": "MATEA (BARISTA)", "text": "Andas corto de monedas para el Geisha, Samuel. Para la próxima te invito un café."}])
 			elif choice == 1:
@@ -1038,7 +1039,8 @@ func _on_matea_interacted() -> void:
 					GameManager.spend_money(5)
 					audio.play("ceramic")
 					GameManager.reduce_suspicion(8.0)
-					hud.toast("El chocolate derretido en leche caliente te reconforta (-8 Sospecha).", UIKit.GOLD)
+					GameManager.add_energy(40.0)
+					hud.toast("El chocolate derretido en leche caliente te reconforta (-8 Sospecha, +40 Energía).", UIKit.GOLD)
 				else:
 					say([{"speaker": "MATEA (BARISTA)", "text": "Te faltan moneditas para el submarino, Sam."}])
 			elif choice == 2:

@@ -7,6 +7,8 @@ var title: Label
 var objective: Label
 var money: Label
 var suspicion_bar: ProgressBar
+var energy_bar: ProgressBar
+var _energy_label: Label
 var prompt: Label
 var prompt_bg: ColorRect
 var status: Label
@@ -21,8 +23,8 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UIKit.rect(self, Vector2.ZERO, Vector2(640, 52), Color(0.04, 0.06, 0.08, 0.92))
 	UIKit.rect(self, Vector2(0, 52), Vector2(640, 1), Color("5a4a34"))
-	title = UIKit.label(self, "", Vector2(10, 2), Vector2(440, 20), 16, UIKit.GOLD)
-	objective = UIKit.label(self, "", Vector2(10, 24), Vector2(420, 22), 16)
+	title = UIKit.label(self, "", Vector2(10, 2), Vector2(410, 20), 16, UIKit.GOLD)
+	objective = UIKit.label(self, "", Vector2(10, 24), Vector2(410, 22), 16)
 	objective.autowrap_mode = TextServer.AUTOWRAP_OFF
 	objective.clip_text = true
 	objective.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -32,16 +34,29 @@ func _ready() -> void:
 	_coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_coin.custom_minimum_size = Vector2(16, 16)
 	_coin.size = Vector2(16, 16)
-	_coin.position = Vector2(462, 4)
+	_coin.position = Vector2(428, 4)
 	_coin.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_coin)
-	money = UIKit.label(self, "0 Bs.", Vector2(482, 2), Vector2(150, 20), 16, UIKit.GOLD_BRIGHT)
-	UIKit.label(self, "SOSPECHA", Vector2(462, 26), Vector2(70, 20), 16, UIKit.MUTED)
+	money = UIKit.label(self, "0 Bs.", Vector2(448, 2), Vector2(72, 20), 16, UIKit.GOLD_BRIGHT)
+
+	_energy_label = UIKit.label(self, "ENERGÍA", Vector2(524, 3), Vector2(50, 18), 14, Color("22c55e"))
+	energy_bar = ProgressBar.new()
+	energy_bar.position = Vector2(576, 7)
+	energy_bar.size = Vector2(56, 10)
+	energy_bar.custom_minimum_size = Vector2(56, 10)
+	energy_bar.max_value = 100.0
+	energy_bar.show_percentage = false
+	UIKit.bar_styles(energy_bar, Color("22c55e"))
+	add_child(energy_bar)
+
+	UIKit.label(self, "SOSPECHA", Vector2(514, 26), Vector2(60, 20), 14, UIKit.MUTED)
 	suspicion_bar = ProgressBar.new()
-	suspicion_bar.position = Vector2(538, 31)
-	suspicion_bar.size = Vector2(94, 12)
-	suspicion_bar.custom_minimum_size = Vector2(94, 12)
+	suspicion_bar.position = Vector2(576, 31)
+	suspicion_bar.size = Vector2(56, 10)
+	suspicion_bar.custom_minimum_size = Vector2(56, 10)
+	suspicion_bar.max_value = 100.0
+	suspicion_bar.show_percentage = false
 	UIKit.bar_styles(suspicion_bar, Color("c97951"))
 	add_child(suspicion_bar)
 	UIKit.rect(self, Vector2(0, 334), Vector2(640, 26), Color(0.04, 0.06, 0.08, 0.9))
@@ -54,7 +69,19 @@ func _ready() -> void:
 	money.text = GameManager.format_money(_money_shown)
 	GameManager.money_changed.connect(_on_money)
 	GameManager.suspicion_changed.connect(_on_suspicion)
+	GameManager.energy_changed.connect(_on_energy)
 	suspicion_bar.value = GameManager.suspicion
+	_on_energy(GameManager.energy)
+
+
+func _on_energy(value: float) -> void:
+	if not is_instance_valid(energy_bar):
+		return
+	energy_bar.value = value
+	var col := Color("22c55e") if value > 50.0 else (Color("eab308") if value > 20.0 else Color("ef4444"))
+	UIKit.bar_styles(energy_bar, col)
+	if is_instance_valid(_energy_label):
+		_energy_label.add_theme_color_override("font_color", col)
 
 
 func _on_suspicion(value: float) -> void:

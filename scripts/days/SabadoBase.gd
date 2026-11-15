@@ -617,6 +617,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		use_tool()
 		return
+	if (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_T) and not is_busy() and caught_screen == null:
+		get_viewport().set_input_as_handled()
+		drink_thermos()
+		return
 	super._unhandled_input(event)
 
 
@@ -760,7 +764,8 @@ func _update_status() -> void:
 	elif flashlight_on:
 		vis = "LINTERNA · te ven a %d px" % int(detection_range())
 	var extra := night_status()
-	var text := "E usar · X linterna · Q señuelo · Shift correr · Esc libreta   " + vis
+	var coffee_txt := " · T termo" if GameManager.item_count("coffee_charges") > 0 else ""
+	var text := "E usar · X linterna · Q señuelo%s · Shift correr · Esc libreta   " % coffee_txt + vis
 	if not extra.is_empty():
 		text += "   " + extra
 	if text != _status_vis:
@@ -1236,6 +1241,27 @@ func use_tool() -> void:
 	audio.play("door_locked", 0.0, -6.0)
 
 
+## T: Beber sorbo de café del termo para recuperar energía y seguir corriendo.
+func drink_thermos() -> bool:
+	var charges: int = GameManager.item_count("coffee_charges")
+	if charges <= 0:
+		hud.toast("El termo de café está vacío o no lo compraste.", UIKit.MUTED)
+		audio.play("door_locked", 0.0, -6.0)
+		return false
+	if GameManager.energy >= GameManager.MAX_ENERGY:
+		hud.toast("Tu energía ya está al máximo.", UIKit.MUTED)
+		return false
+	GameManager.set_count("coffee_charges", charges - 1)
+	GameManager.add_energy(45.0)
+	audio.play("tea_sip")
+	var remaining: int = charges - 1
+	hud.toast("¡Sorbo de café caliente del termo! (+45 Energía, te quedan %d)" % remaining, UIKit.GREEN)
+	if inventory_panel:
+		inventory_panel.refresh()
+	_update_status()
+	return true
+
+
 func dog_in_meat_range() -> GuardDog:
 	var best: GuardDog = null
 	var best_d := MEAT_RANGE
@@ -1645,7 +1671,7 @@ class NightInventory extends Control:
 
 	func refresh() -> void:
 		var inv := GameManager.inventory
-		var sig := "%s|%s|%s|%s|%s|%s|%s|%s" % [level.flashlight_on, GameManager.item_count("decoy_charges"), GameManager.item_count("dog_meat_charges"), inv.get("has_wire_cutters", false), inv.get("has_master_key", false), inv.get("has_tactical_flashlight", false), inv.get("has_fraud_folder", false), inv.get("has_deeds_box", false)]
+		var sig := "%s|%s|%s|%s|%s|%s|%s|%s|%s" % [level.flashlight_on, GameManager.item_count("decoy_charges"), GameManager.item_count("dog_meat_charges"), GameManager.item_count("coffee_charges"), inv.get("has_wire_cutters", false), inv.get("has_master_key", false), inv.get("has_tactical_flashlight", false), inv.get("has_fraud_folder", false), inv.get("has_deeds_box", false)]
 		if sig == _sig:
 			return
 		_sig = sig
@@ -1663,6 +1689,9 @@ class NightInventory extends Control:
 		x = _count(GameManager.item_count("decoy_charges"), x)
 		x = _icon("carne", x, GameManager.item_count("dog_meat_charges") > 0)
 		x = _count(GameManager.item_count("dog_meat_charges"), x)
+		if GameManager.item_count("coffee_charges") > 0:
+			x = _icon("termo", x, true)
+			x = _count(GameManager.item_count("coffee_charges"), x)
 		if GameManager.has_item("has_wire_cutters"):
 			x = _icon("alicate", x, true) + 2.0
 		if GameManager.has_item("has_master_key"):

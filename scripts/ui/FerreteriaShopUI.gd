@@ -41,6 +41,13 @@ var _items: Array[Dictionary] = [
 		"price": 12,
 		"desc": "Lánzalo al perro guardián de Pura Pura para neutralizarlo.",
 		"type": "consumable"
+	},
+	{
+		"id": "coffee_charges",
+		"name": "Termo de Café de los Yungas",
+		"price": 8,
+		"desc": "Bébete un sorbo caliente con [T] para recuperar +45 de Energía al correr.",
+		"type": "consumable"
 	}
 ]
 
@@ -74,20 +81,20 @@ func _build_ui() -> void:
 	_money_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	
 	# Cuadro de descripción
-	_info_label = UIKit.label(self, "Selecciona una herramienta para el sábado.", Vector2(56, 56), Vector2(528, 36), 14, UIKit.MUTED)
+	_info_label = UIKit.label(self, "Selecciona una herramienta para el sábado.", Vector2(56, 56), Vector2(528, 28), 14, UIKit.MUTED)
 	_info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	
 	# Lista de botones de compra
 	for i in _items.size():
 		var it = _items[i]
-		var btn_y = 96 + i * 44
-		var btn = UIKit.button(self, "", Vector2(56, btn_y), Vector2(528, 38), _on_item_pressed.bind(i))
+		var btn_y = 86 + i * 36
+		var btn = UIKit.button(self, "", Vector2(56, btn_y), Vector2(528, 32), _on_item_pressed.bind(i))
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.focus_entered.connect(_on_button_focused.bind(i))
 		_buttons.append(btn)
 	
 	# Botón de Salir
-	var exit_btn = UIKit.button(self, "Listo / Salir de la ferretería", Vector2(56, 280), Vector2(528, 34), _close)
+	var exit_btn = UIKit.button(self, "Listo / Salir de la ferretería", Vector2(56, 272), Vector2(528, 32), _close)
 	exit_btn.focus_entered.connect(func(): _info_label.text = "Cerrar el mostrador y guardar el equipo.")
 	_buttons.append(exit_btn)
 	
