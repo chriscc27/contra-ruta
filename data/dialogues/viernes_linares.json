@@ -58,7 +58,7 @@
   "yatiri_lectura_coca": [
     {"speaker": "YATIRI DON CARLOS", "text": "*[EL SABIO ANDINO LANZA TRES PUÑADOS DE COCA SOBRE EL AGUAYO VERDE Y OBSERVA EN SILENCIO]*"},
     {"speaker": "YATIRI DON CARLOS", "text": "Tres hojas de cara y una doblada... La puerta de hierro se abrirá ante tu mano, pero el corazón del guardián de cuatro patas no entiende de llaves."},
-    {"speaker": "YATIRI DON CARLOS", "text": "Si vas a los galpones de Pura Pura, no olvides comprar carne fresca en la ferretería para calmar al perro. Toma esta ruda de sahumerio (-10 sospecha)."}
+    {"speaker": "YATIRI DON CARLOS", "text": "Si vas a los galpones de Pura Pura, no olvides comprar recortes de carne donde Doña Pastora la anticuchera para calmar al perro. Y pásate por Typica a llenar tu termo de café. Toma esta ruda de sahumerio (-10 sospecha)."}
   ],
   "choco_puerta_bloqueada": [
     {"speaker": "VOZ TRAS EL PORTÓN", "text": "¡Largo de aquí! No abro a desconocidos ni a soplones de la policía. ¡Circule antes de que suelte a los perros!"},
@@ -78,11 +78,15 @@
     {"speaker": "EL CHOCO", "text": "¡Listo! Aquí tienes la Llave Maestra física del depósito de Pura Pura. Dientes templados al micrómetro."},
     {"speaker": "EL CHOCO", "text": "Y toma este estuche con dos ganzúas de acero templado para la caja fuerte de los pagarés."},
     {"speaker": "SAMUEL VILLCA", "text": "Cumpliste, Choco. Aquí tienes los treinta bolivianos del saldo acordado."},
-    {"speaker": "EL CHOCO", "text": "Trato cerrado. Ahora pasa por la Ferretería 'La Tuerca de Oro' de Don Hilarión (unos pasos más abajo, en esta misma acera) y equípate bien. ¡Mañana le rompemos el hocico a Valdivia!"}
+    {"speaker": "EL CHOCO", "text": "Trato cerrado. Ahora escucha bien, Samuel: para infiltrarte mañana en el depósito de Pura Pura necesitas tres preparativos indispensables si quieres salir vivo:"},
+    {"speaker": "EL CHOCO", "text": "1. Ve a la Ferretería 'La Tuerca de Oro' aquí al lado: cómprate una linterna táctica para ver en la oscuridad de los galpones, un alicate para cables y señuelos sonoros."},
+    {"speaker": "EL CHOCO", "text": "2. Pasa por el puesto de Doña Pastora, la anticuchera: cómprale recortes de carne y grasa para distraer al perro guardián que patrulla el patio exterior."},
+    {"speaker": "EL CHOCO", "text": "3. Ve a Café Typica con Matea: haz que te llene un termo con café bien cargado. Correr en la noche te agotará la energía y un sorbo caliente con [T] te devolverá el aliento."},
+    {"speaker": "EL CHOCO", "text": "Anoté la lista en tu libreta [TAB]. ¡No te descuides y equípate bien antes de salir de la calle!"}
   ],
   "ferreteria_tuerca_oro": [
     {"speaker": "DON HILARIÓN (FERRETERO)", "text": "Buenas noches, Samuel. ¿Trabajando tarde como tu padrino Torrico?"},
-    {"speaker": "DON HILARIÓN (FERRETERO)", "text": "Tengo linternas tácticas de haz regulado, alicates aislados para cables, señuelos mecánicos y cebo para perros guardianes. Elige lo que necesites en el mostrador."}
+    {"speaker": "DON HILARIÓN (FERRETERO)", "text": "Tengo linternas tácticas de haz regulado, alicates aislados para cables y señuelos sonoros mecánicos. Elige lo que necesites en el mostrador."}
   ],
   "patrulla_alerta": [
     {"speaker": "GUARDIA MUNICIPAL", "text": "¡Atención peatones! Mantengan la circulación despejada. Ronda de control nocturno por orden de la subalcaldía."},
@@ -112,5 +116,16 @@
   "folk_solo_agradecimiento": [
     {"speaker": "DIRECTOR DE LOS MASIS", "text": "¡Eso, con alma y corazón! ¡Un repique de charango para el hermano que apoya el arte nacional!"},
     {"speaker": "PEATOR (APLAUSO)", "text": "¡Bravo muchachos! ¡Jallalla la cueca paceña!"}
+  ],
+  "pastora_anticuchera": [
+    {"speaker": "DOÑA PASTORA", "text": "¡Buenas noches, joven! Salen anticuchos calientes al carbón con papita con cáscara y salsa de maní picante."},
+    {"speaker": "DOÑA PASTORA", "text": "También guardo recortes frescos de carne y grasa en papel periódico. Varios vecinos me compran para apaciguar a los perros bravos del barrio."}
+  ],
+  "pastora_perros_consejo": [
+    {"speaker": "DOÑA PASTORA", "text": "Si te cruzas con un perro guardián rabioso en la noche, no salgas corriendo que te muerde. Le tiras un buen bife de recorte y mientras mastica pasas sin ruido."}
+  ],
+  "matea_termo_info": [
+    {"speaker": "MATEA (BARISTA)", "text": "Te preparé un termo de acero con café Geisha de los Yungas bien concentrado."},
+    {"speaker": "MATEA (BARISTA)", "text": "Tiene 3 dosis de cafeína pura. Cuando sientas que te falta el aire al correr con Shift, dale un sorbo con [T] y tu energía subirá de golpe."}
   ]
 }

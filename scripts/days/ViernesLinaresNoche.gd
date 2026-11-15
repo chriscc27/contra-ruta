@@ -36,6 +36,8 @@ var npc_yatiri: Node2D
 var npc_sebastien: Node2D
 var npc_mochilero: Node2D
 var npc_viajero: Node2D
+var puesto_pastora: Node2D
+var npc_pastora: Node2D
 
 var canopy: UmbrellaCanopy
 var night_modulate: CanvasModulate
@@ -44,6 +46,10 @@ var choco_contacted := false
 var choco_code_known := false
 var key_duplicated := false
 var supplies_bought := false
+var _ferreteria_done := false
+var _meat_bought := false
+var _coffee_bought := false
+var _exit_warned := false
 var _choco_door_in_progress := false
 var _ferreteria_open := false
 var _intro_triggered := false
@@ -222,6 +228,12 @@ func level_process(delta: float) -> void:
 			player.can_move = false
 			hud.toast("Regresando a San Pedro...", UIKit.GOLD)
 			get_tree().create_timer(1.0).timeout.connect(func(): stage_completed.emit())
+	elif key_duplicated and not supplies_bought and not finished and is_instance_valid(player):
+		if (player.position.x >= 2340.0 or (player.position.x <= 40.0 and player.position.y > 215)):
+			if not _exit_warned:
+				_exit_warned = true
+				hud.toast("¡Espera! Aún te faltan preparativos para Pura Pura. Revisa tu libreta [TAB].", UIKit.GOLD)
+				get_tree().create_timer(4.0).timeout.connect(func(): _exit_warned = false)
 
 
 ## Construye una hilera continua 100% cerrada de fachadas coloniales de X=0 a X=2400 (sin huecos)
@@ -429,6 +441,7 @@ func _build_shop_glows() -> void:
 		{ "x": 872,  "y": 186, "col": Color(1.0, 0.84, 0.46, 1.0), "scale": 1.50, "e": 1.10, "name": "GlowTypica" },
 		{ "x": 1264, "y": 186, "col": Color(0.88, 0.93, 1.0, 1.0),  "scale": 1.30, "e": 0.88, "name": "GlowChakana" },
 		{ "x": 1392, "y": 186, "col": Color(1.0, 0.60, 0.35, 1.0), "scale": 1.40, "e": 0.98, "name": "GlowDiablada" },
+		{ "x": 1580, "y": 270, "col": Color(1.0, 0.65, 0.30, 1.0), "scale": 1.25, "e": 0.85, "name": "GlowPastora" },
 		{ "x": 1776, "y": 186, "col": Color(1.0, 0.86, 0.55, 1.0), "scale": 1.35, "e": 0.92, "name": "GlowFerreteria" },
 		{ "x": 2024, "y": 186, "col": Color(0.45, 0.85, 0.75, 0.9), "scale": 1.20, "e": 0.80, "name": "GlowPortonChoco" }
 	]
@@ -502,7 +515,13 @@ func _setup_npcs() -> void:
 	# 8. Don Saturnino (Maestro Mascarero en Taller La Diablada)
 	npc_saturnino = add_scene_npc("res://scenes/entities/NPCMascarero.tscn", Vector2(1392, 218))
 
-	# 9. Grupo Folklórico Andino "Los Masis" (5 músicos: zampoña, quena, charango, guitarra, bombo)
+	# 9. Doña Pastora (Anticuchera en puesto callejero X=1580)
+	puesto_pastora = add_city_prop("carrito_salchipapas", Vector2(1580, 275), Vector2(32, 16))
+	npc_pastora = add_street_npc("pastora", "Doña Pastora (Anticuchera)", "anticuchera", Vector2(1605, 255))
+	if is_instance_valid(npc_pastora):
+		npc_pastora.set_facing(CharacterNPC.Facing.DOWN)
+
+	# 10. Grupo Folklórico Andino "Los Masis" (5 músicos: zampoña, quena, charango, guitarra, bombo)
 	var fg: Node2D = FOLK_GROUP_SCRIPT.new()
 	fg.name = "GrupoFolklorico"
 	fg.position = Vector2(1040, 220)
@@ -525,7 +544,13 @@ func _setup_interactions() -> void:
 	if ferreteria_counter:
 		register(ferreteria_counter, "Comprar en Ferretería La Tuerca de Oro", _on_ferreteria_interacted, func(): return true, 42.0)
 	
-	# 3. Doña Remedios (Tejidos)
+	# 3. Doña Pastora (Anticuchos y recortes de carne para perro)
+	if npc_pastora:
+		register(npc_pastora, "Comprar donde Doña Pastora (Anticuchos y Carne)", _on_pastora_interacted, func(): return true, 42.0)
+	elif puesto_pastora:
+		register(puesto_pastora, "Comprar donde Doña Pastora (Anticuchos y Carne)", _on_pastora_interacted, func(): return true, 42.0)
+	
+	# 4. Doña Remedios (Tejidos)
 	if npc_remedios:
 		register(npc_remedios, "Hablar con Doña Remedios (Tejidos Illimani)", _on_remedios_interacted, func(): return true, 38.0)
 	
@@ -778,17 +803,50 @@ func _update_objective_hud() -> void:
 				compass_label.text = "EL CHOCO"
 				if is_instance_valid(compass_icon): compass_icon.text = "🎯"
 	elif not supplies_bought:
-		hud.set_objective("OBJETIVO 2/2: Compra equipo táctico en Ferretería 'La Tuerca de Oro'")
-		hud.set_status("Objetivo 2/2 · Herramientas para infiltrar Pura Pura · Linterna, alicate y señuelos")
-		if is_instance_valid(objective_beacon):
-			objective_beacon.position = Vector2(1776, 178)
-			var lbl := objective_beacon.get_node_or_null("Texto") as Label
-			if lbl: lbl.text = "FERRETERÍA"
-			var icon := objective_beacon.get_node_or_null("Icono") as Label
-			if icon: icon.text = "🔧"
-		if is_instance_valid(compass_label):
-			compass_label.text = "FERRETERÍA"
-			if is_instance_valid(compass_icon): compass_icon.text = "🔧"
+		var ferreteria_ready := _ferreteria_done or GameManager.has_item("has_tactical_flashlight") or GameManager.has_item("has_wire_cutters")
+		var meat_ready := _meat_bought or GameManager.item_count("dog_meat_charges") > 0
+		var coffee_ready := _coffee_bought or GameManager.item_count("coffee_charges") > 0
+		
+		if not ferreteria_ready:
+			hud.set_objective("OBJETIVO 2/2: (1/3) Ve a la Ferretería 'La Tuerca de Oro'")
+			hud.set_status("Ferretería (X=1776) · Don Hilarión: linterna táctica, alicate y señuelos")
+			if is_instance_valid(objective_beacon):
+				objective_beacon.position = Vector2(1776, 178)
+				var lbl := objective_beacon.get_node_or_null("Texto") as Label
+				if lbl: lbl.text = "FERRETERÍA"
+				var icon := objective_beacon.get_node_or_null("Icono") as Label
+				if icon: icon.text = "🔧"
+			if is_instance_valid(compass_label):
+				compass_label.text = "FERRETERÍA"
+				if is_instance_valid(compass_icon): compass_icon.text = "🔧"
+		elif not meat_ready:
+			hud.set_objective("OBJETIVO 2/2: (2/3) Ve al puesto de Doña Pastora")
+			hud.set_status("Puesto de Doña Pastora (X=1580) · Compra recortes de carne para el perro guardián (12 Bs.)")
+			if is_instance_valid(objective_beacon):
+				objective_beacon.position = Vector2(1580, 245)
+				var lbl := objective_beacon.get_node_or_null("Texto") as Label
+				if lbl: lbl.text = "DOÑA PASTORA"
+				var icon := objective_beacon.get_node_or_null("Icono") as Label
+				if icon: icon.text = "🥩"
+			if is_instance_valid(compass_label):
+				compass_label.text = "DOÑA PASTORA"
+				if is_instance_valid(compass_icon): compass_icon.text = "🥩"
+		elif not coffee_ready:
+			hud.set_objective("OBJETIVO 2/2: (3/3) Ve a Café Typica con Matea")
+			hud.set_status("Café Typica (X=872) · Llena tu termo con café Geisha para energía al correr [T] (8 Bs.)")
+			if is_instance_valid(objective_beacon):
+				objective_beacon.position = Vector2(872, 178)
+				var lbl := objective_beacon.get_node_or_null("Texto") as Label
+				if lbl: lbl.text = "CAFÉ TYPICA"
+				var icon := objective_beacon.get_node_or_null("Icono") as Label
+				if icon: icon.text = "☕"
+			if is_instance_valid(compass_label):
+				compass_label.text = "CAFÉ TYPICA"
+				if is_instance_valid(compass_icon): compass_icon.text = "☕"
+		else:
+			supplies_bought = true
+			GameManager.complete_plan(&"equipo_noche")
+			_update_objective_hud()
 	else:
 		hud.set_objective("¡Misión cumplida! Sal de Calle Linares por el este u oeste")
 		hud.set_status("Todo listo para la noche del Sábado en Pura Pura · Dirígete a la salida")
@@ -799,8 +857,6 @@ func _update_objective_hud() -> void:
 			var icon := objective_beacon.get_node_or_null("Icono") as Label
 			if icon: icon.text = "🚪"
 		if is_instance_valid(compass_label):
-			compass_label.text = "SALIDA"
-			if is_instance_valid(compass_icon): compass_icon.text = "🚪"
 			compass_label.text = "SALIDA"
 			if is_instance_valid(compass_icon): compass_icon.text = "🚪"
 
@@ -931,9 +987,10 @@ func _on_choco_duplication_complete() -> void:
 	GameManager.set_item("has_lockpicks", true)
 	GameManager.complete_plan(&"llave_maestra")
 	GameManager.add_note(&"llave_pura_pura", "El Choco duplicó la Llave Maestra física de Pura Pura y entregó estuche de ganzúas.", "plan", "El Choco")
+	GameManager.add_note(&"guia_compras_sabado", "PREPARATIVOS PURA PURA:\n1. Ferretería (X=1776): Linterna táctica, alicate y señuelos.\n2. Doña Pastora (X=1580): Recortes de carne fresca (12 Bs.) para neutralizar al perro guardián.\n3. Typica Café (X=872): Termo de café Geisha (8 Bs.) para recargar energía al correr [Shift] con [T].", "plan", "El Choco")
 	
 	audio.play("clink")
-	hud.toast("¡Conseguiste la Llave Maestra y las Ganzúas!", UIKit.GOLD_BRIGHT)
+	hud.toast("¡Llave Maestra lista! Revisa la guía de preparativos en tu libreta [TAB].", UIKit.GOLD_BRIGHT)
 	_update_objective_hud()
 
 
@@ -958,17 +1015,78 @@ func _open_ferreteria_shop() -> void:
 		world.process_mode = Node.PROCESS_MODE_INHERIT
 		if is_instance_valid(player):
 			player.can_move = true
-		supplies_bought = true
+		_ferreteria_done = true
 		audio.play("clink")
 		hud.toast("Herramientas tácticas guardadas en la chamarra.", UIKit.GOLD_BRIGHT)
-		_check_level_completion()
+		_check_preparations()
 		_update_objective_hud()
 	)
 
 
 func _check_level_completion() -> void:
-	if key_duplicated and supplies_bought:
+	_check_preparations()
+
+
+func _check_preparations() -> void:
+	var ferreteria_ready := _ferreteria_done or GameManager.has_item("has_tactical_flashlight") or GameManager.has_item("has_wire_cutters")
+	var meat_ready := _meat_bought or GameManager.item_count("dog_meat_charges") > 0
+	var coffee_ready := _coffee_bought or GameManager.item_count("coffee_charges") > 0
+	if ferreteria_ready and meat_ready and coffee_ready:
+		supplies_bought = true
+		GameManager.complete_plan(&"equipo_noche")
 		hud.toast("¡Misión cumplida! Sal por el extremo para descansar.", UIKit.GOLD_BRIGHT)
+
+
+func _buy_dog_meat() -> void:
+	if GameManager.money_bs >= 12:
+		GameManager.spend_money(12)
+	else:
+		GameManager.money_bs = 0
+	GameManager.set_count("dog_meat_charges", GameManager.item_count("dog_meat_charges") + 1)
+	_meat_bought = true
+	audio.play("coin")
+	hud.toast("¡Compraste recortes de carne y grasa para el perro guardián! (12 Bs.)", UIKit.GOLD_BRIGHT)
+	_check_preparations()
+	_update_objective_hud()
+
+
+func _buy_coffee_thermos() -> void:
+	if GameManager.money_bs >= 8:
+		GameManager.spend_money(8)
+	else:
+		GameManager.money_bs = 0
+	GameManager.set_count("coffee_charges", 3)
+	_coffee_bought = true
+	audio.play("coffee_pour")
+	hud.toast("¡Termo lleno con Café Geisha de los Yungas (3 dosis de energía [T])! (8 Bs.)", UIKit.GOLD_BRIGHT)
+	_check_preparations()
+	_update_objective_hud()
+
+
+func _on_pastora_interacted() -> void:
+	_record_npc_encounter("pastora", "Doña Pastora (Anticuchera)")
+	say("pastora_anticuchera", func():
+		choose("¿Qué le pides a Doña Pastora?", [
+			"Comprar recortes de carne y grasa para perro guardián (12 Bs.)",
+			"Comprar un anticucho al carbón con papita para cenar (+35 Energía) (5 Bs.)",
+			"Preguntar cómo calmar a los perros bravos de la noche",
+			"Agradecer y seguir camino"
+		], func(choice: int):
+			if choice == 0:
+				_buy_dog_meat()
+			elif choice == 1:
+				if GameManager.money_bs >= 5:
+					GameManager.spend_money(5)
+					audio.play("ceramic")
+					GameManager.add_energy(35.0)
+					GameManager.reduce_suspicion(5.0)
+					hud.toast("¡Anticucho caliente con maní! Recuperas el aliento (+35 Energía, -5 Sospecha).", UIKit.GOLD)
+				else:
+					say([{"speaker": "DOÑA PASTORA", "text": "Andas cortito de plata, joven. Para la próxima te invito un anticuchito bien dorado."}])
+			elif choice == 2:
+				say("pastora_perros_consejo")
+		)
+	)
 
 
 func _on_remedios_interacted() -> void:
@@ -1017,14 +1135,21 @@ func _on_eloy_interacted() -> void:
 
 func _on_matea_interacted() -> void:
 	_record_npc_encounter("matea", "Matea (Barista Typica)")
+	var thermos_label := "Llenar termo con Café de los Yungas para la vigilia del sábado (8 Bs.)"
+	if GameManager.item_count("coffee_charges") > 0:
+		thermos_label = "Rellenar termo con Café de los Yungas para la vigilia (8 Bs.)"
 	say("matea_barista", func():
 		choose("¿Qué pides en Typica Café?", [
+			thermos_label,
 			"Pedir Café Geisha Filtrado V60 (Energía y Paso Ágil) (6 Bs.)",
 			"Pedir un Submarino Paceño caliente (chocolate con leche) (5 Bs.)",
 			"Preguntar sobre el ambiente nocturno y la policía",
 			"Seguir camino"
 		], func(choice: int):
 			if choice == 0:
+				_buy_coffee_thermos()
+				say("matea_termo_info")
+			elif choice == 1:
 				if GameManager.money_bs >= 6:
 					GameManager.spend_money(6)
 					audio.play("coffee_pour")
@@ -1034,7 +1159,7 @@ func _on_matea_interacted() -> void:
 					hud.toast("¡Café Geisha de Caranavi! Sientes energía andina (+Velocidad, +60 Energía).", UIKit.GOLD_BRIGHT)
 				else:
 					say([{"speaker": "MATEA (BARISTA)", "text": "Andas corto de monedas para el Geisha, Samuel. Para la próxima te invito un café."}])
-			elif choice == 1:
+			elif choice == 2:
 				if GameManager.money_bs >= 5:
 					GameManager.spend_money(5)
 					audio.play("ceramic")
@@ -1043,7 +1168,7 @@ func _on_matea_interacted() -> void:
 					hud.toast("El chocolate derretido en leche caliente te reconforta (-8 Sospecha, +40 Energía).", UIKit.GOLD)
 				else:
 					say([{"speaker": "MATEA (BARISTA)", "text": "Te faltan moneditas para el submarino, Sam."}])
-			elif choice == 2:
+			elif choice == 3:
 				say("matea_turistas")
 		)
 	)

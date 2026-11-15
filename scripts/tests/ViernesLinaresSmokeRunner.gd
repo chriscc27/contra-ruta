@@ -95,6 +95,8 @@ func _run() -> void:
 	check(is_instance_valid(level.npc_sebastien), "Turista con cámara presente con interacción realista")
 	check(is_instance_valid(level.npc_mochilero), "Mochileros presentes con interacción realista")
 	check(is_instance_valid(level.npc_viajero), "Turista en vitrina presente con interacción realista")
+	check(is_instance_valid(level.npc_pastora), "Doña Pastora (Anticuchera) presente con interacción")
+	check(is_instance_valid(level.puesto_pastora), "Puesto callejero de Doña Pastora presente en la calle")
 
 	# Probar sistema de camuflaje social / encuentros de exploración
 	print("\n--- Probando camuflaje social y encuentros de exploración ---")
@@ -142,27 +144,33 @@ func _run() -> void:
 	check(level.key_duplicated == true, "Bandera key_duplicated activada")
 	check(beacon_lbl != null and beacon_lbl.text == "FERRETERÍA", "Baliza de objetivo actualizada a 'FERRETERÍA'")
 	
-	# 6. Compras en Ferretería
-	print("\n--- Probando compras de ferretería ---")
+	# 6. Compras temáticas (Ferretería, Doña Pastora, Café Typica)
+	print("\n--- Probando compras temáticas de preparativos ---")
 	var shop = FerreteriaShopUI.open(level.ui)
 	check(is_instance_valid(shop), "FerreteriaShopUI abierta en pantalla")
-	# Simular compra de linterna táctica y alicate
-	shop._on_item_pressed(0) # Linterna
-	shop._on_item_pressed(1) # Alicate
+	# Simular compra de herramientas tácticas
+	shop._on_item_pressed(0) # Linterna táctica
+	shop._on_item_pressed(1) # Alicate aislado
 	shop._on_item_pressed(2) # Señuelo sonoro
-	shop._on_item_pressed(3) # Carne
 	check(gm.has_item("has_tactical_flashlight"), "Linterna táctica comprada")
 	check(gm.has_item("has_wire_cutters"), "Alicate aislado comprado")
 	check(gm.inventory["decoy_charges"] >= 1, "Señuelo sonoro en inventario")
-	check(gm.inventory["dog_meat_charges"] >= 1, "Carne de perro en inventario")
-	check(gm.has_plan(&"equipo_noche"), "Pieza del plan 'equipo_noche' completada")
 	shop._close()
 	await get_tree().process_frame
 	
-	# 7. Verificación de salida
-	level.supplies_bought = true
-	level._update_objective_hud()
-	check(level.key_duplicated and level.supplies_bought, "Ambos objetivos del Viernes Noche cumplidos")
+	# Guía a Doña Pastora
+	check(beacon_lbl != null and beacon_lbl.text == "DOÑA PASTORA", "Baliza de objetivo guía a 'DOÑA PASTORA'")
+	level._buy_dog_meat()
+	check(gm.inventory["dog_meat_charges"] >= 1, "Carne de perro comprada donde Doña Pastora")
+	
+	# Guía a Café Typica
+	check(beacon_lbl != null and beacon_lbl.text == "CAFÉ TYPICA", "Baliza de objetivo guía a 'CAFÉ TYPICA'")
+	level._buy_coffee_thermos()
+	check(gm.inventory["coffee_charges"] >= 1, "Termo de café de los Yungas lleno en Typica")
+	
+	# Verificación de preparativos completos
+	check(gm.has_plan(&"equipo_noche"), "Pieza del plan 'equipo_noche' completada")
+	check(level.supplies_bought == true, "Bandera supplies_bought activada")
 	check(beacon_lbl != null and beacon_lbl.text == "SALIDA", "Baliza de objetivo actualizada a 'SALIDA'")
 	
 	# 8. Verificación de colisiones físicas activas (Samuel no puede atravesar bolardos ni músicos)
