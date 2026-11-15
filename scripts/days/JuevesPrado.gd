@@ -38,7 +38,7 @@ const S_LANE_FAST := 668.0
 const S_LANE_MID := 704.0
 const S_LANE_SLOW := 744.0
 
-const PRADO_SOUTH_WALK_Y := 850.0
+const PRADO_SOUTH_WALK_Y := 885.0
 
 ## Coordenadas del interior de la tienda (sub-área aislada)
 const SHOP_ORIGIN := Vector2(1600, -400)
@@ -693,7 +693,7 @@ func build_level() -> void:
 	})
 
 	# VENDEDOR 1: Carrito de Helados Artesanales (X = 540)
-	var carrito_helados := add_city_prop("carrito_helados", Vector2(525, 860), Vector2(40, 20))
+	var carrito_helados := add_city_prop("carrito_helados", Vector2(525, 860), Vector2(44, 34))
 	var heladero_amb := add_street_npc("heladero_amb", "Heladero Artesanal", "heladero", Vector2(550, 855))
 	heladero_amb.walk_speed = 22.0
 	heladero_amb.start_route([Vector2(550, 855), Vector2(572, 855)], [3.5, 4.0])
@@ -858,7 +858,7 @@ func build_level() -> void:
 	})
 
 	# VENDEDOR 6: Carrito de Salchipapas al Paso (X = 2320)
-	var carrito_salchipapas := add_city_prop("carrito_salchipapas", Vector2(2305, 860), Vector2(45, 20))
+	var carrito_salchipapas := add_city_prop("carrito_salchipapas", Vector2(2305, 860), Vector2(48, 34))
 	var salchipapero := add_street_npc("cocinero_salchipapa", "Cocinero Ambulante", "obrero", Vector2(2335, 855))
 	salchipapero.walk_speed = 22.0
 	salchipapero.start_route([Vector2(2335, 855), Vector2(2355, 855)], [4.0, 3.5])

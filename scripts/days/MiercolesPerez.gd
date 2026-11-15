@@ -250,7 +250,7 @@ func build_level() -> void:
 
 	# ACERA SUR Y PLAZA: Quioscos de comida al paso y carritos ambulantes vivos y con diálogo
 	# Ubicados holgadamente en la acera sur (filas 16-19, Y=512..640)
-	var quiosco_azul_1 := add_city_prop("quiosco_comida_azul", Vector2(200, 536), Vector2(80, 16))
+	var quiosco_azul_1 := add_city_prop("quiosco_comida_azul", Vector2(200, 536), Vector2(80, 60))
 	quiosco_azul_1.set("breathing", true)
 	register(quiosco_azul_1, "Comprar sándwich de chola (6 Bs.)", func(): say([
 		{"speaker": "CASERA DEL QUIOSCO", "text": "¡Sándwiches de chola con escabeche y cuero crocante! Pase caserito, tome asiento en la banquetita."},
@@ -264,7 +264,7 @@ func build_level() -> void:
 			audio.play("coin")
 	), Callable(), 48.0)
 
-	var quiosco_abierto_1 := add_city_prop("quiosco_comida_abierto", Vector2(720, 536), Vector2(96, 16))
+	var quiosco_abierto_1 := add_city_prop("quiosco_comida_abierto", Vector2(720, 536), Vector2(96, 64))
 	quiosco_abierto_1.set("breathing", true)
 	register(quiosco_abierto_1, "Pedir salchipapa completa (5 Bs.)", func(): say([
 		{"speaker": "COCINERO", "text": "¡Salchipapas mixtas con todas las salsas! Llajwa picante, golf, tártara y mostaza. ¿Le preparo una porción económica a 5 pesitos?"},
@@ -278,13 +278,14 @@ func build_level() -> void:
 			audio.play("coin")
 	), Callable(), 52.0)
 
-	add_city_prop("puesto_periodicos", Vector2(900, 536), Vector2(24, 6))
-	add_city_prop("telefono", Vector2(940, 536), Vector2(16, 6))
+	add_city_prop("puesto_periodicos", Vector2(900, 536), Vector2(28, 40))
+	add_city_prop("telefono", Vector2(940, 536), Vector2(16, 30))
 
-	var quiosco_azul_2 := add_city_prop("quiosco_comida_azul", Vector2(1420, 536), Vector2(80, 16))
+	var quiosco_azul_2 := add_city_prop("quiosco_comida_azul", Vector2(1420, 536), Vector2(80, 60))
 	quiosco_azul_2.set("breathing", true)
 
 	var puesto_api_perez := add_prop("res://scenes/props/PuestoApi.tscn", Vector2(1680, 536))
+	puesto_api_perez.set("collision_size", Vector2(56, 40))
 	var buy_api_perez := func():
 		if GameManager.spend_money(4):
 			GameManager.add_energy(50.0)
@@ -294,9 +295,9 @@ func build_level() -> void:
 		else:
 			hud.toast("Cuesta 4 Bs. el api con pastel.", UIKit.MUTED)
 	register(puesto_api_perez, "Comprar api caliente con pastel (4 Bs.)", buy_api_perez, Callable(), 48.0)
-	add_city_prop("puesto_frutas", Vector2(1960, 536), Vector2(52, 8))
+	add_city_prop("puesto_frutas", Vector2(1960, 536), Vector2(52, 40))
 
-	var quiosco_abierto_2 := add_city_prop("quiosco_comida_abierto", Vector2(2180, 536), Vector2(96, 16))
+	var quiosco_abierto_2 := add_city_prop("quiosco_comida_abierto", Vector2(2180, 536), Vector2(96, 64))
 	quiosco_abierto_2.set("breathing", true)
 	register(quiosco_abierto_2, "Pedir salchipapa al paso (5 Bs.)", func(): say([
 		{"speaker": "COCINERO", "text": "¡Plancha caliente! Salchichas doraditas y papas fritas al instante, caserito."},
@@ -310,11 +311,11 @@ func build_level() -> void:
 			audio.play("coin")
 	), Callable(), 52.0)
 
-	var quiosco_azul_3 := add_city_prop("quiosco_comida_azul", Vector2(2840, 536), Vector2(80, 16))
+	var quiosco_azul_3 := add_city_prop("quiosco_comida_azul", Vector2(2840, 536), Vector2(80, 60))
 	quiosco_azul_3.set("breathing", true)
-	add_city_prop("puesto_periodicos", Vector2(2980, 536), Vector2(24, 6))
+	add_city_prop("puesto_periodicos", Vector2(2980, 536), Vector2(28, 40))
 
-	var empanadas_1 := add_city_prop("carrito_empanadas", Vector2(860, 600), Vector2(44, 6))
+	var empanadas_1 := add_city_prop("carrito_empanadas", Vector2(860, 600), Vector2(44, 28))
 	empanadas_1.set("breathing", true)
 	register(empanadas_1, "Comprar llaucha caliente (3 Bs.)", func(): say([
 		{"speaker": "CASERA DE LLAUCHAS", "text": "¡Llauchas calientes, tucumanas y empanaditas de queso! Recién salidas del horno de lata, caserito. ¡Cuidado que el queso quema!"},
@@ -328,7 +329,7 @@ func build_level() -> void:
 			audio.play("coin")
 	), Callable(), 48.0)
 
-	var helados_1 := add_city_prop("carrito_helados", Vector2(1620, 600), Vector2(36, 6))
+	var helados_1 := add_city_prop("carrito_helados", Vector2(1620, 600), Vector2(36, 28))
 	helados_1.set("breathing", true)
 	register(helados_1, "Comprar helado de canela (2 Bs.)", func(): say([
 		{"speaker": "HELADERA", "text": "¡Heladitos de canela caseros a dos pesitos! Bien batiditos, con canela pura y un chorrito de limón. ¿Le sirvo uno en barquillo, joven?"},
@@ -342,7 +343,7 @@ func build_level() -> void:
 			audio.play("coin")
 	), Callable(), 48.0)
 
-	var empanadas_2 := add_city_prop("carrito_empanadas", Vector2(2360, 600), Vector2(44, 6))
+	var empanadas_2 := add_city_prop("carrito_empanadas", Vector2(2360, 600), Vector2(44, 28))
 	empanadas_2.set("breathing", true)
 	register(empanadas_2, "Comprar tucumana (3 Bs.)", func(): say([
 		{"speaker": "CASERA DE TUCUMANAS", "text": "¡Tucumanas doradas con ají de maní y escabeche! Masa crocantita, casero."},
@@ -406,7 +407,7 @@ func build_level() -> void:
 
 	# Testigos (Caseros de San Francisco) en posiciones amplias y exclusivas:
 	# Salteñera en el paseo sur de comida
-	saltenera_npc = add_scene_npc("res://scenes/entities/NPCSaltenera.tscn", Vector2(460, 530))
+	saltenera_npc = add_scene_npc("res://scenes/entities/NPCSaltenera.tscn", Vector2(460, 560))
 	saltenera_npc.set("speed", 0.0)
 	register(saltenera_npc, "Preguntar a la salteñera", func(): _testimony(saltenera_npc, "mi_saltenera", &"t_saltenera", "Su morral suena a llaves cuando camina.", "Salteñera"))
 
@@ -420,18 +421,18 @@ func build_level() -> void:
 	vecina_plaza.set_facing(CharacterNPC.Facing.DOWN)
 	register(vecina_plaza, "Hablar con la vecina", func(): say([{"speaker": "VECINA", "text": "Tranquila la mañana en la San Francisco, joven. Tenga cuidado al cruzar la Pérez nomás."}]))
 
-	var apurado := add_street_npc("transeunte", "Transeúnte apurado", "pasajero", Vector2(1500, 530))
+	var apurado := add_street_npc("transeunte", "Transeúnte apurado", "pasajero", Vector2(1500, 560))
 	apurado.modulate = Color("e6dccf")
 	apurado.walk_speed = 52.0
 	apurado.stop_rows.assign([-1])
-	apurado.start_route([Vector2(1950, 530), Vector2(1420, 530)] as Array[Vector2], [1.5, 1.5] as Array[float])
+	apurado.start_route([Vector2(1950, 560), Vector2(1420, 560)] as Array[Vector2], [1.5, 1.5] as Array[float])
 	register(apurado, "Preguntar al transeúnte", func(): _testimony(apurado, "mi_pasajero", &"t_rumor", "Lo vieron cargando una caja blanca de cartón.", "Transeúnte apurado", false))
 
 	# Vigilancia honesta: Guardia Municipal y Policía de Tránsito
-	var guardia := add_street_npc("guardia", "Guardia Municipal", "guardia_municipal", Vector2(720, 530))
+	var guardia := add_street_npc("guardia", "Guardia Municipal", "guardia_municipal", Vector2(720, 565))
 	guardia.walk_speed = 28.0
 	guardia.stop_rows.assign([3, StreetNPC.ROW_TALK])
-	guardia.start_route([Vector2(850, 530), Vector2(680, 530)] as Array[Vector2], [3.5, 3.5] as Array[float])
+	guardia.start_route([Vector2(850, 565), Vector2(680, 565)] as Array[Vector2], [3.5, 3.5] as Array[float])
 	_add_cone(guardia, 124.0, 0.6)
 	register(guardia, "Hablar con el guardia", func(): say("mi_guardia"))
 
@@ -445,13 +446,13 @@ func build_level() -> void:
 		w.stop_started.connect(func(_i): w.look_at_point(Vector2(w.position.x + randf_range(-60, 60), 368)))
 
 	# Los cuatro hombres de gorra amarilla y negra con cruces seguros
-	_add_suspect("sospechoso_bolsa", "sospechoso_bolsa", [Vector2(200, 530), Vector2(400, 530), Vector2(660, 530)], [4.0, 4.0, 4.0])
+	_add_suspect("sospechoso_bolsa", "sospechoso_bolsa", [Vector2(200, 560), Vector2(400, 560), Vector2(660, 560)], [4.0, 4.0, 4.0])
 	_add_suspect("sospechoso_morral", "sospechoso_morral", [Vector2(160, 226), Vector2(420, 226), Vector2(680, 226)], [4.0, 4.0, 4.0])
 	_add_suspect("sospechoso_caja", "sospechoso_caja",
-		[Vector2(1760, 530), Vector2(1760, 368), Vector2(1760, 210), Vector2(2100, 210), Vector2(1760, 210), Vector2(1760, 368)],
+		[Vector2(1760, 560), Vector2(1760, 368), Vector2(1760, 210), Vector2(2100, 210), Vector2(1760, 210), Vector2(1760, 368)],
 		[4.0, 0.0, 0.0, 4.0, 0.0, 0.0])
 	choco = _add_suspect("choco", "choco_real",
-		[Vector2(1056, 530), Vector2(1056, 368), Vector2(1056, 210), Vector2(1460, 150), Vector2(1056, 210), Vector2(1056, 368), Vector2(640, 530)],
+		[Vector2(1056, 560), Vector2(1056, 368), Vector2(1056, 210), Vector2(1460, 150), Vector2(1056, 210), Vector2(1056, 368), Vector2(640, 560)],
 		[4.5, 0.0, 0.0, 5.0, 0.0, 0.0, 4.5])
 	choco.walk_speed = 34.0
 	choco.flee_speed = 118.0
@@ -468,9 +469,9 @@ func build_level() -> void:
 	add_traffic_lane(472.0, 1, ["taxi_radio", "auto_rojo", "minibus_verde", "micro_azul", "taxi_blanco", "auto_gris"], Vector2(1.2, 2.2))
 
 	# Gran afluencia de personas en la plaza y aceras (fotos 5 y 6)
-	setup_walkers([NORTH_WALK_Y + 4.0, 530.0, 590.0] as Array[float], 26, 16)
+	setup_walkers([NORTH_WALK_Y + 4.0, 565.0, 620.0] as Array[float], 26, 16)
 
-	player.position = Vector2(80, 530)
+	player.position = Vector2(80, 560)
 	player.face(Vector2.RIGHT)
 	camera.limit_top = -140
 	_update_objective()
@@ -614,7 +615,7 @@ func _release(s: StreetNPC) -> void:
 func _dismiss(s: StreetNPC) -> void:
 	dismissed.append(s.character_id)
 	s.say("¡Qué gente!", 1.6)
-	var edge := Vector2(-40.0 if s.position.x < world_width / 2.0 else world_width + 40.0, s.position.y if not is_on_road(s.position) else 530.0)
+	var edge := Vector2(-40.0 if s.position.x < world_width / 2.0 else world_width + 40.0, s.position.y if not is_on_road(s.position) else 560.0)
 	s.leave_to(edge, 70.0)
 	hud.toast("Ese no era. Sospecha +%d" % int(WRONG_SENA_PENALTY), UIKit.RED)
 	_update_objective()
@@ -640,9 +641,9 @@ func _choco_flee() -> void:
 	var right := choco.position.x > world_width / 2.0
 	var best_cw := _find_nearest_crosswalk(choco.position.x)
 	var cross_x := best_cw.position.x if best_cw != null else 352.0
-	var other_side_y := 530.0 if north else NORTH_WALK_Y
+	var other_side_y := 560.0 if north else NORTH_WALK_Y
 	if north:
-		_flee_hideout = Vector2(2400.0 if right else 96.0, 530.0)
+		_flee_hideout = Vector2(2400.0 if right else 96.0, 560.0)
 	else:
 		_flee_hideout = Vector2(2400.0 if right else 96.0, NORTH_WALK_Y)
 	choco.flee_to(Vector2(cross_x, other_side_y))
@@ -835,15 +836,18 @@ func _tick_suspect_crossings(delta: float) -> void:
 		var at_curb := false
 		var heading_south := false
 
-		if s.position.y < ROAD_TOP and s.target.y > ROAD_BOTTOM:
+		var road_top := 256.0
+		var road_bot := 480.0
+
+		if s.position.y < road_top and s.target.y > road_bot:
 			wants_cross = true
 			heading_south = true
-			if s.position.y >= ROAD_TOP - 18.0:
+			if s.position.y >= road_top - 18.0:
 				at_curb = true
-		elif s.position.y > ROAD_BOTTOM and s.target.y < ROAD_TOP:
+		elif s.position.y > road_bot and s.target.y < road_top:
 			wants_cross = true
 			heading_south = false
-			if s.position.y <= ROAD_BOTTOM + 18.0:
+			if s.position.y <= road_bot + 18.0:
 				at_curb = true
 
 		if not wants_cross:
@@ -857,10 +861,10 @@ func _tick_suspect_crossings(delta: float) -> void:
 			else:
 				s.paused_for_crosswalk = true
 				if heading_south:
-					s.position.y = minf(s.position.y, ROAD_TOP - 16.0)
+					s.position.y = minf(s.position.y, road_top - 16.0)
 					s.set_facing(CharacterNPC.Facing.DOWN)
 				else:
-					s.position.y = maxf(s.position.y, ROAD_BOTTOM + 16.0)
+					s.position.y = maxf(s.position.y, road_bot + 16.0)
 					s.set_facing(CharacterNPC.Facing.UP)
 				var wait: float = s.get_meta("curb_wait", 0.0) + delta
 				s.set_meta("curb_wait", wait)

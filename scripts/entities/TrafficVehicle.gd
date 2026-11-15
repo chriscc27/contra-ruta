@@ -1,6 +1,8 @@
 class_name TrafficVehicle
 extends CharacterBody2D
 ## Vehículo de tráfico paceño (minibuses, taxis, autos, micros, PumaKatari).
+
+static var all_vehicles: Array[TrafficVehicle] = []
 ##
 ## - Avanza por su carril; el origen del nodo está en la línea de las ruedas (y-sort correcto).
 ## - Frena detrás de otros vehículos y peatones NPC que cruzan (FrontDetector).
@@ -67,6 +69,15 @@ var _night_lights_node: Node2D
 @onready var exhaust_particles: CPUParticles2D = get_node_or_null("ExhaustParticles")
 
 
+func _enter_tree() -> void:
+	if not all_vehicles.has(self):
+		all_vehicles.append(self)
+
+
+func _exit_tree() -> void:
+	all_vehicles.erase(self)
+
+
 func _ready() -> void:
 	add_to_group("traffic")
 	current_speed = cruising_speed
@@ -83,6 +94,33 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var p := Player.instance
+	var is_far := false
+	if is_instance_valid(p):
+		var dist_x := absf(global_position.x - p.global_position.x)
+		if dist_x > 600.0:
+			if dist_x > 900.0 and despawn_on_exit:
+				queue_free()
+				return
+			is_far = true
+
+	halted_by_crosswalk = _must_stop_for_crosswalk()
+
+	# Si está lejos pero debe frenar por paso de cebra o parada, frenar sin consultar detector de colisión
+	if is_far:
+		if halted_by_crosswalk or _is_at_bus_stop:
+			current_speed = maxf(0.0, current_speed - deceleration * delta)
+			if current_speed > 0.0:
+				position.x += move_direction.x * current_speed * delta
+			_handle_wrapping()
+			return
+		else:
+			_anim_time += delta
+			current_speed = cruising_speed
+			position.x += move_direction.x * current_speed * delta
+			_handle_wrapping()
+			return
+
 	_anim_time += delta
 	_horn_cooldown = maxf(0.0, _horn_cooldown - delta)
 	_hit_cooldown = maxf(0.0, _hit_cooldown - delta)
@@ -94,7 +132,6 @@ func _physics_process(delta: float) -> void:
 		_process_pumakatari_stops(delta)
 
 	var blocker := _front_blocker()
-	halted_by_crosswalk = _must_stop_for_crosswalk()
 	var target_speed := cruising_speed
 	if blocker != null or _is_at_bus_stop or halted_by_crosswalk:
 		target_speed = 0.0
@@ -103,6 +140,10 @@ func _physics_process(delta: float) -> void:
 			_try_overtake(blocker)
 		if _stopped_timer > 1.2 and _horn_cooldown <= 0.0 and not _is_at_bus_stop and not halted_by_crosswalk:
 			_sound_horn()
+		# Anti-deadlock: si lleva más de 3.5s detenido sin cruce ni parada de bus, destrabar avance
+		if _stopped_timer > 3.5 and not _is_at_bus_stop and not halted_by_crosswalk:
+			if blocker is TrafficVehicle:
+				target_speed = 28.0
 	else:
 		_stopped_timer = 0.0
 	if current_speed > 25.0 and _player_in_front() and _hit_cooldown <= 0.0:
@@ -128,12 +169,22 @@ func _physics_process(delta: float) -> void:
 func _front_blocker() -> Node2D:
 	if obstacle_detector == null:
 		return null
+	var dir := signf(move_direction.x)
 	for b in obstacle_detector.get_overlapping_bodies():
 		if b == self or b is Player:
 			continue
 		# Rebasando tiene prioridad: los que vienen de frente le ceden el paso.
-		if _overtaking and b is TrafficVehicle and signf(b.move_direction.x) != signf(move_direction.x):
+		if _overtaking and b is TrafficVehicle and signf(b.move_direction.x) != dir:
 			continue
+		# Comprobación direccional estricta: sólo cuerpos que estén estrictamente ADELANTE
+		var rel_x := (b.global_position.x - global_position.x) * dir
+		if rel_x <= 0.0:
+			continue
+		# Si es un vehículo que va en nuestro mismo sentido y está casi a la par o detrás, no frenar
+		if b is TrafficVehicle:
+			var b_veh := b as TrafficVehicle
+			if signf(b_veh.move_direction.x) == dir and rel_x < 2.0:
+				continue
 		if b is CharacterBody2D or b.is_in_group("traffic_obstacle"):
 			return b
 	return null
@@ -153,8 +204,8 @@ func _try_overtake(obstacle: Node2D) -> void:
 	if _changing_lane or _overtaking or is_nan(alt_lane_y) or _stopped_timer < 0.35:
 		return
 	var dir := signf(move_direction.x)
-	for v in get_tree().get_nodes_in_group("traffic"):
-		if v == self:
+	for v in all_vehicles:
+		if v == self or not is_instance_valid(v):
 			continue
 		var ahead: float = (v.global_position.x - global_position.x) * dir
 		if absf(v.global_position.y - alt_lane_y) < 14.0 and ahead > -60.0 and ahead < 250.0:
@@ -193,22 +244,18 @@ func _must_stop_for_crosswalk() -> bool:
 		return false
 	var front := global_position.x + dir * half_length()
 	var braking := current_speed * current_speed / (2.0 * maxf(deceleration, 1.0)) + 4.0
-	for node in get_tree().get_nodes_in_group("crosswalk"):
-		var has_pedestrian := false
-		if not node.is_active():
-			for p in get_tree().get_nodes_in_group("pedestrian_crossing"):
-				if is_instance_valid(p) and p is Node2D:
-					if absf(p.global_position.x - node.global_position.x) <= node.half_width + 12.0:
-						if absf(p.global_position.y - node.global_position.y) <= node.half_height + 6.0:
-							has_pedestrian = true
-							break
-		if not node.is_active() and not has_pedestrian:
+	for node in Crosswalk.all_crosswalks:
+		if not is_instance_valid(node):
+			continue
+		# Si la cebra no está activa ni tiene peatones cruzando, no frenamos
+		if not node.is_active() and not node.has_pedestrian():
 			continue
 		if absf(global_position.y - node.global_position.y) > node.half_height:
 			continue
 		var near_edge: float = node.global_position.x - dir * node.half_width
 		var gap := (near_edge - front) * dir
-		if gap > -14.0 and gap < CROSSWALK_STOP_GAP + braking:
+		var threshold := (CROSSWALK_STOP_GAP + 26.0) if halted_by_crosswalk else (CROSSWALK_STOP_GAP + braking)
+		if gap > -14.0 and gap < threshold:
 			return true
 	return false
 
@@ -419,11 +466,9 @@ func set_night_lights(enabled: bool) -> void:
 		_night_lights_node.visible = enabled
 
 
-static func set_global_night_lights(tree: SceneTree, enabled: bool) -> void:
+static func set_global_night_lights(_tree: SceneTree, enabled: bool) -> void:
 	night_mode_enabled = enabled
-	if not tree:
-		return
-	for node in tree.get_nodes_in_group("traffic"):
-		if node is TrafficVehicle:
+	for node in all_vehicles:
+		if is_instance_valid(node):
 			node.set_night_lights(enabled)
 

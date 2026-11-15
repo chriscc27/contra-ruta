@@ -521,7 +521,7 @@ func _setup_npcs() -> void:
 	npc_saturnino = add_scene_npc("res://scenes/entities/NPCMascarero.tscn", Vector2(1392, 218))
 
 	# 9. Doña Pastora (Anticuchera en puesto callejero X=1580)
-	puesto_pastora = add_city_prop("carrito_salchipapas", Vector2(1580, 275), Vector2(32, 16))
+	puesto_pastora = add_city_prop("carrito_salchipapas", Vector2(1580, 275), Vector2(44, 34))
 	npc_pastora = add_street_npc("pastora", "Doña Pastora (Anticuchera)", "anticuchera", Vector2(1605, 255))
 	if is_instance_valid(npc_pastora):
 		npc_pastora.set_facing(CharacterNPC.Facing.DOWN)
@@ -537,7 +537,7 @@ func _setup_npcs() -> void:
 
 func _setup_pedestrians() -> void:
 	# Peatones paseando por las aceras y calzada peatonal
-	setup_walkers([218.0, 260.0, 308.0], 7, 4)
+	setup_walkers([218.0, 310.0], 7, 4)
 
 
 func _setup_interactions() -> void:

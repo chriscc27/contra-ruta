@@ -163,7 +163,7 @@ func build_level() -> void:
 			say([{"speaker": "VENDEDORA DE API", "text": "¡Api con pastel, caserito! Pase nomás a servirse calientito."}])
 	register(puesto_api_ob, "Comprar api caliente con pastel (4 Bs.)", buy_api_ob, Callable(), 48.0)
 	add_prop("res://scenes/props/Basurero.tscn", Vector2(1072, 388))
-	var carrito_salchi_ob := add_city_prop("carrito_salchipapas", Vector2(1520, 488), Vector2(44, 6))
+	var carrito_salchi_ob := add_city_prop("carrito_salchipapas", Vector2(1520, 488), Vector2(44, 34))
 	add_city_prop("puesto_periodicos", Vector2(1760, 420), Vector2(40, 8))
 	add_bench(Vector2(260, 412))
 	add_city_prop("jardinera_paseo_obelisco", Vector2(340, 412), Vector2(88, 8))
@@ -192,7 +192,7 @@ func build_level() -> void:
 	for at in [Vector2(580, 692), Vector2(960, 692), Vector2(1360, 692)]:
 		add_bench(at)
 	add_city_prop("puesto_periodicos", Vector2(760, 668), Vector2(40, 8))
-	add_city_prop("carrito_helados", Vector2(1100, 676), Vector2(36, 6))
+	add_city_prop("carrito_helados", Vector2(1100, 676), Vector2(36, 30))
 	add_city_prop("telefono", Vector2(1040, 664), Vector2(18, 6))
 	add_prop("res://scenes/props/Basurero.tscn", Vector2(568, 668))
 	add_prop("res://scenes/props/Basurero.tscn", Vector2(1300, 668))

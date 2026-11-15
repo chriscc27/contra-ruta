@@ -258,6 +258,12 @@ func add_city_prop(sprite_name: String, at: Vector2, collision := Vector2(24, 8)
 	if collision == Vector2.ZERO:
 		prop.solid = false
 	else:
+		if sprite_name == "quiosco_comida_abierto":
+			collision = Vector2(maxf(collision.x, 96.0), maxf(collision.y, 64.0))
+		elif sprite_name == "quiosco_comida_azul":
+			collision = Vector2(maxf(collision.x, 80.0), maxf(collision.y, 60.0))
+		elif sprite_name in ["carrito_salchipapas", "carrito_helados", "carrito_empanadas"]:
+			collision = Vector2(maxf(collision.x, 44.0), maxf(collision.y, 34.0))
 		prop.collision_size = collision
 	prop.position = at
 	world.add_child(prop)
@@ -307,22 +313,42 @@ func add_vehicle(kind: String, lane_y: float, x: float, direction: int, alt_lane
 func add_traffic_lane(lane_y: float, direction: int, kinds: Array, gap := Vector2(1.6, 3.4), alt_y := NAN) -> void:
 	var lane := {"y": lane_y, "dir": direction, "kinds": kinds, "gap": gap, "alt_y": alt_y, "timer": 0.0}
 	traffic_lanes.append(lane)
-	# Llenar el carril desde el inicio para que la calle nunca se vea vacía.
-	var x := randf_range(40.0, 220.0)
-	while x < world_width - 60.0:
-		add_vehicle(kinds.pick_random(), lane_y, x if direction > 0 else world_width - x, direction, alt_y)
-		x += randf_range(200.0, 300.0)
+	# Distribuir un número óptimo y espaciado de vehículos (4-5 por carril) sin saturar la CPU
+	var slots := 5 if world_width > 1500.0 else 4
+	var step := world_width / float(slots)
+	for i in range(slots):
+		var x := step * (float(i) + randf_range(0.2, 0.8))
+		if x > 50.0 and x < world_width - 50.0:
+			add_vehicle(kinds.pick_random(), lane_y, x if direction > 0 else (world_width - x), direction, alt_y)
 
 
 func _tick_traffic(delta: float) -> void:
+	var p_x: float = player.position.x if is_instance_valid(player) else world_width * 0.5
 	for lane in traffic_lanes:
 		lane["timer"] -= delta
 		if lane["timer"] > 0.0:
 			continue
+		
+		# Mantener una densidad pareja y constante de 4 a 5 vehículos por carril
+		var lane_count := 0
+		for v in TrafficVehicle.all_vehicles:
+			if is_instance_valid(v) and absf(v.position.y - lane["y"]) < 14.0:
+				lane_count += 1
+		if lane_count >= 5:
+			lane["timer"] = 0.8
+			continue
+
 		var spawn_x: float = -170.0 if lane["dir"] > 0 else world_width + 170.0
+		if world_width > 1500.0:
+			var cam_spawn := (p_x - 460.0) if lane["dir"] > 0 else (p_x + 460.0)
+			if randf() < 0.65 and cam_spawn > 0.0 and cam_spawn < world_width:
+				spawn_x = cam_spawn
+			
 		var free := true
-		for v in get_tree().get_nodes_in_group("traffic"):
-			if absf(v.position.y - lane["y"]) < 14.0 and absf(v.position.x - spawn_x) < 170.0:
+		for v in TrafficVehicle.all_vehicles:
+			if not is_instance_valid(v):
+				continue
+			if absf(v.position.y - lane["y"]) < 14.0 and absf(v.position.x - spawn_x) < 130.0:
 				free = false
 				break
 		if free:
@@ -336,14 +362,17 @@ func _tick_traffic(delta: float) -> void:
 func setup_walkers(lanes_y: Array[float], max_count := 10, prefill := 6) -> void:
 	walker_lanes = lanes_y
 	walker_max = max_count
+	var p_x: float = player.position.x if is_instance_valid(player) else world_width * 0.5
 	for i in prefill:
-		_spawn_walker(randf_range(80.0, world_width - 80.0))
+		var min_x := maxf(80.0, p_x - 500.0) if world_width > 1500.0 else 80.0
+		var max_x := minf(world_width - 80.0, p_x + 500.0) if world_width > 1500.0 else (world_width - 80.0)
+		_spawn_walker(randf_range(min_x, max_x))
 
 
 func _spawn_walker(start_x := -1.0) -> void:
 	_walker_serial += 1
 	var sheet: String = WALKER_SHEETS[(_walker_serial * 7 + randi() % 3) % WALKER_SHEETS.size()]
-	var y: float = walker_lanes.pick_random() + randf_range(-6.0, 6.0)
+	var y: float = walker_lanes.pick_random() + randf_range(-4.0, 4.0)
 	var right := randf() < 0.5
 	var x := start_x if start_x >= 0.0 else (-24.0 if right else world_width + 24.0)
 	var w := add_street_npc("transeunte_fondo_%d" % _walker_serial, "Transeúnte", sheet, Vector2(x, y))

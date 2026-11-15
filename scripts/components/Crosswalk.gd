@@ -4,6 +4,8 @@ extends Node2D
 ## y todos los TrafficVehicle del grupo "traffic" frenan antes de pisarlo.
 ## El origen es el centro del paso (x central, y a media calzada).
 
+static var all_crosswalks: Array[Crosswalk] = []
+
 signal halt_started(duration: float)
 signal halt_finished
 
@@ -12,10 +14,32 @@ signal halt_finished
 @export var half_height := 56.0
 
 var _halt_time := 0.0
+var _pedestrians_on_crosswalk := 0
+
+
+func _enter_tree() -> void:
+	if not all_crosswalks.has(self):
+		all_crosswalks.append(self)
+
+
+func _exit_tree() -> void:
+	all_crosswalks.erase(self)
 
 
 func _ready() -> void:
 	add_to_group("crosswalk")
+
+
+func register_pedestrian() -> void:
+	_pedestrians_on_crosswalk += 1
+
+
+func unregister_pedestrian() -> void:
+	_pedestrians_on_crosswalk = maxi(0, _pedestrians_on_crosswalk - 1)
+
+
+func has_pedestrian() -> bool:
+	return _pedestrians_on_crosswalk > 0
 
 
 func activate(duration: float) -> void:

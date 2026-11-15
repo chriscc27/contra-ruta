@@ -479,12 +479,13 @@ func level_process(delta: float) -> void:
 				elif line["speaker"] == "escolta" and is_instance_valid(escolta_viernes):
 					escolta_viernes.say(line["text"], 3.0)
 
-	# Sutil parpadeo cálido de luminarias si la noche está activa
-	if _night_active:
+	# Sutil parpadeo cálido de luminarias si la noche está activa (solo las visibles cerca del jugador)
+	if _night_active and is_instance_valid(player):
 		_lamp_time += delta
+		var px := player.position.x
 		for i in range(prado_lights.size()):
 			var l := prado_lights[i]
-			if is_instance_valid(l) and l.enabled:
+			if is_instance_valid(l) and l.enabled and absf(l.position.x - px) < 450.0:
 				l.energy = 1.15 + sin(_lamp_time * 4.0 + float(i)) * 0.06
 
 	# Salida automática al caminar al extremo oeste de El Prado a las 19:00

@@ -1,6 +1,8 @@
 class_name Player
 extends CharacterBody2D
 ## Samuel Villca. Movimiento libre en 8 direcciones con animación desde una hoja de sprites.
+
+static var instance: Player = null
 ##
 ## Hoja esperada (4 columnas x 8 filas de 32x48):
 ##   filas 0-3: caminar (abajo, arriba, lado, lado)
@@ -55,6 +57,8 @@ var _six_seven_remaining := 0.0
 
 
 func _ready() -> void:
+	instance = self
+	add_to_group("player")
 	var shadow_tex := load("res://assets/sprites/lights/shadow_character_22x9.png") as Texture2D
 	if shadow_tex:
 		var shadow := Sprite2D.new()
@@ -63,6 +67,11 @@ func _ready() -> void:
 		shadow.position = Vector2(0, -1)
 		shadow.z_index = -1
 		add_child(shadow)
+
+
+func _exit_tree() -> void:
+	if instance == self:
+		instance = null
 
 
 

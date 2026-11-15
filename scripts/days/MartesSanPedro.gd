@@ -181,7 +181,7 @@ func build_level() -> void:
 	var papera := add_street_npc("papera_sp", "Vendedora", "cholita", Vector2(1664, 616))
 	papera.set_facing(CharacterNPC.Facing.DOWN)
 	register(papera, "Hablar con la vendedora", func(): say([{"speaker": "VENDEDORA", "text": "¡Papa, haba, choclo! Para el almuerzo de don Torrico, llévese, caserito."}]))
-	var carrito_helados_sp := add_city_prop("carrito_helados", Vector2(1200, 608), Vector2(36, 6))
+	var carrito_helados_sp := add_city_prop("carrito_helados", Vector2(1200, 608), Vector2(36, 30))
 	var heladero := add_street_npc("heladero", "Heladero", "joven_chompa", Vector2(1256, 612))
 	heladero.set_facing(CharacterNPC.Facing.DOWN)
 	var buy_helado_sp := func():
@@ -226,7 +226,7 @@ func build_level() -> void:
 
 	var is_auto: bool = DisplayServer.get_name() == "headless" or "--capture" in OS.get_cmdline_args() or "--capture" in OS.get_cmdline_user_args()
 	if is_auto:
-		player.position = Vector2(1285, NORTH_WALK_Y)
+		player.position = Vector2(1140, NORTH_WALK_Y)
 		player.face(Vector2.LEFT)
 		_cutscene_active = false
 		_update_objective()
@@ -248,19 +248,19 @@ func _start_intro_cutscene() -> void:
 	player.face(Vector2.DOWN)
 
 	_intro_tween = create_tween()
-	# Tramo 1: bajar por Calle Colombia (x=1360, y=48 -> y=232)
-	var t1: float = (232.0 - 48.0) / 92.0
-	_intro_tween.tween_property(player, "position", Vector2(1360, 232), t1).set_trans(Tween.TRANS_LINEAR)
+	# Tramo 1: bajar por Calle Colombia (x=1360, y=48 -> y=228)
+	var t1: float = (228.0 - 48.0) / 96.0
+	_intro_tween.tween_property(player, "position", Vector2(1360, 228), t1).set_trans(Tween.TRANS_LINEAR)
 
-	# Tramo 2: girar a la izquierda y cruzar el paso peatonal hasta la esquina de la iglesia
+	# Tramo 2: girar a la izquierda y caminar por la acera hasta el atrio de San Pedro (donde apunta la flecha)
 	_intro_tween.tween_callback(func():
 		if is_instance_valid(player):
 			player.face(Vector2.LEFT)
 	)
-	var t2: float = (1360.0 - 1285.0) / 92.0
-	_intro_tween.tween_property(player, "position", Vector2(1285, 232), t2).set_trans(Tween.TRANS_LINEAR)
+	var t2: float = (1360.0 - 1140.0) / 96.0
+	_intro_tween.tween_property(player, "position", Vector2(1140, 228), t2).set_trans(Tween.TRANS_LINEAR)
 
-	# Fin de la caminata: quedarse parado en la esquina y lanzar diálogo de intro
+	# Fin de la caminata: quedarse parado frente a la iglesia y lanzar diálogo de intro
 	_intro_tween.tween_callback(func():
 		_finish_intro_cutscene()
 	)
@@ -277,7 +277,7 @@ func _skip_intro_cutscene() -> void:
 func _finish_intro_cutscene() -> void:
 	_cutscene_active = false
 	if is_instance_valid(player):
-		player.position = Vector2(1285, 232)
+		player.position = Vector2(1140, 228)
 		player.scripted_moving = false
 		player.face(Vector2.LEFT)
 	say("sp_intro")

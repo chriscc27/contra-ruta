@@ -65,12 +65,11 @@ func _physics_process(delta: float) -> void:
 		return
 	
 	# Si cruza la calzada por un paso de cebra, activa el PARE para frenar a los autos
-	if global_position.y >= 244.0 and global_position.y <= 360.0:
-		for cw in get_tree().get_nodes_in_group("crosswalk"):
-			if absf(global_position.x - cw.global_position.x) <= cw.half_width + 8.0:
-				if not cw.is_active():
-					cw.activate(4.5)
-				break
+	for cw in Crosswalk.all_crosswalks:
+		if is_instance_valid(cw) and cw.covers(global_position):
+			if not cw.is_active():
+				cw.activate(4.5)
+			break
 
 	match mode:
 		Mode.ROUTE:
