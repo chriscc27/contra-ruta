@@ -74,10 +74,54 @@ func play_door_knock_lunes(volume_offset_db: float = 0.0) -> void:
 	player.play()
 
 
+## Reproduce el sonido de Sam bebiendo té caliente (sonido de alguien bebiendo.mp3).
+func play_tea_drinking(volume_offset_db: float = 0.0) -> void:
+	if not enabled or GameManager.audio_muted:
+		return
+	var path := "res://assets/audio/sfx/sonido de alguien bebiendo.mp3"
+	var stream: AudioStream = null
+	if ResourceLoader.exists(path):
+		stream = load(path)
+	if not stream:
+		play("tea_sip", 0.05, volume_offset_db)
+		return
+	var player := AudioStreamPlayer.new()
+	player.stream = stream
+	player.volume_db = GameManager.get_sfx_db(-5.0 + volume_offset_db)
+	add_child(player)
+	player.finished.connect(player.queue_free)
+	player.play()
+
+
+## Reproduce el viento paceño al interactuar con la ventana (sonido de VIENTO.mp3).
+func play_window_wind(volume_offset_db: float = 0.0) -> void:
+	if not enabled or GameManager.audio_muted:
+		return
+	var path := "res://assets/audio/sfx/sonido de VIENTO.mp3"
+	var stream: AudioStream = null
+	if ResourceLoader.exists(path):
+		stream = load(path)
+	if not stream:
+		play("night_breeze", 0.0, volume_offset_db)
+		return
+	var player := AudioStreamPlayer.new()
+	player.stream = stream
+	player.volume_db = GameManager.get_sfx_db(-6.0 + volume_offset_db)
+	add_child(player)
+	player.finished.connect(player.queue_free)
+	player.play()
+
+
 func play(cue: String, pitch_jitter: float = 0.0, volume_offset_db: float = 0.0) -> void:
 	if not enabled or GameManager.audio_muted:
 		return
-	if not streams.has(cue):
+	if cue == "tea_sip" and ResourceLoader.exists("res://assets/audio/sfx/sonido de alguien bebiendo.mp3"):
+		if not streams.has("tea_sip"):
+			streams["tea_sip"] = load("res://assets/audio/sfx/sonido de alguien bebiendo.mp3")
+	elif cue == "night_breeze" and ResourceLoader.exists("res://assets/audio/sfx/sonido de VIENTO.mp3"):
+		if not streams.has("night_breeze"):
+			streams["night_breeze"] = load("res://assets/audio/sfx/sonido de VIENTO.mp3")
+	elif not streams.has(cue):
 		streams[cue] = _make(cue)
 	var player := AudioStreamPlayer.new()
 	player.stream = streams[cue]
@@ -88,8 +132,10 @@ func play(cue: String, pitch_jitter: float = 0.0, volume_offset_db: float = 0.0)
 		"footstep":
 			base_db = -21.0
 		"night_breeze":
-			base_db = -18.0
-		"ceramic", "wood_tap", "notebook", "door_locked", "coffee_pour", "paper_fold", "water_splash", "tea_sip", "yawn", "camera_shutter", "water_faucet":
+			base_db = -8.0
+		"tea_sip":
+			base_db = -6.0
+		"ceramic", "wood_tap", "notebook", "door_locked", "coffee_pour", "paper_fold", "water_splash", "yawn", "camera_shutter", "water_faucet":
 			base_db = -14.0
 		"radio_tune":
 			base_db = -16.0

@@ -1320,7 +1320,10 @@ func _interact_lunes_hotspot(spot: Dictionary) -> void:
 				audio.play("blip")
 				_show_sleep_choice()
 		"caldera":
-			audio.play("tea_sip", 0.05)
+			if is_instance_valid(audio) and audio.has_method("play_tea_drinking"):
+				audio.play_tea_drinking()
+			elif is_instance_valid(audio):
+				audio.play("tea_sip", 0.05)
 			if world.get("_is_tuesday_morning") == true:
 				if not bool(world.get("drank_morning_tea")):
 					world.set("drank_morning_tea", true)
@@ -1367,7 +1370,10 @@ func _interact_lunes_hotspot(spot: Dictionary) -> void:
 				_update_lunes_objective()
 				_start_conversation(rad_conv)
 		"ventana":
-			audio.play("night_breeze", 0.0, -2.0)
+			if is_instance_valid(audio) and audio.has_method("play_window_wind"):
+				audio.play_window_wind()
+			elif is_instance_valid(audio):
+				audio.play("night_breeze", 0.0, -2.0)
 			if world.get("_is_tuesday_morning") == true:
 				world.advance_time_minutes(2.0)
 				_update_lunes_objective()
