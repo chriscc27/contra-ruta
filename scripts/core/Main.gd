@@ -309,7 +309,7 @@ func _show_title() -> void:
 	play_btn.name = "PlayButton"
 	play_btn.text = "JUGAR"
 	play_btn.position = Vector2(38, 238)
-	play_btn.size = Vector2(148, 44)
+	play_btn.size = Vector2(110, 44)
 	play_btn.add_theme_font_size_override("font_size", 32)
 	play_btn.add_theme_color_override("font_color", Color("ffffff"))
 	play_btn.add_theme_color_override("font_hover_color", Color("fff2c4"))
@@ -346,8 +346,12 @@ func _show_title() -> void:
 	play_btn.grab_focus()
 
 	# Botón DÍAS para entrar directo a cualquier día jugable
-	var chap_btn := _button("DÍAS", Vector2(196, 238), Vector2(100, 44), _show_chapters)
+	var chap_btn := _button("DÍAS", Vector2(156, 238), Vector2(80, 44), _show_chapters)
 	chap_btn.name = "ChaptersButton"
+
+	# Botón TRAILER: secuencia cinemática automática para grabación
+	var trailer_btn := _button("TRAILER", Vector2(244, 238), Vector2(115, 44), _start_trailer_demo)
+	trailer_btn.name = "TrailerButton"
 
 	var gamepad_btn := Button.new()
 	gamepad_btn.name = "GamepadControlsButton"
@@ -455,6 +459,16 @@ func _show_chapters() -> void:
 		buttons[i].focus_neighbor_bottom = buttons[(i + 1) % buttons.size()].get_path()
 	if not buttons.is_empty():
 		buttons[0].grab_focus()
+
+
+func _start_trailer_demo() -> void:
+	_clear()
+	stage = Stage.DAY
+	var trailer_player = load("res://scripts/core/TrailerAutoPlay.gd").new()
+	trailer_player.main = self
+	trailer_player.audio = audio
+	world = trailer_player
+	add_child(trailer_player)
 
 
 func _start_game() -> void:
