@@ -78,7 +78,7 @@ func build_level() -> void:
 	add_guard("guardia_galpon_boveda", [Vector2(680, 320), Vector2(860, 320), Vector2(860, 420), Vector2(680, 420)], [2.5, 2.0, 2.0, 2.0])
 	add_guard("guardia_galpon_caseta", [Vector2(144, 340), Vector2(260, 340), Vector2(260, 450), Vector2(144, 450)], [2.0, 1.5, 2.0, 2.0])
 	add_guard("guardia_galpon_norte", [Vector2(240, 260), Vector2(460, 260), Vector2(460, 340), Vector2(240, 340)], [2.2, 1.8, 2.0, 1.8])
-	add_guard("guardia_galpon_reja", [Vector2(720, 580), Vector2(920, 580), Vector2(920, 680), Vector2(720, 680)], [2.0, 2.2, 1.6, 2.0])
+	add_guard("guardia_galpon_salida", [Vector2(720, 580), Vector2(920, 580), Vector2(920, 680), Vector2(720, 680)], [2.0, 2.2, 1.6, 2.0])
 
 	# Cuatro perros guardianes patrullando sectores clave
 	dog = add_guard_dog(Vector2(832, 368))
@@ -86,12 +86,12 @@ func build_level() -> void:
 	add_guard_dog(Vector2(260, 570))
 	add_guard_dog(Vector2(650, 250))
 
-	# Salida mediante la olla/corte en la reja perimetral hacia el portón exterior
-	exit_marker = add_exit(Vector2(976, 704), "Escapar por la olla en la reja hacia el portón exterior", [
+	# Salida mediante el conducto de ventilación hacia el patio exterior
+	exit_marker = add_exit(Vector2(960, 704), "Escapar por el conducto de ventilación hacia el patio exterior", [
 		["has_fraud_folder", "la Carpeta Roja"],
 		["has_deeds_box", "la caja de escrituras y pagarés"],
 		["note:" + str(GameManager.VAULT_NOTE_ID), "la combinación de la bóveda"],
-	], _leave_depot, 50.0, "fence_hole")
+	], _leave_depot, 48.0, "vent")
 
 	_update_objective()
 	say("galpon_intro")
@@ -120,7 +120,7 @@ func _take_deeds() -> void:
 
 
 func _update_objective() -> void:
-	set_objective("Lleva ambos documentos a la olla en la reja del extremo derecho para escapar al portón exterior." if GameManager.has_item("has_deeds_box")
+	set_objective("Lleva ambos documentos al conducto de ventilación para escapar al patio exterior." if GameManager.has_item("has_deeds_box")
 		else "Burlar al perro y a los guardias. Abre la bóveda con la llave y la combinación de la libreta.")
 
 
