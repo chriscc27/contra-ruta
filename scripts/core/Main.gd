@@ -85,6 +85,7 @@ var wrong_guesses := 0
 var chat_exposed := false
 var route_bubble: SpeechBubble
 var audio: Node
+var title_music_player: AudioStreamPlayer
 var radio_announced := false
 var radio_station_index := 0
 var radio_tuesday_count := 0
@@ -170,6 +171,10 @@ func _clear() -> void:
 		child.queue_free()
 	dialogue = null
 	choice_nodes.clear()
+	if stage != Stage.TITLE and is_instance_valid(title_music_player):
+		title_music_player.stop()
+		title_music_player.queue_free()
+		title_music_player = null
 
 
 func _label(text: String, at: Vector2, bounds: Vector2, font_size: int = 16, color: Color = Color("eee4d1")) -> Label:
@@ -239,11 +244,25 @@ func _show_title() -> void:
 			video_bg.expand = true
 			video_bg.size = Vector2(640, 360)
 			video_bg.loop = true
+			video_bg.volume_db = -80.0
 			video_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			ui.add_child(video_bg)
 			video_bg.play()
 	if not ui.has_node("TitleVideo"):
 		_mount_street(0, true)
+
+	var music_path := "res://assets/audio/music/Illimani Horizon.mp3"
+	if not is_instance_valid(title_music_player) or not title_music_player.playing:
+		if ResourceLoader.exists(music_path):
+			var stream: AudioStream = load(music_path)
+			if stream:
+				if not is_instance_valid(title_music_player):
+					title_music_player = AudioStreamPlayer.new()
+					title_music_player.name = "TitleMusicPlayer"
+					add_child(title_music_player)
+				title_music_player.stream = stream
+				title_music_player.volume_db = -6.0
+				title_music_player.play()
 
 	var vignette_left := ColorRect.new()
 	vignette_left.position = Vector2.ZERO
@@ -258,15 +277,6 @@ func _show_title() -> void:
 	bar.color = Color("c7a368")
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(bar)
-
-	var tagline := Label.new()
-	tagline.text = "LA PAZ, 2026  ·  UN NOIR ANDINO"
-	tagline.position = Vector2(38, 28)
-	tagline.size = Vector2(400, 20)
-	tagline.add_theme_font_size_override("font_size", 16)
-	tagline.add_theme_color_override("font_color", Color("d2ba8e"))
-	tagline.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ui.add_child(tagline)
 
 	var logo_path := "res://assets/images/Contraruta.png"
 	if ResourceLoader.exists(logo_path):
@@ -295,15 +305,6 @@ func _show_title() -> void:
 			sub_rect.size = Vector2(250, 42)
 			sub_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			ui.add_child(sub_rect)
-
-	var synopsis := Label.new()
-	synopsis.text = "Una deuda ajena. Cinco días para el remate judicial.\nLa llave maestra está al fondo de Pura Pura."
-	synopsis.position = Vector2(38, 178)
-	synopsis.size = Vector2(320, 48)
-	synopsis.add_theme_font_size_override("font_size", 16)
-	synopsis.add_theme_color_override("font_color", Color("eee4d1"))
-	synopsis.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ui.add_child(synopsis)
 
 	var play_btn := Button.new()
 	play_btn.name = "PlayButton"

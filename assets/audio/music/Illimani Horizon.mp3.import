@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bd38kvoxm11gn"
+path="res://.godot/imported/Illimani Horizon.mp3-f88704f1041528911380c30a293f8c02.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/music/Illimani Horizon.mp3"
+dest_files=["res://.godot/imported/Illimani Horizon.mp3-f88704f1041528911380c30a293f8c02.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
