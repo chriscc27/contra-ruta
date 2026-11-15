@@ -86,6 +86,10 @@ var chat_exposed := false
 var route_bubble: SpeechBubble
 var audio: Node
 var title_music_player: AudioStreamPlayer
+var credits_roll_node: Control = null
+var credits_max_scroll: float = 0.0
+var credits_scroll_speed: float = 36.0
+var credits_end_timer: float = 0.0
 var radio_announced := false
 var radio_station_index := 0
 var radio_tuesday_count := 0
@@ -769,7 +773,7 @@ func _show_interactive_credits() -> void:
 
 	var roll := Control.new()
 	roll.name = "Roll"
-	roll.position = Vector2(0, 30.0)
+	roll.position = Vector2(0, 100.0)
 	roll.size = Vector2(592, 100)
 	viewport.add_child(roll)
 
@@ -910,25 +914,21 @@ func _show_interactive_credits() -> void:
 		cur_y += 26.0
 
 	var total_height := cur_y
-	var target_y := -(total_height - 180.0)
-	var scroll_distance := 30.0 - target_y
-	var scroll_duration := maxf(10.0, scroll_distance / 25.0)
-
-	var tween := root.create_tween()
-	tween.tween_interval(2.0)
-	tween.tween_property(roll, "position:y", target_y, scroll_duration).set_trans(Tween.TRANS_LINEAR)
+	credits_roll_node = roll
+	credits_max_scroll = total_height - 120.0
+	credits_scroll_speed = 36.0
+	credits_end_timer = 0.0
+	root.tree_exited.connect(func():
+		credits_roll_node = null
+	)
 
 	# Control manual con rueda de ratón o Escape
 	root.gui_input.connect(func(event: InputEvent):
 		if event is InputEventMouseButton and event.is_pressed():
 			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
-				if is_instance_valid(tween) and tween.is_running():
-					tween.kill()
-				roll.position.y = minf(40.0, roll.position.y + 40.0)
+				roll.position.y = minf(244.0, roll.position.y + 45.0)
 			elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-				if is_instance_valid(tween) and tween.is_running():
-					tween.kill()
-				roll.position.y = maxf(target_y - 20.0, roll.position.y - 40.0)
+				roll.position.y = maxf(-credits_max_scroll, roll.position.y - 45.0)
 		elif event is InputEventKey and event.is_pressed() and event.keycode == KEY_ESCAPE:
 			root.queue_free()
 	)
@@ -1604,6 +1604,15 @@ func _toggle_pause() -> void:
 
 
 func _process(delta: float) -> void:
+	if is_instance_valid(credits_roll_node):
+		if credits_roll_node.position.y > -credits_max_scroll:
+			credits_roll_node.position.y -= credits_scroll_speed * delta
+			credits_end_timer = 0.0
+		else:
+			credits_end_timer += delta
+			if credits_end_timer > 3.5:
+				credits_roll_node.position.y = 244.0
+				credits_end_timer = 0.0
 	if paused:
 		return
 	if stage == Stage.PROLOGUE:
