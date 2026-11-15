@@ -178,13 +178,7 @@ func _run() -> void:
 	check(is_instance_valid(vp.active_photo_mg), "KeyPhotoMinigame activo en pantalla")
 	var mg: KeyPhotoMinigame = vp.active_photo_mg as KeyPhotoMinigame
 
-	# Simular botón de pánico
-	mg._toggle_newspaper_cover()
-	check(mg._is_covered, "Botón de pánico [Shift]: mostrador tapado con el paño")
-	mg._toggle_newspaper_cover()
-	check(not mg._is_covered, "Botón de pánico liberado: mostrador expuesto para fotografiar")
-
-	# Simular calibración y captura Cara A
+	# Minijuego de fotos sin paño: captura directa de Cara A y Cara B
 	mg._key_pos = mg._target_slot
 	mg._focus_val = mg._target_focus
 	mg._attempt_capture_photo()

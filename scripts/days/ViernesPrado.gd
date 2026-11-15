@@ -160,7 +160,7 @@ func build_level() -> void:
 	saco_mendez_prop = Node2D.new()
 	saco_mendez_prop.name = "SacoContadorMostrador"
 	saco_mendez_prop.position = Vector2(1880, -222)
-	saco_mendez_prop.z_index = 5
+	saco_mendez_prop.z_index = 2
 
 	var saco_spr := Sprite2D.new()
 	saco_spr.name = "SpriteSaco"
@@ -249,15 +249,15 @@ func _setup_night_lighting() -> void:
 	if not light_128:
 		return
 
-	# 2. Faroles de 5 globos en La Alameda (Y = 456 y Y = 596)
+	# 2. Faroles de 5 globos en La Alameda (Y = 456 y Y = 596) - Iluminación cálida equilibrada
 	var alameda_fx := [200.0, 460.0, 710.0, 1060.0, 1410.0, 1676.0, 1948.0, 2256.0, 2580.0, 2890.0, 3140.0]
 	for fx in alameda_fx:
 		for fy in [456.0, 596.0]:
 			var pl := PointLight2D.new()
 			pl.name = "FarolAlameda_%d_%d" % [int(fx), int(fy)]
 			pl.texture = light_128
-			pl.texture_scale = 1.35
-			pl.color = Color(1.0, 0.88, 0.55, 1.0)
+			pl.texture_scale = 1.30
+			pl.color = Color(1.0, 0.86, 0.52, 0.95)
 			pl.energy = 0.0
 			pl.enabled = false
 			pl.position = Vector2(fx, fy - 48.0)
@@ -270,57 +270,64 @@ func _setup_night_lighting() -> void:
 		var pl_sur := PointLight2D.new()
 		pl_sur.name = "FarolSur_%d" % int(sx)
 		pl_sur.texture = light_128
-		pl_sur.texture_scale = 1.25
-		pl_sur.color = Color(1.0, 0.86, 0.50, 1.0)
+		pl_sur.texture_scale = 1.35
+		pl_sur.color = Color(1.0, 0.84, 0.48, 0.95)
 		pl_sur.energy = 0.0
 		pl_sur.enabled = false
-		pl_sur.position = Vector2(sx, 820.0 - 70.0)
+		pl_sur.position = Vector2(sx, 820.0 - 60.0)
 		world.add_child(pl_sur)
 		prado_lights.append(pl_sur)
 
-	# 4. Neones y vitrinas comerciales (Bloque Norte)
-	# Cine Monje Campero (Neón rojizo)
-	var l_monje := PointLight2D.new()
-	l_monje.name = "NeonMonjeCampero"
-	l_monje.texture = light_128
-	l_monje.texture_scale = 1.6
-	l_monje.color = Color(1.0, 0.32, 0.25, 1.0)
-	l_monje.energy = 0.0
-	l_monje.enabled = false
-	l_monje.position = Vector2(1216.0, 175.0)
-	world.add_child(l_monje)
-	store_lights.append(l_monje)
+	# 4. Faroles y luminarias en la Acera Norte (Y = 220)
+	var norte_xs := [180.0, 460.0, 780.0, 1100.0, 1460.0, 1740.0, 2060.0, 2380.0, 2700.0, 3040.0]
+	for nx in norte_xs:
+		var pl_nor := PointLight2D.new()
+		pl_nor.name = "FarolNorte_%d" % int(nx)
+		pl_nor.texture = light_128
+		pl_nor.texture_scale = 1.35
+		pl_nor.color = Color(1.0, 0.86, 0.50, 0.95)
+		pl_nor.energy = 0.0
+		pl_nor.enabled = false
+		pl_nor.position = Vector2(nx, 220.0 - 50.0)
+		world.add_child(pl_nor)
+		prado_lights.append(pl_nor)
 
-	# Burger Queen & Brosso (Marquesina dorada/ámbar)
-	var l_queen := PointLight2D.new()
-	l_queen.name = "NeonBurgerQueen"
-	l_queen.texture = light_128
-	l_queen.texture_scale = 1.55
-	l_queen.color = Color(1.0, 0.90, 0.45, 1.0)
-	l_queen.energy = 0.0
-	l_queen.enabled = false
-	l_queen.position = Vector2(2340.0, 175.0)
-	world.add_child(l_queen)
-	store_lights.append(l_queen)
+	# 5. Iluminación arquitectónica de fachadas y ventanales (Acera Norte)
+	# Cada edificio real de El Prado con iluminación propia sobre su fachada
+	var facades_config: Array[Dictionary] = [
+		{"name": "LuzEdifAlameda", "x": 128.0, "y": 110.0, "color": Color(0.95, 0.90, 0.70, 1.0), "scale": 1.35, "energy": 0.45},
+		{"name": "LuzMulticentro", "x": 400.0, "y": 110.0, "color": Color(0.80, 0.90, 1.0, 1.0), "scale": 1.40, "energy": 0.45},
+		{"name": "LuzDiscolandia", "x": 816.0, "y": 120.0, "color": Color(1.0, 0.85, 0.50, 1.0), "scale": 1.30, "energy": 0.45},
+		{"name": "LuzHeladeriaBrosso", "x": 1024.0, "y": 125.0, "color": Color(1.0, 0.90, 0.65, 1.0), "scale": 1.25, "energy": 0.45},
+		{"name": "NeonMonjeCampero", "x": 1216.0, "y": 125.0, "color": Color(1.0, 0.40, 0.30, 1.0), "scale": 1.30, "energy": 0.50},
+		{"name": "LuzPizzeriaPelis", "x": 1408.0, "y": 125.0, "color": Color(1.0, 0.75, 0.40, 1.0), "scale": 1.25, "energy": 0.45},
+		{"name": "LuzGaleriaPrado", "x": 1760.0, "y": 130.0, "color": Color(1.0, 0.88, 0.55, 1.0), "scale": 1.25, "energy": 0.42},
+		{"name": "LuzTiendaJulia", "x": 1896.0, "y": 130.0, "color": Color(1.0, 0.85, 0.50, 1.0), "scale": 1.25, "energy": 0.45},
+		{"name": "LuzEdifValdivia", "x": 2072.0, "y": 115.0, "color": Color(0.85, 0.92, 1.0, 1.0), "scale": 1.35, "energy": 0.45},
+		{"name": "NeonBitsAndIce", "x": 2256.0, "y": 125.0, "color": Color(0.95, 0.70, 0.90, 1.0), "scale": 1.25, "energy": 0.45},
+		{"name": "NeonBurgerQueen", "x": 2416.0, "y": 125.0, "color": Color(1.0, 0.85, 0.40, 1.0), "scale": 1.30, "energy": 0.50},
+		{"name": "LuzHotelPlaza", "x": 2784.0, "y": 110.0, "color": Color(1.0, 0.92, 0.70, 1.0), "scale": 1.40, "energy": 0.45},
+		{"name": "LuzBasilica", "x": 3056.0, "y": 115.0, "color": Color(1.0, 0.88, 0.60, 1.0), "scale": 1.40, "energy": 0.45},
+	]
 
-	# Galería El Prado / Cafetería exterior (Vereda norte)
-	var l_gal := PointLight2D.new()
-	l_gal.name = "LuzGaleriaExterior"
-	l_gal.texture = light_128
-	l_gal.texture_scale = 1.5
-	l_gal.color = Color(1.0, 0.85, 0.40, 1.0)
-	l_gal.energy = 0.0
-	l_gal.enabled = false
-	l_gal.position = Vector2(1820.0, 175.0)
-	world.add_child(l_gal)
-	store_lights.append(l_gal)
+	for cfg in facades_config:
+		var pl := PointLight2D.new()
+		pl.name = cfg["name"]
+		pl.texture = light_128
+		pl.texture_scale = cfg["scale"]
+		pl.color = cfg["color"]
+		pl.energy = 0.0
+		pl.enabled = false
+		pl.position = Vector2(cfg["x"], cfg["y"])
+		world.add_child(pl)
+		store_lights.append(pl)
 
-	# Farol cálido sobre el puesto de Api
+	# 6. Puesto de Api de Doña Gregoria en La Alameda (luz cálida suave de farolito)
 	var l_api := PointLight2D.new()
 	l_api.name = "LuzPuestoApi"
 	l_api.texture = light_128
-	l_api.texture_scale = 0.85
-	l_api.color = Color(1.0, 0.85, 0.45, 1.0)
+	l_api.texture_scale = 1.10
+	l_api.color = Color(1.0, 0.82, 0.45, 1.0)
 	l_api.energy = 0.0
 	l_api.enabled = false
 	l_api.position = Vector2(1720.0, 480.0)
@@ -332,19 +339,19 @@ func _activate_night_lighting() -> void:
 	_night_active = true
 	audio.play("ting")
 
-	# 1. Habilitar y encender faroles
+	# 1. Habilitar y encender faroles con energía cálida equilibrada (sin quemar blancos)
 	for l in prado_lights:
 		if is_instance_valid(l):
 			l.enabled = true
 			var tw_l := create_tween()
-			tw_l.tween_property(l, "energy", randf_range(1.10, 1.25), randf_range(0.3, 0.7))
+			tw_l.tween_property(l, "energy", randf_range(0.66, 0.76), randf_range(0.3, 0.6))
 
-	# 2. Habilitar y encender comercios y neones
+	# 2. Habilitar y encender iluminación arquitectónica de edificios y comercios
 	for sl in store_lights:
 		if is_instance_valid(sl):
 			sl.enabled = true
 			var tw_s := create_tween()
-			tw_s.tween_property(sl, "energy", randf_range(1.20, 1.40), randf_range(0.4, 0.8))
+			tw_s.tween_property(sl, "energy", randf_range(0.42, 0.50), randf_range(0.4, 0.7))
 
 	# 3. Faros y luces traseras en todo el tráfico vehicular
 	TrafficVehicle.set_global_night_lights(get_tree(), true)
@@ -468,8 +475,11 @@ func level_process(delta: float) -> void:
 
 	# Calzada y acera exterior: aproximación a la rampa para avistar vagoneta
 	if v_phase == ViernesPhase.LLEGADA_PRADO and not is_inside_shop:
-		if player.position.y < 500.0 and player.position.x >= 1350.0 and player.position.x <= 1850.0:
-			_spot_vagoneta()
+		if is_instance_valid(player):
+			var d_car := player.position.distance_to(Vector2(1700, 224))
+			var d_guard := player.position.distance_to(Vector2(1775, 224))
+			if minf(d_car, d_guard) <= 60.0:
+				_spot_vagoneta()
 
 	# Globos de diálogo dinámicos de la discusión entre el Varita y el Escolta
 	if v_phase == ViernesPhase.DISCUSION_TRANSITO or v_phase == ViernesPhase.PREPARAR_PEDIDO or v_phase == ViernesPhase.SERVIR_CAFE:
@@ -491,7 +501,7 @@ func level_process(delta: float) -> void:
 		for i in range(prado_lights.size()):
 			var l := prado_lights[i]
 			if is_instance_valid(l) and l.enabled and absf(l.position.x - px) < 450.0:
-				l.energy = 1.15 + sin(_lamp_time * 4.0 + float(i)) * 0.06
+				l.energy = 0.70 + sin(_lamp_time * 3.5 + float(i)) * 0.04
 
 	# Salida automática al caminar al extremo oeste de El Prado a las 19:00
 	if v_phase == ViernesPhase.RUMBO_PARAGUAS and not is_inside_shop and not _exiting_level:
@@ -616,9 +626,9 @@ func _update_objective() -> void:
 		ViernesPhase.LLEGADA_PRADO:
 			set_objective("Cruza El Prado hacia la Cafetería de Doña Julia en la acera norte", SHOP_DOOR_OUTSIDE, "Cafetería Doña Julia")
 		ViernesPhase.AVISAR_VARITA:
-			set_objective("Avisa al Varita de Tránsito en el cruce central [E] sobre la vagoneta mal aparcada", varita, "Varita de Tránsito")
+			set_objective("Avisa al Varita de Tránsito en el cruce central [E] para distraer a los escoltas", varita, "Varita de Tránsito")
 		ViernesPhase.DISCUSION_TRANSITO:
-			set_objective("Aprovecha la discusión para entrar a la Cafetería de Doña Julia [E]", SHOP_DOOR_OUTSIDE, "Cafetería Doña Julia")
+			set_objective("Los escoltas están distraídos. Entra a la Cafetería de Doña Julia [E]", SHOP_DOOR_OUTSIDE, "Cafetería Doña Julia")
 		ViernesPhase.HABLAR_CON_JULIA:
 			set_objective("Acércate a Doña Julia y habla con ella sobre el operativo [E]", julia, "Doña Julia")
 		ViernesPhase.PREPARAR_PEDIDO:
@@ -648,7 +658,10 @@ func has_active_orders() -> bool:
 
 
 func enter_shop() -> void:
-	if v_phase == ViernesPhase.LLEGADA_PRADO or v_phase == ViernesPhase.AVISAR_VARITA:
+	if v_phase == ViernesPhase.LLEGADA_PRADO:
+		_spot_vagoneta()
+		return
+	elif v_phase == ViernesPhase.AVISAR_VARITA:
 		hud.toast("¡El escolta armado vigila la rampa! Denuncia la vagoneta al Varita primero.", UIKit.RED)
 		return
 
@@ -694,7 +707,7 @@ func exit_shop() -> void:
 	# Restaurar tono ambiental exterior
 	if is_instance_valid(night_modulate):
 		if _night_active:
-			night_modulate.color = Color(0.24, 0.26, 0.38, 1.0)
+			night_modulate.color = Color(0.64, 0.62, 0.72, 1.0)
 		elif v_phase == ViernesPhase.DESPACHO_JULIA or v_phase == ViernesPhase.MERIENDA_PRADO:
 			night_modulate.color = Color(0.85, 0.78, 0.72, 1.0)
 
@@ -1031,7 +1044,7 @@ func _on_photo_minigame_completed(success: bool) -> void:
 
 func _on_photo_panico_done() -> void:
 	GameManager.add_suspicion(35.0)
-	hud.toast("¡Méndez casi te descubre! Inténtalo de nuevo con rapidez y usa [Shift].", UIKit.RED)
+	hud.toast("¡Méndez casi te descubre! Inténtalo de nuevo con mayor rapidez.", UIKit.RED)
 	# Reiniciar el temporizador para la segunda oportunidad
 	mendez_bano_timer = 20.0
 	mendez_bano_active = true
@@ -1201,18 +1214,18 @@ func _start_merienda_timelapse() -> void:
 		return
 	_timelapse_started = true
 	begin_cutscene()
-	say("vie_merienda_banca", _run_nightfall_timelapse)
+	say("vie_merienda_banca", _run_nightfall_timelapse, false)
 
 
 func _run_nightfall_timelapse() -> void:
-	# Secuencia de Time-lapse de 18:00 a 19:00
+	# Secuencia de Time-lapse de 18:00 a 19:00 (anochecer urbano natural)
 	var tw := create_tween()
 	# 18:00 -> 18:30 (Atardecer a Crepúsculo)
 	tw.tween_interval(0.8)
 	tw.tween_callback(func():
 		hud.set_title("VIERNES  ·  EL PRADO (AV. 16 DE JULIO)  ·  18:30 (CREPÚSCULO)")
 	)
-	tw.tween_property(night_modulate, "color", Color(0.68, 0.60, 0.64, 1.0), 1.2)
+	tw.tween_property(night_modulate, "color", Color(0.78, 0.72, 0.76, 1.0), 1.2)
 
 	# 18:30 -> 18:45: Se encienden las luces urbanas
 	tw.tween_interval(0.6)
@@ -1220,14 +1233,14 @@ func _run_nightfall_timelapse() -> void:
 		_activate_night_lighting()
 		hud.set_title("VIERNES  ·  EL PRADO (AV. 16 DE JULIO)  ·  18:45")
 	)
-	tw.tween_property(night_modulate, "color", Color(0.42, 0.40, 0.50, 1.0), 1.0)
+	tw.tween_property(night_modulate, "color", Color(0.70, 0.67, 0.74, 1.0), 1.0)
 
-	# 18:45 -> 19:00: Noche plena
+	# 18:45 -> 19:00: Noche plena pero muy bien iluminada de forma natural
 	tw.tween_interval(0.6)
 	tw.tween_callback(func():
 		hud.set_title("VIERNES  ·  EL PRADO (AV. 16 DE JULIO)  ·  19:00 (NOCHE)")
 	)
-	tw.tween_property(night_modulate, "color", Color(0.24, 0.26, 0.38, 1.0), 1.0)
+	tw.tween_property(night_modulate, "color", Color(0.64, 0.62, 0.72, 1.0), 1.0)
 
 	# Fin del time-lapse: Samuel se levanta y se activa rumbo a Calle Linares
 	tw.tween_interval(0.8)

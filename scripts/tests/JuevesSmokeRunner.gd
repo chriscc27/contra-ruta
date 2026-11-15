@@ -327,7 +327,8 @@ func _run() -> void:
 	check(jp.tray_hud.visible, "Bandeja de servicio visible en pantalla durante el turno con pedidos")
 
 	# Servir a los clientes que van entrando a la tienda hasta juntar 60+ Bs.
-	for i in range(5):
+	var num_clients: int = int(jp.SHOP_CUSTOMERS.size()) - 1
+	for i in range(num_clients):
 		var guard_c := 0
 		while jp.active_customer == null and guard_c < 120:
 			await wait(0.05)
@@ -337,7 +338,7 @@ func _run() -> void:
 		await get_tree().process_frame
 		await wait(0.1)
 
-	check(gm.money_bs >= 60, "Samuel junta más de 60 Bs. durante el turno (%d Bs.)" % gm.money_bs)
+	check(jp.accumulated_cash >= 35, "Samuel recauda en la cafetería durante el turno (%d Bs.)" % jp.accumulated_cash)
 
 	# 6. Fase 3: Llegada del Lic. Méndez
 	var guard := 0

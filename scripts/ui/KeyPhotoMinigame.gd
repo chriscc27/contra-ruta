@@ -231,7 +231,7 @@ func _build_ui() -> void:
 	add_child(top_bar)
 
 	_title_lbl = _make_label(top_bar, "📷 REGISTRO 1:1 · CAFETERÍA", Vector2(12, 2), Vector2(230, 16), 16, Color(1.0, 0.86, 0.38))
-	_instructions_lbl = _make_label(top_bar, "[Shift]: Tapar con paño  ·  [Esc]: Salir", Vector2(12, 18), Vector2(260, 14), 16, Color(0.7, 0.7, 0.7))
+	_instructions_lbl = _make_label(top_bar, "[Espacio / E]: Fotografiar  ·  [F]: Voltear  ·  [Esc]: Salir", Vector2(12, 18), Vector2(340, 14), 16, Color(0.7, 0.7, 0.7))
 
 	_make_label(top_bar, "PASOS EN GALERÍA:", Vector2(370, 4), Vector2(130, 14), 16, Color(0.6, 0.85, 1.0))
 	_tension_bar = ProgressBar.new()
@@ -264,22 +264,7 @@ func _build_ui() -> void:
 
 	_status_lbl = _make_label(bot_panel, "", Vector2(10, 6), Vector2(460, 20), 16, Color(0.3, 0.95, 0.45), HORIZONTAL_ALIGNMENT_CENTER)
 
-	# 9. Paño de cobertura (Botón de pánico [Shift])
-	_newspaper_cover = Panel.new()
-	_newspaper_cover.position = Vector2(10, 48)
-	_newspaper_cover.size = Vector2(620, 302)
-	var cov_st := StyleBoxFlat.new()
-	cov_st.bg_color = Color(0.16, 0.14, 0.12, 0.98)
-	cov_st.border_color = Color(0.45, 0.35, 0.25, 0.9)
-	cov_st.set_border_width_all(2)
-	cov_st.set_corner_radius_all(4)
-	_newspaper_cover.add_theme_stylebox_override("panel", cov_st)
-	_newspaper_cover.visible = false
-	_make_label(_newspaper_cover, "MOSTRADOR CUBIERTO CON EL PAÑO DE SERVICIO", Vector2(60, 120), Vector2(500, 24), 16, Color(0.9, 0.85, 0.75), HORIZONTAL_ALIGNMENT_CENTER)
-	_make_label(_newspaper_cover, "[Shift] para retirar el paño y continuar con la foto", Vector2(60, 148), Vector2(500, 20), 16, Color(0.7, 0.65, 0.6), HORIZONTAL_ALIGNMENT_CENTER)
-	add_child(_newspaper_cover)
-
-	# 10. Flash blanco de la cámara
+	# 9. Flash blanco de la cámara
 	_flash_rect = ColorRect.new()
 	_flash_rect.size = Vector2(640, 360)
 	_flash_rect.color = Color(1, 1, 1, 0)
@@ -379,7 +364,7 @@ func _on_viewfinder_draw() -> void:
 
 
 func _on_primary_action() -> void:
-	if _is_finished or _is_covered:
+	if _is_finished:
 		return
 
 	match _current_step:
@@ -397,7 +382,7 @@ func _on_primary_action() -> void:
 
 
 func _on_key_gui_input(event: InputEvent) -> void:
-	if _is_finished or _is_covered:
+	if _is_finished:
 		return
 
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
@@ -411,7 +396,7 @@ func _on_key_gui_input(event: InputEvent) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _is_finished or _is_covered:
+	if _is_finished:
 		return
 
 	if event is InputEventMouseMotion and _is_dragging:
@@ -471,7 +456,7 @@ func _snap_key_to_saco(complete: bool = true) -> void:
 
 
 func _attempt_capture_photo() -> void:
-	if _is_finished or _is_covered:
+	if _is_finished:
 		return
 
 	# Destello fotográfico
@@ -525,11 +510,7 @@ func _update_polaroid_card(card: Panel, text: String, done: bool) -> void:
 
 
 func _toggle_newspaper_cover() -> void:
-	_is_covered = not _is_covered
-	if is_instance_valid(_newspaper_cover):
-		_newspaper_cover.visible = _is_covered
-	if is_instance_valid(audio):
-		audio.play("cloth")
+	pass
 
 
 func _complete_success() -> void:
@@ -567,12 +548,11 @@ func _process(delta: float) -> void:
 	if _is_finished or _completed_emitted:
 		return
 
-	if not _is_covered:
-		_tension_timer = maxf(0.0, _tension_timer - delta)
-		if is_instance_valid(_tension_bar):
-			_tension_bar.value = _tension_timer
-		if _tension_timer <= 0.0:
-			_fail_caught()
+	_tension_timer = maxf(0.0, _tension_timer - delta)
+	if is_instance_valid(_tension_bar):
+		_tension_bar.value = _tension_timer
+	if _tension_timer <= 0.0:
+		_fail_caught()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -585,11 +565,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_SHIFT:
-			get_viewport().set_input_as_handled()
-			_toggle_newspaper_cover()
-			return
-		elif event.keycode == KEY_SPACE or event.keycode == KEY_E or event.keycode == KEY_ENTER:
+		if event.keycode == KEY_SPACE or event.keycode == KEY_E or event.keycode == KEY_ENTER:
 			get_viewport().set_input_as_handled()
 			_on_primary_action()
 			return

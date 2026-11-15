@@ -769,17 +769,14 @@ func _record_npc_encounter(npc_key: String, display_name: String) -> void:
 
 
 func _update_objective_hud() -> void:
-	var explored := mini(explored_npcs.size(), 6)
-	var ferreteria_ready := _ferreteria_done or GameManager.has_item("has_tactical_flashlight") or GameManager.has_item("has_wire_cutters")
-	var meat_ready := _meat_bought or GameManager.item_count("dog_meat_charges") > 0
-	var coffee_ready := _coffee_bought or GameManager.item_count("coffee_charges") > 0
-	supplies_bought = ferreteria_ready and meat_ready and coffee_ready
+	var ferreteria_ready := _are_supplies_ready()
+	supplies_bought = ferreteria_ready
 	if supplies_bought and not GameManager.has_plan(&"equipo_noche"):
 		GameManager.complete_plan(&"equipo_noche")
 	
 	if not choco_code_known:
-		hud.set_objective("OBJETIVO 1/3: Consigue la clave con Don Saturnino o Don Eloy")
-		hud.set_status("Calle Linares · %d/6 conocidos · Portón cerrado: El Choco desconfía y no abrirá sin la contraseña" % explored)
+		hud.set_objective("OBJETIVO 1/3: Consigue la contraseña con Don Saturnino")
+		hud.set_status("Taller de Máscaras (X=1392) · Don Saturnino conoce los toques clandestinos para El Choco")
 		if is_instance_valid(objective_beacon):
 			objective_beacon.position = Vector2(1392, 178)
 			var lbl := objective_beacon.get_node_or_null("Texto") as Label
@@ -790,69 +787,31 @@ func _update_objective_hud() -> void:
 			compass_label.text = "DON SATURNINO"
 			if is_instance_valid(compass_icon): compass_icon.text = "🎭"
 	elif not choco_order_placed and not key_duplicated:
-		if explored < 2:
-			hud.set_objective("OBJETIVO 1/3: Clave obtenida. Habla con más vecinos antes de contactar al cerrajero")
-			hud.set_status("Calle Linares · %d/6 conocidos · Consejo: Sébastien (+5 Bs.) y Takashi (+5 Bs.) te darán plata para la ferretería" % explored)
-			if is_instance_valid(objective_beacon):
-				objective_beacon.position = Vector2(2024, 178)
-				var lbl := objective_beacon.get_node_or_null("Texto") as Label
-				if lbl: lbl.text = "EL CHOCO"
-				var icon := objective_beacon.get_node_or_null("Icono") as Label
-				if icon: icon.text = "🎯"
-			if is_instance_valid(compass_label):
-				compass_label.text = "EL CHOCO"
-				if is_instance_valid(compass_icon): compass_icon.text = "🎯"
-		else:
-			hud.set_objective("OBJETIVO 1/3: Ve al portón de El Choco y entrega las fotos de la llave")
-			hud.set_status("Calle Linares · %d/6 conocidos (¡Camuflaje óptimo!) · Tienes la contraseña: usa los toques en la mirilla del portón" % explored)
-			if is_instance_valid(objective_beacon):
-				objective_beacon.position = Vector2(2024, 178)
-				var lbl := objective_beacon.get_node_or_null("Texto") as Label
-				if lbl: lbl.text = "EL CHOCO"
-				var icon := objective_beacon.get_node_or_null("Icono") as Label
-				if icon: icon.text = "🎯"
-			if is_instance_valid(compass_label):
-				compass_label.text = "EL CHOCO"
-				if is_instance_valid(compass_icon): compass_icon.text = "🎯"
+		hud.set_objective("OBJETIVO 2/3: Ve al portón de El Choco y entrega las fotos de la llave")
+		hud.set_status("Portón de El Choco (X=2024) · Usa los toques clandestinos en la mirilla")
+		if is_instance_valid(objective_beacon):
+			objective_beacon.position = Vector2(2024, 178)
+			var lbl := objective_beacon.get_node_or_null("Texto") as Label
+			if lbl: lbl.text = "EL CHOCO"
+			var icon := objective_beacon.get_node_or_null("Icono") as Label
+			if icon: icon.text = "🎯"
+		if is_instance_valid(compass_label):
+			compass_label.text = "EL CHOCO"
+			if is_instance_valid(compass_icon): compass_icon.text = "🎯"
 	elif not supplies_bought:
-		if not ferreteria_ready:
-			hud.set_objective("OBJETIVO 2/3: (1/3) Ve a la Ferretería 'La Tuerca de Oro'")
-			hud.set_status("Ferretería (X=1776) · Don Hilarión: linterna táctica, alicate y señuelos")
-			if is_instance_valid(objective_beacon):
-				objective_beacon.position = Vector2(1776, 178)
-				var lbl := objective_beacon.get_node_or_null("Texto") as Label
-				if lbl: lbl.text = "FERRETERÍA"
-				var icon := objective_beacon.get_node_or_null("Icono") as Label
-				if icon: icon.text = "🔧"
-			if is_instance_valid(compass_label):
-				compass_label.text = "FERRETERÍA"
-				if is_instance_valid(compass_icon): compass_icon.text = "🔧"
-		elif not meat_ready:
-			hud.set_objective("OBJETIVO 2/3: (2/3) Ve al puesto de Doña Pastora")
-			hud.set_status("Puesto de Doña Pastora (X=1580) · Compra recortes de carne para el perro guardián (12 Bs.)")
-			if is_instance_valid(objective_beacon):
-				objective_beacon.position = Vector2(1580, 245)
-				var lbl := objective_beacon.get_node_or_null("Texto") as Label
-				if lbl: lbl.text = "DOÑA PASTORA"
-				var icon := objective_beacon.get_node_or_null("Icono") as Label
-				if icon: icon.text = "🥩"
-			if is_instance_valid(compass_label):
-				compass_label.text = "DOÑA PASTORA"
-				if is_instance_valid(compass_icon): compass_icon.text = "🥩"
-		elif not coffee_ready:
-			hud.set_objective("OBJETIVO 2/3: (3/3) Ve a Café Typica con Matea")
-			hud.set_status("Café Typica (X=872) · Llena tu termo con café Geisha para energía al correr [T] (8 Bs.)")
-			if is_instance_valid(objective_beacon):
-				objective_beacon.position = Vector2(872, 178)
-				var lbl := objective_beacon.get_node_or_null("Texto") as Label
-				if lbl: lbl.text = "CAFÉ TYPICA"
-				var icon := objective_beacon.get_node_or_null("Icono") as Label
-				if icon: icon.text = "☕"
-			if is_instance_valid(compass_label):
-				compass_label.text = "CAFÉ TYPICA"
-				if is_instance_valid(compass_icon): compass_icon.text = "☕"
+		hud.set_objective("OBJETIVO 2/3: Recoge el equipo en la Ferretería 'La Tuerca de Oro'")
+		hud.set_status("Ferretería (X=1776) · Don Hilarión: linterna táctica, alicate y pertrechos")
+		if is_instance_valid(objective_beacon):
+			objective_beacon.position = Vector2(1776, 178)
+			var lbl := objective_beacon.get_node_or_null("Texto") as Label
+			if lbl: lbl.text = "FERRETERÍA"
+			var icon := objective_beacon.get_node_or_null("Icono") as Label
+			if icon: icon.text = "🔧"
+		if is_instance_valid(compass_label):
+			compass_label.text = "FERRETERÍA"
+			if is_instance_valid(compass_icon): compass_icon.text = "🔧"
 	elif not key_duplicated:
-		hud.set_objective("OBJETIVO 3/3: ¡Compras listas! Vuelve donde El Choco por la Llave Maestra")
+		hud.set_objective("OBJETIVO 3/3: ¡Equipo listo! Vuelve donde El Choco por la Llave Maestra")
 		hud.set_status("Portón de El Choco (X=2024) · El Choco ya terminó de calibrar la llave y ganzúas en el torno")
 		if is_instance_valid(objective_beacon):
 			objective_beacon.position = Vector2(2024, 178)
@@ -883,12 +842,7 @@ func _update_objective_hud() -> void:
 		elif not choco_order_placed and not key_duplicated:
 			target_label = "El Choco"
 		elif not supplies_bought:
-			if not ferreteria_ready:
-				target_label = "Ferretería"
-			elif not meat_ready:
-				target_label = "Doña Pastora"
-			else:
-				target_label = "Café Typica"
+			target_label = "Ferretería"
 		elif not key_duplicated:
 			target_label = "El Choco"
 		else:
@@ -911,14 +865,14 @@ func _play_intro_cutscene() -> void:
 			say("intro_linares", func():
 				end_cutscene()
 				_update_objective_hud()
-				hud.toast("Explora la calle: habla con artesanos, el Yatiri y turistas antes de ir donde El Choco.", UIKit.GOLD_BRIGHT)
+				hud.toast("Consigue la contraseña con Don Saturnino (X=1392) en el taller de máscaras.", UIKit.GOLD_BRIGHT)
 			)
 		)
 	else:
 		say("intro_linares", func():
 			end_cutscene()
 			_update_objective_hud()
-			hud.toast("Explora la calle: habla con artesanos, el Yatiri y turistas antes de ir donde El Choco.", UIKit.GOLD_BRIGHT)
+			hud.toast("Consigue la contraseña con Don Saturnino (X=1392) en el taller de máscaras.", UIKit.GOLD_BRIGHT)
 		)
 
 
@@ -938,16 +892,6 @@ func _on_choco_door_interacted() -> void:
 		audio.play("door")
 		say("choco_puerta_bloqueada", func():
 			hud.toast("¡El Choco desconfía! Habla con Don Saturnino (máscaras) o Don Eloy (luthería) para la contraseña.", UIKit.GOLD_BRIGHT)
-			_update_objective_hud()
-		)
-		return
-	
-	if explored_npcs.size() < 2:
-		say([
-			{"speaker": "SAMUEL VILLCA", "text": "(Tengo la clave de toques, pero apenas conozco la calle y no tengo plata para la ferretería)."},
-			{"speaker": "SAMUEL VILLCA", "text": "(Me conviene hablar con al menos dos personas más —como Sébastien o Takashi para ganar monedas, o el Yatiri para protección— antes de hablar con El Choco)."}
-		], func():
-			hud.toast("¡Habla con al menos 2 vecinos/turistas para ganar monedas y camuflaje!", UIKit.GOLD_BRIGHT)
 			_update_objective_hud()
 		)
 		return
@@ -999,8 +943,8 @@ func _on_choco_door_interacted() -> void:
 					# Flujo estándar: encarga la llave y manda a equiparse
 					say("choco_encargo_espera", func():
 						choco_order_placed = true
-						GameManager.add_note(&"guia_compras_sabado", "PREPARATIVOS PURA PURA:\n1. Ferretería (X=1776): Linterna táctica, alicate y señuelos.\n2. Doña Pastora (X=1580): Recortes de carne fresca (12 Bs.) para neutralizar al perro guardián.\n3. Typica Café (X=872): Termo de café Geisha (8 Bs.) para recargar energía al correr [Shift] con [T].", "plan", "El Choco")
-						hud.toast("¡Fotos entregadas! Equípate en la calle mientras El Choco calibra la llave.", UIKit.GOLD_BRIGHT)
+						GameManager.add_note(&"guia_compras_sabado", "EQUIPO PARA PURA PURA:\nFerretería 'La Tuerca de Oro' (X=1776): Don Hilarión tiene linterna táctica, alicate para fusibles y pertrechos.", "plan", "El Choco")
+						hud.toast("¡Fotos entregadas! Recoge tu equipo en la ferretería mientras El Choco calibra la llave.", UIKit.GOLD_BRIGHT)
 						_update_objective_hud()
 						_finish_choco_cutscene()
 					)
@@ -1017,10 +961,8 @@ func _finish_choco_cutscene() -> void:
 
 
 func _are_supplies_ready() -> bool:
-	var ferreteria_ready := _ferreteria_done or GameManager.has_item("has_tactical_flashlight") or GameManager.has_item("has_wire_cutters")
-	var meat_ready := _meat_bought or GameManager.item_count("dog_meat_charges") > 0
-	var coffee_ready := _coffee_bought or GameManager.item_count("coffee_charges") > 0
-	return ferreteria_ready and meat_ready and coffee_ready
+	var ferreteria_ready := _ferreteria_done or (GameManager.has_item("has_tactical_flashlight") and GameManager.has_item("has_wire_cutters"))
+	return ferreteria_ready
 
 
 func _play_cutting_sparks_effect() -> void:
@@ -1091,8 +1033,17 @@ func _open_ferreteria_shop() -> void:
 		if is_instance_valid(player):
 			player.can_move = true
 		_ferreteria_done = true
+		# Don Hilarión entrega el kit táctico completo y pertrechos de apoyo
+		if not GameManager.has_item("has_tactical_flashlight"):
+			GameManager.set_item("has_tactical_flashlight", true)
+		if not GameManager.has_item("has_wire_cutters"):
+			GameManager.set_item("has_wire_cutters", true)
+		if GameManager.item_count("dog_meat_charges") == 0:
+			GameManager.set_count("dog_meat_charges", 1)
+		if GameManager.item_count("coffee_charges") == 0:
+			GameManager.set_count("coffee_charges", 3)
 		audio.play("clink")
-		hud.toast("Herramientas tácticas guardadas en la chamarra.", UIKit.GOLD_BRIGHT)
+		hud.toast("Kit táctico guardado en la chamarra (linterna, alicate y pertrechos).", UIKit.GOLD_BRIGHT)
 		_check_preparations()
 		_update_objective_hud()
 	)
@@ -1103,16 +1054,14 @@ func _check_level_completion() -> void:
 
 
 func _check_preparations() -> void:
-	var ferreteria_ready := _ferreteria_done or GameManager.has_item("has_tactical_flashlight") or GameManager.has_item("has_wire_cutters")
-	var meat_ready := _meat_bought or GameManager.item_count("dog_meat_charges") > 0
-	var coffee_ready := _coffee_bought or GameManager.item_count("coffee_charges") > 0
-	if ferreteria_ready and meat_ready and coffee_ready:
+	var ferreteria_ready := _are_supplies_ready()
+	if ferreteria_ready:
 		supplies_bought = true
 		GameManager.complete_plan(&"equipo_noche")
 		if key_duplicated:
 			hud.toast("¡Todo listo! Sal de Calle Linares hacia la Plaza San Francisco.", UIKit.GOLD_BRIGHT)
 		else:
-			hud.toast("¡Compras listas! Vuelve al portón de El Choco a recoger la Llave Maestra.", UIKit.GOLD_BRIGHT)
+			hud.toast("¡Equipo listo! Vuelve al portón de El Choco a recoger la Llave Maestra.", UIKit.GOLD_BRIGHT)
 
 
 func _buy_dog_meat() -> void:
@@ -1319,10 +1268,9 @@ func _on_sebastien_interacted() -> void:
 				var tw := flash.create_tween()
 				tw.tween_property(flash, "color:a", 0.0, 0.35).finished.connect(flash.queue_free)
 				
-				# Pago por posar como modelo paceño tradicional
-				GameManager.add_money(5)
-				audio.play("coin")
-				hud.toast("¡Sébastien te pagó +5 Bs. por posar como modelo paceño!", UIKit.GOLD_BRIGHT)
+				# Camuflaje social entre turistas
+				GameManager.reduce_suspicion(10.0)
+				hud.toast("Te mimetizaste entre los turistas (Sospecha reducida).", UIKit.GOLD_BRIGHT)
 				say("sebastien_foto_posar")
 		)
 	)
@@ -1341,12 +1289,11 @@ func _on_viajero_interacted() -> void:
 			"Desearle buen viaje y continuar"
 		], func(choice: int):
 			if choice == 0:
-				GameManager.add_money(5)
-				audio.play("coin")
-				hud.toast("Takashi te regala 5 Bs. y un amuleto en agradecimiento.", UIKit.GOLD_BRIGHT)
+				GameManager.reduce_suspicion(10.0)
+				hud.toast("Takashi te agradece por compartir la tradición (Sospecha reducida).", UIKit.GOLD_BRIGHT)
 				say([
 					{"speaker": "SAMUEL VILLCA", "text": "Al Ekeko hay que ponerle un cigarrito encendido los viernes por la noche. Si fuma hasta el filtro, significa que te concede casa, coche y fortuna."},
-					{"speaker": "TURISTA EN VITRINA", "text": "¡Arigatou gozaimasu, Samuel! Qué hermosa costumbre. Toma estos billetitos para compartir la fortuna."}
+					{"speaker": "TURISTA EN VITRINA", "text": "¡Arigatou gozaimasu, Samuel! Qué hermosa costumbre. Que tengas un próspero y bendecido viaje esta noche."}
 				])
 		)
 	)

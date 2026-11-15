@@ -82,7 +82,7 @@ const SHOP_CUSTOMERS := [
 		"sheet": "oficinista",
 		"line": "¡Buenas tardes! Una de carne bien picante y un café negro, por favor.",
 		"order": ["saltena_carne", "cafe_negro"],
-		"pay": 14,
+		"pay": 20,
 	},
 	{
 		"id": "cajera_bisa",
@@ -91,34 +91,7 @@ const SHOP_CUSTOMERS := [
 		"sheet": "senora",
 		"line": "Una llauchita caliente recién salida y una porción de queque, por favor.",
 		"order": ["llaucha", "queque"],
-		"pay": 12,
-	},
-	{
-		"id": "estudiante_umsa",
-		"name": "Carlos",
-		"title": "Estudiante UMSA",
-		"sheet": "estudiante",
-		"line": "Hola, hermano. Dos de pollo al paso por favor, que llego tarde al Monoblock.",
-		"order": ["saltena_pollo", "saltena_pollo"],
-		"pay": 14,
-	},
-	{
-		"id": "profesora_prado",
-		"name": "Sra. Beatriz",
-		"title": "Profesora de Secundaria",
-		"sheet": "cholita",
-		"line": "Buenas tardes, joven. Una salteñita de carne y una llaucha para llevar.",
-		"order": ["saltena_carne", "llaucha"],
-		"pay": 12,
-	},
-	{
-		"id": "bancario_bisa",
-		"name": "Don Raúl",
-		"title": "Funcionario Bancario",
-		"sheet": "oficinista",
-		"line": "Hola muchacho, un cafecito negro bien pasado y una salteña de carne, por favor.",
-		"order": ["cafe_negro", "saltena_carne"],
-		"pay": 14,
+		"pay": 18,
 	},
 	{
 		"id": "contador_mendez",
@@ -359,18 +332,6 @@ func add_stopped_transit(vehicle_sprite: String, at: Vector2, route_text: String
 	col.position = Vector2(0, -9.0)
 	st.add_child(col)
 	st.col_shape = col
-
-	# Letrero de ruta en el parabrisas
-	var lbl := Label.new()
-	lbl.name = "RouteLabel"
-	lbl.text = route_text
-	lbl.position = Vector2(-w * 0.5 + 6.0, -h + 2.0)
-	lbl.add_theme_font_size_override("font_size", 8)
-	lbl.add_theme_color_override("font_color", Color(1.0, 0.92, 0.2, 1.0))
-	lbl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
-	lbl.add_theme_constant_override("shadow_offset_x", 1)
-	lbl.add_theme_constant_override("shadow_offset_y", 1)
-	st.add_child(lbl)
 
 	# Luces intermitentes de parada (hazard blinkers)
 	var blink := Node2D.new()
@@ -1081,7 +1042,7 @@ func _build_shop_interior() -> void:
 	caja.position = Vector2(1975, -210)
 	world.add_child(caja)
 	cash_dish_prop = caja
-	register(caja, func(): return "Cobrar platillo de monedas (+%d Bs.) [E]" % pending_cash if pending_cash > 0 else "Caja Registradora", _collect_cash, func(): return is_inside_shop and pending_cash > 0, 55.0)
+	register(caja, func(): return "Guardar venta en caja registradora (%d Bs.) [E]" % pending_cash if pending_cash > 0 else "Caja Registradora", _collect_cash, func(): return is_inside_shop and pending_cash > 0, 55.0)
 
 	# Display digital dinámico en el visor de la caja registradora
 	# Posición del visor en tienda_mostrador: X local = 215..241 (centro ~228), Y local = 2..7 (centro ~4).
@@ -1150,6 +1111,7 @@ func enter_shop() -> void:
 	if is_inside_shop:
 		return
 	is_inside_shop = true
+	clear_guide()
 	player.position = SHOP_DOOR_INSIDE + Vector2(0, -10)
 	player.face(Vector2.UP)
 	camera.limit_left = 1590
@@ -1158,6 +1120,7 @@ func enter_shop() -> void:
 	camera.limit_bottom = -110
 	camera.reset_smoothing()
 	_update_tray_visibility()
+	_update_objective()
 	audio.play("bell_counter")
 	hud.toast("Entras a la Cafetería de Doña Julia.", UIKit.GOLD)
 
@@ -1177,6 +1140,7 @@ func exit_shop() -> void:
 	camera.limit_bottom = world_height
 	camera.reset_smoothing()
 	_update_tray_visibility()
+	_update_objective()
 	audio.play("bell_counter")
 	hud.toast("Sales a El Prado.", UIKit.MUTED)
 
@@ -1225,16 +1189,28 @@ func on_choice_closed() -> void:
 	_update_tray_visibility()
 
 
+const CAFETERIA_GUIDE_MODAL_SCRIPT := preload("res://scripts/ui/CafeteriaGuideModal.gd")
+
+
+func _show_cafeteria_guide(on_close: Callable = Callable()) -> void:
+	var modal: Node = CAFETERIA_GUIDE_MODAL_SCRIPT.new()
+	ui.add_child(modal)
+	modal.closed.connect(func():
+		if on_close.is_valid():
+			on_close.call()
+	)
+
+
 func _talk_julia() -> void:
 	if phase == Phase.EXPLORE:
 		choose("¿Qué quieres hacer con Doña Julia?", [
-			"Repasar el tutorial de atención al cliente",
+			"Aprender cómo atender en la cafetería",
 			"Abrir turno de tarde en la cafetería",
 			"Seguir reconociendo El Prado",
 		] as Array[String], func(choice: int):
 			if choice == 0:
 				say("ju_julia_tutorial", func():
-					_start_shift()
+					_show_cafeteria_guide(_start_shift)
 				)
 			elif choice == 1:
 				_start_shift())
@@ -1513,9 +1489,8 @@ func _deliver_to_customer() -> void:
 func _collect_cash() -> void:
 	if pending_cash <= 0:
 		return
-	GameManager.add_money(pending_cash)
 	audio.play("ting")
-	hud.toast("Cobraste +%d Bs. en la caja registradora." % pending_cash, UIKit.GOLD_BRIGHT)
+	hud.toast("Ingresaste %d Bs. a la caja registradora del negocio." % pending_cash, UIKit.GOLD_BRIGHT)
 	pending_cash = 0
 	_update_cash_register_display(false)
 
@@ -1556,6 +1531,7 @@ func _on_shift_complete() -> void:
 	_update_tray_visibility()
 	hud.set_title("JUEVES  ·  EL PRADO  ·  17:30 (CIERRE)")
 	hud.toast("Turno concluido exitosamente en la Cafetería.", UIKit.GOLD_BRIGHT)
+	GameManager.add_money(45)
 	say("ju_cierre", complete_stage)
 
 
@@ -1600,10 +1576,11 @@ func _show_key_discovery_card() -> void:
 func _update_objective() -> void:
 	match phase:
 		Phase.EXPLORE:
-			set_objective("Cruza El Prado hacia la Cafetería de Doña Julia en la acera norte [E]")
 			if not is_inside_shop:
+				set_objective("Cruza El Prado hacia la Cafetería de Doña Julia en la acera norte [E]")
 				set_guide(SHOP_DOOR_OUTSIDE, "Cafetería Doña Julia")
 			else:
+				set_objective("Habla con Doña Julia o abre turno en el mostrador [E]")
 				clear_guide()
 		Phase.SHIFT:
 			if not active_order.is_empty():
@@ -1619,10 +1596,7 @@ func _update_objective() -> void:
 				set_objective("Pedido de Lic. Méndez: %s. Sírvelo en el mostrador [E] y vigila su llavero" % order_text)
 			else:
 				set_objective("Sirve al Lic. Méndez y observa su rutina y llavero sin levantar sospechas")
-			if is_instance_valid(contador):
-				set_guide(contador, "Lic. Méndez")
-			else:
-				clear_guide()
+			clear_guide()
 		Phase.CLOSE:
 			set_objective("Plan listo para mañana viernes 17:00 en El Prado")
 			clear_guide()

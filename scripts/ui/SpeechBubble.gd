@@ -23,6 +23,8 @@ var _label: Label
 
 
 func _ready() -> void:
+	z_index = 30
+	z_as_relative = false
 	_layout()
 
 

@@ -16,23 +16,23 @@
   "ju_julia_tutorial": [
     {
       "speaker": "DOÑA JULIA",
-      "text": "¡Pasa al mostrador, Samuelito! Doña Julia te explica en un ratito cómo atendemos aquí:"
+      "text": "¡Pasa al mostrador, Samuelito! Ponte cómodo. En un ratito te explico cómo nos organizamos aquí:"
     },
     {
       "speaker": "DOÑA JULIA",
-      "text": "1. Fíjate en el bocadillo sobre la cabeza del cliente para ver qué pide (salteñas, llauchas, café o queque casero)."
+      "text": "Los clientes van a ir entrando y te pedirán lo suyo: salteñas, llauchas, café caliente o queque casero. Atendé con calma y fijate bien qué quiere cada uno."
     },
     {
       "speaker": "DOÑA JULIA",
-      "text": "2. Recoge los pedidos en las estaciones de atrás con [E]. Aparecerán en tu bandeja abajo a la derecha."
+      "text": "Atrás en los estantes y en la cafetera tienes todo listo. Armá el pedido en la bandeja y lleváselo bien servido al mostrador."
     },
     {
       "speaker": "DOÑA JULIA",
-      "text": "3. Acércate al cliente en el mostrador y presiona [E] para servirlo. Si te equivocas de ítem, presiona [Q] para descartarlo."
+      "text": "Si te equivocas con un platillo, podés dejarlo a un lado y volver a empezar, pero no hagas esperar mucho a la gente."
     },
     {
       "speaker": "DOÑA JULIA",
-      "text": "4. El cliente dejará su dinero en el platillo de la caja registradora. Presiona [E] en la caja para cobrar. ¡Y no des fiado a nadie!"
+      "text": "La plata la dejan en el platillo de la caja registradora. Cobrás de inmediato en la caja... ¡y no des fiado a nadie!"
     }
   ],
   "ju_galeria_bano": [
@@ -142,11 +142,11 @@
   "ju_cierre": [
     {
       "speaker": "DOÑA JULIA",
-      "text": "Se tragó enterito lo del sobrino, Samuel. Y ese escolta mirando encima confirma que hoy no tocaba mover un dedo."
+      "text": "Se tragó enterito lo del sobrino, Samuel. Y ese escolta mirando encima confirma que hoy no tocaba mover un dedo. Toma 45 Bs. de tu jornal y propinas por darme una mano con los clientes en el turno."
     },
     {
       "speaker": "SAMUEL VILLCA",
-      "text": "Tenemos la hora exacta de mañana —viernes cinco de la tarde— el baño de la galería listo y el llavero grabado en la memoria. Mañana le damos la foto a El Choco."
+      "text": "Gracias, Doña Julia. Tenemos la hora exacta de mañana —viernes cinco de la tarde— el baño de la galería listo y el llavero grabado en la memoria. Mañana le damos la foto a El Choco."
     }
   ],
   "ju_discolandia": [
