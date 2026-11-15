@@ -399,6 +399,38 @@ func _show_title() -> void:
 	cred_btn.focus_neighbor_left = ctrl_btn.get_path()
 
 
+func _ui_button(parent: Node, text: String, at: Vector2, bounds: Vector2, callback: Callable) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.position = at
+	button.size = bounds
+	button.add_theme_font_size_override("font_size", 16)
+	button.add_theme_color_override("font_color", Color("f6ecd5"))
+	button.add_theme_color_override("font_hover_color", Color("ffffff"))
+	button.add_theme_color_override("font_focus_color", Color("ffffff"))
+	button.add_theme_color_override("font_pressed_color", Color("ffd685"))
+	for st in ["normal", "hover", "pressed", "focus"]:
+		var style := StyleBoxFlat.new()
+		style.set_corner_radius_all(0)
+		style.set_border_width_all(2)
+		match st:
+			"normal":
+				style.bg_color = Color(0.08, 0.08, 0.11, 0.94)
+				style.border_color = Color("b89354")
+			"hover", "focus":
+				style.bg_color = Color(0.24, 0.19, 0.13, 0.98)
+				style.border_color = Color("ffd685")
+			"pressed":
+				style.bg_color = Color(0.14, 0.11, 0.08, 0.98)
+				style.border_color = Color("dfba78")
+		button.add_theme_stylebox_override(st, style)
+	button.pressed.connect(callback)
+	button.mouse_entered.connect(func(): if is_instance_valid(audio): audio.play("blip"))
+	button.focus_entered.connect(func(): if is_instance_valid(audio): audio.play("blip"))
+	parent.add_child(button)
+	return button
+
+
 func _show_options() -> void:
 	var existing := ui.get_node_or_null("OptionsFullScreen")
 	if existing:
@@ -417,40 +449,38 @@ func _show_options() -> void:
 	root.position = Vector2.ZERO
 	ui.add_child(root)
 
-	# Capa semitransparente oscura para oscurecer el video de fondo
+	# Capa completa semitransparente que cubre exactamente toda la pantalla sobre el video
 	var bg := ColorRect.new()
 	bg.size = Vector2(640, 360)
-	bg.color = Color(0.04, 0.05, 0.08, 0.82)
+	bg.position = Vector2.ZERO
+	bg.color = Color(0.05, 0.06, 0.09, 0.88)
 	bg.mouse_filter = Control.MOUSE_FILTER_STOP
 	root.add_child(bg)
 
-	# Marco contenedor central
-	var panel := Panel.new()
-	panel.size = Vector2(520, 300)
-	panel.position = Vector2(60, 30)
-	var p_style := StyleBoxFlat.new()
-	p_style.bg_color = Color(0.08, 0.09, 0.13, 0.94)
-	p_style.border_color = Color("c7a368")
-	p_style.set_border_width_all(2)
-	p_style.set_corner_radius_all(0)
-	panel.add_theme_stylebox_override("panel", p_style)
-	root.add_child(panel)
+	# Borde perimetral elegante a pantalla completa
+	var frame := ReferenceRect.new()
+	frame.position = Vector2(16, 12)
+	frame.size = Vector2(608, 336)
+	frame.border_color = Color("c7a368")
+	frame.border_width = 2.0
+	frame.editor_only = false
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(frame)
 
-	var title := UIKit.label(panel, "AJUSTES Y OPCIONES", Vector2(20, 16), Vector2(480, 24), 20, UIKit.GOLD)
+	var title := UIKit.label(root, "AJUSTES Y OPCIONES", Vector2(40, 22), Vector2(560, 24), 22, UIKit.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
-	# Barra decorativa bajo el título
 	var dbar := ColorRect.new()
-	dbar.position = Vector2(40, 44)
-	dbar.size = Vector2(440, 2)
+	dbar.position = Vector2(40, 50)
+	dbar.size = Vector2(560, 2)
 	dbar.color = Color("8c734b")
-	panel.add_child(dbar)
+	root.add_child(dbar)
 
 	# Slider Volumen General
-	UIKit.label(panel, "Volumen General", Vector2(40, 62), Vector2(160, 20), 16, UIKit.INK)
+	UIKit.label(root, "Volumen General", Vector2(60, 68), Vector2(180, 22), 16, UIKit.INK)
 	var master_slider := HSlider.new()
-	master_slider.position = Vector2(220, 64)
-	master_slider.size = Vector2(240, 18)
+	master_slider.position = Vector2(250, 70)
+	master_slider.size = Vector2(330, 18)
 	master_slider.min_value = 0.0
 	master_slider.max_value = 1.0
 	master_slider.step = 0.05
@@ -460,13 +490,13 @@ func _show_options() -> void:
 		if is_instance_valid(title_music_player):
 			title_music_player.volume_db = GameManager.get_music_db(-6.0)
 	)
-	panel.add_child(master_slider)
+	root.add_child(master_slider)
 
 	# Slider Música
-	UIKit.label(panel, "Música de fondo", Vector2(40, 98), Vector2(160, 20), 16, UIKit.INK)
+	UIKit.label(root, "Música de fondo", Vector2(60, 106), Vector2(180, 22), 16, UIKit.INK)
 	var music_slider := HSlider.new()
-	music_slider.position = Vector2(220, 100)
-	music_slider.size = Vector2(240, 18)
+	music_slider.position = Vector2(250, 108)
+	music_slider.size = Vector2(330, 18)
 	music_slider.min_value = 0.0
 	music_slider.max_value = 1.0
 	music_slider.step = 0.05
@@ -476,13 +506,13 @@ func _show_options() -> void:
 		if is_instance_valid(title_music_player):
 			title_music_player.volume_db = GameManager.get_music_db(-6.0)
 	)
-	panel.add_child(music_slider)
+	root.add_child(music_slider)
 
 	# Slider Efectos SFX
-	UIKit.label(panel, "Efectos de sonido (SFX)", Vector2(40, 134), Vector2(160, 20), 16, UIKit.INK)
+	UIKit.label(root, "Efectos de sonido (SFX)", Vector2(60, 144), Vector2(180, 22), 16, UIKit.INK)
 	var sfx_slider := HSlider.new()
-	sfx_slider.position = Vector2(220, 136)
-	sfx_slider.size = Vector2(240, 18)
+	sfx_slider.position = Vector2(250, 146)
+	sfx_slider.size = Vector2(330, 18)
 	sfx_slider.min_value = 0.0
 	sfx_slider.max_value = 1.0
 	sfx_slider.step = 0.05
@@ -493,46 +523,42 @@ func _show_options() -> void:
 	sfx_slider.drag_ended.connect(func(_val: bool):
 		if is_instance_valid(audio): audio.play("blip")
 	)
-	panel.add_child(sfx_slider)
+	root.add_child(sfx_slider)
 
-	# Toggle Mute
+	# Botón Sonido Mute
 	var mute_btn: Button
 	var update_mute = func():
 		if is_instance_valid(mute_btn):
 			mute_btn.text = "Sonido: SILENCIADO" if GameManager.audio_muted else "Sonido: ACTIVADO"
-	mute_btn = _button("Sonido: ACTIVADO", Vector2(40, 172), Vector2(210, 36), func():
+	mute_btn = _ui_button(root, "Sonido: ACTIVADO", Vector2(60, 186), Vector2(250, 38), func():
 		GameManager.toggle_audio_mute()
 		if is_instance_valid(title_music_player):
 			title_music_player.volume_db = GameManager.get_music_db(-6.0)
 		update_mute.call()
 	)
-	mute_btn.reparent(panel)
 	update_mute.call()
 
-	# Toggle Pantalla Completa
+	# Botón Pantalla Completa
 	var screen_btn: Button
 	var update_screen = func():
 		if is_instance_valid(screen_btn):
 			screen_btn.text = "Pantalla: COMPLETA" if GameManager.fullscreen_enabled else "Pantalla: VENTANA"
-	screen_btn = _button("Pantalla: VENTANA", Vector2(266, 172), Vector2(214, 36), func():
+	screen_btn = _ui_button(root, "Pantalla: VENTANA", Vector2(330, 186), Vector2(250, 38), func():
 		GameManager.toggle_fullscreen()
 		update_screen.call()
 	)
-	screen_btn.reparent(panel)
 	update_screen.call()
 
-	# Botón Abrir Guía de Controles
-	var ctrl_nav_btn := _button("Ver Guía Completa de Controles", Vector2(40, 216), Vector2(440, 32), func():
+	# Botón Ver Controles
+	_ui_button(root, "Ver Guía Completa de Controles", Vector2(60, 236), Vector2(520, 38), func():
 		root.queue_free()
 		_show_controls()
 	)
-	ctrl_nav_btn.reparent(panel)
 
 	# Botón Volver al Menú
-	var close_btn := _button("VOLVER AL MENÚ", Vector2(40, 254), Vector2(440, 34), func():
+	var close_btn := _ui_button(root, "VOLVER AL MENÚ", Vector2(60, 286), Vector2(520, 40), func():
 		root.queue_free()
 	)
-	close_btn.reparent(panel)
 	close_btn.grab_focus()
 
 
@@ -581,83 +607,81 @@ func _show_controls() -> void:
 
 	var bg := ColorRect.new()
 	bg.size = Vector2(640, 360)
-	bg.color = Color(0.04, 0.05, 0.08, 0.85)
+	bg.position = Vector2.ZERO
+	bg.color = Color(0.04, 0.05, 0.08, 0.88)
 	bg.mouse_filter = Control.MOUSE_FILTER_STOP
 	root.add_child(bg)
 
-	var panel := Panel.new()
-	panel.size = Vector2(580, 320)
-	panel.position = Vector2(30, 20)
-	var p_style := StyleBoxFlat.new()
-	p_style.bg_color = Color(0.08, 0.09, 0.13, 0.95)
-	p_style.border_color = Color("c7a368")
-	p_style.set_border_width_all(2)
-	p_style.set_corner_radius_all(0)
-	panel.add_theme_stylebox_override("panel", p_style)
-	root.add_child(panel)
+	var frame := ReferenceRect.new()
+	frame.position = Vector2(16, 12)
+	frame.size = Vector2(608, 336)
+	frame.border_color = Color("c7a368")
+	frame.border_width = 2.0
+	frame.editor_only = false
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(frame)
 
-	var title := UIKit.label(panel, "CONTROLES DEL JUEGO", Vector2(20, 10), Vector2(540, 22), 20, UIKit.GOLD)
+	var title := UIKit.label(root, "CONTROLES DEL JUEGO", Vector2(20, 16), Vector2(600, 22), 22, UIKit.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 	var dbar := ColorRect.new()
-	dbar.position = Vector2(30, 34)
-	dbar.size = Vector2(520, 2)
+	dbar.position = Vector2(30, 42)
+	dbar.size = Vector2(580, 2)
 	dbar.color = Color("8c734b")
-	panel.add_child(dbar)
+	root.add_child(dbar)
 
 	# --- Columna Izquierda: Teclado y Ratón ---
-	UIKit.label(panel, "TECLADO Y RATÓN", Vector2(30, 42), Vector2(250, 18), 16, UIKit.GOLD_BRIGHT)
+	UIKit.label(root, "TECLADO Y RATÓN", Vector2(36, 52), Vector2(260, 18), 16, UIKit.GOLD_BRIGHT)
 
 	# WASD
-	_create_key_badge(panel, "W", Vector2(56, 66), Vector2(24, 22))
-	_create_key_badge(panel, "A", Vector2(30, 92), Vector2(24, 22))
-	_create_key_badge(panel, "S", Vector2(56, 92), Vector2(24, 22))
-	_create_key_badge(panel, "D", Vector2(82, 92), Vector2(24, 22))
-	UIKit.label(panel, "Moverse por La Paz / Dirigir", Vector2(116, 78), Vector2(180, 20), 14, UIKit.INK)
+	_create_key_badge(root, "W", Vector2(66, 76), Vector2(24, 22))
+	_create_key_badge(root, "A", Vector2(40, 102), Vector2(24, 22))
+	_create_key_badge(root, "S", Vector2(66, 102), Vector2(24, 22))
+	_create_key_badge(root, "D", Vector2(92, 102), Vector2(24, 22))
+	UIKit.label(root, "Moverse por La Paz / Dirigir", Vector2(126, 88), Vector2(180, 20), 14, UIKit.INK)
 
 	# Shift
-	_create_key_badge(panel, "SHIFT", Vector2(30, 122), Vector2(58, 22))
-	UIKit.label(panel, "Correr / Acelerar en persecución", Vector2(98, 123), Vector2(180, 20), 14, UIKit.INK)
+	_create_key_badge(root, "SHIFT", Vector2(40, 134), Vector2(60, 22))
+	UIKit.label(root, "Correr / Acelerar persecución", Vector2(108, 135), Vector2(190, 20), 14, UIKit.INK)
 
 	# E / Enter
-	_create_key_badge(panel, "E", Vector2(30, 150), Vector2(24, 22))
-	_create_key_badge(panel, "ENTER", Vector2(58, 150), Vector2(50, 22))
-	UIKit.label(panel, "Interactuar / Hablar / Confirmar", Vector2(116, 151), Vector2(180, 20), 14, UIKit.INK)
+	_create_key_badge(root, "E", Vector2(40, 164), Vector2(24, 22))
+	_create_key_badge(root, "ENTER", Vector2(68, 164), Vector2(54, 22))
+	UIKit.label(root, "Interactuar / Hablar / Elegir", Vector2(130, 165), Vector2(180, 20), 14, UIKit.INK)
 
 	# Espacio
-	_create_key_badge(panel, "ESPACIO", Vector2(30, 178), Vector2(74, 22))
-	UIKit.label(panel, "Vocear ruta (Línea 131) / Acción", Vector2(112, 179), Vector2(180, 20), 14, UIKit.INK)
+	_create_key_badge(root, "ESPACIO", Vector2(40, 194), Vector2(76, 22))
+	UIKit.label(root, "Vocear ruta (Línea 131) / Acción", Vector2(124, 195), Vector2(180, 20), 14, UIKit.INK)
 
 	# Q
-	_create_key_badge(panel, "Q", Vector2(30, 206), Vector2(24, 22))
-	UIKit.label(panel, "Usar señuelo / Herramienta nocturna", Vector2(62, 207), Vector2(220, 20), 14, UIKit.INK)
+	_create_key_badge(root, "Q", Vector2(40, 224), Vector2(24, 22))
+	UIKit.label(root, "Usar señuelo / Herramienta", Vector2(74, 225), Vector2(230, 20), 14, UIKit.INK)
 
 	# Esc
-	_create_key_badge(panel, "ESC", Vector2(30, 234), Vector2(40, 22))
-	UIKit.label(panel, "Pausar / Abrir libreta de notas", Vector2(78, 235), Vector2(200, 20), 14, UIKit.INK)
+	_create_key_badge(root, "ESC", Vector2(40, 254), Vector2(42, 22))
+	UIKit.label(root, "Pausar / Abrir libreta de notas", Vector2(90, 255), Vector2(210, 20), 14, UIKit.INK)
 
 	# --- Columna Derecha: Mando / Gamepad ---
-	UIKit.label(panel, "MANDO / GAMEPAD", Vector2(310, 42), Vector2(240, 18), 16, UIKit.GOLD_BRIGHT)
+	UIKit.label(root, "MANDO / GAMEPAD", Vector2(330, 52), Vector2(260, 18), 16, UIKit.GOLD_BRIGHT)
 
-	_create_key_badge(panel, "L-STICK / D-PAD", Vector2(310, 74), Vector2(104, 22))
-	UIKit.label(panel, "Moverse / Navegar menú", Vector2(422, 75), Vector2(150, 20), 14, UIKit.INK)
+	_create_key_badge(root, "L-STICK / D-PAD", Vector2(330, 84), Vector2(110, 22))
+	UIKit.label(root, "Moverse / Navegar menús", Vector2(450, 85), Vector2(150, 20), 14, UIKit.INK)
 
-	_create_key_badge(panel, "BOTÓN A", Vector2(310, 110), Vector2(72, 22))
-	UIKit.label(panel, "Interactuar / Seleccionar", Vector2(390, 111), Vector2(180, 20), 14, UIKit.INK)
+	_create_key_badge(root, "BOTÓN A", Vector2(330, 124), Vector2(76, 22))
+	UIKit.label(root, "Interactuar / Seleccionar", Vector2(416, 125), Vector2(180, 20), 14, UIKit.INK)
 
-	_create_key_badge(panel, "BOTÓN X", Vector2(310, 146), Vector2(72, 22))
-	UIKit.label(panel, "Vocear ruta de minibús", Vector2(390, 147), Vector2(180, 20), 14, UIKit.INK)
+	_create_key_badge(root, "BOTÓN X", Vector2(330, 164), Vector2(76, 22))
+	UIKit.label(root, "Vocear ruta de minibús", Vector2(416, 165), Vector2(180, 20), 14, UIKit.INK)
 
-	_create_key_badge(panel, "GATILLO RT / RB", Vector2(310, 182), Vector2(108, 22))
-	UIKit.label(panel, "Correr por las calles", Vector2(426, 183), Vector2(150, 20), 14, UIKit.INK)
+	_create_key_badge(root, "GATILLO RT / RB", Vector2(330, 204), Vector2(114, 22))
+	UIKit.label(root, "Correr por las calles", Vector2(454, 205), Vector2(150, 20), 14, UIKit.INK)
 
-	_create_key_badge(panel, "START", Vector2(310, 218), Vector2(58, 22))
-	UIKit.label(panel, "Menú de pausa y objetivos", Vector2(376, 219), Vector2(190, 20), 14, UIKit.INK)
+	_create_key_badge(root, "START", Vector2(330, 244), Vector2(62, 22))
+	UIKit.label(root, "Pausa y libreta de objetivos", Vector2(402, 245), Vector2(200, 20), 14, UIKit.INK)
 
-	var close_btn := _button("VOLVER AL MENÚ", Vector2(30, 274), Vector2(520, 34), func():
+	var close_btn := _ui_button(root, "VOLVER AL MENÚ", Vector2(40, 290), Vector2(560, 38), func():
 		root.queue_free()
 	)
-	close_btn.reparent(panel)
 	close_btn.grab_focus()
 
 
@@ -681,29 +705,28 @@ func _show_interactive_credits() -> void:
 
 	var bg := ColorRect.new()
 	bg.size = Vector2(640, 360)
+	bg.position = Vector2.ZERO
 	bg.color = Color(0.04, 0.05, 0.08, 0.88)
 	bg.mouse_filter = Control.MOUSE_FILTER_STOP
 	root.add_child(bg)
 
-	var panel := Panel.new()
-	panel.size = Vector2(560, 310)
-	panel.position = Vector2(40, 25)
-	var p_style := StyleBoxFlat.new()
-	p_style.bg_color = Color(0.08, 0.09, 0.13, 0.96)
-	p_style.border_color = Color("c7a368")
-	p_style.set_border_width_all(2)
-	p_style.set_corner_radius_all(0)
-	panel.add_theme_stylebox_override("panel", p_style)
-	root.add_child(panel)
+	var frame := ReferenceRect.new()
+	frame.position = Vector2(16, 12)
+	frame.size = Vector2(608, 336)
+	frame.border_color = Color("c7a368")
+	frame.border_width = 2.0
+	frame.editor_only = false
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(frame)
 
-	var title := UIKit.label(panel, "CONTRA-RUTA · CRÉDITOS", Vector2(20, 10), Vector2(520, 22), 20, UIKit.GOLD)
+	var title := UIKit.label(root, "CONTRA-RUTA · CRÉDITOS", Vector2(20, 16), Vector2(600, 22), 22, UIKit.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 	var dbar := ColorRect.new()
-	dbar.position = Vector2(30, 34)
-	dbar.size = Vector2(500, 2)
+	dbar.position = Vector2(30, 42)
+	dbar.size = Vector2(580, 2)
 	dbar.color = Color("8c734b")
-	panel.add_child(dbar)
+	root.add_child(dbar)
 
 	# Secciones realistas de créditos
 	var sections := [
@@ -746,16 +769,16 @@ func _show_interactive_credits() -> void:
 	]
 
 	var current_idx := [0]
-	var cat_lbl := UIKit.label(panel, "", Vector2(30, 48), Vector2(500, 22), 16, UIKit.GOLD_BRIGHT)
+	var cat_lbl := UIKit.label(root, "", Vector2(40, 56), Vector2(560, 22), 16, UIKit.GOLD_BRIGHT)
 	cat_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
-	var page_indicator := UIKit.label(panel, "", Vector2(30, 72), Vector2(500, 16), 14, UIKit.MUTED)
+	var page_indicator := UIKit.label(root, "", Vector2(40, 80), Vector2(560, 16), 14, UIKit.MUTED)
 	page_indicator.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 	var content_container := Control.new()
-	content_container.position = Vector2(30, 94)
-	content_container.size = Vector2(500, 150)
-	panel.add_child(content_container)
+	content_container.position = Vector2(40, 102)
+	content_container.size = Vector2(560, 170)
+	root.add_child(content_container)
 
 	var prev_btn: Button
 	var next_btn: Button
@@ -768,39 +791,36 @@ func _show_interactive_credits() -> void:
 		page_indicator.text = "Página %d de %d" % [current_idx[0] + 1, sections.size()]
 
 		var roles: Array = sec["roles"]
-		var y_offset := 8.0
+		var y_offset := 10.0
 		for item in roles:
-			var r_lbl := UIKit.label(content_container, item["role"], Vector2(10, y_offset), Vector2(480, 18), 14, Color("d2ba8e"))
+			var r_lbl := UIKit.label(content_container, item["role"], Vector2(10, y_offset), Vector2(540, 18), 14, Color("d2ba8e"))
 			r_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			var n_lbl := UIKit.label(content_container, item["name"], Vector2(10, y_offset + 18), Vector2(480, 20), 16, Color("ffffff"))
+			var n_lbl := UIKit.label(content_container, item["name"], Vector2(10, y_offset + 20), Vector2(540, 22), 16, Color("ffffff"))
 			n_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			y_offset += 46.0
+			y_offset += 50.0
 
 		if is_instance_valid(prev_btn):
 			prev_btn.disabled = current_idx[0] == 0
 		if is_instance_valid(next_btn):
 			next_btn.disabled = current_idx[0] >= sections.size() - 1
 
-	prev_btn = _button("<< ANTERIOR", Vector2(30, 260), Vector2(140, 34), func():
+	prev_btn = _ui_button(root, "<< ANTERIOR", Vector2(40, 290), Vector2(150, 38), func():
 		if current_idx[0] > 0:
 			current_idx[0] -= 1
 			render_page.call()
 			if is_instance_valid(audio): audio.play("blip")
 	)
-	prev_btn.reparent(panel)
 
-	var close_btn := _button("VOLVER AL MENÚ", Vector2(185, 260), Vector2(190, 34), func():
+	var close_btn := _ui_button(root, "VOLVER AL MENÚ", Vector2(210, 290), Vector2(220, 38), func():
 		root.queue_free()
 	)
-	close_btn.reparent(panel)
 
-	next_btn = _button("SIGUIENTE >>", Vector2(390, 260), Vector2(140, 34), func():
+	next_btn = _ui_button(root, "SIGUIENTE >>", Vector2(450, 290), Vector2(150, 38), func():
 		if current_idx[0] < sections.size() - 1:
 			current_idx[0] += 1
 			render_page.call()
 			if is_instance_valid(audio): audio.play("blip")
 	)
-	next_btn.reparent(panel)
 
 	render_page.call()
 	next_btn.grab_focus()
