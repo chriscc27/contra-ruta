@@ -24,6 +24,32 @@ const NIGHT_DB := {
 }
 var _ns := 1
 var _active_alarm: AudioStreamPlayer = null
+var _active_activity_player: AudioStreamPlayer = null
+
+
+## Detiene cualquier sonido de actividad o interacción en curso (té, viento, puerta, etc.)
+## de forma suave o inmediata para que no se mezcle con diálogos posteriores ni otras actividades.
+func stop_activity_audio(fade_duration: float = 0.25) -> void:
+	if not is_instance_valid(_active_activity_player):
+		_active_activity_player = null
+		return
+	var p := _active_activity_player
+	_active_activity_player = null
+	if not is_instance_valid(p) or not p.playing:
+		if is_instance_valid(p):
+			p.queue_free()
+		return
+	if fade_duration <= 0.02:
+		p.stop()
+		p.queue_free()
+		return
+	var tw := create_tween()
+	tw.tween_property(p, "volume_db", -80.0, fade_duration).set_trans(Tween.TRANS_QUAD)
+	tw.tween_callback(func():
+		if is_instance_valid(p):
+			p.stop()
+			p.queue_free()
+	)
 
 
 ## Reproduce la alarma matutina (alarma.mp3) al despertar y abrir los ojos.
@@ -57,6 +83,7 @@ func stop_alarm_morning() -> void:
 
 ## Reproduce el golpe de llamada a la puerta del día lunes (TOCANDO PUERTA SONIDO.mp3).
 func play_door_knock_lunes(volume_offset_db: float = 0.0) -> void:
+	stop_activity_audio(0.0)
 	if not enabled or GameManager.audio_muted:
 		return
 	var path := "res://assets/audio/sfx/TOCANDO PUERTA SONIDO.mp3"
@@ -70,12 +97,18 @@ func play_door_knock_lunes(volume_offset_db: float = 0.0) -> void:
 	player.stream = stream
 	player.volume_db = GameManager.get_sfx_db(-3.0 + volume_offset_db)
 	add_child(player)
-	player.finished.connect(player.queue_free)
+	_active_activity_player = player
+	player.finished.connect(func():
+		if _active_activity_player == player:
+			_active_activity_player = null
+		player.queue_free()
+	)
 	player.play()
 
 
 ## Reproduce el sonido de Sam bebiendo té caliente (sonido de alguien bebiendo.mp3).
 func play_tea_drinking(volume_offset_db: float = 0.0) -> void:
+	stop_activity_audio(0.0)
 	if not enabled or GameManager.audio_muted:
 		return
 	var path := "res://assets/audio/sfx/sonido de alguien bebiendo.mp3"
@@ -89,12 +122,18 @@ func play_tea_drinking(volume_offset_db: float = 0.0) -> void:
 	player.stream = stream
 	player.volume_db = GameManager.get_sfx_db(-5.0 + volume_offset_db)
 	add_child(player)
-	player.finished.connect(player.queue_free)
+	_active_activity_player = player
+	player.finished.connect(func():
+		if _active_activity_player == player:
+			_active_activity_player = null
+		player.queue_free()
+	)
 	player.play()
 
 
 ## Reproduce el viento paceño al interactuar con la ventana (sonido de VIENTO.mp3).
 func play_window_wind(volume_offset_db: float = 0.0) -> void:
+	stop_activity_audio(0.0)
 	if not enabled or GameManager.audio_muted:
 		return
 	var path := "res://assets/audio/sfx/sonido de VIENTO.mp3"
@@ -108,19 +147,24 @@ func play_window_wind(volume_offset_db: float = 0.0) -> void:
 	player.stream = stream
 	player.volume_db = GameManager.get_sfx_db(-6.0 + volume_offset_db)
 	add_child(player)
-	player.finished.connect(player.queue_free)
+	_active_activity_player = player
+	player.finished.connect(func():
+		if _active_activity_player == player:
+			_active_activity_player = null
+		player.queue_free()
+	)
 	player.play()
 
 
 func play(cue: String, pitch_jitter: float = 0.0, volume_offset_db: float = 0.0) -> void:
 	if not enabled or GameManager.audio_muted:
 		return
-	if cue == "tea_sip" and ResourceLoader.exists("res://assets/audio/sfx/sonido de alguien bebiendo.mp3"):
-		if not streams.has("tea_sip"):
-			streams["tea_sip"] = load("res://assets/audio/sfx/sonido de alguien bebiendo.mp3")
-	elif cue == "night_breeze" and ResourceLoader.exists("res://assets/audio/sfx/sonido de VIENTO.mp3"):
-		if not streams.has("night_breeze"):
-			streams["night_breeze"] = load("res://assets/audio/sfx/sonido de VIENTO.mp3")
+	if cue == "tea_sip":
+		play_tea_drinking(volume_offset_db)
+		return
+	elif cue == "night_breeze":
+		play_window_wind(volume_offset_db)
+		return
 	elif not streams.has(cue):
 		streams[cue] = _make(cue)
 	var player := AudioStreamPlayer.new()

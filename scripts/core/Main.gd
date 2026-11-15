@@ -154,8 +154,11 @@ func _finish_splash() -> void:
 
 func _clear() -> void:
 	paused = false
-	if is_instance_valid(audio) and audio.has_method("stop_alarm_morning"):
-		audio.stop_alarm_morning()
+	if is_instance_valid(audio):
+		if audio.has_method("stop_alarm_morning"):
+			audio.stop_alarm_morning()
+		if audio.has_method("stop_activity_audio"):
+			audio.stop_activity_audio(0.0)
 	if is_instance_valid(world):
 		remove_child(world)
 		world.queue_free()
@@ -1133,6 +1136,9 @@ func _line_changed(index: int) -> void:
 					audio.play("knock")
 				world.shake_room_knock()
 				_update_lunes_objective()
+			elif index >= 2:
+				if is_instance_valid(audio) and audio.has_method("stop_activity_audio"):
+					audio.stop_activity_audio(0.2)
 		elif conversation == "visita_ultimatum":
 			if index < dialogue.lines.size():
 				world.focus_speaker(str(dialogue.lines[index].get("speaker", "")))
@@ -1159,6 +1165,8 @@ func _start_conversation(key: String, content: Array = []) -> void:
 
 
 func _conversation_finished() -> void:
+	if is_instance_valid(audio) and audio.has_method("stop_activity_audio"):
+		audio.stop_activity_audio(0.3)
 	chat_exposed = false
 	match conversation:
 		"intro_tarde":
@@ -1265,6 +1273,8 @@ func _update_lunes_objective() -> void:
 func _interact_lunes_hotspot(spot: Dictionary) -> void:
 	if spot.is_empty():
 		return
+	if is_instance_valid(audio) and audio.has_method("stop_activity_audio"):
+		audio.stop_activity_audio(0.1)
 	player.face(spot["face"])
 	match spot["id"]:
 		"perchero", "chamarra":
