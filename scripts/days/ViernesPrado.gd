@@ -287,7 +287,7 @@ func _setup_night_lighting() -> void:
 	l_monje.color = Color(1.0, 0.32, 0.25, 1.0)
 	l_monje.energy = 0.0
 	l_monje.enabled = false
-	l_monje.position = Vector2(1120.0, 175.0)
+	l_monje.position = Vector2(1216.0, 175.0)
 	world.add_child(l_monje)
 	store_lights.append(l_monje)
 
