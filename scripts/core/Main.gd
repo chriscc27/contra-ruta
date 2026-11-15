@@ -261,19 +261,33 @@ func _show_title() -> void:
 					title_music_player.name = "TitleMusicPlayer"
 					add_child(title_music_player)
 				title_music_player.stream = stream
-				title_music_player.volume_db = -6.0
+				title_music_player.volume_db = GameManager.get_music_db(-6.0)
 				title_music_player.play()
+	elif is_instance_valid(title_music_player):
+		title_music_player.volume_db = GameManager.get_music_db(-6.0)
 
-	var vignette_left := ColorRect.new()
+	# Fondo degradado horizontal suave para la columna interactiva izquierda
+	var vignette_left := TextureRect.new()
+	vignette_left.name = "TitleVignette"
 	vignette_left.position = Vector2.ZERO
-	vignette_left.size = Vector2(380, 360)
-	vignette_left.color = Color(0.02, 0.03, 0.05, 0.52)
+	vignette_left.size = Vector2(340, 360)
 	vignette_left.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var grad := Gradient.new()
+	grad.colors = PackedColorArray([Color(0.02, 0.03, 0.05, 0.70), Color(0.02, 0.03, 0.05, 0.0)])
+	grad.offsets = PackedFloat32Array([0.55, 1.0])
+	var grad_tex := GradientTexture2D.new()
+	grad_tex.gradient = grad
+	grad_tex.width = 340
+	grad_tex.height = 360
+	grad_tex.fill_from = Vector2(0.0, 0.5)
+	grad_tex.fill_to = Vector2(1.0, 0.5)
+	vignette_left.texture = grad_tex
 	ui.add_child(vignette_left)
 
+	# Barra de acento dorada enmarcando el bloque de control
 	var bar := ColorRect.new()
-	bar.position = Vector2(24, 26)
-	bar.size = Vector2(3, 215)
+	bar.position = Vector2(24, 46)
+	bar.size = Vector2(3, 260)
 	bar.color = Color("c7a368")
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(bar)
@@ -306,10 +320,11 @@ func _show_title() -> void:
 			sub_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			ui.add_child(sub_rect)
 
+	# Fila 1: Botón Principal JUGAR y Botón DÍAS
 	var play_btn := Button.new()
 	play_btn.name = "PlayButton"
 	play_btn.text = "JUGAR"
-	play_btn.position = Vector2(38, 238)
+	play_btn.position = Vector2(38, 218)
 	play_btn.size = Vector2(148, 44)
 	play_btn.add_theme_font_size_override("font_size", 32)
 	play_btn.add_theme_color_override("font_color", Color("ffffff"))
@@ -347,46 +362,141 @@ func _show_title() -> void:
 	play_btn.grab_focus()
 
 	# Botón DÍAS para entrar directo a cualquier día jugable
-	var chap_btn := _button("DÍAS", Vector2(196, 238), Vector2(100, 44), _show_chapters)
+	var chap_btn := _button("DÍAS", Vector2(196, 218), Vector2(92, 44), _show_chapters)
 	chap_btn.name = "ChaptersButton"
 
-	var gamepad_btn := Button.new()
-	gamepad_btn.name = "GamepadControlsButton"
-	gamepad_btn.position = Vector2(24, 298)
-	gamepad_btn.size = Vector2(48, 40)
-	gamepad_btn.tooltip_text = "Controles"
+	# Fila 2: Botonera complementaria (OPCIONES, CONTROLES, CRÉDITOS)
+	var opt_btn := _button("OPCIONES", Vector2(38, 272), Vector2(100, 32), _show_options)
+	opt_btn.name = "OptionsButton"
 
-	var icon_tex := load("res://assets/sprites/ui/icon_gamepad.png")
-	var pad_icon := TextureRect.new()
-	pad_icon.texture = icon_tex
-	pad_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	pad_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	pad_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	pad_icon.size = Vector2(34, 24)
-	pad_icon.position = Vector2(7, 8)
-	pad_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	gamepad_btn.add_child(pad_icon)
+	var ctrl_btn := _button("CONTROLES", Vector2(144, 272), Vector2(100, 32), _show_controls)
+	ctrl_btn.name = "ControlsButton"
 
-	for st in ["normal", "hover", "pressed", "focus"]:
-		var style := StyleBoxFlat.new()
-		style.set_corner_radius_all(0)
-		style.set_border_width_all(2)
-		match st:
-			"normal":
-				style.bg_color = Color(0.08, 0.08, 0.11, 0.90)
-				style.border_color = Color("8c734b")
-			"hover", "focus":
-				style.bg_color = Color(0.24, 0.19, 0.13, 0.98)
-				style.border_color = Color("ffd685")
-			"pressed":
-				style.bg_color = Color(0.12, 0.10, 0.08, 0.98)
-				style.border_color = Color("dfba78")
-		gamepad_btn.add_theme_stylebox_override(st, style)
+	var cred_btn := _button("CRÉDITOS", Vector2(250, 272), Vector2(80, 32), _show_credits)
+	cred_btn.name = "CreditsButton"
 
-	gamepad_btn.pressed.connect(_show_controls)
-	gamepad_btn.mouse_entered.connect(func(): if is_instance_valid(audio): audio.play("blip"))
-	gamepad_btn.focus_entered.connect(func(): if is_instance_valid(audio): audio.play("blip"))
-	ui.add_child(gamepad_btn)
+	# Conexión de vecinos de foco para navegación perfecta con teclado/gamepad
+	play_btn.focus_neighbor_right = chap_btn.get_path()
+	play_btn.focus_neighbor_bottom = opt_btn.get_path()
+	chap_btn.focus_neighbor_left = play_btn.get_path()
+	chap_btn.focus_neighbor_bottom = ctrl_btn.get_path()
+
+	opt_btn.focus_neighbor_top = play_btn.get_path()
+	opt_btn.focus_neighbor_right = ctrl_btn.get_path()
+	ctrl_btn.focus_neighbor_top = chap_btn.get_path()
+	ctrl_btn.focus_neighbor_left = opt_btn.get_path()
+	ctrl_btn.focus_neighbor_right = cred_btn.get_path()
+	cred_btn.focus_neighbor_top = chap_btn.get_path()
+	cred_btn.focus_neighbor_left = ctrl_btn.get_path()
+
+
+func _show_options() -> void:
+	var existing := ui.get_node_or_null("OptionsPanel")
+	if existing:
+		existing.queue_free()
+		return
+	var ch := ui.get_node_or_null("ChaptersPanel")
+	if is_instance_valid(ch): ch.queue_free()
+	var co := ui.get_node_or_null("ControlsHelp")
+	if is_instance_valid(co): co.queue_free()
+
+	var panel := Panel.new()
+	panel.name = "OptionsPanel"
+	panel.size = Vector2(340, 240)
+	panel.position = Vector2(38, 70)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.08, 0.08, 0.11, 0.98)
+	style.border_color = Color("ffd685")
+	style.set_border_width_all(2)
+	panel.add_theme_stylebox_override("panel", style)
+	ui.add_child(panel)
+
+	var title := UIKit.label(panel, "AJUSTES Y OPCIONES", Vector2(16, 10), Vector2(308, 20), 16, UIKit.GOLD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+	# Control Volumen Maestro
+	UIKit.label(panel, "Volumen General", Vector2(16, 38), Vector2(140, 18), 14, UIKit.INK)
+	var master_slider := HSlider.new()
+	master_slider.position = Vector2(160, 40)
+	master_slider.size = Vector2(150, 16)
+	master_slider.min_value = 0.0
+	master_slider.max_value = 1.0
+	master_slider.step = 0.05
+	master_slider.value = GameManager.master_volume
+	master_slider.value_changed.connect(func(val: float):
+		GameManager.set_master_volume(val)
+		if is_instance_valid(title_music_player):
+			title_music_player.volume_db = GameManager.get_music_db(-6.0)
+	)
+	panel.add_child(master_slider)
+
+	# Control Volumen Música
+	UIKit.label(panel, "Música", Vector2(16, 68), Vector2(140, 18), 14, UIKit.INK)
+	var music_slider := HSlider.new()
+	music_slider.position = Vector2(160, 70)
+	music_slider.size = Vector2(150, 16)
+	music_slider.min_value = 0.0
+	music_slider.max_value = 1.0
+	music_slider.step = 0.05
+	music_slider.value = GameManager.music_volume
+	music_slider.value_changed.connect(func(val: float):
+		GameManager.set_music_volume(val)
+		if is_instance_valid(title_music_player):
+			title_music_player.volume_db = GameManager.get_music_db(-6.0)
+	)
+	panel.add_child(music_slider)
+
+	# Control Volumen Efectos (SFX)
+	UIKit.label(panel, "Efectos (SFX)", Vector2(16, 98), Vector2(140, 18), 14, UIKit.INK)
+	var sfx_slider := HSlider.new()
+	sfx_slider.position = Vector2(160, 100)
+	sfx_slider.size = Vector2(150, 16)
+	sfx_slider.min_value = 0.0
+	sfx_slider.max_value = 1.0
+	sfx_slider.step = 0.05
+	sfx_slider.value = GameManager.sfx_volume
+	sfx_slider.value_changed.connect(func(val: float):
+		GameManager.set_sfx_volume(val)
+	)
+	sfx_slider.drag_ended.connect(func(_val: bool):
+		if is_instance_valid(audio): audio.play("blip")
+	)
+	panel.add_child(sfx_slider)
+
+	# Silenciar todo
+	var mute_btn: Button
+	var update_mute_text = func():
+		if is_instance_valid(mute_btn):
+			mute_btn.text = "Sonido: SILENCIADO" if GameManager.audio_muted else "Sonido: ACTIVADO"
+	mute_btn = UIKit.button(panel, "", Vector2(16, 128), Vector2(146, 26), func():
+		GameManager.toggle_audio_mute()
+		if is_instance_valid(title_music_player):
+			title_music_player.volume_db = GameManager.get_music_db(-6.0)
+		update_mute_text.call()
+	)
+	update_mute_text.call()
+
+	# Pantalla Completa
+	var screen_btn: Button
+	var update_screen_text = func():
+		if is_instance_valid(screen_btn):
+			screen_btn.text = "Pantalla: COMPLETA" if GameManager.fullscreen_enabled else "Pantalla: VENTANA"
+	screen_btn = UIKit.button(panel, "", Vector2(174, 128), Vector2(150, 26), func():
+		GameManager.toggle_fullscreen()
+		update_screen_text.call()
+	)
+	update_screen_text.call()
+
+	# Botón Ver Controles dentro de opciones
+	UIKit.button(panel, "Guía de Controles", Vector2(16, 162), Vector2(308, 26), func():
+		_show_controls()
+	)
+
+	# Botón Cerrar
+	var close_btn := UIKit.button(panel, "Cerrar", Vector2(16, 198), Vector2(308, 28), func():
+		panel.queue_free()
+	)
+	close_btn.grab_focus()
 
 
 func _show_controls() -> void:

@@ -435,3 +435,99 @@ func new_game() -> void:
 	money_changed.emit(money_bs)
 	day_changed.emit(current_day)
 	notebook_updated.emit()
+
+
+# --- Configuración global del juego (Audio, Pantalla, Opciones) -----------------
+const SETTINGS_FILE := "user://settings.cfg"
+
+var master_volume: float = 1.0 # 0.0 .. 1.0
+var music_volume: float = 0.8  # 0.0 .. 1.0
+var sfx_volume: float = 1.0    # 0.0 .. 1.0
+var audio_muted: bool = false
+var fullscreen_enabled: bool = false
+
+signal settings_changed
+
+
+func _ready() -> void:
+	load_settings()
+
+
+func load_settings() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SETTINGS_FILE) == OK:
+		master_volume = clampf(float(cfg.get_value("audio", "master_volume", 1.0)), 0.0, 1.0)
+		music_volume = clampf(float(cfg.get_value("audio", "music_volume", 0.8)), 0.0, 1.0)
+		sfx_volume = clampf(float(cfg.get_value("audio", "sfx_volume", 1.0)), 0.0, 1.0)
+		audio_muted = bool(cfg.get_value("audio", "muted", false))
+		fullscreen_enabled = bool(cfg.get_value("display", "fullscreen", false))
+	apply_settings()
+
+
+func save_settings() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("audio", "master_volume", master_volume)
+	cfg.set_value("audio", "music_volume", music_volume)
+	cfg.set_value("audio", "sfx_volume", sfx_volume)
+	cfg.set_value("audio", "muted", audio_muted)
+	cfg.set_value("display", "fullscreen", fullscreen_enabled)
+	cfg.save(SETTINGS_FILE)
+	settings_changed.emit()
+
+
+func apply_settings() -> void:
+	if DisplayServer.get_name() != "headless":
+		if fullscreen_enabled:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+		else:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	settings_changed.emit()
+
+
+func set_master_volume(vol: float) -> void:
+	master_volume = clampf(vol, 0.0, 1.0)
+	save_settings()
+
+
+func set_music_volume(vol: float) -> void:
+	music_volume = clampf(vol, 0.0, 1.0)
+	save_settings()
+
+
+func set_sfx_volume(vol: float) -> void:
+	sfx_volume = clampf(vol, 0.0, 1.0)
+	save_settings()
+
+
+func set_audio_muted(m: bool) -> void:
+	audio_muted = m
+	save_settings()
+
+
+func toggle_audio_mute() -> void:
+	set_audio_muted(not audio_muted)
+
+
+func set_fullscreen(fs: bool) -> void:
+	fullscreen_enabled = fs
+	apply_settings()
+	save_settings()
+
+
+func toggle_fullscreen() -> void:
+	set_fullscreen(not fullscreen_enabled)
+
+
+func get_music_db(base_db: float = -6.0) -> float:
+	if audio_muted or master_volume <= 0.001 or music_volume <= 0.001:
+		return -80.0
+	var linear: float = master_volume * music_volume
+	return base_db + 20.0 * (log(linear) / log(10.0))
+
+
+func get_sfx_db(base_db: float = -12.0) -> float:
+	if audio_muted or master_volume <= 0.001 or sfx_volume <= 0.001:
+		return -80.0
+	var linear: float = master_volume * sfx_volume
+	return base_db + 20.0 * (log(linear) / log(10.0))
+

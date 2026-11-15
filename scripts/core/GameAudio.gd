@@ -25,7 +25,7 @@ const NIGHT_DB := {
 var _ns := 1
 
 func play(cue: String, pitch_jitter: float = 0.0, volume_offset_db: float = 0.0) -> void:
-	if not enabled:
+	if not enabled or GameManager.audio_muted:
 		return
 	if not streams.has(cue):
 		streams[cue] = _make(cue)
@@ -49,7 +49,7 @@ func play(cue: String, pitch_jitter: float = 0.0, volume_offset_db: float = 0.0)
 			base_db = -13.0
 	if NIGHT_DB.has(cue):
 		base_db = NIGHT_DB[cue]
-	player.volume_db = base_db + volume_offset_db
+	player.volume_db = GameManager.get_sfx_db(base_db + volume_offset_db)
 	if pitch_jitter > 0.0:
 		player.pitch_scale = randf_range(1.0 - pitch_jitter, 1.0 + pitch_jitter)
 	add_child(player)
