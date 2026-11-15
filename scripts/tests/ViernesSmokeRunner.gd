@@ -197,6 +197,9 @@ func _run() -> void:
 	mg._attempt_capture_photo()
 	check(mg._side_b_done, "Foto Cara B capturada exitosamente")
 
+	# Simular devolución de la llave al saco de Méndez con el ratón
+	mg._snap_key_to_saco(true)
+
 	# Esperar cierre del minijuego
 	guard = 0
 	while is_instance_valid(vp.active_photo_mg) and guard < 60:

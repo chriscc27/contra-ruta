@@ -62,6 +62,14 @@ func close() -> void:
 	get_viewport().gui_release_focus()
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible:
+		return
+	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause") or (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE):
+		get_viewport().set_input_as_handled()
+		resume_requested.emit()
+
+
 func refresh() -> void:
 	var gm := GameManager
 	var s := "[color=#7a2e22]%s · FALTAN %d DÍAS[/color]\n" % [gm.day_name(), gm.days_left()]

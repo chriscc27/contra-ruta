@@ -403,8 +403,10 @@ func add_stopped_transit(vehicle_sprite: String, at: Vector2, route_text: String
 func build_level() -> void:
 	camera.position = Vector2(0, -10)
 	if is_instance_valid(player):
-		player.position = Vector2(140, PRADO_NORTH_WALK_Y)
+		player.position = Vector2(24, PRADO_SOUTH_WALK_Y)
+		player.face(Vector2.RIGHT)
 		camera.reset_smoothing()
+		call_deferred("_start_intro_walk")
 
 	# --- 1. ACERA NORTE CONTINUA (3200 px con 3 bocacalles reales) ---
 	add_facade("edif_alameda", 128)                # 0..256 (Edificio Alameda 1967)
@@ -941,8 +943,33 @@ func build_level() -> void:
 	ui.add_child(counter_ui)
 	counter_ui.hide()
 
-	# Diálogo introductorio
-	say("ju_intro")
+	# Objetivo inicial
+	_update_objective()
+
+
+var _intro_walk_tween: Tween
+
+func _start_intro_walk() -> void:
+	if not is_instance_valid(player):
+		return
+	if is_instance_valid(_intro_walk_tween) and _intro_walk_tween.is_running():
+		_intro_walk_tween.kill()
+	# Si el jugador ya fue teletransportado o movido (tests o checkpoints), lanzar diálogo directo
+	if player.position.x > 300.0 or absf(player.position.y - PRADO_SOUTH_WALK_Y) > 50.0:
+		say("ju_intro")
+		return
+	player.can_move = false
+	player.scripted_moving = true
+	player.face(Vector2.RIGHT)
+	_intro_walk_tween = create_tween()
+	_intro_walk_tween.tween_property(player, "position:x", 140.0, 1.25).set_trans(Tween.TRANS_LINEAR)
+	_intro_walk_tween.tween_callback(func():
+		if is_instance_valid(player):
+			player.scripted_moving = false
+			player.face(Vector2.UP)
+			_update_objective()
+			say("ju_intro")
+	)
 
 
 func _build_shop_interior() -> void:
@@ -1006,20 +1033,24 @@ func _build_shop_interior() -> void:
 	register(queque_prop, "Servir Porción de Queque Casero", _pick_up_queque, func(): return is_inside_shop and (phase == Phase.SHIFT or phase == Phase.CONTADOR), 42.0)
 
 	# 5. Banquetas de bar en el mostrador (asientos altos funcionales)
-	# Base del pie de la banqueta con colisión estrecha (10x6) para permitir acercarse y levantarse con total fluidez
+	# Base del pie de la banqueta con colisión estrecha (10x6) para permitir acercarse y levantarse con total fluidez.
+	# Solo interactuable desde el frente (lado clientes), impidiendo que se active desde la cocina tras el mostrador.
 	var stool_xs := [1784.0, 1836.0, 1888.0, 1940.0]
 	for i in range(stool_xs.size()):
 		var sx: float = stool_xs[i]
 		var stool := add_city_prop("tienda_banqueta", Vector2(sx, -172), Vector2(10, 6))
 		stool.name = "Banqueta%d" % (i + 1)
-		register(stool, "Sentarse en la banqueta del mostrador", _sit_on_stool.bind(stool), func(): return not player.sitting and is_inside_shop, 26.0)
+		register(stool, "Sentarse en la banqueta del mostrador", _sit_on_stool.bind(stool), func(): return not player.sitting and is_inside_shop and is_instance_valid(player) and player.global_position.y > stool.global_position.y - 2.0, 26.0)
 
 	# 6. Mesas de café y sillas Thonet para clientes en el salón (asientos funcionales)
-	# Mesa 3 se ubica en X=1720, Y=-130 para dejar completamente despejada la puerta de entrada (X=1640, Y=-135)
+	# Distribución ajustada según indicaciones:
+	# Mesa 1: bajo la ventana izquierda
+	# Mesa 2: sector superior centro-derecha
+	# Mesa 3: sector central inferior, despejando el acceso
 	var table_positions := [
-		Vector2(1670, -220),
-		Vector2(1730, -175),
-		Vector2(1720, -130)
+		Vector2(1645, -230),
+		Vector2(1725, -230),
+		Vector2(1685, -175)
 	]
 	for i in range(table_positions.size()):
 		var t_pos: Vector2 = table_positions[i]
@@ -1107,7 +1138,7 @@ func _sit_at_table_center(mesa: Node2D) -> void:
 
 
 func _sit_on_stool(stool: Node2D) -> void:
-	if player.sitting:
+	if player.sitting or not is_instance_valid(player) or player.global_position.y <= stool.global_position.y - 2.0:
 		return
 	audio.play("ceramic")
 	player.z_index = 1
@@ -1211,6 +1242,27 @@ func _talk_julia() -> void:
 		say("ju_cierre", complete_stage)
 
 
+func get_item_display_name(item_id: String) -> String:
+	match item_id:
+		"saltena_carne": return "Salteña de Carne"
+		"saltena_pollo": return "Salteña de Pollo"
+		"llaucha": return "Llaucha de Queso"
+		"cafe_negro": return "Café Negro"
+		"cafe_negro_tibio": return "Café Tibio"
+		"cafe_negro_quemado": return "Café Quemado"
+		"cafe_leche": return "Café con Leche"
+		"diario": return "Periódico"
+		"queque": return "Queque Casero"
+		_: return item_id.replace("_", " ").capitalize()
+
+
+func _format_order_list(items: Array) -> String:
+	var names: Array[String] = []
+	for it in items:
+		names.append(get_item_display_name(str(it)))
+	return " + ".join(names)
+
+
 func _get_delivery_prompt_text() -> String:
 	if active_order.is_empty() or active_customer == null:
 		return "Mostrador de entrega"
@@ -1218,11 +1270,11 @@ func _get_delivery_prompt_text() -> String:
 	var missing: Array[String] = []
 	for it in req:
 		if not tray_hud.has_item(it):
-			missing.append(it.replace("_", " "))
+			missing.append(get_item_display_name(str(it)))
 	if missing.is_empty():
 		return "Servir pedido a %s [E]" % active_order.get("name", "cliente")
 	else:
-		return "Falta en bandeja: %s para %s" % [", ".join(missing), active_order.get("name", "cliente")]
+		return "Falta en bandeja: %s (para %s)" % [" + ".join(missing), active_order.get("name", "cliente")]
 
 
 func _start_shift() -> void:
@@ -1275,6 +1327,7 @@ func _spawn_shop_customer(idx: int) -> void:
 		var ord: Array[String] = []
 		ord.assign(active_order["order"])
 		active_bubble.set_items(ord)
+		_update_objective()
 		hud.toast("%s: «%s»" % [active_order["name"], active_order["line"]], UIKit.GOLD)
 		register(cust, func(): return _get_delivery_prompt_text(), _deliver_to_customer, func(): return is_inside_shop and active_customer != null and (phase == Phase.SHIFT or phase == Phase.CONTADOR), 75.0)
 		if active_order["id"] == "contador_mendez":
@@ -1309,6 +1362,8 @@ func _open_coffee_minigame() -> void:
 	mg.completed.connect(func(quality: String):
 		_active_coffee_minigame = null
 		end_cutscene()
+		if quality == "cancelado":
+			return
 		var item := "cafe_negro"
 		if quality == "tibio":
 			item = "cafe_negro_tibio"
@@ -1398,6 +1453,7 @@ func _deliver_to_customer() -> void:
 
 	var cust := active_customer
 	active_customer = null
+	_update_objective()
 
 	# ANIMACIÓN DE PAGO VISUAL:
 	# 1. Moneda brillante flotante animada que salta desde el cliente hacia el platillo/caja
@@ -1544,13 +1600,32 @@ func _show_key_discovery_card() -> void:
 func _update_objective() -> void:
 	match phase:
 		Phase.EXPLORE:
-			set_objective("Explora El Prado (cruza con semáforo/Cebra) o entra a la Cafetería de Doña Julia")
+			set_objective("Cruza El Prado hacia la Cafetería de Doña Julia en la acera norte [E]")
+			if not is_inside_shop:
+				set_guide(SHOP_DOOR_OUTSIDE, "Cafetería Doña Julia")
+			else:
+				clear_guide()
 		Phase.SHIFT:
-			set_objective("Atiende a los clientes en la cafetería (meta: juntar 60+ Bs. en caja)")
+			if not active_order.is_empty():
+				var order_text := _format_order_list(active_order.get("order", []))
+				var cust_name: String = active_order.get("name", "Cliente")
+				set_objective("Pedido de %s: %s. Prepáralo [E] y sírvelo en mostrador [E]" % [cust_name, order_text])
+			else:
+				set_objective("Atiende a los clientes en la cafetería con [E]")
+			clear_guide()
 		Phase.CONTADOR:
-			set_objective("Sirve al Lic. Méndez y observa su rutina y llavero sin levantar sospechas")
+			if not active_order.is_empty():
+				var order_text := _format_order_list(active_order.get("order", []))
+				set_objective("Pedido de Lic. Méndez: %s. Sírvelo en el mostrador [E] y vigila su llavero" % order_text)
+			else:
+				set_objective("Sirve al Lic. Méndez y observa su rutina y llavero sin levantar sospechas")
+			if is_instance_valid(contador):
+				set_guide(contador, "Lic. Méndez")
+			else:
+				clear_guide()
 		Phase.CLOSE:
 			set_objective("Plan listo para mañana viernes 17:00 en El Prado")
+			clear_guide()
 
 
 func _add_traffic_system(north_lanes: Array[float], south_lanes: Array[float]) -> void:

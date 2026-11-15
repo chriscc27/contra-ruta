@@ -765,7 +765,7 @@ func _update_status() -> void:
 		vis = "LINTERNA · te ven a %d px" % int(detection_range())
 	var extra := night_status()
 	var coffee_txt := " · T termo" if GameManager.item_count("coffee_charges") > 0 else ""
-	var text := "E usar · X linterna · Q señuelo%s · Shift correr · Esc libreta   " % coffee_txt + vis
+	var text := "E usar · Espacio linterna · Q señuelo%s · Shift correr · Esc libreta   " % coffee_txt + vis
 	if not extra.is_empty():
 		text += "   " + extra
 	if text != _status_vis:

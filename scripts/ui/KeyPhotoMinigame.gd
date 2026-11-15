@@ -1,42 +1,46 @@
 class_name KeyPhotoMinigame
 extends Control
-## Minijuego Cenital: "La Foto en el Mostrador" (Viernes Tarde)
-## Samuel alinea la llave maestra sobre la plantilla milimetrada de El Choco,
-## ajusta el enfoque óptico de su cámara/visor y toma las fotos Cara A y Cara B,
-## con la opción de tapar todo con el paño de mostrador ante cualquier sospecha.
+## Minijuego en Primera Persona: "La Foto en el Mostrador" (Viernes Tarde)
+## Fondo de mesón de madera real de cafetería con la hoja milimetrada al medio.
+## El jugador arrastra la llave con el ratón a la hoja, dispara con [Espacio] la Cara A,
+## presiona [Espacio] para voltear y disparar la Cara B, y luego devuelve la llave al saco.
 
 signal completed(success: bool)
+signal cancelled()
 
 var audio: Node
 var _font: Font
-var _plantilla_tex: Texture2D
-var _llavero_tex: Texture2D
+
+# Texturas
+var _wood_tex: Texture2D
+var _grid_tex: Texture2D
+var _saco_tex: Texture2D
+var _key_tex: Texture2D
 
 # Nodos visuales
-var _desk_bg: Panel
-var _grid_rect: TextureRect
+var _wood_rect: TextureRect
+var _saco_panel: Control
+var _grid_panel: Control
+var _key_container: Control
 var _key_rect: TextureRect
-var _guide_box: Panel
-var _viewfinder_overlay: Control
-var _newspaper_cover: Panel
+var _viewfinder: Control
 var _flash_rect: ColorRect
+var _newspaper_cover: Panel
 
-# Indicadores de estado
+# HUD & Paneles
 var _title_lbl: Label
+var _status_lbl: Label
 var _instructions_lbl: Label
-var _focus_bar: ProgressBar
-var _focus_lbl: Label
 var _tension_bar: ProgressBar
-var _tension_lbl: Label
 var _polaroid_a: Panel
 var _polaroid_b: Panel
-var _panic_indicator: Panel
-var _shutter_btn: Button
+var _action_btn: Button
 
-# Variables de juego (compatibles con test runner)
-var _key_pos := Vector2(380, 165)
-var _target_slot := Vector2(230, 175)
-var _focus_val := 0.25
+# Variables de estado (compatibles con test runner)
+var _saco_slot := Vector2(88, 142)
+var _target_slot := Vector2(296, 156)
+var _key_pos := Vector2(88, 142)
+var _focus_val := 0.72
 var _target_focus := 0.72
 var _side_a_done := false
 var _side_b_done := false
@@ -44,10 +48,14 @@ var _is_flipped := false
 var _is_covered := false
 var _tension_timer := 22.0
 var _tension_max := 22.0
-var _faucet_audio_cooldown := 0.0
 var _is_finished := false
 var _completed_emitted := false
-var _has_played_beep := false
+
+# Flujo interactivo
+enum Step { PLACE_KEY, SHOOT_SIDE_A, SHOOT_SIDE_B, RETURN_KEY, COMPLETE }
+var _current_step: Step = Step.PLACE_KEY
+var _is_dragging := false
+var _drag_offset := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -56,11 +64,13 @@ func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_STOP
 
 	_font = load("res://assets/fonts/m5x7/m5x7.ttf")
-	_plantilla_tex = load("res://assets/sprites/items/plantilla_milimetrada.png")
-	_llavero_tex = load("res://assets/sprites/items/llavero_dorado.png")
+	_wood_tex = load("res://assets/sprites/ui/meson_madera_640x360.png")
+	_grid_tex = load("res://assets/sprites/ui/plantilla_milimetrada_hd.png")
+	_saco_tex = load("res://assets/sprites/items/saco_mostrador.png")
+	_key_tex = load("res://assets/sprites/items/llavero_dorado.png")
 
 	_build_ui()
-	_update_visuals()
+	_update_step_ui()
 
 
 func set_remaining_time(time_left: float, max_time: float = 22.0) -> void:
@@ -78,460 +88,526 @@ func get_remaining_time() -> float:
 
 
 func _build_ui() -> void:
-	# 1. Fondo de mesa de mármol y madera caoba del mostrador
-	_desk_bg = Panel.new()
-	_desk_bg.size = Vector2(640, 360)
-	var bg_style := StyleBoxFlat.new()
-	bg_style.bg_color = Color(0.06, 0.07, 0.09, 0.98)
-	bg_style.border_color = Color(0.72, 0.58, 0.28, 0.9)
-	bg_style.set_border_width_all(2)
-	_desk_bg.add_theme_stylebox_override("panel", bg_style)
-	add_child(_desk_bg)
+	# 1. Fondo de mesón de madera real de cafetería
+	_wood_rect = TextureRect.new()
+	_wood_rect.texture = _wood_tex
+	_wood_rect.size = Vector2(640, 360)
+	_wood_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_wood_rect.stretch_mode = TextureRect.STRETCH_SCALE
+	_wood_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(_wood_rect)
 
-	# Tapa de mármol del mostrador
-	var marble := Panel.new()
-	marble.position = Vector2(20, 48)
-	marble.size = Vector2(600, 264)
-	var m_style := StyleBoxFlat.new()
-	m_style.bg_color = Color(0.14, 0.16, 0.18, 0.95)
-	m_style.border_color = Color(0.28, 0.32, 0.36, 0.8)
-	m_style.set_border_width_all(1)
-	marble.add_theme_stylebox_override("panel", m_style)
-	_desk_bg.add_child(marble)
+	# 2. Saco de alpaca doblado a la izquierda (sobre el mostrador)
+	_saco_panel = Control.new()
+	_saco_panel.position = Vector2(30, 110)
+	_saco_panel.size = Vector2(150, 120)
+	_saco_panel.mouse_filter = MOUSE_FILTER_PASS
+	add_child(_saco_panel)
 
-	# 2. Barra Superior: Visor de Cámara y Pasos de Méndez
+	# Sombra suave del saco
+	var saco_shadow := Panel.new()
+	saco_shadow.position = Vector2(4, 30)
+	saco_shadow.size = Vector2(144, 80)
+	var ss_st := StyleBoxFlat.new()
+	ss_st.bg_color = Color(0.08, 0.05, 0.03, 0.45)
+	ss_st.set_corner_radius_all(10)
+	saco_shadow.add_theme_stylebox_override("panel", ss_st)
+	_saco_panel.add_child(saco_shadow)
+
+	var saco_spr := TextureRect.new()
+	saco_spr.texture = _saco_tex
+	saco_spr.position = Vector2(0, 24)
+	saco_spr.size = Vector2(148, 78)
+	saco_spr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	saco_spr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	saco_spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_saco_panel.add_child(saco_spr)
+
+	_make_label(_saco_panel, "SACO DE MÉNDEZ", Vector2(10, 4), Vector2(130, 16), 16, Color(0.9, 0.85, 0.75))
+
+	# 3. Hoja Milimetrada en el centro
+	_grid_panel = Control.new()
+	_grid_panel.position = Vector2(220, 75)
+	_grid_panel.size = Vector2(200, 200)
+	_grid_panel.mouse_filter = MOUSE_FILTER_PASS
+	add_child(_grid_panel)
+
+	# Sombra proyectada del papel sobre la madera
+	var paper_shadow := Panel.new()
+	paper_shadow.position = Vector2(6, 6)
+	paper_shadow.size = Vector2(200, 200)
+	var ps_st := StyleBoxFlat.new()
+	ps_st.bg_color = Color(0.06, 0.04, 0.02, 0.45)
+	ps_st.set_corner_radius_all(2)
+	paper_shadow.add_theme_stylebox_override("panel", ps_st)
+	_grid_panel.add_child(paper_shadow)
+
+	var paper_rect := TextureRect.new()
+	paper_rect.texture = _grid_tex
+	paper_rect.position = Vector2.ZERO
+	paper_rect.size = Vector2(200, 200)
+	paper_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	paper_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	paper_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_grid_panel.add_child(paper_rect)
+
+	_make_label(_grid_panel, "HOJA MILIMETRADA (1:1)", Vector2(10, -20), Vector2(180, 16), 16, Color(0.95, 0.9, 0.65), HORIZONTAL_ALIGNMENT_CENTER)
+
+	# 4. Visor de Cámara (Bordes de encuadre en el centro)
+	_viewfinder = Control.new()
+	_viewfinder.position = Vector2(250, 105)
+	_viewfinder.size = Vector2(140, 140)
+	_viewfinder.mouse_filter = MOUSE_FILTER_IGNORE
+	_viewfinder.draw.connect(_on_viewfinder_draw)
+	_viewfinder.visible = false
+	add_child(_viewfinder)
+
+	# 5. Contenedor de la Llave Maestra (Móvil)
+	_key_container = Control.new()
+	_key_container.size = Vector2(48, 48)
+	_key_container.pivot_offset = Vector2(24, 24)
+	_key_container.position = _key_pos
+	_key_container.mouse_filter = MOUSE_FILTER_STOP
+	_key_container.gui_input.connect(_on_key_gui_input)
+	add_child(_key_container)
+
+	# Sombra suave de la llave
+	var key_shadow := TextureRect.new()
+	key_shadow.texture = _key_tex
+	key_shadow.position = Vector2(3, 4)
+	key_shadow.size = Vector2(48, 48)
+	key_shadow.modulate = Color(0, 0, 0, 0.45)
+	key_shadow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	key_shadow.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	key_shadow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_key_container.add_child(key_shadow)
+
+	_key_rect = TextureRect.new()
+	_key_rect.texture = _key_tex
+	_key_rect.size = Vector2(48, 48)
+	_key_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_key_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_key_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_key_container.add_child(_key_rect)
+
+	# 6. Panel Lateral Derecho: Fichas Polaroid
+	var side_panel := Panel.new()
+	side_panel.position = Vector2(446, 75)
+	side_panel.size = Vector2(174, 206)
+	var sp_st := StyleBoxFlat.new()
+	sp_st.bg_color = Color(0.06, 0.07, 0.09, 0.94)
+	sp_st.border_color = Color(0.72, 0.58, 0.28, 0.85)
+	sp_st.set_border_width_all(1)
+	sp_st.set_corner_radius_all(4)
+	side_panel.add_theme_stylebox_override("panel", sp_st)
+	add_child(side_panel)
+
+	_make_label(side_panel, "REGISTRO FOTOGRÁFICO", Vector2(10, 8), Vector2(154, 18), 16, Color(1.0, 0.86, 0.38), HORIZONTAL_ALIGNMENT_CENTER)
+
+	_polaroid_a = _build_polaroid(side_panel, "1. FOTO: CARA A", Vector2(10, 32))
+	_polaroid_b = _build_polaroid(side_panel, "2. FOTO: CARA B", Vector2(10, 98))
+
+	_action_btn = Button.new()
+	_action_btn.name = "BotonAccion"
+	_action_btn.position = Vector2(10, 164)
+	_action_btn.size = Vector2(154, 32)
+	_action_btn.text = "Acción [Espacio]"
+	if _font:
+		_action_btn.add_theme_font_override("font", _font)
+		_action_btn.add_theme_font_size_override("font_size", 16)
+	_action_btn.pressed.connect(_on_primary_action)
+	side_panel.add_child(_action_btn)
+
+	# 7. Barra Superior de Instrucciones y Tiempo
 	var top_bar := Panel.new()
 	top_bar.position = Vector2(10, 8)
 	top_bar.size = Vector2(620, 36)
-	var tb_style := StyleBoxFlat.new()
-	tb_style.bg_color = Color(0.03, 0.04, 0.06, 0.95)
-	tb_style.border_color = Color(0.65, 0.52, 0.25, 0.85)
-	tb_style.set_border_width_all(1)
-	top_bar.add_theme_stylebox_override("panel", tb_style)
+	var tb_st := StyleBoxFlat.new()
+	tb_st.bg_color = Color(0.05, 0.06, 0.08, 0.94)
+	tb_st.border_color = Color(0.75, 0.62, 0.30, 0.85)
+	tb_st.set_border_width_all(1)
+	tb_st.set_corner_radius_all(3)
+	top_bar.add_theme_stylebox_override("panel", tb_st)
 	add_child(top_bar)
 
-	_title_lbl = _make_label(top_bar, "VISOR RÉFLEX 1:1 · CAFETERÍA", Vector2(12, 4), Vector2(280, 18), 16, Color(1.0, 0.86, 0.38))
-	_instructions_lbl = _make_label(top_bar, "[WASD]: Alinear  ·  [Q / E]: Foco  ·  [Espacio]: Disparar  ·  [F]: Voltear  ·  [Shift]: Tapar", Vector2(12, 20), Vector2(400, 14), 16, Color(0.85, 0.85, 0.85))
+	_title_lbl = _make_label(top_bar, "📷 REGISTRO 1:1 · CAFETERÍA", Vector2(12, 2), Vector2(230, 16), 16, Color(1.0, 0.86, 0.38))
+	_instructions_lbl = _make_label(top_bar, "[Shift]: Tapar con paño  ·  [Esc]: Salir", Vector2(12, 18), Vector2(260, 14), 16, Color(0.7, 0.7, 0.7))
 
-	# Medidor de Tiempo / Pasos de Méndez
-	_make_label(top_bar, "PASOS EN GALERÍA:", Vector2(416, 4), Vector2(96, 16), 16, Color(0.6, 0.85, 1.0))
+	_make_label(top_bar, "PASOS EN GALERÍA:", Vector2(370, 4), Vector2(130, 14), 16, Color(0.6, 0.85, 1.0))
 	_tension_bar = ProgressBar.new()
-	_tension_bar.position = Vector2(516, 6)
-	_tension_bar.size = Vector2(94, 12)
+	_tension_bar.position = Vector2(494, 6)
+	_tension_bar.size = Vector2(116, 12)
 	_tension_bar.max_value = _tension_max
 	_tension_bar.value = _tension_timer
 	_tension_bar.show_percentage = false
-	var wb_fill := StyleBoxFlat.new()
-	wb_fill.bg_color = Color(0.25, 0.65, 0.95, 0.9)
-	var wb_bg := StyleBoxFlat.new()
-	wb_bg.bg_color = Color(0.08, 0.12, 0.16, 0.95)
-	_tension_bar.add_theme_stylebox_override("fill", wb_fill)
-	_tension_bar.add_theme_stylebox_override("background", wb_bg)
+	var t_fill := StyleBoxFlat.new()
+	t_fill.bg_color = Color(0.25, 0.65, 0.95, 0.9)
+	t_fill.set_corner_radius_all(2)
+	var t_bg := StyleBoxFlat.new()
+	t_bg.bg_color = Color(0.08, 0.12, 0.16, 0.95)
+	t_bg.set_corner_radius_all(2)
+	_tension_bar.add_theme_stylebox_override("fill", t_fill)
+	_tension_bar.add_theme_stylebox_override("background", t_bg)
 	top_bar.add_child(_tension_bar)
 
-	_tension_lbl = _make_label(top_bar, "Méndez en el baño...", Vector2(416, 20), Vector2(194, 14), 16, Color(0.4, 0.75, 0.95))
-	_tension_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	# 8. Mensaje de Instrucción Inferior (Centrado y llamativo)
+	var bot_panel := Panel.new()
+	bot_panel.position = Vector2(80, 318)
+	bot_panel.size = Vector2(480, 32)
+	var bp_st := StyleBoxFlat.new()
+	bp_st.bg_color = Color(0.04, 0.05, 0.07, 0.9)
+	bp_st.border_color = Color(0.3, 0.85, 0.45, 0.8)
+	bp_st.set_border_width_all(1)
+	bp_st.set_corner_radius_all(3)
+	bot_panel.add_theme_stylebox_override("panel", bp_st)
+	add_child(bot_panel)
 
-	# 3. Hoja Milimetrada de El Choco (Centro-Izquierda)
-	_grid_rect = TextureRect.new()
-	_grid_rect.texture = _plantilla_tex
-	_grid_rect.position = Vector2(120, 70)
-	_grid_rect.size = Vector2(220, 220)
-	_grid_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_grid_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_desk_bg.add_child(_grid_rect)
+	_status_lbl = _make_label(bot_panel, "", Vector2(10, 6), Vector2(460, 20), 16, Color(0.3, 0.95, 0.45), HORIZONTAL_ALIGNMENT_CENTER)
 
-	# Marco guía de silueta objetivo sobre la plantilla
-	_guide_box = Panel.new()
-	_guide_box.position = _target_slot
-	_guide_box.size = Vector2(44, 44)
-	var g_style := StyleBoxFlat.new()
-	g_style.bg_color = Color(0.0, 0.0, 0.0, 0.0)
-	g_style.border_color = Color(0.9, 0.25, 0.25, 0.85)
-	g_style.set_border_width_all(2)
-	_guide_box.add_theme_stylebox_override("panel", g_style)
-	_desk_bg.add_child(_guide_box)
-
-	# 4. Llavero Dorado (Controlable / Arrastrable)
-	_key_rect = TextureRect.new()
-	_key_rect.texture = _llavero_tex
-	_key_rect.position = _key_pos
-	_key_rect.size = Vector2(40, 40)
-	_key_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_key_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_key_rect.z_index = 5
-	_desk_bg.add_child(_key_rect)
-
-	# 5. Superposición de Visor Óptico Réflex (Retículas y Marco de Cámara)
-	_viewfinder_overlay = Control.new()
-	_viewfinder_overlay.size = Vector2(240, 240)
-	_viewfinder_overlay.position = Vector2(110, 60)
-	_viewfinder_overlay.mouse_filter = MOUSE_FILTER_IGNORE
-	_viewfinder_overlay.draw.connect(_on_viewfinder_draw)
-	_desk_bg.add_child(_viewfinder_overlay)
-
-	# 6. Panel Derecho: Calibración Óptica y Revelado Polaroid
-	var side_panel := Panel.new()
-	side_panel.position = Vector2(366, 68)
-	side_panel.size = Vector2(244, 236)
-	var sp_style := StyleBoxFlat.new()
-	sp_style.bg_color = Color(0.05, 0.07, 0.09, 0.94)
-	sp_style.border_color = Color(0.55, 0.45, 0.25, 0.75)
-	sp_style.set_border_width_all(1)
-	side_panel.add_theme_stylebox_override("panel", sp_style)
-	_desk_bg.add_child(side_panel)
-
-	_make_label(side_panel, "CALIBRACIÓN ÓPTICA", Vector2(14, 8), Vector2(216, 18), 16, Color(1.0, 0.85, 0.4))
-
-	# Barra de enfoque de lente
-	_make_label(side_panel, "ENFOQUE [Q / E]:", Vector2(14, 28), Vector2(216, 16), 16, Color(0.8, 0.85, 0.9))
-	_focus_bar = ProgressBar.new()
-	_focus_bar.position = Vector2(14, 46)
-	_focus_bar.size = Vector2(216, 12)
-	_focus_bar.max_value = 1.0
-	_focus_bar.value = _focus_val
-	_focus_bar.show_percentage = false
-	var fb_fill := StyleBoxFlat.new()
-	fb_fill.bg_color = Color(0.2, 0.85, 0.4, 0.9)
-	var fb_bg := StyleBoxFlat.new()
-	fb_bg.bg_color = Color(0.12, 0.15, 0.18, 0.9)
-	_focus_bar.add_theme_stylebox_override("fill", fb_fill)
-	_focus_bar.add_theme_stylebox_override("background", fb_bg)
-	side_panel.add_child(_focus_bar)
-
-	_focus_lbl = _make_label(side_panel, "NITIDEZ: 35% (BORROSO)", Vector2(14, 62), Vector2(216, 16), 16, Color(0.95, 0.4, 0.35))
-
-	# Botón físico de obturador en pantalla
-	_shutter_btn = Button.new()
-	_shutter_btn.text = "● DISPARAR OBTURADOR [ESPACIO]"
-	_shutter_btn.position = Vector2(14, 82)
-	_shutter_btn.size = Vector2(216, 26)
-	if _font:
-		_shutter_btn.add_theme_font_override("font", _font)
-		_shutter_btn.add_theme_font_size_override("font_size", 16)
-	_shutter_btn.pressed.connect(_attempt_capture_photo)
-	side_panel.add_child(_shutter_btn)
-
-	# Tarjetas de revelado instantáneo (Cara A y Cara B)
-	_polaroid_a = _build_polaroid(side_panel, "FOTO 1: CARA A (ANVERSO)", Vector2(14, 116), false)
-	_polaroid_b = _build_polaroid(side_panel, "FOTO 2: CARA B (REVERSO)", Vector2(14, 172), false)
-
-	# 7. Cubierta de Pánico: El Paño de Mostrador de la cafetería
+	# 9. Paño de cobertura (Botón de pánico [Shift])
 	_newspaper_cover = Panel.new()
-	_newspaper_cover.position = Vector2(70, 52)
-	_newspaper_cover.size = Vector2(500, 256)
-	var np_style := StyleBoxFlat.new()
-	np_style.bg_color = Color(0.92, 0.90, 0.84, 0.98)
-	np_style.border_color = Color(0.18, 0.25, 0.35, 0.98)
-	np_style.set_border_width_all(3)
-	_newspaper_cover.add_theme_stylebox_override("panel", np_style)
+	_newspaper_cover.position = Vector2(10, 48)
+	_newspaper_cover.size = Vector2(620, 302)
+	var cov_st := StyleBoxFlat.new()
+	cov_st.bg_color = Color(0.16, 0.14, 0.12, 0.98)
+	cov_st.border_color = Color(0.45, 0.35, 0.25, 0.9)
+	cov_st.set_border_width_all(2)
+	cov_st.set_corner_radius_all(4)
+	_newspaper_cover.add_theme_stylebox_override("panel", cov_st)
 	_newspaper_cover.visible = false
-	_newspaper_cover.z_index = 25
-	_desk_bg.add_child(_newspaper_cover)
+	_make_label(_newspaper_cover, "MOSTRADOR CUBIERTO CON EL PAÑO DE SERVICIO", Vector2(60, 120), Vector2(500, 24), 16, Color(0.9, 0.85, 0.75), HORIZONTAL_ALIGNMENT_CENTER)
+	_make_label(_newspaper_cover, "[Shift] para retirar el paño y continuar con la foto", Vector2(60, 148), Vector2(500, 20), 16, Color(0.7, 0.65, 0.6), HORIZONTAL_ALIGNMENT_CENTER)
+	add_child(_newspaper_cover)
 
-	var np_title := _make_label(_newspaper_cover, "PAÑO DE MOSTRADOR · CAFETERÍA DOÑA JULIA", Vector2(20, 18), Vector2(460, 28), 24, Color(0.12, 0.15, 0.2))
-	np_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var np_sub := _make_label(_newspaper_cover, "REPASADOR DE CAMARERO  ·  MÁRMOL EN LIMPIEZA", Vector2(20, 48), Vector2(460, 18), 16, Color(0.35, 0.4, 0.45))
-	np_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var np_body := _make_label(_newspaper_cover, "Cubres la plantilla milimetrada y la llave con el paño de cocina limpio,\nfingiendo repasar el mostrador de mármol con total naturalidad.\nCualquiera que se asome solo ve a un ayudante aseando la barra.", Vector2(30, 84), Vector2(440, 80), 16, Color(0.18, 0.2, 0.22))
-	np_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-
-	# 8. Barra inferior de control de pánico
-	_panic_indicator = Panel.new()
-	_panic_indicator.position = Vector2(20, 318)
-	_panic_indicator.size = Vector2(600, 30)
-	var pi_style := StyleBoxFlat.new()
-	pi_style.bg_color = Color(0.06, 0.08, 0.10, 0.95)
-	pi_style.border_color = Color(0.35, 0.35, 0.35, 0.6)
-	pi_style.set_border_width_all(1)
-	_panic_indicator.add_theme_stylebox_override("panel", pi_style)
-	add_child(_panic_indicator)
-
-	_make_label(_panic_indicator, "ESTADO: MOSTRADOR EXPUESTO  ·  [SHIFT] / [P] PARA TAPAR CON EL PAÑO", Vector2(12, 6), Vector2(576, 18), 16, Color(0.5, 0.95, 0.5))
-
-	# 9. Flash de obturador fotográfico
+	# 10. Flash blanco de la cámara
 	_flash_rect = ColorRect.new()
 	_flash_rect.size = Vector2(640, 360)
-	_flash_rect.color = Color(1.0, 1.0, 1.0, 0.0)
+	_flash_rect.color = Color(1, 1, 1, 0)
 	_flash_rect.mouse_filter = MOUSE_FILTER_IGNORE
-	_flash_rect.z_index = 50
 	add_child(_flash_rect)
 
 
-func _on_viewfinder_draw() -> void:
-	# Dibujar retículas esquineras de visor de cámara analógica
-	var col := Color(0.9, 0.8, 0.3, 0.75) if not _has_played_beep else Color(0.2, 0.95, 0.4, 0.9)
-	var sz := Vector2(240, 240)
-	var arm := 18.0
-	# Esquina sup-izq
-	_viewfinder_overlay.draw_line(Vector2(4, 4), Vector2(4 + arm, 4), col, 2.0)
-	_viewfinder_overlay.draw_line(Vector2(4, 4), Vector2(4, 4 + arm), col, 2.0)
-	# Esquina sup-der
-	_viewfinder_overlay.draw_line(Vector2(sz.x - 4, 4), Vector2(sz.x - 4 - arm, 4), col, 2.0)
-	_viewfinder_overlay.draw_line(Vector2(sz.x - 4, 4), Vector2(sz.x - 4, 4 + arm), col, 2.0)
-	# Esquina inf-izq
-	_viewfinder_overlay.draw_line(Vector2(4, sz.y - 4), Vector2(4 + arm, sz.y - 4), col, 2.0)
-	_viewfinder_overlay.draw_line(Vector2(4, sz.y - 4), Vector2(4, sz.y - 4 - arm), col, 2.0)
-	# Esquina inf-der
-	_viewfinder_overlay.draw_line(Vector2(sz.x - 4, sz.y - 4), Vector2(sz.x - 4 - arm, sz.y - 4), col, 2.0)
-	_viewfinder_overlay.draw_line(Vector2(sz.x - 4, sz.y - 4), Vector2(sz.x - 4, sz.y - 4 - arm), col, 2.0)
-
-
-func _make_label(parent: Node, text: String, pos: Vector2, sz: Vector2, font_sz: int, color: Color) -> Label:
-	var lbl := Label.new()
-	lbl.text = text
-	lbl.position = pos
-	lbl.size = sz
-	if _font:
-		lbl.add_theme_font_override("font", _font)
-		lbl.add_theme_font_size_override("font_size", font_sz)
-	lbl.add_theme_color_override("font_color", color)
-	lbl.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.9))
-	lbl.add_theme_constant_override("shadow_offset_x", 1)
-	lbl.add_theme_constant_override("shadow_offset_y", 1)
-	parent.add_child(lbl)
-	return lbl
-
-
-func _build_polaroid(parent: Node, title: String, pos: Vector2, done: bool) -> Panel:
+func _build_polaroid(parent: Node, title: String, pos: Vector2) -> Panel:
 	var p := Panel.new()
 	p.position = pos
-	p.size = Vector2(216, 48)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.12, 0.24, 0.16, 0.95) if done else Color(0.14, 0.11, 0.11, 0.9)
-	style.border_color = Color(0.3, 0.9, 0.45) if done else Color(0.7, 0.35, 0.3)
-	style.set_border_width_all(1)
-	p.add_theme_stylebox_override("panel", style)
+	p.size = Vector2(154, 58)
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.10, 0.12, 0.15, 0.9)
+	st.border_color = Color(0.35, 0.40, 0.45, 0.7)
+	st.set_border_width_all(1)
+	st.set_corner_radius_all(3)
+	p.add_theme_stylebox_override("panel", st)
 	parent.add_child(p)
 
-	var icon_str := "[✓] " if done else "[ ] "
-	var lbl := _make_label(p, icon_str + title, Vector2(8, 6), Vector2(200, 18), 16, Color(0.4, 1.0, 0.5) if done else Color(0.9, 0.5, 0.5))
-	lbl.name = "Texto"
-	var sub := _make_label(p, "ESCALA 1:1 REVELADA" if done else "PENDIENTE DE REGISTRO", Vector2(8, 24), Vector2(200, 16), 16, Color(0.7, 0.9, 0.7) if done else Color(0.65, 0.65, 0.65))
-	sub.name = "Sub"
+	_make_label(p, title, Vector2(6, 4), Vector2(142, 16), 16, Color(0.85, 0.85, 0.85))
+
+	var status := Label.new()
+	status.name = "Status"
+	status.position = Vector2(6, 22)
+	status.size = Vector2(142, 16)
+	status.text = "Pendiente"
+	if _font:
+		status.add_theme_font_override("font", _font)
+		status.add_theme_font_size_override("font_size", 16)
+	status.add_theme_color_override("font_color", Color(0.85, 0.4, 0.35))
+	p.add_child(status)
+
+	var hint := Label.new()
+	hint.name = "Hint"
+	hint.position = Vector2(6, 38)
+	hint.size = Vector2(142, 16)
+	hint.text = "Arrastra la llave aquí"
+	if _font:
+		hint.add_theme_font_override("font", _font)
+		hint.add_theme_font_size_override("font_size", 14)
+	hint.add_theme_color_override("font_color", Color(0.55, 0.6, 0.65))
+	p.add_child(hint)
 	return p
 
 
-func _process(delta: float) -> void:
-	if _is_finished:
+func _update_step_ui() -> void:
+	match _current_step:
+		Step.PLACE_KEY:
+			_status_lbl.text = "1. Arrastra la llave con el ratón hacia la hoja milimetrada."
+			_viewfinder.visible = false
+			if is_instance_valid(_action_btn):
+				_action_btn.text = "Llevar a Hoja"
+		Step.SHOOT_SIDE_A:
+			_status_lbl.text = "2. ¡Llave centrada! Presiona [Espacio] para la foto (Cara A)."
+			_viewfinder.visible = true
+			_viewfinder.queue_redraw()
+			if is_instance_valid(_action_btn):
+				_action_btn.text = "Foto Cara A [Espacio]"
+		Step.SHOOT_SIDE_B:
+			_status_lbl.text = "3. Llave volteada. Presiona [Espacio] para fotografiar la Cara B."
+			_viewfinder.visible = true
+			_viewfinder.queue_redraw()
+			if is_instance_valid(_action_btn):
+				_action_btn.text = "Foto Cara B [Espacio]"
+		Step.RETURN_KEY:
+			_status_lbl.text = "4. ¡Rápido! Arrastra la llave de vuelta al saco de Méndez."
+			_viewfinder.visible = false
+			if is_instance_valid(_action_btn):
+				_action_btn.text = "Guardar en Saco"
+		Step.COMPLETE:
+			_status_lbl.text = "¡Huellas borradas! Ambas caras registradas con éxito."
+			_viewfinder.visible = false
+			if is_instance_valid(_action_btn):
+				_action_btn.text = "¡Listo!"
+
+
+func _on_viewfinder_draw() -> void:
+	var color := Color(0.25, 0.95, 0.45, 0.95)
+	var sz := _viewfinder.size
+	var arm := 18.0
+	var th := 2.5
+
+	# 4 Esquinas de encuadre de cámara
+	_viewfinder.draw_line(Vector2(0, 0), Vector2(arm, 0), color, th)
+	_viewfinder.draw_line(Vector2(0, 0), Vector2(0, arm), color, th)
+	_viewfinder.draw_line(Vector2(sz.x, 0), Vector2(sz.x - arm, 0), color, th)
+	_viewfinder.draw_line(Vector2(sz.x, 0), Vector2(sz.x, arm), color, th)
+	_viewfinder.draw_line(Vector2(0, sz.y), Vector2(arm, sz.y), color, th)
+	_viewfinder.draw_line(Vector2(0, sz.y), Vector2(0, sz.y - arm), color, th)
+	_viewfinder.draw_line(Vector2(sz.x, sz.y), Vector2(sz.x - arm, sz.y), color, th)
+	_viewfinder.draw_line(Vector2(sz.x, sz.y), Vector2(sz.x, sz.y - arm), color, th)
+
+	# Cruz central sutil
+	var c := sz * 0.5
+	_viewfinder.draw_line(Vector2(c.x - 8, c.y), Vector2(c.x + 8, c.y), color * 0.7, 1.0)
+	_viewfinder.draw_line(Vector2(c.x, c.y - 8), Vector2(c.x, c.y + 8), color * 0.7, 1.0)
+
+
+func _on_primary_action() -> void:
+	if _is_finished or _is_covered:
 		return
 
-	# Temporizador de Pasos de Méndez en la galería
-	_tension_timer = maxf(0.0, _tension_timer - delta)
-	_tension_bar.value = _tension_timer
-
-	# Sonido periódico de agua / pasos distantes
-	_faucet_audio_cooldown -= delta
-	if _faucet_audio_cooldown <= 0.0 and _tension_timer > 0.0:
-		_faucet_audio_cooldown = 1.15
-		if audio and audio.has_method("play"):
-			audio.play("water_faucet", 0.05, -10.0)
-
-	if _tension_timer > 6.0:
-		_tension_lbl.text = "Méndez en baño (%.1fs)..." % _tension_timer
-		_tension_lbl.add_theme_color_override("font_color", Color(0.4, 0.75, 0.95))
-		var fill_style := _tension_bar.get_theme_stylebox("fill") as StyleBoxFlat
-		if fill_style: fill_style.bg_color = Color(0.25, 0.65, 0.95, 0.9)
-	elif _tension_timer > 0.0:
-		_tension_lbl.text = "¡PASOS EN PASILLO! (%.1fs)" % _tension_timer
-		_tension_lbl.add_theme_color_override("font_color", Color(1.0, 0.6, 0.2))
-		var fill_style := _tension_bar.get_theme_stylebox("fill") as StyleBoxFlat
-		if fill_style: fill_style.bg_color = Color(0.95, 0.55, 0.2, 0.95)
-	else:
-		_tension_lbl.text = "¡MÉNDEZ ASOMA AL LOCAL!"
-		_tension_lbl.add_theme_color_override("font_color", Color(1.0, 0.25, 0.25))
-
-		# Si el tiempo expira y la mesa NO está tapada con el paño, Méndez atrapa a Samuel
-		if not _is_covered:
-			_fail_caught()
-
-	_handle_input_movement(delta)
-	_update_visuals()
-
-
-func _handle_input_movement(delta: float) -> void:
-	if _is_covered:
-		return
-
-	var move := Vector2.ZERO
-	if Input.is_action_pressed("ui_right") or Input.is_key_pressed(KEY_D):
-		move.x += 1.0
-	if Input.is_action_pressed("ui_left") or Input.is_key_pressed(KEY_A):
-		move.x -= 1.0
-	if Input.is_action_pressed("ui_down") or Input.is_key_pressed(KEY_S):
-		move.y += 1.0
-	if Input.is_action_pressed("ui_up") or Input.is_key_pressed(KEY_W):
-		move.y -= 1.0
-
-	if move != Vector2.ZERO:
-		_key_pos += move.normalized() * 115.0 * delta
-		_key_pos.x = clampf(_key_pos.x, 130, 560)
-		_key_pos.y = clampf(_key_pos.y, 75, 275)
-		_key_rect.position = _key_pos
-
-	# Calibración de foco óptico con Q y E
-	if Input.is_key_pressed(KEY_Q):
-		_focus_val = maxf(0.0, _focus_val - 0.75 * delta)
-	elif Input.is_key_pressed(KEY_E):
-		_focus_val = minf(1.0, _focus_val + 0.75 * delta)
-	_focus_bar.value = _focus_val
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if _is_finished:
-		return
-
-	if event is InputEventKey and event.pressed:
-		if event.keycode == KEY_SHIFT or event.keycode == KEY_P:
-			_toggle_newspaper_cover()
-		elif event.keycode == KEY_F and not _is_covered:
-			_flip_key()
-		elif event.keycode == KEY_SPACE and not _is_covered:
+	match _current_step:
+		Step.PLACE_KEY:
+			_snap_key_to_paper()
+		Step.SHOOT_SIDE_A:
 			_attempt_capture_photo()
+			_flip_key()
+		Step.SHOOT_SIDE_B:
+			if not _is_flipped:
+				_flip_key()
+			_attempt_capture_photo()
+		Step.RETURN_KEY:
+			_snap_key_to_saco()
 
 
-func _toggle_newspaper_cover() -> void:
-	_is_covered = not _is_covered
-	_newspaper_cover.visible = _is_covered
-	if audio and audio.has_method("play"):
-		audio.play("wood_tap")
+func _on_key_gui_input(event: InputEvent) -> void:
+	if _is_finished or _is_covered:
+		return
 
-	var lbl := _panic_indicator.get_node_or_null("Texto") as Label
-	if not lbl:
-		for c in _panic_indicator.get_children():
-			if c is Label:
-				lbl = c
-				break
-	if lbl:
-		if _is_covered:
-			lbl.text = "ESTADO: MOSTRADOR TAPADO CON EL PAÑO · [SHIFT] / [P] PARA DESTAPAR"
-			lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_is_dragging = true
+			_drag_offset = _key_container.position - get_local_mouse_position()
 		else:
-			lbl.text = "ESTADO: MOSTRADOR EXPUESTO  ·  [SHIFT] / [P] PARA TAPAR CON EL PAÑO"
-			lbl.add_theme_color_override("font_color", Color(0.5, 0.95, 0.5))
+			if _is_dragging:
+				_is_dragging = false
+				_check_drop_zone()
+
+
+func _input(event: InputEvent) -> void:
+	if _is_finished or _is_covered:
+		return
+
+	if event is InputEventMouseMotion and _is_dragging:
+		var mouse_pos := get_local_mouse_position()
+		_key_container.position = mouse_pos + _drag_offset
+		_key_pos = _key_container.position
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		if _is_dragging:
+			_is_dragging = false
+			_check_drop_zone()
+
+
+func _check_drop_zone() -> void:
+	var key_center := _key_container.position + _key_container.size * 0.5
+
+	if _current_step == Step.PLACE_KEY:
+		# Si soltó sobre la hoja milimetrada (área entre X=200 y X=430, Y=60 a Y=290)
+		if key_center.x >= 200 and key_center.x <= 440 and key_center.y >= 60 and key_center.y <= 290:
+			_snap_key_to_paper()
+		else:
+			# Vuelve al saco
+			_snap_key_to_saco(false)
+	elif _current_step == Step.RETURN_KEY:
+		# Si soltó de vuelta en el área del saco (X < 190)
+		if key_center.x < 190:
+			_snap_key_to_saco(true)
+		else:
+			# Vuelve al centro de la hoja
+			_snap_key_to_paper(false)
+
+
+func _snap_key_to_paper(advance: bool = true) -> void:
+	if is_instance_valid(audio):
+		audio.play("clink")
+	var tw := create_tween()
+	tw.tween_property(_key_container, "position", _target_slot, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(func():
+		_key_pos = _target_slot
+		if advance:
+			_current_step = Step.SHOOT_SIDE_A
+			_update_step_ui()
+	)
+
+
+func _snap_key_to_saco(complete: bool = true) -> void:
+	if is_instance_valid(audio):
+		audio.play("cloth")
+	var tw := create_tween()
+	tw.tween_property(_key_container, "position", _saco_slot, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(func():
+		_key_pos = _saco_slot
+		if complete and _current_step == Step.RETURN_KEY:
+			_current_step = Step.COMPLETE
+			_update_step_ui()
+			_complete_success()
+	)
+
+
+func _attempt_capture_photo() -> void:
+	if _is_finished or _is_covered:
+		return
+
+	# Destello fotográfico
+	_flash()
+	if is_instance_valid(audio):
+		audio.play("clink")
+
+	if not _side_a_done:
+		_side_a_done = true
+		_update_polaroid_card(_polaroid_a, "¡Cara A Registrada!", true)
+		_current_step = Step.SHOOT_SIDE_B
+		_update_step_ui()
+	elif not _side_b_done:
+		_side_b_done = true
+		_update_polaroid_card(_polaroid_b, "¡Cara B Registrada!", true)
+		_current_step = Step.RETURN_KEY
+		_update_step_ui()
 
 
 func _flip_key() -> void:
 	_is_flipped = not _is_flipped
-	_key_rect.flip_h = _is_flipped
-	if audio and audio.has_method("play"):
+	if is_instance_valid(audio):
 		audio.play("clink")
-	# Reajustar ligeramente el foco óptico tras voltear
-	_target_focus = 0.60
-	_has_played_beep = false
-
-
-func _update_visuals() -> void:
-	# 1. Distancia de alineación a la plantilla
-	var dist: float = (_key_pos - _target_slot).length()
-	var is_aligned: bool = dist <= 12.0
-
-	var g_style := _guide_box.get_theme_stylebox("panel") as StyleBoxFlat
-	if g_style:
-		g_style.border_color = Color(0.2, 0.95, 0.4, 0.95) if is_aligned else Color(0.95, 0.25, 0.25, 0.8)
-
-	# 2. Nitidez de lente
-	var diff: float = absf(_focus_val - _target_focus)
-	var sharpness: float = maxf(0.0, 1.0 - diff * 3.8)
-	var pct: int = int(sharpness * 100.0)
-
-	if sharpness >= 0.85 and is_aligned:
-		_focus_lbl.text = "NITIDEZ: %d%% · FOCO ÓPTIMO" % pct
-		_focus_lbl.add_theme_color_override("font_color", Color(0.25, 1.0, 0.4))
-		if not _has_played_beep:
-			_has_played_beep = true
-			if audio and audio.has_method("play"):
-				audio.play("ting")
-			_viewfinder_overlay.queue_redraw()
-	else:
-		_focus_lbl.text = "NITIDEZ: %d%% · (DESENFOCADO)" % pct
-		_focus_lbl.add_theme_color_override("font_color", Color(0.95, 0.4, 0.3))
-		if _has_played_beep:
-			_has_played_beep = false
-			_viewfinder_overlay.queue_redraw()
-
-
-func _attempt_capture_photo() -> void:
-	var dist: float = (_key_pos - _target_slot).length()
-	var is_aligned: bool = dist <= 12.0
-	var sharpness: float = maxf(0.0, 1.0 - absf(_focus_val - _target_focus) * 3.8)
-
-	if not is_aligned:
-		if audio and audio.has_method("play"):
-			audio.play("wood_tap")
-		return
-
-	if sharpness < 0.85:
-		if audio and audio.has_method("play"):
-			audio.play("scratch")
-		return
-
-	# Captura válida con obturador y flash
-	if audio and audio.has_method("play"):
-		audio.play("camera_shutter")
-
 	var tw := create_tween()
-	_flash_rect.color.a = 0.92
-	tw.tween_property(_flash_rect, "color:a", 0.0, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-
-	if not _side_a_done:
-		_side_a_done = true
-		_update_polaroid(_polaroid_a, "FOTO 1: CARA A (ANVERSO)", true)
-		_target_focus = 0.58
-		_has_played_beep = false
-	elif not _side_b_done:
-		if not _is_flipped:
-			# Requiere haber volteado la llave con F
-			return
-		_side_b_done = true
-		_update_polaroid(_polaroid_b, "FOTO 2: CARA B (REVERSO)", true)
-		_complete_success()
+	tw.tween_property(_key_container, "scale:x", -1.0 if _is_flipped else 1.0, 0.22).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
-func _update_polaroid(card: Panel, text: String, done: bool) -> void:
-	var style := card.get_theme_stylebox("panel") as StyleBoxFlat
-	if style:
-		style.bg_color = Color(0.12, 0.24, 0.16, 0.95)
-		style.border_color = Color(0.3, 0.9, 0.45)
-	var lbl := card.get_node_or_null("Texto") as Label
-	if lbl:
-		lbl.text = "[✓] " + text
-		lbl.add_theme_color_override("font_color", Color(0.4, 1.0, 0.5))
-	var sub := card.get_node_or_null("Sub") as Label
-	if sub:
-		sub.text = "ESCALA 1:1 REVELADA"
-		sub.add_theme_color_override("font_color", Color(0.7, 0.9, 0.7))
+func _flash() -> void:
+	_flash_rect.color = Color(1, 1, 1, 0.9)
+	var tw := create_tween()
+	tw.tween_property(_flash_rect, "color:a", 0.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func _update_polaroid_card(card: Panel, text: String, done: bool) -> void:
+	if not is_instance_valid(card):
+		return
+	var st := card.get_node_or_null("Status") as Label
+	var hint := card.get_node_or_null("Hint") as Label
+	if st:
+		st.text = text
+		st.add_theme_color_override("font_color", Color(0.25, 0.95, 0.45) if done else Color(0.85, 0.4, 0.35))
+	if hint:
+		hint.text = "Escala 1:1 verificada ✓" if done else "Pendiente"
+		hint.add_theme_color_override("font_color", Color(0.9, 0.85, 0.5) if done else Color(0.55, 0.6, 0.65))
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.12, 0.16, 0.14, 0.95) if done else Color(0.10, 0.12, 0.15, 0.9)
+	box.border_color = Color(0.3, 0.9, 0.4, 0.9) if done else Color(0.35, 0.40, 0.45, 0.7)
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(3)
+	card.add_theme_stylebox_override("panel", box)
+
+
+func _toggle_newspaper_cover() -> void:
+	_is_covered = not _is_covered
+	if is_instance_valid(_newspaper_cover):
+		_newspaper_cover.visible = _is_covered
+	if is_instance_valid(audio):
+		audio.play("cloth")
 
 
 func _complete_success() -> void:
 	if _is_finished or _completed_emitted:
 		return
 	_is_finished = true
-	if audio and audio.has_method("play"):
-		audio.play("ting")
-
-	var tw := create_tween()
-	tw.tween_interval(0.65)
-	tw.tween_callback(func():
-		if not _completed_emitted:
-			_completed_emitted = true
-			completed.emit(true)
+	_completed_emitted = true
+	if is_instance_valid(audio):
+		audio.play("success")
+	get_tree().create_timer(0.65, false).timeout.connect(func():
+		completed.emit(true)
 		queue_free()
 	)
+
+
+func cancel() -> void:
+	if _is_finished or _completed_emitted:
+		return
+	_is_finished = true
+	_completed_emitted = true
+	cancelled.emit()
+	queue_free()
 
 
 func _fail_caught() -> void:
 	if _is_finished or _completed_emitted:
 		return
 	_is_finished = true
-	if audio and audio.has_method("play"):
-		audio.play("alarm")
+	_completed_emitted = true
+	completed.emit(false)
+	queue_free()
 
-	var tw := create_tween()
-	tw.tween_interval(0.85)
-	tw.tween_callback(func():
-		if not _completed_emitted:
-			_completed_emitted = true
-			completed.emit(false)
-		queue_free()
-	)
+
+func _process(delta: float) -> void:
+	if _is_finished or _completed_emitted:
+		return
+
+	if not _is_covered:
+		_tension_timer = maxf(0.0, _tension_timer - delta)
+		if is_instance_valid(_tension_bar):
+			_tension_bar.value = _tension_timer
+		if _tension_timer <= 0.0:
+			_fail_caught()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _is_finished or _completed_emitted:
+		return
+
+	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE):
+		get_viewport().set_input_as_handled()
+		cancel()
+		return
+
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_SHIFT:
+			get_viewport().set_input_as_handled()
+			_toggle_newspaper_cover()
+			return
+		elif event.keycode == KEY_SPACE or event.keycode == KEY_E or event.keycode == KEY_ENTER:
+			get_viewport().set_input_as_handled()
+			_on_primary_action()
+			return
+		elif event.keycode == KEY_F:
+			get_viewport().set_input_as_handled()
+			_flip_key()
+			return
+
+
+func _make_label(parent: Node, text: String, pos: Vector2, sz: Vector2, font_sz: int, color: Color, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.position = pos
+	l.size = sz
+	l.horizontal_alignment = align
+	if _font:
+		l.add_theme_font_override("font", _font)
+		l.add_theme_font_size_override("font_size", font_sz)
+	l.add_theme_color_override("font_color", color)
+	parent.add_child(l)
+	return l

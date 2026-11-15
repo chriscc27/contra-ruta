@@ -635,6 +635,7 @@ func _choco_flee() -> void:
 	if choco_state == ChocoState.DONE:
 		return
 	choco_state = ChocoState.FLEEING
+	set_guide(choco, "¡El Choco se escapa!")
 	choco.say("¡!", 1.2)
 	audio.play("clink")
 	var north := choco.position.y < 368.0
@@ -931,14 +932,26 @@ func on_reckless_crossing() -> void:
 
 func _update_objective() -> void:
 	if choco_state == ChocoState.FLEEING:
+		set_guide(choco, "¡El Choco se escapa!")
 		return
 	if choco_state == ChocoState.CORNERED:
 		set_objective("El Choco te escucha. Dile la seña... si nadie está mirando.")
+		set_guide(choco, "El Choco")
 		return
 	if testimonies < 3:
 		set_objective("Habla con los 3 caseros (salteñera, yatiri, cholita de la Sagárnaga) para reconocer a El Choco (%d/3 testimonios)." % testimonies)
+		if not GameManager.has_note(&"t_saltenera") and is_instance_valid(saltenera_npc):
+			set_guide(saltenera_npc, "Salteñera")
+		elif not GameManager.has_note(&"t_yatiri") and is_instance_valid(yatiri_npc):
+			set_guide(yatiri_npc, "Yatiri")
+		elif not GameManager.has_note(&"t_cholita") and is_instance_valid(cholita_npc):
+			set_guide(cholita_npc, "Cholita Sagárnaga")
+		else:
+			clear_guide()
 	else:
 		set_objective("Compara a los de gorra con las pistas de tu libreta. Abórdalo caminando y sin guardias.")
+		if is_instance_valid(choco):
+			set_guide(choco, "Hombre de gorra")
 
 
 func caught_reason() -> String:

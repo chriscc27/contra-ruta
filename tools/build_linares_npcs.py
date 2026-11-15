@@ -84,10 +84,143 @@ def build(sam, *, skin, hair, torso, pants, shoes, decorate, action_rows=True):
 
 
 # ---------------------------------------------------------------- MASCARERO (Don Saturnino)
+def apply_saturnino_face(f, dr, bob):
+    """Render crisp, dignified artisan elder face with clear eyes, silver brows, and mustache."""
+    is_down = dr in (0, 4)
+    is_side = dr in SIDE
+
+    SKIN_BASE = SKIN_ELDER[1]        # (215, 150, 120, 255)
+    SKIN_SHADOW = SKIN_ELDER[2]      # (180, 115, 90, 255)
+    SKIN_HL = SKIN_ELDER[0]          # (238, 185, 150, 255)
+    SILVER_HL = RAMP_HAIR_WHITE.hl   # (224, 222, 228, 255)
+    SILVER_MID = RAMP_HAIR_WHITE.base# (188, 186, 194, 255)
+    SILVER_DARK = RAMP_HAIR_WHITE.shadow # (138, 134, 144, 255)
+    PUPIL = (22, 20, 26, 255)
+    PUPIL_SOFT = (45, 38, 45, 255)
+    EYE_WHITE_COL = (248, 248, 252, 255)
+    EYE_WHITE_SOFT = (215, 215, 225, 255)
+
+    if is_down:
+        # 1. Clean forehead / skin base
+        for y in range(8 + bob, 10 + bob):
+            for x in range(12, 20):
+                put_px(f, x, y, SKIN_BASE)
+
+        # 2. Eyebrows (thick distinguished artisan silver brows)
+        # Left brow (viewer's left: x=11..14)
+        put_px(f, 11, 10 + bob, SILVER_DARK)
+        put_px(f, 12, 10 + bob, SILVER_HL)
+        put_px(f, 13, 10 + bob, SILVER_HL)
+        put_px(f, 14, 10 + bob, SILVER_MID)
+
+        put_px(f, 15, 10 + bob, SKIN_BASE)
+        put_px(f, 16, 10 + bob, SKIN_BASE)
+
+        # Right brow (viewer's right: x=17..20)
+        put_px(f, 17, 10 + bob, SILVER_MID)
+        put_px(f, 18, 10 + bob, SILVER_HL)
+        put_px(f, 19, 10 + bob, SILVER_HL)
+        put_px(f, 20, 10 + bob, SILVER_DARK)
+
+        # 3. Eyelids / crease at y=11
+        put_px(f, 11, 11 + bob, SKIN_SHADOW)
+        put_px(f, 12, 11 + bob, (50, 35, 35, 255))
+        put_px(f, 13, 11 + bob, (50, 35, 35, 255))
+        put_px(f, 14, 11 + bob, SKIN_SHADOW)
+
+        put_px(f, 15, 11 + bob, SKIN_BASE)
+        put_px(f, 16, 11 + bob, SKIN_BASE)
+
+        put_px(f, 17, 11 + bob, SKIN_SHADOW)
+        put_px(f, 18, 11 + bob, (50, 35, 35, 255))
+        put_px(f, 19, 11 + bob, (50, 35, 35, 255))
+        put_px(f, 20, 11 + bob, SKIN_SHADOW)
+
+        # 4. Eyes at y=12 (crisp, beautiful contrast, perfectly symmetric)
+        # Left eye: white at 12, dark pupil at 13, shadow at 14
+        put_px(f, 11, 12 + bob, SKIN_BASE)
+        put_px(f, 12, 12 + bob, EYE_WHITE_COL)
+        put_px(f, 13, 12 + bob, PUPIL)
+        put_px(f, 14, 12 + bob, SKIN_SHADOW)
+
+        # Center nose bridge
+        put_px(f, 15, 12 + bob, SKIN_BASE)
+        put_px(f, 16, 12 + bob, SKIN_SHADOW)
+
+        # Right eye: shadow at 18, dark pupil at 19, white at 20
+        put_px(f, 17, 12 + bob, SKIN_BASE)
+        put_px(f, 18, 12 + bob, SKIN_SHADOW)
+        put_px(f, 19, 12 + bob, PUPIL)
+        put_px(f, 20, 12 + bob, EYE_WHITE_COL)
+        put_px(f, 21, 12 + bob, SKIN_BASE)
+
+        # 5. Nose & upper lip / cheeks at y=13
+        for x in range(11, 21):
+            put_px(f, x, 13 + bob, SKIN_BASE)
+        put_px(f, 15, 13 + bob, SKIN_HL)
+        put_px(f, 16, 13 + bob, SKIN_SHADOW)
+
+        # 6. Silver artisan mustache at y=14
+        put_px(f, 12, 14 + bob, SILVER_DARK)
+        put_px(f, 13, 14 + bob, SILVER_MID)
+        put_px(f, 14, 14 + bob, SILVER_HL)
+        put_px(f, 15, 14 + bob, SILVER_MID)
+        put_px(f, 16, 14 + bob, SILVER_MID)
+        put_px(f, 17, 14 + bob, SILVER_HL)
+        put_px(f, 18, 14 + bob, SILVER_MID)
+        put_px(f, 19, 14 + bob, SILVER_DARK)
+
+        # 7. Chin at y=15
+        for x in range(13, 19):
+            put_px(f, x, 15 + bob, SKIN_BASE)
+        put_px(f, 15, 15 + bob, SKIN_SHADOW)
+        put_px(f, 16, 15 + bob, SKIN_SHADOW)
+
+    elif is_side:
+        # Forehead at y=8
+        put_px(f, 18, 8 + bob, SKIN_BASE)
+        put_px(f, 19, 8 + bob, SKIN_BASE)
+
+        # Eyebrow at y=9
+        put_px(f, 18, 9 + bob, SILVER_DARK)
+        put_px(f, 19, 9 + bob, SILVER_HL)
+        put_px(f, 20, 9 + bob, SILVER_HL)
+
+        # Eye upper at y=10
+        put_px(f, 18, 10 + bob, SKIN_BASE)
+        put_px(f, 19, 10 + bob, EYE_WHITE_COL)
+        put_px(f, 20, 10 + bob, PUPIL)
+        put_px(f, 21, 10 + bob, SKIN_SHADOW)
+
+        # Eye lower at y=11
+        put_px(f, 18, 11 + bob, SKIN_BASE)
+        put_px(f, 19, 11 + bob, EYE_WHITE_SOFT)
+        put_px(f, 20, 11 + bob, PUPIL_SOFT)
+        put_px(f, 21, 11 + bob, SKIN_BASE)
+
+        # Nose profile at y=12
+        put_px(f, 18, 12 + bob, SKIN_BASE)
+        put_px(f, 19, 12 + bob, SKIN_BASE)
+        put_px(f, 20, 12 + bob, SKIN_BASE)
+        put_px(f, 21, 12 + bob, SKIN_SHADOW)
+        put_px(f, 22, 12 + bob, SKIN_BASE)
+
+        # Mustache profile at y=13
+        put_px(f, 19, 13 + bob, SILVER_DARK)
+        put_px(f, 20, 13 + bob, SILVER_MID)
+        put_px(f, 21, 13 + bob, SILVER_HL)
+        put_px(f, 22, 13 + bob, SILVER_MID)
+
+        # Chin at y=14
+        put_px(f, 19, 14 + bob, SKIN_BASE)
+        put_px(f, 20, 14 + bob, SKIN_BASE)
+        put_px(f, 21, 14 + bob, SKIN_SHADOW)
+
+
 def deco_mascarero(f, r, dr, c, bob):
     side = dr in SIDE
     up = dr in UP
-    apply_elder_face(f, dr, bob, RAMP_HAIR_WHITE, SKIN_ELDER)
+    apply_saturnino_face(f, dr, bob)
     # Delantal de cuero de artesano sobre la camisa
     if not up:
         if not side:

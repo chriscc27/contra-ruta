@@ -21,9 +21,15 @@ func _ready() -> void:
 	_setup()
 
 
+func set_on_top(on_top: bool) -> void:
+	_setup()
+	position.y = 56.0 if on_top else 238.0
+
+
 func _setup() -> void:
 	if speaker != null:
 		return
+	z_index = 10
 	position = Vector2(16, 238)
 	size = Vector2(608, 108)
 	var style := StyleBoxFlat.new()
@@ -78,7 +84,7 @@ func _process(delta: float) -> void:
 		_last_sound_count = body.visible_characters
 		letters_revealed.emit()
 		character_revealed.emit()
-	hint.text = "E / Z / clic · continuar" if body.visible_characters >= body.get_total_character_count() else "E / Z / clic · mostrar texto"
+	hint.text = "E / clic · continuar" if body.visible_characters >= body.get_total_character_count() else "E / clic · mostrar texto"
 
 
 func advance() -> void:

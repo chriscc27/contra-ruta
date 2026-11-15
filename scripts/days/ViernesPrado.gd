@@ -226,9 +226,9 @@ func _process_mendez_bano_timer(delta: float) -> void:
 	mendez_bano_timer = maxf(0.0, mendez_bano_timer - delta)
 
 	if mendez_bano_timer > 6.0:
-		set_objective("¡Fotografía la llave sobre el saco en el mostrador! [E] (Méndez vuelve en %.0fs)" % ceilf(mendez_bano_timer))
+		set_objective("¡Fotografía la llave sobre el saco en el mostrador! [E] (Méndez vuelve en %.0fs)" % ceilf(mendez_bano_timer), saco_mendez_prop, "Saco con Llave")
 	elif mendez_bano_timer > 0.0:
-		set_objective("¡PASOS EN PASILLO! Méndez vuelve en %.1fs ¡Fotografía la llave ya! [E]" % mendez_bano_timer)
+		set_objective("¡PASOS EN PASILLO! Méndez vuelve en %.1fs ¡Fotografía la llave ya! [E]" % mendez_bano_timer, saco_mendez_prop, "Saco con Llave")
 		if not mendez_bano_warned:
 			mendez_bano_warned = true
 			audio.play("water_faucet")
@@ -429,12 +429,12 @@ func _build_shop_interior() -> void:
 		var sx: float = stool_xs[i]
 		var stool := add_city_prop("tienda_banqueta", Vector2(sx, -172), Vector2(10, 6))
 		stool.name = "Banqueta%d" % (i + 1)
-		register(stool, "Sentarse en la banqueta del mostrador", _sit_on_stool.bind(stool), can_sit, 26.0)
+		register(stool, "Sentarse en la banqueta del mostrador", _sit_on_stool.bind(stool), func(): return can_sit.call() and is_instance_valid(player) and player.global_position.y > stool.global_position.y - 2.0, 26.0)
 
 	var table_positions := [
-		Vector2(1670, -220),
-		Vector2(1730, -175),
-		Vector2(1720, -130)
+		Vector2(1645, -230),
+		Vector2(1725, -230),
+		Vector2(1685, -175)
 	]
 	for i in range(table_positions.size()):
 		var t_pos: Vector2 = table_positions[i]
@@ -458,10 +458,15 @@ func _spawn_shop_customer(_idx: int) -> void:
 	return
 
 
+## En Viernes la llegada se gestiona independientemente en la acera sur
+func _start_intro_walk() -> void:
+	pass
+
+
 func level_process(delta: float) -> void:
 	_update_tray_visibility()
 
-	# Detectar aproximación a la rampa exterior para activar el monólogo sobre la vagoneta
+	# Calzada y acera exterior: aproximación a la rampa para avistar vagoneta
 	if v_phase == ViernesPhase.LLEGADA_PRADO and not is_inside_shop:
 		if player.position.y < 500.0 and player.position.x >= 1350.0 and player.position.x <= 1850.0:
 			_spot_vagoneta()
@@ -609,31 +614,33 @@ func _trigger_varita_distraction() -> void:
 func _update_objective() -> void:
 	match v_phase:
 		ViernesPhase.LLEGADA_PRADO:
-			set_objective("Cruza El Prado hacia la Cafetería de Doña Julia en la acera norte")
+			set_objective("Cruza El Prado hacia la Cafetería de Doña Julia en la acera norte", SHOP_DOOR_OUTSIDE, "Cafetería Doña Julia")
 		ViernesPhase.AVISAR_VARITA:
-			set_objective("Avisa al Varita de Tránsito en el cruce central [E] sobre la vagoneta mal aparcada")
+			set_objective("Avisa al Varita de Tránsito en el cruce central [E] sobre la vagoneta mal aparcada", varita, "Varita de Tránsito")
 		ViernesPhase.DISCUSION_TRANSITO:
-			set_objective("Aprovecha la discusión para entrar a la Cafetería de Doña Julia [E]")
+			set_objective("Aprovecha la discusión para entrar a la Cafetería de Doña Julia [E]", SHOP_DOOR_OUTSIDE, "Cafetería Doña Julia")
 		ViernesPhase.HABLAR_CON_JULIA:
-			set_objective("Acércate a Doña Julia y habla con ella sobre el operativo [E]")
+			set_objective("Acércate a Doña Julia y habla con ella sobre el operativo [E]", julia, "Doña Julia")
 		ViernesPhase.PREPARAR_PEDIDO:
-			set_objective("Prepara Café Negro [E] y sirve Queque Casero [E] antes de las 17:00")
+			set_objective("Prepara Café Negro [E] y sirve Queque Casero [E] antes de las 17:00", Vector2(1880, -276), "Cafetera")
 		ViernesPhase.SERVIR_CAFE:
-			set_objective("Sírvele el café y el queque al Lic. Méndez en el mostrador [E]")
+			set_objective("Sírvele el café y el queque al Lic. Méndez en el mostrador [E]", contador, "Lic. Méndez")
 		ViernesPhase.BANO_FOTO:
-			set_objective("¡Fotografía la llave sobre el saco en el mostrador! [E]")
+			set_objective("¡Fotografía la llave sobre el saco en el mostrador! [E]", saco_mendez_prop, "Saco con Llave")
 		ViernesPhase.RETORNO_MENDEZ:
 			set_objective("Guarda la cámara. Méndez regresa del baño...")
+			clear_guide()
 		ViernesPhase.DESPACHO_JULIA:
-			set_objective("Terminó tu turno de la tarde (18:00). Sal a El Prado [E]")
+			set_objective("Terminó tu turno de la tarde (18:00). Sal a El Prado [E]", SHOP_DOOR_INSIDE, "Salida a El Prado")
 		ViernesPhase.MERIENDA_PRADO:
-			set_objective("Compra algo caliente para merendar en el puesto de la Alameda [E]")
+			set_objective("Compra algo caliente para merendar en el puesto de la Alameda [E]", puesto_api_prop, "Puesto de Api")
 		ViernesPhase.BANCA_TIME_LAPSE:
-			set_objective("Siéntate en la banca de la Alameda a merendar y hacer hora [E]")
+			set_objective("Siéntate en la banca de la Alameda a merendar y hacer hora [E]", Vector2(1716, 484), "Banca Alameda")
 		ViernesPhase.RUMBO_PARAGUAS:
-			set_objective("Dirígete a la Calle de los Paraguas / Calle Linares (Extremo Oeste) [E]")
+			set_objective("Dirígete a la Calle de los Paraguas / Calle Linares (Extremo Oeste) [E]", exit_linares_point, "Calle Linares")
 		ViernesPhase.CLOSE:
 			set_objective("En camino a Calle Linares...")
+			clear_guide()
 
 
 func has_active_orders() -> bool:
@@ -991,6 +998,12 @@ func _open_photo_minigame() -> void:
 	ui.add_child(mg)
 	mg.set_remaining_time(mendez_bano_timer, mendez_bano_max)
 	mg.completed.connect(_on_photo_minigame_completed)
+	mg.cancelled.connect(func():
+		active_photo_mg = null
+		_photo_minigame_running = false
+		end_cutscene()
+		hud.toast("Dejaste la llave en su sitio. Puedes volver a intentarlo cuando quieras [E].", UIKit.MUTED)
+	)
 
 
 func _on_photo_minigame_completed(success: bool) -> void:
@@ -1007,6 +1020,7 @@ func _on_photo_minigame_completed(success: bool) -> void:
 		GameManager.add_note(&"foto_escala_llave", "Foto nítida a escala 1:1 de frente y dorso de la llave maestra sobre la plantilla milimetrada.", "plan", "Cámara de Samuel")
 		audio.play("ting")
 		set_objective("Guarda la cámara. Méndez regresa del baño...")
+		clear_guide()
 		# Mantenemos cutscene activa para impedir cualquier interacción mientras Méndez vuelve
 		say("vie_foto_lista", _on_photo_sequence_complete)
 	else:

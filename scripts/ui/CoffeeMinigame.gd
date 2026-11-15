@@ -75,16 +75,16 @@ func _ready() -> void:
 	_bar_bg.size = Vector2(BAR_WIDTH, BAR_HEIGHT)
 	add_child(_bar_bg)
 
-	# Zona verde óptima (65% a 88%)
+	# Zona verde óptima (50% a 92%)
 	_target_zone = ColorRect.new()
 	_target_zone.color = Color(0.18, 0.78, 0.32, 0.85)
-	_target_zone.position = Vector2(20 + BAR_WIDTH * 0.65, 56)
-	_target_zone.size = Vector2(BAR_WIDTH * (0.88 - 0.65), BAR_HEIGHT)
+	_target_zone.position = Vector2(20 + BAR_WIDTH * 0.50, 56)
+	_target_zone.size = Vector2(BAR_WIDTH * (0.92 - 0.50), BAR_HEIGHT)
 	add_child(_target_zone)
 
 	var target_label := Label.new()
 	target_label.text = "ÓPTIMO"
-	target_label.position = Vector2(20 + BAR_WIDTH * 0.71, 60)
+	target_label.position = Vector2(20 + BAR_WIDTH * 0.65, 60)
 	if pixel_font:
 		target_label.add_theme_font_override("font", pixel_font)
 		target_label.add_theme_font_size_override("font_size", 16)
@@ -141,7 +141,13 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if done or _startup_timer > 0.0:
+	if done:
+		return
+	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE):
+		get_viewport().set_input_as_handled()
+		cancel()
+		return
+	if _startup_timer > 0.0:
 		return
 	if event.is_action_released("interact") or (event is InputEventKey and not event.pressed and (event.keycode == KEY_E or event.keycode == KEY_SPACE)):
 		get_viewport().set_input_as_handled()
@@ -149,16 +155,24 @@ func _unhandled_input(event: InputEvent) -> void:
 			_finish_minigame()
 
 
+func cancel() -> void:
+	if done:
+		return
+	done = true
+	completed.emit("cancelado")
+	queue_free()
+
+
 func _finish_minigame() -> void:
 	if done:
 		return
 	done = true
 	var quality := "perfecto"
-	if fill_level < 0.60:
+	if fill_level < 0.50:
 		quality = "tibio"
 		_status_label.text = "Café tibio / apresurado..."
 		_status_label.add_theme_color_override("font_color", Color(0.95, 0.75, 0.2))
-	elif fill_level <= 0.90:
+	elif fill_level <= 0.92:
 		quality = "perfecto"
 		_status_label.text = "¡Aroma y temperatura ideales!"
 		_status_label.add_theme_color_override("font_color", Color(0.25, 0.95, 0.35))

@@ -147,6 +147,10 @@ func _run() -> void:
 	check(jp.walkers.size() >= 14, "El Prado tiene multitud de transeúntes (%d)" % jp.walkers.size())
 	check(jp.benches.size() >= 8, "Paseo Peatonal Central tiene bancas (%d)" % jp.benches.size())
 
+	var guard_dlg := 0
+	while not jp.dialogue.active and guard_dlg < 40:
+		await wait(0.05)
+		guard_dlg += 1
 	check(jp.dialogue.active, "Jueves inicia con diálogo introductorio de Doña Julia")
 	await finish_dialogue()
 	await screenshot("02_prado_paseo_central")
@@ -372,7 +376,7 @@ func _run() -> void:
 	while game.stage != game.Stage.TO_BE_CONTINUED and game.stage != game.Stage.DAY and guard < 40:
 		await wait(0.05)
 		guard += 1
-	check(game.stage == game.Stage.TO_BE_CONTINUED or (game.stage == game.Stage.DAY and GameManager.current_day == GameManager.Day.VIERNES), "Jueves avanza hacia Viernes")
+	check(game.stage == game.Stage.TO_BE_CONTINUED or (game.stage == game.Stage.DAY and gm.current_day == gm.Day.VIERNES), "Jueves avanza hacia Viernes")
 	await screenshot("08_continuara_viernes")
 
 	# 8. Validar que todas las líneas de jueves.json caben en DialogueBox

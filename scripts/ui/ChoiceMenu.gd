@@ -17,6 +17,7 @@ static func open(parent: Control, prompt: String, options: Array[String]) -> Cho
 
 
 func _build(prompt: String, options: Array[String]) -> void:
+	z_index = 25
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	UIKit.rect(self, Vector2.ZERO, Vector2(640, 360), Color(0.02, 0.03, 0.05, 0.55))
@@ -28,7 +29,9 @@ func _build(prompt: String, options: Array[String]) -> void:
 	panel.add_theme_stylebox_override("panel", UIKit.panel_style())
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(panel)
-	UIKit.label(self, prompt, Vector2(62, top + 6), Vector2(516, 22), 16, UIKit.GOLD)
+	UIKit.label(self, prompt, Vector2(62, top + 6), Vector2(400, 22), 16, UIKit.GOLD)
+	var esc_lbl := UIKit.label(self, "[Esc] Cancelar", Vector2(460, top + 8), Vector2(120, 18), 12, UIKit.MUTED)
+	esc_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	for i in options.size():
 		var b := UIKit.button(self, "%d. %s" % [i + 1, options[i]], Vector2(60, top + 32 + i * 30), Vector2(520, 26), _pick.bind(i))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -42,6 +45,10 @@ func _build(prompt: String, options: Array[String]) -> void:
 
 func _input(event: InputEvent) -> void:
 	if _done or not is_visible_in_tree():
+		return
+	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE):
+		get_viewport().set_input_as_handled()
+		cancel()
 		return
 	if event.is_action_pressed("interact"):
 		var focused := get_viewport().gui_get_focus_owner()
@@ -60,6 +67,14 @@ func _input(event: InputEvent) -> void:
 		if n >= 0 and n < _buttons.size():
 			get_viewport().set_input_as_handled()
 			_pick(n)
+
+
+func cancel() -> void:
+	if _done:
+		return
+	_done = true
+	chosen.emit(-1)
+	queue_free()
 
 
 func pick(index: int) -> void:

@@ -95,7 +95,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause") and not completed:
+	if (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE)) and not completed:
 		get_viewport().set_input_as_handled()
 		if is_instance_valid(_pause_panel):
 			_resume()

@@ -139,9 +139,10 @@ sur_props = [
     ("telefono.png", 1040, 664),
     ("jardinera_flores.png", 820, 692),
     ("jardinera_flores.png", 1520, 692),
-    ("arbol_sucre.png", 416, 704),
+    ("arbol_sucre.png", 200, 704),
     ("arbol_sucre.png", 736, 704),
     ("arbol_sucre.png", 1456, 704),
+    ("arbol_sucre.png", 1856, 704),
     ("senal_parada.png", 500, 656),
     ("carrito_helados.png", 1100, 676),
 ]

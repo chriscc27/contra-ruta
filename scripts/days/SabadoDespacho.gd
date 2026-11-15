@@ -151,11 +151,11 @@ func _read_note() -> void:
 
 func _update_objective() -> void:
 	if not GameManager.has_item("has_fraud_folder"):
-		set_objective("Entra al despacho y recoge la Carpeta Roja del escritorio.")
+		set_objective("Entra al despacho y recoge la Carpeta Roja del escritorio.", folder_pickup, "Carpeta Roja")
 	elif not GameManager.has_note(GameManager.VAULT_NOTE_ID):
-		set_objective("Lee la nota con la combinación semanal de la bóveda.")
+		set_objective("Lee la nota con la combinación semanal de la bóveda.", note_pickup, "Nota de la Bóveda")
 	else:
-		set_objective("Lleva la carpeta y la combinación al galpón. El conducto de ventilación está al fondo del pasillo.")
+		set_objective("Lleva la carpeta y la combinación al galpón. El conducto de ventilación está al fondo del pasillo.", exit_marker, "Conducto al Galpón")
 
 
 func _leave_office() -> void:

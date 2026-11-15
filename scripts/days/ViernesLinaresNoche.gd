@@ -876,6 +876,25 @@ func _update_objective_hud() -> void:
 			compass_label.text = "SALIDA"
 			if is_instance_valid(compass_icon): compass_icon.text = "🚪"
 
+	if is_instance_valid(objective_beacon):
+		var target_label := "Don Saturnino"
+		if not choco_code_known:
+			target_label = "Don Saturnino"
+		elif not choco_order_placed and not key_duplicated:
+			target_label = "El Choco"
+		elif not supplies_bought:
+			if not ferreteria_ready:
+				target_label = "Ferretería"
+			elif not meat_ready:
+				target_label = "Doña Pastora"
+			else:
+				target_label = "Café Typica"
+		elif not key_duplicated:
+			target_label = "El Choco"
+		else:
+			target_label = "Salida a San Francisco"
+		set_guide(objective_beacon.position, target_label)
+
 
 func _play_intro_cutscene() -> void:
 	begin_cutscene()

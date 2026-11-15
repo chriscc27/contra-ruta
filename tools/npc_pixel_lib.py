@@ -213,10 +213,10 @@ def recolor_from_samuel(
 
             # Head region (y < 16)
             if y < 16:
-                # Keep 2x2 eye pupils dark
-                if row in (0, 4) and y in (11, 12, 13) and x in (11, 12, 13, 19, 20, 21) and max(r, g, b) <= 30:
-                    px_out[x, y] = EYE_PUPIL
-                elif row in (2, 3, 6, 7) and y in (9, 10, 11, 12) and x in (19, 20, 21) and max(r, g, b) <= 30:
+                # Keep 2x2 eye pupils dark (including shaded iris pixels from Samuel base)
+                is_eye_down = row in (0, 4) and y in (11, 12, 13) and x in (11, 12, 13, 18, 19, 20, 21)
+                is_eye_side = row in (2, 3, 6, 7) and y in (9, 10, 11, 12) and x in (18, 19, 20, 21)
+                if (is_eye_down or is_eye_side) and (max(r, g, b) <= 30 or (r < 110 and g < 110 and b < 130 and not is_skin(c))):
                     px_out[x, y] = EYE_PUPIL
                 elif max(r, g, b) <= 30:
                     # Interior hair shading: light top-left, shadow lower-right

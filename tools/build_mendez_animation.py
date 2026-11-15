@@ -13,6 +13,7 @@ from npc_pixel_lib import (
     put_px, hline, vline, rect,
 )
 from unify_all_npcs import iter_cells, save_character
+from build_week_npcs import apply_contador_face
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -66,10 +67,6 @@ def build_contador_sin_saco(sam: Image.Image) -> Image.Image:
             # Cuello de camisa
             put_px(f, 14, 18 + bob, RAMP_BEIGE_SHIRT.hl)
             put_px(f, 17, 18 + bob, RAMP_BEIGE_SHIRT.hl)
-            # Armazón metálico fino de lentes
-            hline(f, 11, 13, 11 + bob, RAMP_METAL.base)
-            hline(f, 19, 21, 11 + bob, RAMP_METAL.base)
-            hline(f, 14, 18, 12 + bob, RAMP_METAL.shadow)
             # Mancha de café en el puño/manga derecha (x=21..24, y=25..29)
             rect(f, 21, 26 + bob, 23, 28 + bob, COFFEE_DARK)
             put_px(f, 22, 25 + bob, COFFEE_LIGHT)
@@ -77,7 +74,6 @@ def build_contador_sin_saco(sam: Image.Image) -> Image.Image:
         elif is_side(draw_row):
             put_px(f, 17, 18 + bob, RAMP_BURGUNDY.base)
             vline(f, 18, 19 + bob, 26 + bob, RAMP_BURGUNDY.hl)
-            hline(f, 19, 21, 11 + bob, RAMP_METAL.base)
             # Mancha de café en la manga
             rect(f, 18, 26 + bob, 20, 28 + bob, COFFEE_DARK)
         elif is_up(draw_row):
@@ -86,6 +82,7 @@ def build_contador_sin_saco(sam: Image.Image) -> Image.Image:
             # Mancha en la manga trasera derecha
             rect(f, 22, 26 + bob, 24, 28 + bob, COFFEE_DARK)
 
+        apply_contador_face(f, draw_row, bob)
         enforce_outline(f)
         bx = c * W
         by = r * H
@@ -95,66 +92,122 @@ def build_contador_sin_saco(sam: Image.Image) -> Image.Image:
 
 
 def build_saco_mostrador() -> Image.Image:
-    """Saco de alpaca azul marino finamente doblado sobre el mostrador, con el llavero dorado asomando."""
-    # Tamaño 36 de ancho x 22 de alto
-    sw, sh = 36, 22
+    """Saco de alpaca azul marino finamente doblado sobre el mostrador, con caída orgánica y llavero asomando."""
+    sw, sh = 38, 20
     img = Image.new("RGBA", (sw, sh), (0, 0, 0, 0))
 
-    # Sombra de contacto suave en el mármol
-    rect(img, 3, 19, 33, 21, (40, 25, 15, 90))
+    C_DARK_SHADOW = (18, 24, 38, 255)
+    C_SHADOW = (28, 38, 58, 255)
+    C_BASE = (42, 58, 86, 255)
+    C_HL = (62, 82, 116, 255)
+    C_LIGHT = (84, 108, 148, 255)
+    C_LINING = (72, 28, 36, 255)
+    C_LINING_HL = (108, 42, 54, 255)
+    C_GOLD = (248, 200, 72, 255)
+    C_GOLD_HL = (255, 242, 180, 255)
+    C_GOLD_DARK = (180, 130, 30, 255)
+    C_CONTACT_SHADOW = (30, 20, 15, 110)
 
-    # Silueta del saco plegado (cuerpo principal de alpaca)
-    # RAMP_NAVY: hl=(58, 76, 108), base=(40, 54, 82), shadow=(26, 36, 58), dark=(16, 22, 36)
-    rect(img, 4, 4, 31, 18, RAMP_NAVY.base)
-    # Solapas y pliegues del saco
-    rect(img, 6, 2, 29, 6, RAMP_NAVY.hl)
-    hline(img, 8, 27, 2, RAMP_NAVY.hl)
-    hline(img, 6, 29, 6, RAMP_NAVY.shadow)
-    # Cuello de alpaca con textura
-    rect(img, 12, 1, 23, 4, RAMP_NAVY.base)
-    hline(img, 13, 22, 1, RAMP_NAVY.hl)
+    # Sombra de contacto en la madera del mostrador
+    for x in range(3, 35):
+        img.putpixel((x, 19), C_CONTACT_SHADOW)
+    for x in range(5, 33):
+        img.putpixel((x, 18), (30, 20, 15, 60))
 
-    # Pliegue izquierdo (manga doblada hacia adentro)
-    rect(img, 3, 6, 8, 17, RAMP_NAVY.shadow)
-    vline(img, 4, 7, 16, RAMP_NAVY.base)
-    vline(img, 8, 6, 17, OUTLINE)
+    # Base orgánica del saco plegado (curvas suaves de tela)
+    for y in range(4, 18):
+        for x in range(4, 34):
+            img.putpixel((x, y), C_BASE)
 
-    # Pliegue derecho (manga con mancha de café caliente en el puño)
-    rect(img, 27, 6, 32, 17, RAMP_NAVY.shadow)
-    vline(img, 31, 7, 16, RAMP_NAVY.base)
-    vline(img, 27, 6, 17, OUTLINE)
-    # Mancha de café en el puño de la manga derecha
-    rect(img, 28, 13, 31, 16, COFFEE_DARK)
-    put_px(img, 29, 12, COFFEE_LIGHT)
-    put_px(img, 30, 14, COFFEE_LIGHT)
+    # Redondeo de hombros y esquinas
+    for p in [(4,4), (5,4), (32,4), (33,4), (4,5), (33,5), (4,17), (33,17)]:
+        img.putpixel(p, (0,0,0,0))
 
-    # Bolsillo del pecho con abertura elegante
-    hline(img, 10, 20, 10, OUTLINE)
-    hline(img, 10, 20, 11, RAMP_NAVY.dark)
+    # Cuello doblado
+    for y in range(2, 5):
+        for x in range(12, 26):
+            img.putpixel((x, y), C_SHADOW)
+    for x in range(14, 24):
+        img.putpixel((x, 1), C_SHADOW)
 
-    # LLAVERO DORADO asomando del bolsillo (placa y argolla doradas + llave)
-    # Argolla dorada
-    put_px(img, 14, 8, GOLD_GLINT)
-    put_px(img, 15, 8, GOLD_TOOTH)
-    put_px(img, 13, 9, GOLD_TOOTH)
-    put_px(img, 16, 9, GOLD_TOOTH)
-    put_px(img, 14, 10, GOLD_TOOTH)
-    put_px(img, 15, 10, GOLD_GLINT)
-    # Dientes de la llave asomando sobre la tela
-    put_px(img, 15, 11, GOLD_TOOTH)
-    put_px(img, 16, 11, GOLD_GLINT)
-    put_px(img, 15, 12, GOLD_TOOTH)
-    put_px(img, 17, 12, GOLD_TOOTH)
-    put_px(img, 15, 13, GOLD_TOOTH)
-    # Destello de brillo
-    put_px(img, 14, 9, (255, 255, 255, 240))
+    # Forro interior visible en el cuello
+    for x in range(17, 21):
+        img.putpixel((x, 2), C_LINING)
+        img.putpixel((x, 3), C_LINING_HL)
 
-    # Botones dorados del saco
-    put_px(img, 23, 8, GOLD_TOOTH)
-    put_px(img, 23, 14, GOLD_TOOTH)
+    # Solapa izquierda y derecha (lapels en V)
+    for y in range(3, 11):
+        img.putpixel((14 - (y-3)//2, y), C_LIGHT)
+        img.putpixel((15 - (y-3)//2, y), C_HL)
+    for y in range(5, 13):
+        img.putpixel((16, y), C_DARK_SHADOW)
 
-    # Contorno limpio
-    enforce_outline(img)
+    # Manga izquierda plegada a lo largo del borde
+    for y in range(6, 17):
+        img.putpixel((4, y), C_SHADOW)
+        img.putpixel((5, y), C_HL)
+        img.putpixel((6, y), C_BASE)
+    img.putpixel((5, 16), C_SHADOW)
+    img.putpixel((6, 16), C_SHADOW)
+
+    # Pliegues horizontales de la tela
+    for x in range(8, 30):
+        img.putpixel((x, 16), C_SHADOW)
+        img.putpixel((x, 17), C_DARK_SHADOW)
+    for x in range(10, 28):
+        img.putpixel((x, 15), C_HL)
+
+    # Pliegue suave central
+    for x in range(18, 29):
+        img.putpixel((x, 9), C_HL)
+        img.putpixel((x, 10), C_SHADOW)
+
+    # Manga derecha con sutil mancha de café
+    for y in range(6, 16):
+        img.putpixel((32, y), C_SHADOW)
+        img.putpixel((31, y), C_BASE)
+        img.putpixel((30, y), C_HL)
+    img.putpixel((31, 13), (90, 48, 24, 255))
+    img.putpixel((32, 13), (70, 36, 18, 255))
+    img.putpixel((31, 14), (70, 36, 18, 255))
+
+    # Bolsillo ojal del pecho
+    for x in range(9, 15):
+        img.putpixel((x, 7), C_DARK_SHADOW)
+        img.putpixel((x, 8), C_HL)
+
+    # Botones oscuros
+    img.putpixel((18, 12), C_DARK_SHADOW)
+    img.putpixel((18, 13), C_HL)
+
+    # Llavero dorado asomando del bolsillo
+    img.putpixel((11, 6), C_GOLD_HL)
+    img.putpixel((12, 6), C_GOLD)
+    img.putpixel((11, 7), C_GOLD_DARK)
+    img.putpixel((12, 7), C_GOLD)
+    img.putpixel((12, 8), C_GOLD)
+    img.putpixel((12, 9), C_GOLD_HL)
+    img.putpixel((13, 9), C_GOLD)
+    img.putpixel((12, 10), C_GOLD_DARK)
+    img.putpixel((13, 10), C_GOLD)
+
+    # Borde exterior suave
+    w, h = img.size
+    pixels = img.load()
+    outline_img = img.copy()
+    for y in range(h):
+        for x in range(w):
+            if pixels[x, y][3] == 0:
+                has_solid = False
+                for dx, dy in [(-1,0),(1,0),(0,-1),(0,1)]:
+                    nx, ny = x + dx, y + dy
+                    if 0 <= nx < w and 0 <= ny < h and pixels[nx, ny][3] > 150:
+                        has_solid = True
+                        break
+                if has_solid:
+                    outline_img.putpixel((x, y), (14, 18, 28, 255))
+
+    return outline_img
     return img
 
 

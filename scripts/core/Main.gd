@@ -260,7 +260,7 @@ func _show_title() -> void:
 	ui.add_child(bar)
 
 	var tagline := Label.new()
-	tagline.text = "LA PAZ, 1980  ·  UN NOIR ANDINO"
+	tagline.text = "LA PAZ, 2026  ·  UN NOIR ANDINO"
 	tagline.position = Vector2(38, 28)
 	tagline.size = Vector2(400, 20)
 	tagline.add_theme_font_size_override("font_size", 16)
@@ -410,7 +410,7 @@ func _show_controls() -> void:
 	ui.add_child(panel)
 
 	var text := Label.new()
-	text.text = "WASD / Flechas: Mover   ·   Shift: Correr\nE / Z: Hablar, pedir paso, subir a la 131\nX / Espacio: Vocear (tapadera)\nEsc / P: Pausa y libreta"
+	text.text = "WASD: Mover   ·   Shift: Correr\nE: Acciones (hablar, pedir paso, etc.)\nEspacio: Vocear (fachada)\nEsc: Pausa y libreta"
 	text.position = Vector2(14, 11)
 	text.size = Vector2(342, 82)
 	text.add_theme_font_size_override("font_size", 16)
@@ -1119,7 +1119,7 @@ func _process(delta: float) -> void:
 	if is_instance_valid(suspicion_bar):
 		suspicion_bar.value = GameManager.suspicion
 	if is_instance_valid(status):
-		status.text = "E / Z · hablar   X · vocear   Esc · libreta    %02d s   TAPADERA %s" % [int(ceil(stop_time)), ("%0.1f s" % cover_time) if cover_time > 0 else "INACTIVA"]
+		status.text = "E · hablar   Espacio · vocear   Esc · libreta    %02d s   FACHADA %s" % [int(ceil(stop_time)), ("%0.1f s" % cover_time) if cover_time > 0 else "INACTIVA"]
 	if is_instance_valid(world) and world.has_method("nearest"):
 		var target: CharacterNPC = world.nearest()
 		prompt.text = ""
@@ -1165,6 +1165,29 @@ func _can_board() -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Cerrar paneles secundarios o volver atrás en menús con Escape
+	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause") or (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE):
+		var cp := ui.get_node_or_null("ChaptersPanel")
+		if is_instance_valid(cp):
+			cp.queue_free()
+			var chap_btn := ui.get_node_or_null("ChaptersButton") as Button
+			if is_instance_valid(chap_btn):
+				chap_btn.grab_focus()
+			if is_instance_valid(audio):
+				audio.play("blip")
+			get_viewport().set_input_as_handled()
+			return
+		var ch := ui.get_node_or_null("ControlsHelp")
+		if is_instance_valid(ch) and ch.visible:
+			ch.queue_free()
+			var pad_btn := ui.get_node_or_null("GamepadControlsButton") as Button
+			if is_instance_valid(pad_btn):
+				pad_btn.grab_focus()
+			if is_instance_valid(audio):
+				audio.play("blip")
+			get_viewport().set_input_as_handled()
+			return
+
 	# Atajo para pruebas: al pulsar 2 al ingresar o jugar el Martes va directo a Obelisco
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_2 or event.keycode == KEY_KP_2:
@@ -1219,7 +1242,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				return
 	var doc_open: bool = is_instance_valid(doc_viewer) and doc_viewer.visible
 	var tucked_in_bed: bool = stage == Stage.PROLOGUE and is_instance_valid(world) and world.get("sleeping_sprite") != null and world.sleeping_sprite.visible
-	if event.is_action_pressed("pause") and stage in [Stage.PROLOGUE, Stage.STREET] and not doc_open and not tucked_in_bed:
+	if (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE)) and stage in [Stage.PROLOGUE, Stage.STREET] and not doc_open and not tucked_in_bed:
 		_toggle_pause()
 		get_viewport().set_input_as_handled()
 		return
@@ -1397,17 +1420,17 @@ func _update_objective() -> void:
 		if not met_torrico:
 			objective.text = "Habla con Torrico, junto a la puerta de la 131."
 		elif not called_route:
-			objective.text = "X / Espacio: vocea junto al minibús para practicar."
+			objective.text = "Espacio: vocea junto al minibús para practicar."
 		elif not heard_tip:
 			objective.text = "Pregunta por El Choco en el puesto de api, a la izquierda."
 		else:
 			objective.text = "Vuelve a la puerta de la 131 para ir al Obelisco."
 	elif stop_index == 1:
-		objective.text = "Habla con los pasajeros. Si te ve el guardia, mantén la tapadera."
+		objective.text = "Habla con los pasajeros. Si te ve el guardia, mantén la fachada."
 	else:
 		objective.text = "Compara los cuatro hombres de gorra con los rasgos de tu libreta."
 	if is_instance_valid(notes):
-		notes.text = "EL CHOCO · %d rasgos anotados\nEsc / P · abrir libreta" % traits.size()
+		notes.text = "EL CHOCO · %d rasgos anotados\nEsc · abrir libreta" % traits.size()
 
 
 func _travel(index: int) -> void:
@@ -1443,7 +1466,7 @@ func _caught(reason: String = "El guardia reconoció que no eras un voceador má
 	player.can_move = false
 	dialogue.hide()
 	_rect(Vector2.ZERO, Vector2(640, 360), Color(0.04, 0.05, 0.07, 0.94))
-	_label("TAPADERA DESCUBIERTA", Vector2(62, 85), Vector2(550, 45), 32, Color("d7a582"))
+	_label("FACHADA DESCUBIERTA", Vector2(62, 85), Vector2(550, 45), 32, Color("d7a582"))
 	_label(reason, Vector2(62, 150), Vector2(550, 55), 16)
 	_label("Reintenta esta parada. Tu libreta conserva lo que averiguaste.", Vector2(62, 208), Vector2(550, 30), 16)
 	_button("Reintentar parada", Vector2(62, 265), Vector2(230, 40), _retry).grab_focus()

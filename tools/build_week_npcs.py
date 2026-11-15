@@ -485,6 +485,132 @@ def build_julia(sam: Image.Image) -> Image.Image:
     return sheet
 
 
+def apply_contador_face(f: Image.Image, dr: int, bob: int) -> None:
+    """Render crisp, dignified accountant face with clear eyes behind fine golden glasses."""
+    is_down = dr in (0, 4)
+    is_side_view = is_side(dr)
+
+    SKIN_BASE = SKIN_ELDER[1]        # (215, 150, 120, 255)
+    SKIN_SHADOW = SKIN_ELDER[2]      # (180, 115, 90, 255)
+    SKIN_HL = SKIN_ELDER[0]          # (238, 185, 150, 255)
+    HAIR_HL = RAMP_HAIR_GRAY.hl      # (168, 168, 176, 255)
+    HAIR_MID = RAMP_HAIR_GRAY.base   # (136, 136, 146, 255)
+    HAIR_DARK = RAMP_HAIR_GRAY.shadow# (104, 104, 114, 255)
+    FRAME_COL = (210, 175, 95, 255)  # Dorada fina
+    FRAME_DARK = (150, 120, 60, 255)
+    PUPIL = (20, 16, 22, 255)
+    PUPIL_SOFT = (45, 38, 48, 255)
+    EYE_WHITE = (248, 248, 252, 255)
+    EYE_WHITE_SOFT = (215, 215, 225, 255)
+
+    if is_down:
+        # Frente limpia
+        for y in range(8 + bob, 10 + bob):
+            for x in range(12, 20):
+                put_px(f, x, y, SKIN_BASE)
+
+        # Cejas canosas en y=10
+        put_px(f, 11, 10 + bob, HAIR_DARK)
+        put_px(f, 12, 10 + bob, HAIR_HL)
+        put_px(f, 13, 10 + bob, HAIR_HL)
+        put_px(f, 14, 10 + bob, HAIR_MID)
+
+        put_px(f, 17, 10 + bob, HAIR_MID)
+        put_px(f, 18, 10 + bob, HAIR_HL)
+        put_px(f, 19, 10 + bob, HAIR_HL)
+        put_px(f, 20, 10 + bob, HAIR_DARK)
+
+        # Lentes finos dorados en y=11
+        put_px(f, 11, 11 + bob, FRAME_DARK)
+        put_px(f, 12, 11 + bob, FRAME_COL)
+        put_px(f, 13, 11 + bob, FRAME_COL)
+        put_px(f, 14, 11 + bob, FRAME_DARK)
+
+        put_px(f, 15, 11 + bob, FRAME_COL)
+        put_px(f, 16, 11 + bob, FRAME_COL)
+
+        put_px(f, 17, 11 + bob, FRAME_DARK)
+        put_px(f, 18, 11 + bob, FRAME_COL)
+        put_px(f, 19, 11 + bob, FRAME_COL)
+        put_px(f, 20, 11 + bob, FRAME_DARK)
+
+        # Ojos nítidos a través del cristal en y=12
+        put_px(f, 11, 12 + bob, FRAME_DARK)
+        put_px(f, 12, 12 + bob, EYE_WHITE)
+        put_px(f, 13, 12 + bob, PUPIL)
+        put_px(f, 14, 12 + bob, FRAME_DARK)
+
+        put_px(f, 15, 12 + bob, SKIN_BASE)
+        put_px(f, 16, 12 + bob, SKIN_SHADOW)
+
+        put_px(f, 17, 12 + bob, FRAME_DARK)
+        put_px(f, 18, 12 + bob, SKIN_SHADOW)
+        put_px(f, 19, 12 + bob, PUPIL)
+        put_px(f, 20, 12 + bob, EYE_WHITE)
+        put_px(f, 21, 12 + bob, FRAME_DARK)
+
+        # Nariz y mejillas en y=13
+        for x in range(11, 21):
+            put_px(f, x, 13 + bob, SKIN_BASE)
+        put_px(f, 15, 13 + bob, SKIN_HL)
+        put_px(f, 16, 13 + bob, SKIN_SHADOW)
+
+        # Bigote recortado de contador en y=14
+        put_px(f, 13, 14 + bob, HAIR_DARK)
+        put_px(f, 14, 14 + bob, HAIR_HL)
+        put_px(f, 15, 14 + bob, HAIR_MID)
+        put_px(f, 16, 14 + bob, HAIR_MID)
+        put_px(f, 17, 14 + bob, HAIR_HL)
+        put_px(f, 18, 14 + bob, HAIR_DARK)
+
+        # Mentón en y=15
+        for x in range(13, 19):
+            put_px(f, x, 15 + bob, SKIN_BASE)
+        put_px(f, 15, 15 + bob, SKIN_SHADOW)
+        put_px(f, 16, 15 + bob, SKIN_SHADOW)
+
+    elif is_side_view:
+        # Frente
+        put_px(f, 18, 8 + bob, SKIN_BASE)
+        put_px(f, 19, 8 + bob, SKIN_BASE)
+
+        # Ceja canosa en y=9
+        put_px(f, 18, 9 + bob, HAIR_DARK)
+        put_px(f, 19, 9 + bob, HAIR_HL)
+        put_px(f, 20, 9 + bob, HAIR_HL)
+
+        # Ojo y armazón de lentes en y=10
+        put_px(f, 18, 10 + bob, FRAME_DARK)
+        put_px(f, 19, 10 + bob, EYE_WHITE)
+        put_px(f, 20, 10 + bob, PUPIL)
+        put_px(f, 21, 10 + bob, FRAME_COL)
+
+        # Ojo inferior y patilla de lente en y=11
+        put_px(f, 17, 11 + bob, FRAME_DARK)
+        put_px(f, 18, 11 + bob, FRAME_COL)
+        put_px(f, 19, 11 + bob, EYE_WHITE_SOFT)
+        put_px(f, 20, 11 + bob, PUPIL_SOFT)
+        put_px(f, 21, 11 + bob, FRAME_COL)
+
+        # Nariz en y=12
+        put_px(f, 18, 12 + bob, SKIN_BASE)
+        put_px(f, 19, 12 + bob, SKIN_BASE)
+        put_px(f, 20, 12 + bob, SKIN_BASE)
+        put_px(f, 21, 12 + bob, SKIN_SHADOW)
+        put_px(f, 22, 12 + bob, SKIN_BASE)
+
+        # Bigote en y=13
+        put_px(f, 19, 13 + bob, HAIR_DARK)
+        put_px(f, 20, 13 + bob, HAIR_MID)
+        put_px(f, 21, 13 + bob, HAIR_HL)
+        put_px(f, 22, 13 + bob, HAIR_MID)
+
+        # Mentón en y=14
+        put_px(f, 19, 14 + bob, SKIN_BASE)
+        put_px(f, 20, 14 + bob, SKIN_BASE)
+        put_px(f, 21, 14 + bob, SKIN_SHADOW)
+
+
 def build_contador(sam: Image.Image) -> Image.Image:
     """Lic. Méndez (El Contador): terno azul marino, lentes, canas, portafolio y llavero dorado."""
     sheet = Image.new("RGBA", (SHEET_W, SHEET_H), (0, 0, 0, 0))
@@ -502,19 +628,14 @@ def build_contador(sam: Image.Image) -> Image.Image:
             pants_ramp=RAMP_NAVY,
             shoe_ramp=RAMP_SHOES_DARK,
         )
-        # Lentes y camisa blanca + corbata borgoña
+        # Camisa blanca + corbata borgoña
         if draw_row in (0, 4):
             vline(f, 15, 18 + bob, 20 + bob, RAMP_BEIGE_SHIRT.hl)
             vline(f, 17, 18 + bob, 20 + bob, RAMP_BEIGE_SHIRT.hl)
             vline(f, 16, 18 + bob, 25 + bob, RAMP_BURGUNDY.hl)
-            # Armazón metálico fino de lentes
-            hline(f, 11, 13, 11 + bob, RAMP_METAL.base)
-            hline(f, 19, 21, 11 + bob, RAMP_METAL.base)
-            hline(f, 14, 18, 12 + bob, RAMP_METAL.shadow)
         elif is_side(draw_row):
             put_px(f, 19, 18 + bob, RAMP_BEIGE_SHIRT.hl)
             put_px(f, 20, 19 + bob, RAMP_BURGUNDY.hl)
-            hline(f, 19, 21, 11 + bob, RAMP_METAL.base)
         # Portafolio de cuero en mano izquierda (vista)
         if is_up(draw_row):
             bx, by = 23, 30 + bob
@@ -547,7 +668,7 @@ def build_contador(sam: Image.Image) -> Image.Image:
                     put_px(f, 21, 26 + bob, GOLD_GLINT)
             elif r == 7 and c in (1, 2):
                 hline(f, 15, 16, 14 + bob, MOUTH_DARK)
-        apply_elder_face(f, draw_row, bob, RAMP_HAIR_GRAY, SKIN_ELDER, mustache=True, brows=True)
+        apply_contador_face(f, draw_row, bob)
         enforce_outline(f)
         sheet.paste(f, (c * W, r * H))
     return sheet

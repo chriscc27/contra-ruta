@@ -113,7 +113,7 @@ func _open_vault() -> void:
 		vault_door.open("metal_door")
 		GameManager.complete_plan(&"boveda_abierta")
 		checkpoint_requested.emit()
-		set_objective("Entra en la bóveda y recoge las escrituras y pagarés del barrio."))
+		set_objective("Entra en la bóveda y recoge las escrituras y pagarés del barrio.", deeds_pickup, "Escrituras y Pagarés"))
 
 
 func _take_deeds() -> void:
@@ -124,8 +124,12 @@ func _take_deeds() -> void:
 
 
 func _update_objective() -> void:
-	set_objective("Lleva ambos documentos al conducto de ventilación para escapar al patio exterior." if GameManager.has_item("has_deeds_box")
-		else "Burlar al perro y a los guardias. Abre la bóveda con la llave y la combinación de la libreta.")
+	if GameManager.has_item("has_deeds_box"):
+		set_objective("Lleva ambos documentos al conducto de ventilación para escapar al patio exterior.", exit_marker, "Conducto de Escape")
+	elif GameManager.has_plan(&"boveda_abierta"):
+		set_objective("Entra en la bóveda y recoge las escrituras y pagarés del barrio.", deeds_pickup, "Escrituras y Pagarés")
+	else:
+		set_objective("Burlar al perro y a los guardias. Abre la bóveda con la llave y la combinación de la libreta.", vault_door, "Puerta de la Bóveda")
 
 
 func _leave_depot() -> void:

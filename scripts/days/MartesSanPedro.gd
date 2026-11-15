@@ -8,7 +8,6 @@ const GROUND_SCRIPT := preload("res://scripts/levels/SanPedroGround.gd")
 enum Step { TALK_TORRICO, VOICE, BOARD }
 var step: Step = Step.TALK_TORRICO
 var cebras: Array[NPCCebraVial] = []
-var torrico_guide: TorricoGuide
 var _cutscene_active := false
 var _intro_tween: Tween
 var _boarding := false
@@ -17,7 +16,7 @@ var _boarding := false
 func _init() -> void:
 	world_width = GROUND_SCRIPT.WIDTH
 	world_height = GROUND_SCRIPT.HEIGHT
-	stage_title = "MARTES  ·  SAN PEDRO  ·  07:10"
+	stage_title = "MARTES  ·  SAN PEDRO  ·  06:00"
 	dialogue_file = "res://data/dialogues/martes.json"
 
 
@@ -103,7 +102,7 @@ func build_level() -> void:
 	for x in [416, 1264, 1632]:
 		add_city_prop("maceta", Vector2(x, 240), Vector2(18, 6))
 	# Casetas metálicas blancas, con nervios verdes y cubierta facetada.
-	for at in [Vector2(1040, 239), Vector2(224, 440), Vector2(1000, 448), Vector2(1472, 448)]:
+	for at in [Vector2(1040, 239), Vector2(1000, 448), Vector2(1472, 448)]:
 		add_city_prop("caseta_sucre", at, Vector2(30, 14))
 
 	for col in crossing_columns():
@@ -220,9 +219,6 @@ func build_level() -> void:
 
 	register(torrico, "Hablar con Don Torrico", _talk_torrico)
 	register(bus, func(): return "Subir a la 131" if step == Step.BOARD else "La 131 (todavía no)", _try_board, Callable(), 46.0)
-
-	torrico_guide = TorricoGuide.new()
-	ui.add_child(torrico_guide)
 
 	var is_auto: bool = DisplayServer.get_name() == "headless" or "--capture" in OS.get_cmdline_args() or "--capture" in OS.get_cmdline_user_args()
 	if is_auto:
@@ -347,7 +343,7 @@ func _talk_torrico() -> void:
 			say("sp_torrico", func():
 				step = Step.VOICE
 				_update_objective()
-				show_tutorial("Mecánica · Voceo", "Párate cerca de la puerta de la 131 y pulsa [X] o [Espacio] para llamar pasajeros."))
+				show_tutorial("Mecánica · Voceo", "Párate cerca de la puerta de la 131 y pulsa [Espacio] para llamar pasajeros."))
 		Step.VOICE:
 			say("sp_torrico_espera")
 		Step.BOARD:
@@ -384,17 +380,16 @@ func _update_objective() -> void:
 	match step:
 		Step.TALK_TORRICO:
 			set_objective("Habla con Don Torrico junto a la 131.")
+			set_guide(torrico, "Don Torrico · 131")
 		Step.VOICE:
-			set_objective("Vocea (X / Espacio) cerca de la 131: sube pasajeros %d/%d." % [mini(boarded, GOAL), GOAL])
+			set_objective("Vocea [Espacio] cerca de la 131: sube pasajeros %d/%d." % [mini(boarded, GOAL), GOAL])
+			set_guide(bus, "La 131")
 		Step.BOARD:
 			set_objective("Sube a la 131 (E en la puerta) para ir al Obelisco.")
+			set_guide(bus, "Subir a la 131")
 
 
 func level_process(delta: float) -> void:
-	if is_instance_valid(torrico_guide):
-		var target := torrico.position if is_instance_valid(torrico) else Vector2(496, 428)
-		torrico_guide.update_guide(delta, step == Step.TALK_TORRICO and not _cutscene_active, target)
-
 	if step == Step.TALK_TORRICO:
 		# Antes del tutorial nadie sube: los pasajeros esperan.
 		cover_time = maxf(0.0, cover_time - delta)
@@ -405,7 +400,7 @@ func level_process(delta: float) -> void:
 				route_bubble.hide()
 	else:
 		tick_martes(delta)
-	hud.set_status("E · hablar / sentarse   X · vocear   Shift · correr   Esc · libreta   " + cover_status())
+	hud.set_status("E · hablar / sentarse   Espacio · vocear   Shift · correr   Esc · libreta   " + cover_status())
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -449,114 +444,4 @@ class OverheadWires extends Node2D:
 			draw_polyline(points, Color("414746"), 1.0)
 
 
-class TorricoGuide extends Control:
-	var alpha := 0.0
-	var pulse := 0.0
-	var guide_pos := Vector2.ZERO
-	var guide_angle := 0.0
-	var label: Label
-	var label_bg: ColorRect
 
-	func _ready() -> void:
-		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		z_index = 2
-		visible = false
-
-		label_bg = ColorRect.new()
-		label_bg.color = Color(0.06, 0.08, 0.11, 0.88)
-		label_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(label_bg)
-
-		label = Label.new()
-		label.text = "Don Torrico · 131"
-		label.add_theme_font_size_override("font_size", 12)
-		label.add_theme_color_override("font_color", Color("dfba78"))
-		label.add_theme_color_override("font_outline_color", Color("1a140e"))
-		label.add_theme_constant_override("outline_size", 2)
-		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(label)
-
-	func update_guide(delta: float, active: bool, target: Vector2) -> void:
-		pulse += delta
-		if not active:
-			alpha = move_toward(alpha, 0.0, delta * 5.0)
-			modulate.a = alpha
-			visible = alpha > 0.002
-			queue_redraw()
-			return
-
-		var cam := get_viewport().get_camera_2d()
-		if cam == null:
-			alpha = move_toward(alpha, 0.0, delta * 5.0)
-			modulate.a = alpha
-			visible = alpha > 0.002
-			queue_redraw()
-			return
-
-		var cam_center := cam.get_screen_center_position()
-		var screen_target := (target - cam_center) + Vector2(320.0, 180.0)
-
-		# ¿Está dentro de la pantalla y ya lo está viendo el jugador?
-		var on_screen := (screen_target.x >= 45.0 and screen_target.x <= 595.0 and screen_target.y >= 65.0 and screen_target.y <= 315.0) or (target.distance_to(cam_center) < 220.0)
-		if on_screen:
-			# Ya está a la vista: desvanecer suavemente hasta desaparecer
-			alpha = move_toward(alpha, 0.0, delta * 4.0)
-		else:
-			# Fuera de vista: guía sutil para orientar al jugador
-			alpha = move_toward(alpha, 1.0, delta * 2.5)
-
-		modulate.a = alpha
-		visible = alpha > 0.002
-		if not visible:
-			queue_redraw()
-			return
-
-		var center := Vector2(320.0, 180.0)
-		var dir := (screen_target - center).normalized()
-		if dir.length_squared() < 0.001:
-			dir = Vector2.LEFT
-
-		# Clampear en los bordes de la pantalla (zona segura de gameplay)
-		var dx: float = 274.0 / absf(dir.x) if absf(dir.x) > 0.001 else 9999.0
-		var dy: float = 114.0 / absf(dir.y) if absf(dir.y) > 0.001 else 9999.0
-		var dist: float = minf(dx, dy)
-
-		var bounce := sin(pulse * 4.0) * 2.0
-		guide_pos = center + dir * (dist + bounce)
-		guide_angle = dir.angle()
-
-		var l_size := Vector2(100, 16)
-		var l_pos := guide_pos + Vector2(-l_size.x * 0.5, 10.0)
-		if guide_pos.y > 270.0:
-			l_pos.y = guide_pos.y - 24.0
-		l_pos.x = clampf(l_pos.x, 12.0, 640.0 - l_size.x - 12.0)
-		label_bg.position = l_pos + Vector2(-2, 0)
-		label_bg.size = l_size + Vector2(4, 0)
-		label.position = l_pos + Vector2(2, 0)
-		label.size = l_size
-		queue_redraw()
-
-	func _draw() -> void:
-		if alpha <= 0.002:
-			return
-		draw_set_transform(guide_pos, guide_angle, Vector2.ONE)
-
-		var col_arrow := Color(0.96, 0.82, 0.44, 0.88)
-		var col_border := Color(0.12, 0.09, 0.06, 0.95)
-		var col_shadow := Color(0.0, 0.0, 0.0, 0.35)
-
-		var shadow_poly: PackedVector2Array = [
-			Vector2(8, 1), Vector2(-6, -6), Vector2(-3, 1), Vector2(-6, 8)
-		]
-		draw_colored_polygon(shadow_poly, col_shadow)
-
-		var border_poly: PackedVector2Array = [
-			Vector2(9, 0), Vector2(-7, -7), Vector2(-3.5, 0), Vector2(-7, 7)
-		]
-		draw_colored_polygon(border_poly, col_border)
-
-		var arrow_poly: PackedVector2Array = [
-			Vector2(7, 0), Vector2(-5, -5), Vector2(-2, 0), Vector2(-5, 5)
-		]
-		draw_colored_polygon(arrow_poly, col_arrow)

@@ -214,7 +214,7 @@ func _input(event: InputEvent) -> void:
 	if _locked or not is_visible_in_tree():
 		return
 	var handled := true
-	if event.is_action_pressed("pause"):
+	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE):
 		cancel()
 	elif event.is_action_pressed("interact"):
 		confirm()

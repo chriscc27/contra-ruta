@@ -23,42 +23,45 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UIKit.rect(self, Vector2.ZERO, Vector2(640, 52), Color(0.04, 0.06, 0.08, 0.92))
 	UIKit.rect(self, Vector2(0, 52), Vector2(640, 1), Color("5a4a34"))
-	title = UIKit.label(self, "", Vector2(10, 2), Vector2(410, 20), 16, UIKit.GOLD)
-	objective = UIKit.label(self, "", Vector2(10, 24), Vector2(410, 22), 16)
-	objective.autowrap_mode = TextServer.AUTOWRAP_OFF
-	objective.clip_text = true
-	objective.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	title = UIKit.label(self, "", Vector2(10, 2), Vector2(324, 20), 16, UIKit.GOLD)
+	title.clip_text = true
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+
 	_coin = TextureRect.new()
 	_coin.texture = load("res://assets/sprites/items/moneda_hud_16.png")
 	_coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_coin.custom_minimum_size = Vector2(16, 16)
 	_coin.size = Vector2(16, 16)
-	_coin.position = Vector2(428, 4)
+	_coin.position = Vector2(336, 4)
 	_coin.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_coin)
-	money = UIKit.label(self, "0 Bs.", Vector2(448, 2), Vector2(72, 20), 16, UIKit.GOLD_BRIGHT)
+	money = UIKit.label(self, "0 Bs.", Vector2(356, 2), Vector2(56, 20), 16, UIKit.GOLD_BRIGHT)
 
-	_energy_label = UIKit.label(self, "ENERGÍA", Vector2(524, 3), Vector2(50, 18), 14, Color("22c55e"))
+	_energy_label = UIKit.label(self, "ENERGÍA", Vector2(418, 3), Vector2(46, 18), 14, Color("22c55e"))
 	energy_bar = ProgressBar.new()
-	energy_bar.position = Vector2(576, 7)
-	energy_bar.size = Vector2(56, 10)
-	energy_bar.custom_minimum_size = Vector2(56, 10)
+	energy_bar.position = Vector2(466, 7)
+	energy_bar.size = Vector2(52, 10)
+	energy_bar.custom_minimum_size = Vector2(52, 10)
 	energy_bar.max_value = 100.0
 	energy_bar.show_percentage = false
 	UIKit.bar_styles(energy_bar, Color("22c55e"))
 	add_child(energy_bar)
 
-	UIKit.label(self, "SOSPECHA", Vector2(514, 26), Vector2(60, 20), 14, UIKit.MUTED)
+	UIKit.label(self, "SOSPECHA", Vector2(526, 3), Vector2(50, 18), 14, UIKit.MUTED)
 	suspicion_bar = ProgressBar.new()
-	suspicion_bar.position = Vector2(576, 31)
-	suspicion_bar.size = Vector2(56, 10)
-	suspicion_bar.custom_minimum_size = Vector2(56, 10)
+	suspicion_bar.position = Vector2(580, 7)
+	suspicion_bar.size = Vector2(52, 10)
+	suspicion_bar.custom_minimum_size = Vector2(52, 10)
 	suspicion_bar.max_value = 100.0
 	suspicion_bar.show_percentage = false
 	UIKit.bar_styles(suspicion_bar, Color("c97951"))
 	add_child(suspicion_bar)
+
+	objective = UIKit.label(self, "", Vector2(10, 25), Vector2(620, 24), 16)
+	objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	objective.clip_text = false
 	UIKit.rect(self, Vector2(0, 334), Vector2(640, 26), Color(0.04, 0.06, 0.08, 0.9))
 	status = UIKit.label(self, "", Vector2(10, 338), Vector2(620, 20), 16, UIKit.MUTED)
 	prompt_bg = UIKit.rect(self, Vector2(90, 304), Vector2(460, 24), Color(0.06, 0.09, 0.12, 0.94))
@@ -90,10 +93,34 @@ func _on_suspicion(value: float) -> void:
 
 func set_title(text: String) -> void:
 	title.text = text
+	var font := title.get_theme_default_font()
+	var font_size := 16
+	if font != null:
+		if font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x > title.size.x:
+			font_size = 14
+	elif text.length() > 38:
+		font_size = 14
+	title.add_theme_font_size_override("font_size", font_size)
 
 
 func set_objective(text: String) -> void:
-	objective.text = "> " + text if not text.is_empty() else ""
+	if text.is_empty():
+		objective.text = ""
+		return
+	var full_text := "> " + text
+	objective.text = full_text
+	var font := objective.get_theme_default_font()
+	var font_size := 16
+	if font != null:
+		var w16 := font.get_string_size(full_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+		if w16 > objective.size.x:
+			font_size = 14
+			var w14 := font.get_string_size(full_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+			if w14 > objective.size.x:
+				font_size = 12
+	elif full_text.length() > 95:
+		font_size = 14 if full_text.length() <= 115 else 12
+	objective.add_theme_font_size_override("font_size", font_size)
 
 
 func set_prompt(text: String) -> void:

@@ -44,13 +44,14 @@ var lustrabotas: CharacterBody2D
 var paid_lustrabotas := false
 var _seen_by := ""
 var _close_warned := false
-var cobrador_guide: CobradorGuide
 var passenger_bubble: SpeechBubble
 var _passenger_complaint_timer := 3.5
 var police_distracted := false
 var _boarding := false
 var police_distract_timer := 0.0
 var police_distract_count := 0
+var _cutscene_active := false
+var _intro_tween: Tween
 
 
 func _init() -> void:
@@ -148,7 +149,7 @@ func build_level() -> void:
 		add_city_prop("jardinera_paseo_obelisco", at, Vector2(88, 8))
 	for x in [128, 288, 784, 928, 1056, 1440]:
 		add_city_prop("arbusto_paseo_obelisco", Vector2(x, 488), Vector2(24, 8))
-	for at in [Vector2(64, 704), Vector2(736, 704), Vector2(1456, 704), Vector2(1856, 704)]:
+	for at in [Vector2(200, 704), Vector2(736, 704), Vector2(1456, 704), Vector2(1856, 704)]:
 		add_city_prop("arbol_sucre", at, Vector2(10, 6))
 	var puesto_api_ob := add_prop("res://scenes/props/PuestoApi.tscn", Vector2(1280, 420))
 	var buy_api_ob := func():
@@ -304,8 +305,6 @@ func build_level() -> void:
 	listen_ring.inner = LISTEN_MIN
 	listen_ring.outer = LISTEN_MAX
 	world.add_child(listen_ring)
-	cobrador_guide = CobradorGuide.new()
-	ui.add_child(cobrador_guide)
 
 	# Tráfico continuo del centro, con PumaKatari y micros que tapan la vista al pasar
 	add_traffic_lane(LANE_EAST_Y, -1, ["pumakatari", "taxi_blanco", "taxi_radio", "auto_gris", "vagoneta_plata", "minibus_celeste", "micro_azul", "taxi_blanco", "auto_beige"], Vector2(1.1, 2.0))
@@ -321,8 +320,114 @@ func build_level() -> void:
 
 	player.position = bus_door + Vector2(-25, 8)
 	player.face(Vector2.RIGHT)
+	camera.position = Vector2(0, -32)
+	camera.reset_smoothing()
 	_update_objective()
+
+	var is_headless := DisplayServer.get_name() == "headless"
+	var is_skip_splash := "--skip-splash" in OS.get_cmdline_args() or "--skip-splash" in OS.get_cmdline_user_args()
+	if is_headless or is_skip_splash:
+		_finish_intro_cutscene()
+	else:
+		_cutscene_active = true
+		player.can_move = false
+		player.visible = false
+		torrico.visible = false
+		call_deferred("_start_intro_cutscene")
+
+
+func _start_intro_cutscene() -> void:
+	if not _cutscene_active or not is_instance_valid(player) or not is_instance_valid(bus):
+		_finish_intro_cutscene()
+		return
+
+	player.can_move = false
+	player.visible = false
+	if is_instance_valid(torrico):
+		torrico.visible = false
+
+	var bus_target_x := 340.0
+	bus.position = Vector2(-90.0, 626.0)
+	var s: Sprite2D = bus.get_node_or_null("Sprite2D")
+
+	camera.position = Vector2(0, -32)
+	camera.reset_smoothing()
+
+	_intro_tween = create_tween()
+
+	# 1. Minibús entra rodando por la calzada inferior
+	var dur := 1.25
+	_intro_tween.tween_property(bus, "position:x", bus_target_x, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if is_instance_valid(s):
+		_intro_tween.parallel().tween_method(func(t: float): s.frame = int(t * 16.0) % 2, 0.0, 1.0, dur)
+
+	# 2. "La 131 tose, da un tirón y se apaga en seco"
+	_intro_tween.tween_callback(func():
+		audio.play("bus")
+	)
+	_intro_tween.tween_property(bus, "position:y", 623.0, 0.07)
+	_intro_tween.tween_property(bus, "position:y", 627.0, 0.07)
+	_intro_tween.tween_property(bus, "position:y", 626.0, 0.07)
+	_intro_tween.tween_interval(0.2)
+
+	# 3. Don Torrico baja y se asoma al capot del motor
+	_intro_tween.tween_callback(func():
+		if is_instance_valid(torrico):
+			torrico.visible = true
+			torrico.position = Vector2(bus_target_x + 36, 644)
+			torrico.set_facing(CharacterNPC.Facing.SIDE, true)
+	)
+	_intro_tween.tween_interval(0.25)
+
+	# 4. Samuel sale por la puerta del minibús hacia la acera
+	_intro_tween.tween_callback(func():
+		if is_instance_valid(player):
+			player.visible = true
+			player.position = bus_door + Vector2(-12, 4)
+			player.face(Vector2.RIGHT)
+	)
+	_intro_tween.tween_property(player, "position", bus_door + Vector2(-25, 8), 0.25)
+
+	# 5. Termina la cinemática e inicia el diálogo explicativo (colocado arriba)
+	_intro_tween.tween_callback(func():
+		_finish_intro_cutscene()
+	)
+
+
+func _skip_intro_cutscene() -> void:
+	if not _cutscene_active:
+		return
+	if is_instance_valid(_intro_tween) and _intro_tween.is_valid():
+		_intro_tween.kill()
+	_finish_intro_cutscene()
+
+
+func _finish_intro_cutscene() -> void:
+	_cutscene_active = false
+	if is_instance_valid(bus):
+		bus.position = Vector2(340.0, 626.0)
+		var s: Sprite2D = bus.get_node_or_null("Sprite2D")
+		if is_instance_valid(s):
+			s.frame = 0
+	if is_instance_valid(torrico):
+		torrico.visible = true
+		torrico.position = Vector2(376.0, 644)
+		torrico.set_facing(CharacterNPC.Facing.SIDE, true)
+	if is_instance_valid(player):
+		player.visible = true
+		player.position = bus_door + Vector2(-25, 8)
+		player.face(Vector2.RIGHT)
+		player.can_move = false
+		camera.position = Vector2(0, -32)
+		camera.reset_smoothing()
 	say("ob_intro", func(): clock_running = true)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _cutscene_active:
+		if event.is_action_pressed("interact") or event.is_action_pressed("ui_accept") or (event is InputEventMouseButton and event.pressed):
+			get_viewport().set_input_as_handled()
+			_skip_intro_cutscene()
 
 
 func setup_bus(x: float) -> void:
@@ -347,10 +452,7 @@ func setup_bus(x: float) -> void:
 	bus.position = at
 	world.add_child(bus)
 	bus_door = at + Vector2(16, 22)
-	bus.position.x = -140.0
-	var arrival := create_tween()
-	arrival.tween_property(bus, "position:x", at.x, 1.1).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	arrival.parallel().tween_method(func(t: float): s.frame = int(t * 14.0) % 2, 0.0, 1.0, 1.1)
+
 	torrico = add_street_npc("torrico", "Don Torrico", "torrico", at + Vector2(half + 14, 18))
 	torrico.set_facing(CharacterNPC.Facing.SIDE, true)
 	route_bubble = SpeechBubble.new()
@@ -358,7 +460,6 @@ func setup_bus(x: float) -> void:
 	route_bubble.position = Vector2(0, -50)
 	route_bubble.hide()
 	player.add_child(route_bubble)
-	audio.play("bus")
 
 	passenger_bubble = SpeechBubble.new()
 	passenger_bubble.position = Vector2(0, -42)
@@ -598,12 +699,17 @@ func _update_objective() -> void:
 	match step:
 		Step.LISTEN:
 			set_objective("Cruza a la acera norte y sigue a los cobradores. Si te falta tiempo, distrae al policía.")
+			if not cobradores.is_empty():
+				set_guide(cobradores[0], "Cobradores")
 		Step.TALK_TORRICO:
 			set_objective("Vuelve a la 131 y cuéntale a Don Torrico lo que escuchaste.")
+			set_guide(torrico, "Don Torrico")
 		Step.FIND_LUSTRABOTAS:
 			set_objective("Busca al Lustrabotas: anda en la plaza, al pie del Obelisco.")
+			set_guide(lustrabotas, "Lustrabotas")
 		Step.BOARD:
 			set_objective("Sube a la 131 antes de que los pasajeros pierdan la paciencia.")
+			set_guide(bus, "Subir a la 131")
 
 
 # --- Lógica por frame --------------------------------------------------------------
@@ -618,20 +724,6 @@ func level_process(delta: float) -> void:
 	_tick_cobrador_crossings(delta)
 	var listening := step == Step.LISTEN
 	listen_ring.visible = listening
-	var guide_active := false
-	var guide_target := Vector2.ZERO
-	var guide_text := "Cobradores"
-	if step == Step.LISTEN and not cobradores.is_empty():
-		guide_active = true
-		guide_target = (cobradores[0].global_position + cobradores[1].global_position) * 0.5
-		guide_text = "Cobradores"
-	elif step == Step.FIND_LUSTRABOTAS and is_instance_valid(lustrabotas):
-		guide_active = true
-		guide_target = lustrabotas.global_position
-		guide_text = "Lustrabotas"
-
-	if cobrador_guide:
-		cobrador_guide.update_guide(delta, guide_active, guide_target, player.global_position, guide_text)
 	if listening:
 		hud.set_meter("intel", "ESCUCHA", intel, 100.0, Color("8fb7d6"))
 	elif hud.meters.has("intel"):
@@ -639,7 +731,7 @@ func level_process(delta: float) -> void:
 	var where := ""
 	if smoke.covers(player.position):
 		where = "   EN EL HUMO"
-	hud.set_status("E · hablar   X · calmar pasajeros   Shift · correr   Esc · libreta     " + cover_status() + where)
+	hud.set_status("E · hablar   Espacio · calmar pasajeros   Shift · correr   Esc · libreta     " + cover_status() + where)
 
 
 func _tick_clock(delta: float) -> void:
@@ -651,7 +743,7 @@ func _tick_clock(delta: float) -> void:
 	if tolerance <= 10.0 and int(tolerance * 2.0) % 4 == 0:
 		torrico.say("¡No arranca! ¡Apúrate, hijo!", 1.0)
 	if tolerance <= 0.0:
-		fail("Los pasajeros se amotinaron y el policía obligó a Torrico a retirar la 131. Sin minibús, no hay tapadera.")
+		fail("Los pasajeros se amotinaron y el policía obligó a Torrico a retirar la 131. Sin minibús, no hay fachada.")
 
 
 func _hidden(point: Vector2) -> bool:
@@ -889,125 +981,4 @@ class Brasero extends StaticBody2D:
 			draw_rect(Rect2(-6 + i * 6, -20, 3, 2), Color("7a3424"))
 
 
-class CobradorGuide extends Control:
-	var alpha := 0.0
-	var pulse := 0.0
-	var guide_pos := Vector2.ZERO
-	var guide_angle := 0.0
-	var label: Label
-	var label_bg: ColorRect
 
-	func _ready() -> void:
-		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		z_index = 2
-		visible = false
-
-		label_bg = ColorRect.new()
-		label_bg.color = Color(0.06, 0.08, 0.11, 0.88)
-		label_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(label_bg)
-
-		label = Label.new()
-		label.text = "Cobradores"
-		label.add_theme_font_size_override("font_size", 12)
-		label.add_theme_color_override("font_color", Color("dfba78"))
-		label.add_theme_color_override("font_outline_color", Color("1a140e"))
-		label.add_theme_constant_override("outline_size", 2)
-		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(label)
-
-	func update_guide(delta: float, active: bool, target: Vector2, player_pos := Vector2.ZERO, text_label := "Cobradores") -> void:
-		pulse += delta
-		if not active:
-			alpha = move_toward(alpha, 0.0, delta * 6.0)
-			modulate.a = alpha
-			visible = alpha > 0.002
-			queue_redraw()
-			return
-
-		if label and label.text != text_label:
-			label.text = text_label
-
-		var cam := get_viewport().get_camera_2d()
-		if cam == null:
-			alpha = move_toward(alpha, 0.0, delta * 6.0)
-			modulate.a = alpha
-			visible = alpha > 0.002
-			queue_redraw()
-			return
-
-		var cam_center := cam.get_screen_center_position()
-		var screen_target := (target - cam_center) + Vector2(320.0, 180.0)
-
-		# ¿Están dentro de la pantalla y ya los está viendo el jugador, o el jugador está cerca?
-		var on_screen := (screen_target.x >= 20.0 and screen_target.x <= 620.0 and screen_target.y >= 20.0 and screen_target.y <= 340.0)
-		var near_player := (player_pos != Vector2.ZERO and player_pos.distance_to(target) < 220.0)
-
-		if on_screen or near_player:
-			# Ya están a la vista o estamos cerca: desvanecer de inmediato hasta desaparecer
-			if (player_pos != Vector2.ZERO and player_pos.distance_to(target) < 160.0) or (screen_target.x >= 40.0 and screen_target.x <= 600.0 and screen_target.y >= 40.0 and screen_target.y <= 320.0):
-				alpha = 0.0
-			else:
-				alpha = move_toward(alpha, 0.0, delta * 8.0)
-		else:
-			# Fuera de vista y lejos: guía sutil para orientar al jugador hacia ellos
-			alpha = move_toward(alpha, 1.0, delta * 2.5)
-
-		modulate.a = alpha
-		visible = alpha > 0.002
-		if not visible:
-			queue_redraw()
-			return
-
-		var center := Vector2(320.0, 180.0)
-		var dir := (screen_target - center).normalized()
-		if dir.length_squared() < 0.001:
-			dir = Vector2.UP
-
-		# Clampear en los bordes de la pantalla (zona segura de gameplay)
-		var dx: float = 280.0 / absf(dir.x) if absf(dir.x) > 0.001 else 9999.0
-		var dy: float = 145.0 / absf(dir.y) if absf(dir.y) > 0.001 else 9999.0
-		var dist: float = minf(dx, dy)
-
-		var bounce := sin(pulse * 4.0) * 2.0
-		guide_pos = center + dir * (dist + bounce)
-		guide_angle = dir.angle()
-
-		var text_w := maxf(70.0, label.get_minimum_size().x + 8.0)
-		var l_size := Vector2(text_w, 16)
-		var l_pos := guide_pos + Vector2(-l_size.x * 0.5, 10.0)
-		if guide_pos.y > 270.0:
-			l_pos.y = guide_pos.y - 24.0
-		l_pos.x = clampf(l_pos.x, 12.0, 640.0 - l_size.x - 12.0)
-		label_bg.position = l_pos + Vector2(-2, 0)
-		label_bg.size = l_size + Vector2(4, 0)
-		label.position = l_pos + Vector2(2, 0)
-		label.size = l_size
-		queue_redraw()
-
-	func _draw() -> void:
-		if alpha <= 0.002:
-			return
-		draw_set_transform(guide_pos, guide_angle, Vector2.ONE)
-
-		var col_arrow := Color(0.96, 0.82, 0.44, 0.88)
-		var col_border := Color(0.12, 0.09, 0.06, 0.95)
-		var col_shadow := Color(0.0, 0.0, 0.0, 0.35)
-
-		var shadow_poly: PackedVector2Array = [
-			Vector2(8, 1), Vector2(-6, -6), Vector2(-3, 1), Vector2(-6, 8)
-		]
-		draw_colored_polygon(shadow_poly, col_shadow)
-
-		var poly: PackedVector2Array = [
-			Vector2(7, 0), Vector2(-5, -6), Vector2(-2, 0), Vector2(-5, 6)
-		]
-		draw_colored_polygon(poly, col_arrow)
-
-		var outline: PackedVector2Array = [
-			Vector2(7, 0), Vector2(-5, -6), Vector2(-2, 0), Vector2(-5, 6), Vector2(7, 0)
-		]
-		draw_polyline(outline, col_border, 1.2)
-
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

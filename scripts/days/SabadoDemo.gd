@@ -99,7 +99,7 @@ func build_level() -> void:
 
 	set_objective("Demo: apaga el patio, toma la Carpeta Roja y la nota, abre la bóveda y sal.")
 	say([
-		{"speaker": "SAMUEL", "text": "Pura Pura, dos de la mañana. Linterna con X, señuelo o carne con Q. Si corro, me escuchan."},
+		{"speaker": "SAMUEL", "text": "Pura Pura, dos de la mañana. Linterna con Espacio, señuelo o carne con Q. Si corro, me escuchan."},
 	])
 
 

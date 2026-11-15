@@ -333,7 +333,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause") and panel != Cuadro.DONE and not _busy:
+	if (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE)) and panel != Cuadro.DONE and not _busy:
 		get_viewport().set_input_as_handled()
 		toggle_pause()
 		return

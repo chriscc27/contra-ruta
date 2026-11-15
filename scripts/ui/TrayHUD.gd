@@ -47,9 +47,9 @@ func _init() -> void:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	offset_left = -225
-	offset_top = -84
+	offset_top = -148
 	offset_right = -15
-	offset_bottom = -16
+	offset_bottom = -80
 
 	# Panel de fondo con estilo retro paceño
 	var bg := Panel.new()

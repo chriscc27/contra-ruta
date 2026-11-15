@@ -27,6 +27,7 @@ const LANE_EAST_Y := 300.0   ## Carril superior (línea de ruedas): hacia la der
 const LANE_WEST_Y := 344.0   ## Carril inferior (línea de ruedas): hacia la izquierda.
 const CITY_PROPS := "res://assets/sprites/props/city/%s.png"
 const PROP_SCRIPT := preload("res://scripts/entities/Prop.gd")
+const OBJECTIVE_GUIDE_SCRIPT := preload("res://scripts/ui/ObjectiveGuide.gd")
 ## Hojas de peatones que pasean por las aceras.
 const WALKER_SHEETS := ["oficinista", "estudiante", "senora", "joven_chompa", "obrero", "pasajero", "cholita", "vendedora", "saltenera"]
 const NORTH_WALK_Y := 232.0
@@ -46,6 +47,7 @@ var ui: Control
 var hud: DayHUD
 var dialogue: DialogueBox
 var notebook: Notebook
+var objective_guide: Control
 var audio: Node
 var data: Dictionary = {}
 var crosswalks: Array[Crosswalk] = []
@@ -543,7 +545,7 @@ func _update_indicators() -> void:
 # --- Diálogos ------------------------------------------------------------------
 
 ## Abre una conversación del JSON (clave) o una lista de líneas. on_done se llama al final.
-func say(content: Variant, on_done: Callable = Callable()) -> void:
+func say(content: Variant, on_done: Callable = Callable(), on_top: Variant = null) -> void:
 	var lines: Array = data.get(content, []) if content is String else content
 	_dialogue_callback = on_done
 	if is_instance_valid(player):
@@ -552,7 +554,14 @@ func say(content: Variant, on_done: Callable = Callable()) -> void:
 	on_dialogue_started()
 	world.process_mode = Node.PROCESS_MODE_DISABLED
 	hud.set_prompt("")
-	dialogue.start(lines)
+	var place_on_top: bool = false
+	if on_top is bool:
+		place_on_top = on_top
+	elif is_instance_valid(player) and player.position.y > 540.0:
+		place_on_top = true
+	if is_instance_valid(dialogue):
+		dialogue.set_on_top(place_on_top)
+		dialogue.start(lines)
 
 
 ## Gancho: se llama al empezar un diálogo (para medir exposición, etc.).
@@ -564,6 +573,8 @@ func _on_dialogue_finished() -> void:
 	var cb := _dialogue_callback
 	_dialogue_callback = Callable()
 	_resume_world()
+	if is_instance_valid(dialogue):
+		dialogue.set_on_top(false)
 	if cb.is_valid():
 		cb.call()
 	on_dialogue_finished()
@@ -593,7 +604,8 @@ func choose(prompt: String, options: Array[String], on_choice: Callable) -> void
 		_choice_open = false
 		_resume_world()
 		on_choice_closed()
-		on_choice.call(index))
+		if index >= 0 and not on_choice.is_null():
+			on_choice.call(index))
 
 
 ## Gancho: se llama al abrir un menú de opciones.
@@ -659,11 +671,31 @@ func _build_ui() -> void:
 	notebook.resume_requested.connect(toggle_pause)
 	notebook.menu_requested.connect(func(): menu_requested.emit())
 	notebook.sound_toggled.connect(func(): audio.enabled = not audio.enabled)
+	objective_guide = OBJECTIVE_GUIDE_SCRIPT.new()
+	objective_guide.player_ref = player
+	objective_guide.dialogue_ref = dialogue
+	objective_guide.day_level_ref = self
+	ui.add_child(objective_guide)
 
 
-func set_objective(text: String) -> void:
+func set_objective(text: String, guide_target: Variant = null, guide_label := "") -> void:
 	hud.set_objective(text)
 	notebook.objective_text = text
+	if guide_target != null:
+		set_guide(guide_target, guide_label if not guide_label.is_empty() else text)
+
+
+func set_guide(target: Variant, label_text := "") -> void:
+	if is_instance_valid(objective_guide):
+		objective_guide.player_ref = player
+		objective_guide.dialogue_ref = dialogue
+		objective_guide.day_level_ref = self
+		objective_guide.set_target(target, label_text)
+
+
+func clear_guide() -> void:
+	if is_instance_valid(objective_guide):
+		objective_guide.clear_target()
 
 
 func show_tutorial(title: String, text: String, seconds := 4.8) -> void:
@@ -712,7 +744,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause") and not finished and caught_screen == null and not _choice_open:
+	if (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE)) and not finished and caught_screen == null and not _choice_open:
 		get_viewport().set_input_as_handled()
 		toggle_pause()
 		return
@@ -747,12 +779,12 @@ func _on_caught() -> void:
 
 ## Texto cuando la sospecha llega a 100. Las subclases lo personalizan.
 func caught_reason() -> String:
-	return "Te miraron demasiado. La tapadera se cayó."
+	return "Te miraron demasiado. Se cayó la fachada."
 
 
 ## Título y sonido de la pantalla de fallo. Las subclases pueden cambiarlos (Sábado).
 func caught_title() -> String:
-	return "TAPADERA DESCUBIERTA"
+	return "FACHADA DESCUBIERTA"
 
 
 func caught_sound() -> String:
