@@ -7,6 +7,7 @@ var vault_door: NightDoor
 var deeds_pickup: Node2D
 var dog: GuardDog
 var exit_marker: Node2D
+var vent_entry: Node2D
 
 
 func _init() -> void:
@@ -56,6 +57,9 @@ func build_level() -> void:
 	register(vault_door, "Abrir la bóveda con la llave maestra", _open_vault, func(): return not vault_door.is_open, 48)
 
 	# --- Galpón principal y vigilancia ---
+	# Conducto mural por donde ingresó Samuel desde las oficinas de Valdivia
+	vent_entry = add_vent_wall_prop(Vector2(34, 608), "Examinar conducto de ventilación", "El ducto por donde salí de las oficinas de Valdivia. No hay vuelta atrás; tengo que llegar a la bóveda.")
+
 	for at in [Vector2(240, 384), Vector2(480, 560), Vector2(656, 456)]:
 		add_night_prop("estante_cajas", at, Vector2(60, 18))
 	for at in [Vector2(368, 304), Vector2(176, 576), Vector2(704, 656)]:
