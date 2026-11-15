@@ -1044,9 +1044,9 @@ func open_eyelids_morning() -> void:
 	_sleep_eyelid_open = 0.0
 	_sleep_eyelids_overlay.queue_redraw()
 	var tw := create_tween()
-	tw.tween_method(_set_sleep_eyelid_open, 0.0, 0.45, 0.45).set_trans(Tween.TRANS_SINE)
-	tw.tween_method(_set_sleep_eyelid_open, 0.45, 0.28, 0.20).set_trans(Tween.TRANS_SINE)
-	tw.tween_method(_set_sleep_eyelid_open, 0.28, 1.0, 0.50).set_trans(Tween.TRANS_SINE)
+	tw.tween_method(_set_sleep_eyelid_open, 0.0, 0.45, 0.65).set_trans(Tween.TRANS_SINE)
+	tw.tween_method(_set_sleep_eyelid_open, 0.45, 0.25, 0.35).set_trans(Tween.TRANS_SINE)
+	tw.tween_method(_set_sleep_eyelid_open, 0.25, 1.0, 0.70).set_trans(Tween.TRANS_SINE)
 	await tw.finished
 	if is_instance_valid(_sleep_eyelids_layer):
 		_sleep_eyelids_layer.queue_free()
@@ -1133,18 +1133,26 @@ func wake_up_tuesday_morning(audio: Node = null) -> void:
 	_build_hotspots()
 	clock_changed.emit("05:30")
 
-	# Empieza la alarma al momento de abrir los ojos
+	# Empieza la alarma al momento de despertar
 	if is_instance_valid(audio) and audio.has_method("play_alarm_morning"):
 		audio.play_alarm_morning()
 	elif is_instance_valid(audio):
 		audio.play("alarm_clock")
 
-	# Abre los párpados hacia la fría luz matutina
+	# Abre los párpados pausadamente hacia la fría luz matutina
 	await open_eyelids_morning()
 
-	# Apagar la alarma en cuanto Sam se levanta de la cama
+	# La alarma suena unos 2.5s en total para distinguirse claramente antes de incorporarse
+	if is_inside_tree():
+		await get_tree().create_timer(1.0).timeout
+
+	# Apagar la alarma justo en el momento en que Sam se incorpora de la cama
 	if is_instance_valid(audio) and audio.has_method("stop_alarm_morning"):
 		audio.stop_alarm_morning()
+
+	# Sonido suave de la frazada/ropa al incorporarse
+	if is_instance_valid(audio):
+		audio.play("cloth", 0.05, -2.0)
 
 	# Sam se levanta de la cama al pasillo despejado en su chompa de lana
 	if is_instance_valid(sleeping_sprite):
