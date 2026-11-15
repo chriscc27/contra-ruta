@@ -23,6 +23,56 @@ const NIGHT_DB := {
 	"tire_screech": -15.0, "applause": -12.0, "radio_static": -17.0, "heartbeat": -7.0, "success": -12.0,
 }
 var _ns := 1
+var _active_alarm: AudioStreamPlayer = null
+
+
+## Reproduce la alarma matutina (alarma.mp3) al despertar y abrir los ojos.
+func play_alarm_morning(volume_offset_db: float = 0.0) -> AudioStreamPlayer:
+	stop_alarm_morning()
+	if not enabled or GameManager.audio_muted:
+		return null
+	var path := "res://assets/audio/sfx/alarma.mp3"
+	var stream: AudioStream = null
+	if ResourceLoader.exists(path):
+		stream = load(path)
+	if not stream:
+		if not streams.has("alarm_clock"):
+			streams["alarm_clock"] = _make("alarm_clock")
+		stream = streams["alarm_clock"]
+	_active_alarm = AudioStreamPlayer.new()
+	_active_alarm.stream = stream
+	_active_alarm.volume_db = GameManager.get_sfx_db(-7.0 + volume_offset_db)
+	add_child(_active_alarm)
+	_active_alarm.play()
+	return _active_alarm
+
+
+## Apaga la alarma matutina cuando Sam se levanta de la cama.
+func stop_alarm_morning() -> void:
+	if is_instance_valid(_active_alarm):
+		_active_alarm.stop()
+		_active_alarm.queue_free()
+		_active_alarm = null
+
+
+## Reproduce el golpe de llamada a la puerta del día lunes (TOCANDO PUERTA SONIDO.mp3).
+func play_door_knock_lunes(volume_offset_db: float = 0.0) -> void:
+	if not enabled or GameManager.audio_muted:
+		return
+	var path := "res://assets/audio/sfx/TOCANDO PUERTA SONIDO.mp3"
+	var stream: AudioStream = null
+	if ResourceLoader.exists(path):
+		stream = load(path)
+	if not stream:
+		play("knock", 0.0, volume_offset_db)
+		return
+	var player := AudioStreamPlayer.new()
+	player.stream = stream
+	player.volume_db = GameManager.get_sfx_db(-3.0 + volume_offset_db)
+	add_child(player)
+	player.finished.connect(player.queue_free)
+	player.play()
+
 
 func play(cue: String, pitch_jitter: float = 0.0, volume_offset_db: float = 0.0) -> void:
 	if not enabled or GameManager.audio_muted:

@@ -1133,11 +1133,18 @@ func wake_up_tuesday_morning(audio: Node = null) -> void:
 	_build_hotspots()
 	clock_changed.emit("05:30")
 
-	if is_instance_valid(audio):
+	# Empieza la alarma al momento de abrir los ojos
+	if is_instance_valid(audio) and audio.has_method("play_alarm_morning"):
+		audio.play_alarm_morning()
+	elif is_instance_valid(audio):
 		audio.play("alarm_clock")
 
 	# Abre los párpados hacia la fría luz matutina
 	await open_eyelids_morning()
+
+	# Apagar la alarma en cuanto Sam se levanta de la cama
+	if is_instance_valid(audio) and audio.has_method("stop_alarm_morning"):
+		audio.stop_alarm_morning()
 
 	# Sam se levanta de la cama al pasillo despejado en su chompa de lana
 	if is_instance_valid(sleeping_sprite):

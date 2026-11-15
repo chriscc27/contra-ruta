@@ -154,6 +154,8 @@ func _finish_splash() -> void:
 
 func _clear() -> void:
 	paused = false
+	if is_instance_valid(audio) and audio.has_method("stop_alarm_morning"):
+		audio.stop_alarm_morning()
 	if is_instance_valid(world):
 		remove_child(world)
 		world.queue_free()
@@ -1125,7 +1127,10 @@ func _line_changed(index: int) -> void:
 	if stage == Stage.PROLOGUE and is_instance_valid(world):
 		if conversation == "intro_tarde":
 			if index == 1:
-				audio.play("knock")
+				if is_instance_valid(audio) and audio.has_method("play_door_knock_lunes"):
+					audio.play_door_knock_lunes()
+				elif is_instance_valid(audio):
+					audio.play("knock")
 				world.shake_room_knock()
 				_update_lunes_objective()
 		elif conversation == "visita_ultimatum":
