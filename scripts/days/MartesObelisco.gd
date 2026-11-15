@@ -428,6 +428,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed("interact") or event.is_action_pressed("ui_accept") or (event is InputEventMouseButton and event.pressed):
 			get_viewport().set_input_as_handled()
 			_skip_intro_cutscene()
+			return
+	super._unhandled_input(event)
 
 
 func setup_bus(x: float) -> void:
