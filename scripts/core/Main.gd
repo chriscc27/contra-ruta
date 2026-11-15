@@ -435,6 +435,46 @@ func _ui_button(parent: Node, text: String, at: Vector2, bounds: Vector2, callba
 	return button
 
 
+func _show_toast_notification(text: String, is_alert: bool = false) -> void:
+	if not is_instance_valid(ui):
+		return
+	var old := ui.get_node_or_null("ScreenToast")
+	if is_instance_valid(old):
+		old.queue_free()
+
+	var toast := Panel.new()
+	toast.name = "ScreenToast"
+	toast.size = Vector2(280, 36)
+	toast.position = Vector2(180, 24)
+	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.06, 0.08, 0.12, 0.96)
+	style.border_color = Color("d9534f") if is_alert else Color("dfba78")
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(3)
+	toast.add_theme_stylebox_override("panel", style)
+
+	var lbl := Label.new()
+	lbl.text = text
+	lbl.size = Vector2(280, 36)
+	lbl.position = Vector2.ZERO
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_size_override("font_size", 15)
+	lbl.add_theme_color_override("font_color", Color("ff8b80") if is_alert else Color("ffd685"))
+	toast.add_child(lbl)
+
+	ui.add_child(toast)
+
+	toast.modulate.a = 0.0
+	var tw := toast.create_tween()
+	tw.tween_property(toast, "modulate:a", 1.0, 0.12)
+	tw.tween_interval(1.4)
+	tw.tween_property(toast, "modulate:a", 0.0, 0.35)
+	tw.tween_callback(toast.queue_free)
+
+
 func _show_options() -> void:
 	var existing := ui.get_node_or_null("OptionsFullScreen")
 	if existing:
@@ -533,12 +573,33 @@ func _show_options() -> void:
 	var mute_btn: Button
 	var update_mute = func():
 		if is_instance_valid(mute_btn):
-			mute_btn.text = "Sonido: SILENCIADO" if GameManager.audio_muted else "Sonido: ACTIVADO"
+			var muted := GameManager.audio_muted
+			mute_btn.text = "Sonido: DESACTIVADO" if muted else "Sonido: ACTIVADO"
+			var b_style := StyleBoxFlat.new()
+			b_style.set_corner_radius_all(0)
+			b_style.set_border_width_all(2)
+			if muted:
+				b_style.bg_color = Color(0.18, 0.08, 0.08, 0.95)
+				b_style.border_color = Color("c94a4a")
+				mute_btn.add_theme_color_override("font_color", Color("fca5a5"))
+			else:
+				b_style.bg_color = Color(0.08, 0.08, 0.11, 0.94)
+				b_style.border_color = Color("b89354")
+				mute_btn.add_theme_color_override("font_color", Color("f6ecd5"))
+			mute_btn.add_theme_stylebox_override("normal", b_style)
+
+			var slider_alpha := 0.45 if muted else 1.0
+			master_slider.modulate.a = slider_alpha
+			music_slider.modulate.a = slider_alpha
+			sfx_slider.modulate.a = slider_alpha
+
 	mute_btn = _ui_button(root, "Sonido: ACTIVADO", Vector2(60, 186), Vector2(250, 38), func():
 		GameManager.toggle_audio_mute()
 		if is_instance_valid(title_music_player):
 			title_music_player.volume_db = GameManager.get_music_db(-6.0)
 		update_mute.call()
+		var msg := "🔇 SONIDO: DESACTIVADO" if GameManager.audio_muted else "🔊 SONIDO: ACTIVADO"
+		_show_toast_notification(msg, GameManager.audio_muted)
 	)
 	update_mute.call()
 
@@ -550,6 +611,8 @@ func _show_options() -> void:
 	screen_btn = _ui_button(root, "Pantalla: VENTANA", Vector2(330, 186), Vector2(250, 38), func():
 		GameManager.toggle_fullscreen()
 		update_screen.call()
+		var s_msg := "⛶ PANTALLA: COMPLETA" if GameManager.fullscreen_enabled else "🗖 PANTALLA: VENTANA"
+		_show_toast_notification(s_msg, false)
 	)
 	update_screen.call()
 
