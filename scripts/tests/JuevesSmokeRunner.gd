@@ -285,7 +285,7 @@ func _run() -> void:
 	await get_tree().process_frame
 	await key("interact")
 	await finish_dialogue()
-	check(gm.has_note(&"florista_cafe"), "Florista confirma gusto por café negro y diario")
+	check(gm.has_note(&"florista_cafe"), "Florista confirma gusto por café negro y queque")
 	await screenshot("03_paseo_este_basilica")
 
 	# Vista Acera Sur con Balaustrada Republicana y Faroles
@@ -309,20 +309,21 @@ func _run() -> void:
 	check(gm.suspicion >= 10.0, "Escolta de Valdivia detecta y suma sospecha sin bloquear")
 	await finish_dialogue()
 
-	# 5. Fase 2: Entrada a la Confitería de Doña Julia e inicio de turno
+	# 5. Fase 2: Entrada a la Cafetería de Doña Julia e inicio de turno
 	jp.enter_shop()
 	await get_tree().process_frame
-	check(jp.is_inside_shop, "Samuel entra físicamente a la Confitería de Doña Julia")
-	check(jp.tray_hud.visible, "Bandeja de servicio visible en pantalla")
-	await screenshot("04_interior_confiteria")
+	check(jp.is_inside_shop, "Samuel entra físicamente a la Cafetería de Doña Julia")
+	check(not jp.tray_hud.visible, "Bandeja oculta al entrar sin pedidos activos (no tapa diálogos)")
+	await screenshot("04_interior_cafeteria")
 
 	# Iniciar turno de la tarde
 	jp._start_shift()
 	await get_tree().process_frame
 	check(jp.phase == jp.Phase.SHIFT, "Fase de turno activa en el mostrador")
+	check(jp.tray_hud.visible, "Bandeja de servicio visible en pantalla durante el turno con pedidos")
 
-	# Servir a los clientes que van entrando a la tienda
-	for i in range(3):
+	# Servir a los clientes que van entrando a la tienda hasta juntar 60+ Bs.
+	for i in range(5):
 		var guard_c := 0
 		while jp.active_customer == null and guard_c < 120:
 			await wait(0.05)
@@ -332,15 +333,15 @@ func _run() -> void:
 		await get_tree().process_frame
 		await wait(0.1)
 
-	check(gm.money_bs >= 40, "Samuel junta más de 40 Bs. durante el turno (%d Bs.)" % gm.money_bs)
+	check(gm.money_bs >= 60, "Samuel junta más de 60 Bs. durante el turno (%d Bs.)" % gm.money_bs)
 
 	# 6. Fase 3: Llegada del Lic. Méndez
 	var guard := 0
 	while jp.phase != jp.Phase.CONTADOR and guard < 140:
 		await wait(0.05)
 		guard += 1
-	check(jp.phase == jp.Phase.CONTADOR, "Lic. Méndez entra a la confitería")
-	await screenshot("05_contador_en_confiteria")
+	check(jp.phase == jp.Phase.CONTADOR, "Lic. Méndez entra a la cafetería")
+	await screenshot("05_contador_en_cafeteria")
 	await finish_dialogue()
 
 	# Servir al Lic. Méndez

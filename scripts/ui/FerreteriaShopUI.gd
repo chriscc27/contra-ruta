@@ -2,11 +2,10 @@ class_name FerreteriaShopUI
 extends Control
 ## Menú interactivo de compras tácticas en la Ferretería "La Tuerca de Oro".
 ##
-## Permite a Samuel adquirir herramientas reales para el golpe del Sábado:
+## Permite a Samuel adquirir herramientas mecánicas y eléctricas para el Sábado:
 ## - Linterna táctica regulada (15 Bs.)
 ## - Alicate aislado (15 Bs.)
 ## - Señuelo sonoro (10 Bs.)
-## - Carne para perro guardián (12 Bs.)
 
 signal closed
 
@@ -30,16 +29,9 @@ var _items: Array[Dictionary] = [
 	},
 	{
 		"id": "decoy_charges",
-		"name": "Señuelo Sonoro (Despertador)",
+		"name": "Señuelo Sonoro (Despertador Mecánico)",
 		"price": 10,
 		"desc": "Lánzalo con Q para desviar patrullas hacia otra habitación.",
-		"type": "consumable"
-	},
-	{
-		"id": "dog_meat_charges",
-		"name": "Trozo de Carne de Tienda",
-		"price": 12,
-		"desc": "Lánzalo al perro guardián de Pura Pura para neutralizarlo.",
 		"type": "consumable"
 	}
 ]
@@ -63,31 +55,31 @@ func _build_ui() -> void:
 	
 	# Panel principal
 	var panel := Panel.new()
-	panel.position = Vector2(40, 24)
-	panel.size = Vector2(560, 312)
+	panel.position = Vector2(40, 30)
+	panel.size = Vector2(560, 300)
 	panel.add_theme_stylebox_override("panel", UIKit.panel_style(UIKit.PANEL, UIKit.BORDER, 2))
 	add_child(panel)
 	
 	# Encabezado
-	UIKit.label(self, "FERRETERÍA 'LA TUERCA DE ORO' · Don Hilarión", Vector2(56, 32), Vector2(400, 22), 16, UIKit.GOLD)
-	_money_label = UIKit.label(self, "Dinero: %d Bs." % GameManager.money_bs, Vector2(440, 32), Vector2(140, 22), 16, UIKit.GOLD_BRIGHT)
+	UIKit.label(self, "FERRETERÍA 'LA TUERCA DE ORO' · Don Hilarión", Vector2(56, 38), Vector2(400, 22), 16, UIKit.GOLD)
+	_money_label = UIKit.label(self, "Dinero: %d Bs." % GameManager.money_bs, Vector2(440, 38), Vector2(140, 22), 16, UIKit.GOLD_BRIGHT)
 	_money_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	
 	# Cuadro de descripción
-	_info_label = UIKit.label(self, "Selecciona una herramienta para el sábado.", Vector2(56, 56), Vector2(528, 36), 14, UIKit.MUTED)
+	_info_label = UIKit.label(self, "Herramientas tácticas para Pura Pura: linterna, alicate y señuelos.", Vector2(56, 64), Vector2(528, 30), 14, UIKit.MUTED)
 	_info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	
 	# Lista de botones de compra
 	for i in _items.size():
 		var it = _items[i]
-		var btn_y = 96 + i * 44
+		var btn_y = 100 + i * 46
 		var btn = UIKit.button(self, "", Vector2(56, btn_y), Vector2(528, 38), _on_item_pressed.bind(i))
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.focus_entered.connect(_on_button_focused.bind(i))
 		_buttons.append(btn)
 	
 	# Botón de Salir
-	var exit_btn = UIKit.button(self, "Listo / Salir de la ferretería", Vector2(56, 280), Vector2(528, 34), _close)
+	var exit_btn = UIKit.button(self, "Listo / Salir de la ferretería", Vector2(56, 260), Vector2(528, 36), _close)
 	exit_btn.focus_entered.connect(func(): _info_label.text = "Cerrar el mostrador y guardar el equipo.")
 	_buttons.append(exit_btn)
 	

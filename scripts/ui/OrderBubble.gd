@@ -9,8 +9,11 @@ const ICONS := {
 	"saltena_pollo": preload("res://assets/sprites/ui/icon_saltena_pollo.png"),
 	"llaucha": preload("res://assets/sprites/ui/icon_llaucha.png"),
 	"cafe_negro": preload("res://assets/sprites/ui/icon_cafe_negro.png"),
+	"cafe_negro_tibio": preload("res://assets/sprites/ui/icon_cafe_tibio.png"),
+	"cafe_negro_quemado": preload("res://assets/sprites/ui/icon_cafe_quemado.png"),
 	"cafe_leche": preload("res://assets/sprites/ui/icon_cafe_leche.png"),
-	"diario": preload("res://assets/sprites/ui/icon_diario.png")
+	"diario": preload("res://assets/sprites/ui/icon_diario.png"),
+	"queque": preload("res://assets/sprites/ui/icon_queque.png")
 }
 
 var _base_sprite: Sprite2D

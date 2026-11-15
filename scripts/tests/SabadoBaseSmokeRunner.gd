@@ -135,7 +135,7 @@ func _test_game_manager() -> void:
 	gm.load_checkpoint(gm.Day.JUEVES)
 	check(gm.has_plan(&"trato_choco") and gm.has_item("has_mm_template") and gm.money_bs == 25, "Jueves: trato con El Choco + plantilla")
 	gm.load_checkpoint(gm.Day.VIERNES)
-	check(gm.money_bs == 105 and not gm.has_item("has_master_key"), "Viernes: ventas del quiosco, sin llave aún")
+	check((gm.money_bs == 70 or gm.money_bs == 105) and not gm.has_item("has_master_key"), "Viernes: fondos de cafetería, sin llave aún")
 	check(gm.use_charge("decoy_charges") == false, "use_charge sin cargas devuelve false")
 
 

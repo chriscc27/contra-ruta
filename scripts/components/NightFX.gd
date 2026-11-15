@@ -187,6 +187,13 @@ static func fallback_icon(id: String) -> Texture2D:
 			_fill(img, Rect2i(5, 5, 6, 1), Color("3a2e26"))
 			_fill(img, Rect2i(5, 8, 6, 1), Color("3a2e26"))
 			_fill(img, Rect2i(5, 11, 4, 1), Color("b4483a"))
+		"termo", "cafe", "coffee_charges":
+			# Termo plateado / rojo de café caliente
+			_fill(img, Rect2i(5, 5, 6, 9), Color("9aa3ab"))
+			_fill(img, Rect2i(6, 6, 4, 7), Color("b4434a"))
+			_fill(img, Rect2i(6, 2, 4, 3), Color("3a3f48"))
+			_fill(img, Rect2i(4, 7, 1, 5), Color("3a3f48"))
+			_fill(img, Rect2i(7, 3, 2, 1), Color("efe3cc"))
 		_:
 			_fill(img, Rect2i(3, 3, 10, 10), Color("dfba78"))
 			_fill(img, Rect2i(5, 5, 6, 6), Color("8a6a3a"))

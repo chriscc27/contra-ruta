@@ -252,11 +252,17 @@ func build_level() -> void:
 	# Ubicados holgadamente en la acera sur (filas 16-19, Y=512..640)
 	var quiosco_azul_1 := add_city_prop("quiosco_comida_azul", Vector2(200, 536), Vector2(80, 16))
 	quiosco_azul_1.set("breathing", true)
-	register(quiosco_azul_1, "Hablar con la casera del quiosco", func(): say([
+	register(quiosco_azul_1, "Comprar sándwich de chola (6 Bs.)", func(): say([
 		{"speaker": "CASERA DEL QUIOSCO", "text": "¡Sándwiches de chola con escabeche y cuero crocante! Pase caserito, tome asiento en la banquetita."},
 		{"speaker": "SAMUEL VILLCA", "text": "¿Mucho movimiento de la policía hoy por la Pérez?"},
 		{"speaker": "CASERA DEL QUIOSCO", "text": "Los de Tránsito andan vigilando los pasos peatonales. Respete las cebras si no quiere que el guardia municipal le llame la atención."}
-	]), Callable(), 48.0)
+	], func():
+		if GameManager.spend_money(6):
+			GameManager.add_energy(55.0)
+			GameManager.add_suspicion(-10.0)
+			hud.toast("Sándwich de chola tradicional (+55 Energía, -10 Sospecha)", UIKit.GREEN)
+			audio.play("coin")
+	), Callable(), 48.0)
 
 	var quiosco_abierto_1 := add_city_prop("quiosco_comida_abierto", Vector2(720, 536), Vector2(96, 16))
 	quiosco_abierto_1.set("breathing", true)
@@ -266,8 +272,9 @@ func build_level() -> void:
 		{"speaker": "COCINERO", "text": "Vino apurado a pedirme un vaso de refresco. Cuando se rio con la casera del frente le brilló un diente de oro. Luego cruzó por la cebra hacia la plaza."}
 	], func():
 		if GameManager.spend_money(5):
+			GameManager.add_energy(50.0)
 			GameManager.add_suspicion(-12.0)
-			hud.toast("Salchipapa completa: Sospecha -12", UIKit.GREEN)
+			hud.toast("Salchipapa completa (+50 Energía, -12 Sospecha)", UIKit.GREEN)
 			audio.play("coin")
 	), Callable(), 52.0)
 
@@ -277,7 +284,16 @@ func build_level() -> void:
 	var quiosco_azul_2 := add_city_prop("quiosco_comida_azul", Vector2(1420, 536), Vector2(80, 16))
 	quiosco_azul_2.set("breathing", true)
 
-	add_prop("res://scenes/props/PuestoApi.tscn", Vector2(1680, 536))
+	var puesto_api_perez := add_prop("res://scenes/props/PuestoApi.tscn", Vector2(1680, 536))
+	var buy_api_perez := func():
+		if GameManager.spend_money(4):
+			GameManager.add_energy(50.0)
+			GameManager.add_suspicion(-6.0)
+			audio.play("coin")
+			hud.toast("¡Api morado caliente con pastel! (+50 Energía, -6 Sospecha)", UIKit.GREEN)
+		else:
+			hud.toast("Cuesta 4 Bs. el api con pastel.", UIKit.MUTED)
+	register(puesto_api_perez, "Comprar api caliente con pastel (4 Bs.)", buy_api_perez, Callable(), 48.0)
 	add_city_prop("puesto_frutas", Vector2(1960, 536), Vector2(52, 8))
 
 	var quiosco_abierto_2 := add_city_prop("quiosco_comida_abierto", Vector2(2180, 536), Vector2(96, 16))
@@ -288,8 +304,9 @@ func build_level() -> void:
 		{"speaker": "COCINERO", "text": "Día de feria en la Pérez, joven. Todo el mundo pasa por aquí antes de tomar su micro."}
 	], func():
 		if GameManager.spend_money(5):
+			GameManager.add_energy(50.0)
 			GameManager.add_suspicion(-10.0)
-			hud.toast("Salchipapa: Sospecha -10", UIKit.GREEN)
+			hud.toast("Salchipapa al paso (+50 Energía, -10 Sospecha)", UIKit.GREEN)
 			audio.play("coin")
 	), Callable(), 52.0)
 
@@ -305,8 +322,9 @@ func build_level() -> void:
 		{"speaker": "CASERA DE LLAUCHAS", "text": "Ah, sí, ese que se limpia las manos con aceite de cerraduras. Estaba parado por la parada de micros hace un momento, contando unas llaves."}
 	], func():
 		if GameManager.spend_money(3):
+			GameManager.add_energy(35.0)
 			GameManager.add_suspicion(-10.0)
-			hud.toast("Llaucha caliente: Sospecha -10", UIKit.GREEN)
+			hud.toast("Llaucha caliente (+35 Energía, -10 Sospecha)", UIKit.GREEN)
 			audio.play("coin")
 	), Callable(), 48.0)
 
@@ -318,8 +336,9 @@ func build_level() -> void:
 		{"speaker": "HELADERA", "text": "¡Cómo no! Ese cerrajero andaba por el atrio de la basílica hace un ratito. Se paró a mirar las puertas del convento y se fue hacia las jardineras."}
 	], func():
 		if GameManager.spend_money(2):
+			GameManager.add_energy(25.0)
 			GameManager.add_suspicion(-8.0)
-			hud.toast("Helado de canela: Sospecha -8", UIKit.GREEN)
+			hud.toast("Helado de canela (+25 Energía, -8 Sospecha)", UIKit.GREEN)
 			audio.play("coin")
 	), Callable(), 48.0)
 
@@ -331,8 +350,9 @@ func build_level() -> void:
 		{"speaker": "CASERA DE TUCUMANAS", "text": "Para servirle, joven. Cuidado con el tráfico que los micros bajan volando."}
 	], func():
 		if GameManager.spend_money(3):
+			GameManager.add_energy(35.0)
 			GameManager.add_suspicion(-8.0)
-			hud.toast("Tucumana: Sospecha -8", UIKit.GREEN)
+			hud.toast("Tucumana (+35 Energía, -8 Sospecha)", UIKit.GREEN)
 			audio.play("coin")
 	), Callable(), 48.0)
 

@@ -43,6 +43,8 @@ const CROSSWALK_STOP_GAP := 10.0
 @export var is_micro := false
 @export var bus_stop_interval := 20.0
 
+static var night_mode_enabled := false
+
 var current_speed := 0.0
 ## true mientras espera detenido por una cebra.
 var halted_by_crosswalk := false
@@ -57,6 +59,7 @@ var _bubble_time := 0.0
 var _overtaking := false
 var _home_lane_y := 0.0
 var _pass_x := 0.0
+var _night_lights_node: Node2D
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var obstacle_detector: Area2D = $FrontDetector
@@ -349,4 +352,78 @@ static func create(kind: String, direction: int) -> TrafficVehicle:
 	bubble.name = "Globo"
 	bubble.position = Vector2(0, -h - 2.0)
 	v.add_child(bubble)
+
+	v._setup_night_lights(w, direction)
+	if night_mode_enabled:
+		v.set_night_lights(true)
+
 	return v
+
+
+func _setup_night_lights(vehicle_width: float, direction: int) -> void:
+	_night_lights_node = Node2D.new()
+	_night_lights_node.name = "NightLights"
+	_night_lights_node.visible = false
+	add_child(_night_lights_node)
+
+	var dir_sign := 1.0 if direction >= 0 else -1.0
+	var front_x := (vehicle_width * 0.5) * dir_sign
+	var rear_x := (-vehicle_width * 0.5) * dir_sign
+
+	# 1. Haz de luz visible (Polígono cono aditivo)
+	var cone := Polygon2D.new()
+	cone.name = "HeadlightCone"
+	var cone_length := 90.0 * dir_sign
+	var p0 := Vector2(front_x, -7.0)
+	var p1 := Vector2(front_x + cone_length, -22.0)
+	var p2 := Vector2(front_x + cone_length, 8.0)
+	cone.polygon = PackedVector2Array([p0, p1, p2])
+	cone.color = Color(1.0, 0.96, 0.75, 0.22)
+	_night_lights_node.add_child(cone)
+
+	# 2. Luz real sobre el asfalto (PointLight2D)
+	var light_tex := load("res://assets/sprites/lights/light_radial_128.png") as Texture2D
+	if light_tex:
+		var headlight := PointLight2D.new()
+		headlight.name = "HeadlightPoint"
+		headlight.texture = light_tex
+		headlight.texture_scale = 1.3
+		headlight.color = Color(1.0, 0.95, 0.72, 0.9)
+		headlight.energy = 1.2
+		headlight.position = Vector2(front_x + 40.0 * dir_sign, -4.0)
+		_night_lights_node.add_child(headlight)
+
+		# 3. Luz trasera roja (PointLight2D pequeña)
+		var taillight := PointLight2D.new()
+		taillight.name = "TaillightPoint"
+		taillight.texture = light_tex
+		taillight.texture_scale = 0.4
+		taillight.color = Color(1.0, 0.15, 0.1, 0.85)
+		taillight.energy = 0.9
+		taillight.position = Vector2(rear_x - 4.0 * dir_sign, -7.0)
+		_night_lights_node.add_child(taillight)
+
+	# 4. Puntos rojos visibles en la carrocería trasera
+	var red_dots := Polygon2D.new()
+	red_dots.name = "TailDots"
+	red_dots.polygon = PackedVector2Array([
+		Vector2(rear_x, -11.0), Vector2(rear_x, -5.0),
+		Vector2(rear_x - 3.0 * dir_sign, -5.0), Vector2(rear_x - 3.0 * dir_sign, -11.0)
+	])
+	red_dots.color = Color(1.0, 0.15, 0.1, 0.95)
+	_night_lights_node.add_child(red_dots)
+
+
+func set_night_lights(enabled: bool) -> void:
+	if is_instance_valid(_night_lights_node):
+		_night_lights_node.visible = enabled
+
+
+static func set_global_night_lights(tree: SceneTree, enabled: bool) -> void:
+	night_mode_enabled = enabled
+	if not tree:
+		return
+	for node in tree.get_nodes_in_group("traffic"):
+		if node is TrafficVehicle:
+			node.set_night_lights(enabled)
+

@@ -4,6 +4,7 @@ extends Control
 ## con indicadores claros de capacidad, nombres y atajo [Q] de descarte.
 
 signal item_dropped(item_id: String)
+signal items_changed
 
 const TRAY_TEX := preload("res://assets/sprites/ui/hud_tray.png")
 const ICONS := {
@@ -11,17 +12,23 @@ const ICONS := {
 	"saltena_pollo": preload("res://assets/sprites/ui/icon_saltena_pollo.png"),
 	"llaucha": preload("res://assets/sprites/ui/icon_llaucha.png"),
 	"cafe_negro": preload("res://assets/sprites/ui/icon_cafe_negro.png"),
+	"cafe_negro_tibio": preload("res://assets/sprites/ui/icon_cafe_tibio.png"),
+	"cafe_negro_quemado": preload("res://assets/sprites/ui/icon_cafe_quemado.png"),
 	"cafe_leche": preload("res://assets/sprites/ui/icon_cafe_leche.png"),
-	"diario": preload("res://assets/sprites/ui/icon_diario.png")
+	"diario": preload("res://assets/sprites/ui/icon_diario.png"),
+	"queque": preload("res://assets/sprites/ui/icon_queque.png")
 }
 
 const ITEM_NAMES := {
 	"saltena_carne": "Salteña Carne",
 	"saltena_pollo": "Salteña Pollo",
 	"llaucha": "Llaucha Queso",
-	"cafe_negro": "Café Negro",
+	"cafe_negro": "Café Tinto Óptimo ☕♨",
+	"cafe_negro_tibio": "Café Tibio ❄",
+	"cafe_negro_quemado": "Café Pasado/Quemado ♨",
 	"cafe_leche": "Café c/ Leche",
-	"diario": "Diario Presencia"
+	"diario": "Diario Presencia",
+	"queque": "Porción de Queque Casero"
 }
 
 var items: Array[String] = []
@@ -110,6 +117,7 @@ func add_item(item_id: String) -> bool:
 	items.append(item_id)
 	_refresh()
 	_animate_slot(items.size() - 1)
+	items_changed.emit()
 	return true
 
 
@@ -122,13 +130,24 @@ func remove_item(item_id: String) -> bool:
 	if idx >= 0:
 		items.remove_at(idx)
 		_refresh()
+		items_changed.emit()
 		return true
 	return false
+
+
+func pop_item() -> String:
+	if items.is_empty():
+		return ""
+	var it: String = items.pop_back()
+	_refresh()
+	items_changed.emit()
+	return it
 
 
 func clear_tray() -> void:
 	items.clear()
 	_refresh()
+	items_changed.emit()
 
 
 func _animate_slot(idx: int) -> void:

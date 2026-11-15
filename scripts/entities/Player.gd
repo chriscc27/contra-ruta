@@ -34,6 +34,7 @@ var facing: Facing = Facing.DOWN
 ## Segundos de tropiezo restantes (bocinazo al cruzar entre autos): no puede moverse.
 var stumble_time := 0.0
 var sprinting := false
+var exhausted := false
 ## Sentado en una banca (fila 7 de la hoja "sentado"). Cualquier movimiento lo levanta.
 var sitting := false
 const SIT_SHEET := "res://assets/sprites/characters/samuel_villca_sentado_32x48.png"
@@ -114,7 +115,26 @@ func _physics_process(delta: float) -> void:
 		sprite.position.x = sin(stumble_time * 60.0) * 1.0 if stumble_time > 0.0 else 0.0
 	if can_move and stumble_time <= 0.0:
 		input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	sprinting = input != Vector2.ZERO and not carrying and InputMap.has_action("sprint") and Input.is_action_pressed("sprint")
+
+	# Control de agotamiento de energía
+	if GameManager.energy <= 0.0:
+		exhausted = true
+	elif GameManager.energy >= 15.0:
+		exhausted = false
+
+	var wants_sprint := input != Vector2.ZERO and not carrying and InputMap.has_action("sprint") and Input.is_action_pressed("sprint")
+	sprinting = wants_sprint and not exhausted and GameManager.energy > 0.0
+
+	# Drenaje y regeneración de energía durante el control activo
+	if can_move and stumble_time <= 0.0:
+		if input != Vector2.ZERO:
+			if sprinting:
+				GameManager.add_energy(-12.0 * delta)
+			else:
+				GameManager.add_energy(-1.5 * delta)
+		else:
+			var regen: float = 8.0 if sitting else 2.0
+			GameManager.add_energy(regen * delta)
 
 	velocity = input * (carry_speed if carrying else (sprint_speed if sprinting else speed))
 	move_and_slide()
@@ -193,6 +213,7 @@ func stand_up() -> void:
 		position = _stand_position
 	else:
 		position.y += 12.0
+	_stand_position = Vector2.ZERO
 	_anim_time = 0.0
 
 

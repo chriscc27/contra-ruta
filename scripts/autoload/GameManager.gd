@@ -12,8 +12,10 @@ signal note_added(entry: Dictionary)
 signal day_changed(day: Day)
 signal inventory_changed(item_id: String, owned: bool)
 signal notebook_updated
+signal energy_changed(value: float)
 
 const MAX_SUSPICION := 100.0
+const MAX_ENERGY := 100.0
 
 enum Day { LUNES, MARTES, MIERCOLES, JUEVES, VIERNES, SABADO, DOMINGO }
 const DAY_NAMES := ["LUNES", "MARTES", "MIÉRCOLES", "JUEVES", "VIERNES", "SÁBADO", "DOMINGO"]
@@ -21,7 +23,7 @@ const DAY_TITLES := [
 	"El Ultimátum",
 	"Cobradores en la Mira",
 	"Cazar al Cerrajero",
-	"El Sobrino del Quiosco",
+	"El Sobrino de la Cafetería",
 	"La Foto en el Mostrador",
 	"El Golpe en Pura Pura",
 	"Contra-Ruta",
@@ -44,6 +46,7 @@ enum Ending { NONE, A_PONER_LA_CARA, B_CONTRARUTA, A_SISTEMA = A_PONER_LA_CARA }
 var current_act: Act = Act.PROLOGO
 var current_day: Day = Day.LUNES
 var suspicion: float = 0.0
+var energy: float = 100.0
 var money_bs: float = 0.0
 ## Pistas opcionales heredadas de la v1 (ver docs/HISTORIA.md).
 var clues: Dictionary = {}
@@ -78,6 +81,7 @@ func _reset_inventory() -> void:
 		"has_wire_cutters": false,
 		"decoy_charges": 0,
 		"dog_meat_charges": 0,
+		"coffee_charges": 0,
 		"has_fraud_folder": false,
 		"has_deeds_box": false,
 	}
@@ -138,6 +142,21 @@ func reduce_suspicion(amount: float) -> void:
 func reset_suspicion() -> void:
 	suspicion = 0.0
 	suspicion_changed.emit(suspicion)
+
+
+# --- Energía ----------------------------------------------------------------
+
+func set_energy(val: float) -> void:
+	energy = clampf(val, 0.0, MAX_ENERGY)
+	energy_changed.emit(energy)
+
+
+func add_energy(amount: float) -> void:
+	set_energy(energy + amount)
+
+
+func reset_energy() -> void:
+	set_energy(MAX_ENERGY)
 
 
 # --- Dinero -----------------------------------------------------------------
@@ -246,7 +265,7 @@ func clue_count() -> int:
 
 ## Estado acumulado con el que se entra a cada día desde el menú de capítulos
 ## (lo que dejaron los días anteriores jugados "bien"). Dinero plausible por día:
-## Miércoles 35 Bs. · Jueves 25 (adelanto a El Choco) · Viernes 105 (ventas del quiosco)
+## Miércoles 35 Bs. · Jueves 25 (adelanto a El Choco) · Viernes 105 (ventas de la cafetería)
 ## · Sábado 13 (saldo de la llave + ferretería) · Domingo 13 + botín completo.
 func load_checkpoint(day: Day) -> void:
 	new_game()
@@ -260,7 +279,10 @@ func load_checkpoint(day: Day) -> void:
 		money_bs = 25
 		grant_choco_deal()
 	if day >= Day.VIERNES:
-		money_bs = 105
+		money_bs = 70
+		inventory["saw_contador_key"] = true
+		add_note(&"llavero_contador", "Lic. Méndez lleva el llavero dorado con llave maestra en el bolsillo derecho del saco.", "plan", "Observado en la cafetería")
+		add_note(&"rutina_contador", "Viernes 17:00 en punto pasa por su café en El Prado antes de subir al depósito de Pura Pura.", "plan", "Lic. Méndez")
 	if day >= Day.SABADO:
 		grant_key_photo()
 		grant_master_key()
@@ -296,11 +318,12 @@ func grant_master_key() -> void:
 
 
 ## Viernes noche: compras de ferretería para el Sábado (por defecto, el equipo completo).
-func grant_night_gear(tactical := true, cutters := true, decoys := 2, meat := 1) -> void:
+func grant_night_gear(tactical := true, cutters := true, decoys := 2, meat := 1, coffee := 3) -> void:
 	set_item("has_tactical_flashlight", tactical)
 	set_item("has_wire_cutters", cutters)
 	set_count("decoy_charges", decoys)
 	set_count("dog_meat_charges", meat)
+	set_count("coffee_charges", coffee)
 	complete_plan(&"equipo_noche")
 
 
@@ -368,6 +391,7 @@ func snapshot() -> Dictionary:
 	return {
 		"day": current_day,
 		"money": money_bs,
+		"energy": energy,
 		"notes": notebook_entries.duplicate(true),
 		"plan": plan.duplicate(),
 		"inventory": inventory.duplicate(),
@@ -382,6 +406,7 @@ func restore(snap: Dictionary) -> void:
 		return
 	current_day = snap["day"]
 	money_bs = snap["money"]
+	set_energy(snap.get("energy", MAX_ENERGY))
 	notebook_entries.assign(snap["notes"].duplicate(true))
 	plan = snap["plan"].duplicate()
 	inventory = snap["inventory"].duplicate()
@@ -406,6 +431,7 @@ func new_game() -> void:
 	_roll_vault_code()
 	ending = Ending.NONE
 	reset_suspicion()
+	reset_energy()
 	money_changed.emit(money_bs)
 	day_changed.emit(current_day)
 	notebook_updated.emit()

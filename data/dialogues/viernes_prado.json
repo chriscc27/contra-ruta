@@ -1,0 +1,652 @@
+{
+  "vie_intro_calle": [
+    {
+      "speaker": "EL PRADO · VIERNES 16:45",
+      "text": "Viernes por la tarde en El Prado. La hora pico paceña hierve mientras los oficinistas apuran el paso antes del fin de semana."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Debo cruzar la avenida hacia la acera norte para cumplir mi turno en la cafetería de Doña Julia."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "(A las cinco vendrá el Licenciado Méndez por su café. Es nuestra oportunidad para fotografiar la llave maestra)."
+    }
+  ],
+  "vie_spot_vagoneta": [
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "(Un momento... Esa es la vagoneta blindada de Valdivia aparcada en la rampa exterior de la acera norte)."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "(Claro... los viernes a esta hora vienen a recoger archivos y bultos de la oficina para llevarlos a Pura Pura. ¡No contaba con que los escoltas estuvieran plantados en la entrada!)"
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "(Fíjate en cómo aparcaron esa mole: invadiendo la rampa peatonal y la franja amarilla. El Varita de Tránsito del cruce central no tolera eso... Voy a avisarle para que los mueva)."
+    }
+  ],
+  "vie_varita_denuncia": [
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Buenas tardes, oficial. Disculpe la molestia, pero esa vagoneta negra con vidrios polarizados está aparcada sobre la rampa peatonal y la franja amarilla."
+    },
+    {
+      "speaker": "VARITA DE TRÁNSITO",
+      "text": "¡Pero qué barbaridad! Se creen dueños de la avenida por andar en blindado. En mi guardia nadie bloquea los pasos peatonales. ¡Ahorita mismo voy a hacerlos circular!"
+    }
+  ],
+  "vie_varita_discute": [
+    {
+      "speaker": "VARITA DE TRÁNSITO",
+      "text": "¡Piiiip! ¡Buenas tardes, chofer! ¡Documentos del vehículo y licencia! ¡Está prohibido aparcar sobre la rampa de acceso peatonal!"
+    },
+    {
+      "speaker": "ESCOLTA DE VALDIVIA",
+      "text": "¡Oiga, oficial, este vehículo es de Inversiones Valdivia S.A., tenemos orden de carga de la gerencia!"
+    },
+    {
+      "speaker": "VARITA DE TRÁNSITO",
+      "text": "¡A mí no me importa de quién sea! ¡O mueven el vehículo inmediatamente o les clavo cepo y boleta de infracción ahora mismo!"
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "(¡Perfecto! Los escoltas quedaron totalmente ocupados discutiendo con el Varita. Es mi oportunidad para entrar a la cafetería antes de que llegue Méndez)."
+    }
+  ],
+  "vie_julia_saludo_turno": [
+    {
+      "speaker": "DOÑA JULIA",
+      "text": "¡Llegaste justo a tiempo, Samuelito! Ponte detrás del mostrador."
+    },
+    {
+      "speaker": "DOÑA JULIA",
+      "text": "A las cinco en punto entra el Licenciado Méndez a recoger su café de siempre antes de subir a Pura Pura."
+    },
+    {
+      "speaker": "DOÑA JULIA",
+      "text": "Prepara el café negro bien caliente en la cafetera y sirve una porción de queque casero de la campana. ¡Hay que tener el pedido listo sobre el mostrador!"
+    }
+  ],
+  "vie_julia_briefing": [
+    {
+      "speaker": "DOÑA JULIA",
+      "text": "¡Llegaste justo a tiempo, Samuelito! Ponte tu delantal detrás del mostrador."
+    },
+    {
+      "speaker": "DOÑA JULIA",
+      "text": "A las cinco en punto entra el Licenciado Méndez a recoger su café de siempre antes de subir a Pura Pura."
+    },
+    {
+      "speaker": "DOÑA JULIA",
+      "text": "Prepara el café negro bien caliente en la cafetera y sirve una porción de queque casero de la campana. ¡Hay que tener el pedido listo sobre el mostrador!"
+    }
+  ],
+  "vie_julia_espera_distraccion": [
+    {
+      "speaker": "DOÑA JULIA",
+      "text": "Avisa al Varita de Tránsito del cruce central, Samuel. Esa vagoneta está mal aparcada en la rampa."
+    }
+  ],
+  "vie_cajas_derrumbe": [
+    {
+      "speaker": "VARITA DE TRÁNSITO",
+      "text": "¡Piiiip! ¡Buenas tardes, chofer! ¡Documentos del vehículo y licencia! ¡Está prohibido aparcar sobre la rampa de acceso peatonal!"
+    },
+    {
+      "speaker": "ESCOLTA DE VALDIVIA",
+      "text": "¡Oiga, oficial, este vehículo es de Inversiones Valdivia S.A., tenemos orden de carga de la gerencia!"
+    },
+    {
+      "speaker": "VARITA DE TRÁNSITO",
+      "text": "¡A mí no me importa de quién sea! ¡O mueven el vehículo inmediatamente o les clavo cepo y boleta de infracción ahora mismo!"
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "(¡Perfecto! Los escoltas quedaron totalmente ocupados discutiendo con el Varita. Es mi oportunidad para entrar a la cafetería antes de que llegue Méndez)."
+    }
+  ],
+  "vie_julia_preparar_cafe": [
+    {
+      "speaker": "DOÑA JULIA",
+      "text": "¡Excelente, Samuelito! El escolta está entretenido maldiciendo en la esquina. Méndez ya viene doblando la vereda."
+    },
+    {
+      "speaker": "DOÑA JULIA",
+      "text": "Rápido: ve a la cafetera y prepara su café negro bien cargado, y sirve una porción de queque casero de la campana. ¡Hay que tenerlo listo!"
+    }
+  ],
+  "vie_contador_llega": [
+    {
+      "speaker": "LIC. MÉNDEZ",
+      "text": "Doña Julia, Samuel... Buenas tardes. Estoy con el tiempo encima; en minutos tengo que subir al depósito de Pura Pura con los balances."
+    },
+    {
+      "speaker": "LIC. MÉNDEZ",
+      "text": "Mi café negro bien caliente y mi porción de queque casero, por favor. Sírvanmelo rápido, que la autopista colapsa a esta hora."
+    }
+  ],
+  "vie_tropiezo_cafe": [
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Aquí tiene su café bien cargado y su queque casero, Licenciado..."
+    },
+    {
+      "speaker": "LIC. MÉNDEZ",
+      "text": "¡Agh! ¡Muchacho torpe! ¡Me salpicaste el puño y la manga de la camisa con café caliente!"
+    },
+    {
+      "speaker": "DOÑA JULIA",
+      "text": "¡Ay, perdónelo licenciado, es su segundo día de ayudante! Pase volando al baño público de la galería de al lado a lavarse antes de que manche."
+    },
+    {
+      "speaker": "LIC. MÉNDEZ",
+      "text": "Menos mal no le cayó a mi saco de alpaca... Doña Julia, cuídenme el saco un segundo en el mostrador, no lo muevan. Vuelvo enseguida."
+    }
+  ],
+  "vie_contador_al_bano": [
+    {
+      "speaker": "DOÑA JULIA",
+      "text": "¡Samuelito, ahora! El llavero dorado con la llave maestra está asomando del bolsillo exterior. Sácalo, colócalo sobre la plantilla milimetrada de El Choco y tómale fotos nítidas con tu celular."
+    },
+    {
+      "speaker": "DOÑA JULIA",
+      "text": "¡Pero date prisa! Méndez no tardará nada en volver. Si alguien asoma, tápalo con el paño del mostrador usando [Shift]."
+    }
+  ],
+  "vie_foto_lista": [
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Fotos Cara A y Cara B registradas con total nitidez. Devolví el llavero dorado exactamente al bolsillo del saco."
+    }
+  ],
+  "vie_contador_sale": [
+    {
+      "speaker": "LIC. MÉNDEZ",
+      "text": "¡Maldita sea! ¡El baño de la galería está trancado con candado por mantenimiento! ¡Qué pésimo servicio en este edificio!"
+    },
+    {
+      "speaker": "LIC. MÉNDEZ",
+      "text": "No tengo tiempo para buscar otro baño en El Prado... La autopista a Pura Pura se va a colapsar y Valdivia no perdona retrasos. Tendré que viajar con la camisa manchada."
+    },
+    {
+      "speaker": "LIC. MÉNDEZ",
+      "text": "Aquí está lo del café y el queque, y dos pesos de propina para el muchacho por el susto. Me voy volando antes de que el escolta se impaciente."
+    },
+    {
+      "speaker": "DOÑA JULIA",
+      "text": "¡Que le vaya excelente, Licenciado! Mil disculpas nuevamente por el descuido."
+    }
+  ],
+  "vie_julia_despacho": [
+    {
+      "speaker": "DOÑA JULIA",
+      "text": "¡Lo lograste, hijo! Tenemos la llave maestra grabada al milímetro en tu celular."
+    },
+    {
+      "speaker": "DOÑA JULIA",
+      "text": "El Choco me avisó que recién abrirá su taller clandestino en la Calle Linares pasadas las ocho de la noche, cuando el Mercado de las Brujas esté más tranquilo."
+    },
+    {
+      "speaker": "DOÑA JULIA",
+      "text": "Tu turno de la tarde terminó por hoy. Sal a tomar aire a El Prado, merienda algo caliente en los puestos de la Alameda y haz hora. A las siete de la noche baja hacia la Calle de los Paraguas."
+    }
+  ],
+  "vie_hambre_prado": [
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "(Vaya turno... Son las seis de la tarde y tengo el estómago vacío. Debería comprarme un api caliente con pastel en el puesto de la Alameda para hacer hora hasta las siete de la noche)."
+    }
+  ],
+  "vie_merienda_comprada": [
+    {
+      "speaker": "CASERA DOÑA GREGORIA",
+      "text": "¡Aquí tienes, joven! Un humeante vaso de api morado con canela y su pastel de queso inflado recién frito. ¡Que te caliente el alma!"
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Muchas gracias, casera. Me sentaré en una de las bancas de la Alameda a merendar tranquilo."
+    }
+  ],
+  "vie_merienda_banca": [
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "(El api caliente combate el frío de la tarde mientras el cielo paceño se tiñe de violeta y El Prado empieza a encender todas sus luces)."
+    }
+  ],
+  "vie_hora_paraguas": [
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "(Ya son las siete de la noche. El Prado está completamente iluminado. Es el momento perfecto para dirigirme a la Calle de los Paraguas y encontrarme con El Choco)."
+    }
+  ],
+  "vie_descubierto_panico": [
+    {
+      "speaker": "LIC. MÉNDEZ",
+      "text": "¡¿Qué estás haciendo con mi saco y esa hoja milimetrada, muchacho?! ¡Llamen a la policía!"
+    }
+  ],
+  "vie_escolta_alerta": [
+    {
+      "speaker": "ESCOLTA DE VALDIVIA",
+      "text": "Circulen, circulen. Esta zona de rampa está reservada para ejecutivos de Inversiones Valdivia S.A. No se queden parados mirando."
+    }
+  ],
+  "ju_galeria_bano": [
+    {
+      "speaker": "GALERÍA EL PRADO · PASAJE",
+      "text": "Un pasillo estrecho lleva al fondo hacia los baños compartidos de la galería."
+    },
+    {
+      "speaker": "DOÑA JULIA",
+      "text": "Los de traje siempre entran ahí a lavarse las manos cuando toman café al paso. El lavamanos queda al fondo, lejos de la calle."
+    }
+  ],
+  "ju_valdivia_rampa": [
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Cajas de archivo apiladas justo al borde de la rampa de carga, pegadas a la vagoneta negra. Basta un empujón leve para armar alboroto."
+    }
+  ],
+  "ju_escolta_alerta": [
+    {
+      "speaker": "ESCOLTA PRIVADO",
+      "text": "¡Alto ahí, joven! Solo personal con credencial de Inversiones Valdivia S.A. Manténgase en la vereda pública."
+    }
+  ],
+  "ju_escolta_hablar": [
+    {
+      "speaker": "ESCOLTA PRIVADO",
+      "text": "Circule. Este edificio tiene seguridad privada y cámaras en todo el frontis."
+    }
+  ],
+  "ju_cine_monje": [
+    {
+      "speaker": "PORTERO DEL CINE MONJE",
+      "text": "A las seis empieza la tanda vermú, casero. A esa hora El Prado se llena... y a las cinco y cuarto en punto baja el contador de Valdivia con sus escoltas."
+    }
+  ],
+  "ju_florista": [
+    {
+      "speaker": "FLORISTA DEL PASEO",
+      "text": "Ese caballero canoso del edificio de vidrios no perdona su café negro ni su porción de queque casero de la tarde. Viene tieso, pero en la cafetería se ablanda un poco."
+    }
+  ],
+  "ju_cebra": [
+    {
+      "speaker": "CEBRA VIAL",
+      "text": "¡Buenas tardes, vecino! En El Prado los coches bajan embalados. Avíseme y saco mi cartel de PARE para que cruce tranquilo."
+    }
+  ],
+  "ju_escucha_banca": [
+    {
+      "speaker": "OFICINISTA EN LA BANCA",
+      "text": "Mañana viernes toca cierre largo en Pura Pura... Menos mal que el Licenciado Méndez sube directo con el manojo de llaves después de su café."
+    }
+  ],
+  "ju_turno_fin": [
+    {
+      "speaker": "DOÑA JULIA",
+      "text": "Buen trabajo, sobrino. Ya son las cinco y catorce... mira la puerta: ahí entra el Licenciado Méndez a tomar su café."
+    }
+  ],
+  "ju_discolandia": [
+    {
+      "speaker": "ENCARGADO DE DISCOLANDIA",
+      "text": "¡Pase, casero! Vinilos de Los Kjarkas, Savia Andina y cassettes recién llegados. Toda la tarde pasa gente de bancos y ministerios por esta vereda."
+    }
+  ],
+  "ju_lustrabotas": [
+    {
+      "speaker": "LUSTRABOTAS DE COLÓN",
+      "text": "¿Lustradita, joven? Desde este pedestal les veo los bolsillos a todos: ese contador canoso de Valdivia guarda un llavero dorado en el saco derecho."
+    }
+  ],
+  "ju_manifestacion": [
+    {
+      "speaker": "PANFLETERO UNIVERSITARIO",
+      "text": "¡Tome su volante, compañero! ¡Contra los remates turbios de financieras y el abuso a los sindicatos! Aquí frente al Petrolero siempre bajamos a protestar."
+    }
+  ],
+  "ju_copacabana": [
+    {
+      "speaker": "CLIENTE EN COPACABANA",
+      "text": "¡Qué cola para el cuarto de pollo! Por suerte los de Valdivia salen recién a las cinco y cuarto, si no no queda ni papa frita."
+    }
+  ],
+  "ju_teatro_16": [
+    {
+      "speaker": "BOLETERA TEATRO 16 DE JULIO",
+      "text": "Esta noche hay recital folklórico y tanda vermú a las siete. La acera sur se vuelve un hervidero cuando cierran los bancos."
+    }
+  ],
+  "ju_varita": [
+    {
+      "speaker": "POLICÍA VARITA DE TRÁNSITO",
+      "text": "¡Circule por los pasos de cebra y respete los semáforos del Prado! Tres carriles de bajada y tres de subida no perdonan distraídos."
+    }
+  ],
+  "ju_varita_rojo": [
+    {
+      "speaker": "POLICÍA VARITA DE TRÁNSITO",
+      "text": "¡Alto ahí! ¿No ve el muñequito rojo del semáforo? ¡Por imprudentes como usted se trancan las tres filas del Prado!"
+    }
+  ],
+  "ju_basilica": [
+    {
+      "speaker": "ATRIO MARÍA AUXILIADORA",
+      "text": "Las campanas de María Auxiliadora marcan las horas sobre el murmullo de los minibuses, el PumaKatari y los algodoneros del paseo."
+    }
+  ],
+  "ju_semaforo_btn": [
+    {
+      "speaker": "CRUCE SEMAFORIZADO",
+      "text": "Pulsas el botón peatonal. El semáforo detendrá las seis vías de El Prado en unos instantes."
+    }
+  ],
+  "ju_abuelo_palomas": [
+    {
+      "speaker": "ABUELO DE LAS PALOMAS",
+      "text": "Toma un poco de maíz, muchacho... Échales suavemente. En mis tiempos este paseo era de tilos y retamas, no de tanta prisa ni bocinazos."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Se siente tranquilo aquí, abuelo. Parece otro mundo lejos del ajetreo y los cobradores."
+    },
+    {
+      "speaker": "ABUELO DE LAS PALOMAS",
+      "text": "Las palomas no conocen de deudas ni de toques de queda, hijo. Mientras tengan migajas de pan, son libres en este cielo."
+    }
+  ],
+  "ju_cambista": [
+    {
+      "speaker": "CAMBISTA DEL PRADO",
+      "text": "¡Dólar, dólar, compro verdes, cambio pesos! Joven, con el rumor de huelga y cierre bancario de mañana, el dólar se fue a las nubes."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "¿Y los ejecutivos de enfrente, los de Valdivia?"
+    },
+    {
+      "speaker": "CAMBISTA DEL PRADO",
+      "text": "Esos mueven maletines con escolta privada todas las tardes. Jamás pisan ventanilla común; todo lo cargan directo a su vagoneta blindada."
+    }
+  ],
+  "ju_yatiri": [
+    {
+      "speaker": "YATIRI DEL PASEO",
+      "text": "Kawsay, llocalla... Siéntate sobre el aguayo. Deja dos monedas para la Pachamama y escucha lo que la coca revela."
+    },
+    {
+      "speaker": "YATIRI DEL PASEO",
+      "text": "Veo tres sombras pesadas y un candado viejo... Una llave dorada abrirá las puertas del galpón de trenes mañana viernes. No des un paso en falso ante los uniformados."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "El galpón de trenes en Pura Pura... la coca confirma exactamente lo que El Choco planea."
+    }
+  ],
+  "ju_saltenera": [
+    {
+      "speaker": "DOÑA SALTEÑERA",
+      "text": "¡Salteñitas de carne y de pollo bien jugosas, casero! Cuidado con chorrearse el caldo en la chompa, que en La Paz la salteña se come inclinando el cuerpo."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Riquísima y bien picantita, doña. Hacía falta para aguantar la jornada en El Prado."
+    }
+  ],
+  "ju_voceador": [
+    {
+      "speaker": "VOCEADOR DE MINIBÚS",
+      "text": "¡Pérez! ¡San Pedro directo! ¡Sube, sube, al fondo hay sitio! ¡Ey maestro, acelera que el PumaKatari nos encajona la parada!"
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "¿No paran nunca, hermano?"
+    },
+    {
+      "speaker": "VOCEADOR DE MINIBÚS",
+      "text": "¡Aquí en la hora pico nadie frena, joven! O voceas rápido o te quedas sin pan en la mesa."
+    }
+  ],
+  "ju_anticuchera": [
+    {
+      "speaker": "DOÑA ANTICUCHERA",
+      "text": "¡Sírvase su anticuchito al carbón con su papita y llajua de maní! El humo de la parrilla espanta el frío y a los curiosos."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Bien caliente y crocante, casera. Justo lo que necesitaba para el frío paceño."
+    }
+  ],
+  "ju_pizzas_pelis": [
+    {
+      "speaker": "MAESTRO PIZZERO DE PELIS",
+      "text": "¡Salen porciones al paso bien doradas y con abundante queso! Desde 1942 amasamos aquí en El Prado. Los ejecutivos de enfrente siempre bajan apurados a comer antes de sus reuniones."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Calientita y con orégano fresco... Comer al paso me ayuda a pasar desapercibido entre los oficinistas."
+    }
+  ],
+  "ju_heladeria_brosso": [
+    {
+      "speaker": "HELADERO DE BROSSO",
+      "text": "¡Buenas tardes! Copas Sundae de tres bolas, frutilla, vainilla y menta con barquillo crocante. Arriba en Brossolandia los niños juegan en el pelotero y aquí abajo se disfruta la brisa del Prado."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Una copa bien fría y dulce para despejar la mente."
+    }
+  ],
+  "ju_pizzacono": [
+    {
+      "speaker": "ATENDEDOR PIZZA CONO",
+      "text": "¡Salen conitos de pizza hirviendo, bien cargados de queso fundido y jamón a cinco pesitos! En la puerta del Hotel Plaza todo el mundo se para a comer uno al paso."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Bien caliente y crocante... Comer al paso en el atrio me permite vigilar el hotel sin llamar la atención."
+    }
+  ],
+  "ju_bits_and_ice": [
+    {
+      "speaker": "CHICA BITS & ICE",
+      "text": "¡Buenas tardes! Paletas artesanales de maracuyá y vasitos cremosos de dulce de leche. Aquí en El Prado todo el mundo se da un gustito rosa antes del embotellamiento."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Refrescante para la caminata... Los oficinistas de la zona comercial hacen fila aquí antes de volver a sus oficinas."
+    }
+  ],
+  "ju_burger_queen": [
+    {
+      "speaker": "CAJERO BURGER QUEEN",
+      "text": "¡Bienvenido a Burger Queen! La hamburguesa a la parrilla que manda en La Paz. ¿Doble carne con queso y papas medianas para llevar?"
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Doble con queso... El aroma a carne a la parrilla tapa cualquier rastro en la esquina."
+    }
+  ],
+  "ju_parada_sopocachi": [
+    {
+      "speaker": "ESTUDIANTE EN PARADA",
+      "text": "Esperando el minibús verde a Sopocachi. A esta hora todos bajan llenos desde San Pedro y hay que pelear un asiento."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "La gente hace cola paciente en la acera sur mientras el sol pega de costado."
+    }
+  ],
+  "ju_senora_parada1": [
+    {
+      "speaker": "SEÑORA DE POLLERA",
+      "text": "¡Ay, joven! Veinte minutos parada aquí. Ojalá el chofer tenga piedad y recoja al paso, que mis bultos pesan."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "El ajetreo de la tarde paceña no perdona el cansancio de nadie."
+    }
+  ],
+  "ju_joven_parada1": [
+    {
+      "speaker": "JOVEN EN LA PARADA",
+      "text": "Si no subo en este verde me bajo a pie por la Kantutani. Apure, maestro, ¡que entramos dos al fondo!"
+    }
+  ],
+  "ju_heladero_ambulante": [
+    {
+      "speaker": "HELADERO DE CANELA",
+      "text": "¡Helados de canela casero a dos pesitos! Bien batido en hielo con sal y con canela molida encima."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Refrescante y dulce. El helado artesanal me ayuda a mezclarme entre los paseantes del Prado."
+    }
+  ],
+  "ju_casera_api": [
+    {
+      "speaker": "CASERA DEL API",
+      "text": "¡Api moradito caliente con su pastel inflado con queso, casero! Salidito de la canasta para el viento frío."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "El vapor del api caliente reconforta. La casera atiende a paso firme sin perder de vista la calle."
+    }
+  ],
+  "ju_trufi_miraflores": [
+    {
+      "speaker": "CHOFER DE TRUFI",
+      "text": "¡Miraflores directo por la Díaz Romero y Estadio! Dos bolivianos el pasaje. ¡Entra uno adelante, apure casero!"
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Los trufis vuelan hacia Miraflores esquivando a los peatones apurados."
+    }
+  ],
+  "ju_oficinista_parada2": [
+    {
+      "speaker": "OFICINISTA EN ESPERA",
+      "text": "Salí de la oficina y tengo que cruzar a Miraflores antes del cierre de ventanillas. Espero que el trufi no se tranque."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Miro el reloj con él: a las cinco y cuarto baja el contador de Valdivia. Falta poco."
+    }
+  ],
+  "ju_turista_parada2": [
+    {
+      "speaker": "TURISTA EN PARADA",
+      "text": "Me dijeron que este auto colectivo me deja cerca de la plaza Villarroel. ¡El sistema de transporte paceño es fascinante!"
+    }
+  ],
+  "ju_mani_tostado": [
+    {
+      "speaker": "CASERA DEL MANÍ",
+      "text": "¡Maní tostado a la leña calientito y pasankallas dulces de Copacabana! A dos pesitos la bolsita crocante."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Comer maní tostado en la esquina me permite observar los movimientos de Valdivia con calma."
+    }
+  ],
+  "ju_canillita": [
+    {
+      "speaker": "CANILLITA DEL PRADO",
+      "text": "¡El Diario de la tarde, La Razón, Presencia! Noticias del dólar, la banca y el conflicto minero. ¡Infórmese, joven!"
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Los titulares de hoy reflejan la tensión económica de la ciudad. El dinero se escapa."
+    }
+  ],
+  "ju_parada_calacoto": [
+    {
+      "speaker": "OFICINISTA EN FILA",
+      "text": "La fila para la Zona Sur siempre es interminable a esta hora. Obrajes, Calacoto, San Miguel... hay que tener paciencia."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Docenas de personas esperan ordenadas en la vereda sur mientras bajan los minibuses celestes."
+    }
+  ],
+  "ju_cholita_sur": [
+    {
+      "speaker": "CHOLITA ELEGANTE",
+      "text": "Bajo hasta San Miguel con encargos. Menos mal que los minibuses celestes tienen parrilla arriba para cargar bultos."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Las mantas y aguayos le dan un colorido único a la fila de la tarde."
+    }
+  ],
+  "ju_pasajero_sur": [
+    {
+      "speaker": "PASAJERO DE CALACOTO",
+      "text": "A las cinco baja toda la masa de empleados públicos. Si no subimos ahora, nos quedamos parados hasta la noche."
+    }
+  ],
+  "ju_estudiante_sur": [
+    {
+      "speaker": "ESTUDIANTE DE DERECHO",
+      "text": "Bajo a la facultad en Cota Cota. Con suerte el trufi no agarra el nudo de San Jorge."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Los estudiantes universitarios van repasando apuntes mientras esperan turno."
+    }
+  ],
+  "ju_salchipapas": [
+    {
+      "speaker": "SALCHIPAPERO AL PASO",
+      "text": "¡Salchipapas calientes al paso! Papitas crocantes recién fritas con salchicha dorada y harta llajua a cinco bolivianos."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "El aroma de la sartén caliente llena la cuadra. Buen combustible para la misión."
+    }
+  ],
+  "ju_parada_estudiante": [
+    {
+      "speaker": "ESTUDIANTE UMSA",
+      "text": "Esperando el minibús que bordea la Plaza del Estudiante y sube al Monoblock Central. Toda la tarde hay asamblea estudiantil."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "El ambiente universitario cerca del Monoblock siempre vibra con agitación y debates."
+    }
+  ],
+  "ju_joven_umsa": [
+    {
+      "speaker": "UNIVERSITARIO",
+      "text": "Compañero, si vas hacia la Plaza del Estudiante fíjate en los carteles del centro de estudiantes. La ciudad está inquieta."
+    }
+  ],
+  "ju_flores_sur": [
+    {
+      "speaker": "FLORISTA DE MARÍA AUXILIADORA",
+      "text": "Claveles frescos, lirios y rosas traídas de los Yungas para dejarle una plegaria a la Virgen de la basílica."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "El perfume a flores frescas suaviza el olor a combustible de la calzada."
+    }
+  ],
+  "ju_intro": [
+    {
+      "speaker": "EL PRADO · VIERNES 16:45",
+      "text": "Viernes por la tarde en El Prado. La hora pico paceña hierve mientras los oficinistas apuran el paso antes del fin de semana."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "(En quince minutos el Licenciado Méndez saldrá de Valdivia S.A. para tomar su café de las cinco antes de subir a Pura Pura)."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "(Es nuestra única oportunidad para fotografiar la llave maestra sobre la plantilla milimetrada de El Choco. Doña Julia me espera en su cafetería)."
+    }
+  ]
+}

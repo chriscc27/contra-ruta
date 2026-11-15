@@ -1,16 +1,16 @@
 extends DayLevel
-## JUEVES · Tarde en El Prado Paceño (Av. 16 de Julio) — "El Sobrino de la Confitería".
+## JUEVES · Tarde en El Prado Paceño (Av. 16 de Julio) — "El Sobrino de la Cafetería".
 ## Mapa más extenso del juego (3200x960 · 100x30 tiles · >3.3x mayor que Martes/Miércoles):
 ## - Acera Norte con edificios reales de La Paz (Edif. Alameda, Multicentro, Discolandia +
 ##   Edif. 16 de Julio, Brosso, Cine Monje Campero, Pizzas Pelis, Galería El Prado,
-##   Snack & Confitería Doña Julia, Valdivia S.A., Banco BISA, Bits & Ice, Burger Queen,
+##   Cafetería Doña Julia, Valdivia S.A., Banco BISA, Bits & Ice, Burger Queen,
 ##   Hotel Plaza, Basílica María Auxiliadora).
 ## - Calzada Norte: 3 carriles de subida (hacia Obelisco, dir = -1).
 ## - Paseo Peatonal Central (La Alameda): jardineras republicanas de piedra y forjado verde,
 ##   árboles frondosos, faroles de 5 globos, bancas clásicas, fuentes y bandadas de palomas.
 ## - Calzada Sur: 3 carriles de bajada (hacia Plaza del Estudiante, dir = +1).
 ## - Acera Sur con plazoletas comerciales y fachadas emblemáticas.
-## - Interior explorable de la Confitería de Doña Julia (480x288 px en coordenadas de sub-escenario).
+## - Interior explorable de la Cafetería de Doña Julia (480x288 px en coordenadas de sub-escenario).
 
 enum Phase { EXPLORE, SHIFT, CONTADOR, CLOSE }
 
@@ -89,8 +89,8 @@ const SHOP_CUSTOMERS := [
 		"name": "Mariana",
 		"title": "Cajera de la Zona Comercial",
 		"sheet": "senora",
-		"line": "Una llauchita caliente recién salida y el diario de hoy, por favor.",
-		"order": ["llaucha", "diario"],
+		"line": "Una llauchita caliente recién salida y una porción de queque, por favor.",
+		"order": ["llaucha", "queque"],
 		"pay": 12,
 	},
 	{
@@ -103,12 +103,30 @@ const SHOP_CUSTOMERS := [
 		"pay": 14,
 	},
 	{
+		"id": "profesora_prado",
+		"name": "Sra. Beatriz",
+		"title": "Profesora de Secundaria",
+		"sheet": "cholita",
+		"line": "Buenas tardes, joven. Una salteñita de carne y una llaucha para llevar.",
+		"order": ["saltena_carne", "llaucha"],
+		"pay": 12,
+	},
+	{
+		"id": "bancario_bisa",
+		"name": "Don Raúl",
+		"title": "Funcionario Bancario",
+		"sheet": "oficinista",
+		"line": "Hola muchacho, un cafecito negro bien pasado y una salteña de carne, por favor.",
+		"order": ["cafe_negro", "saltena_carne"],
+		"pay": 14,
+	},
+	{
 		"id": "contador_mendez",
 		"name": "Lic. Méndez",
 		"title": "Contador de Valdivia",
 		"sheet": "contador",
-		"line": "Buenas tardes, Doña Julia. Mi café negro bien caliente y el diario de la tarde.",
-		"order": ["cafe_negro", "diario"],
+		"line": "Buenas tardes, Doña Julia. Mi café negro bien caliente y mi porción de queque casero.",
+		"order": ["cafe_negro", "queque"],
 		"pay": 16,
 	},
 ]
@@ -137,7 +155,9 @@ var active_order: Dictionary = {}
 var exact_drinks_count := 0
 var current_customer_idx := 0
 var pending_cash := 0
+var accumulated_cash := 0
 var cash_dish_prop: Node2D
+var cash_register_label: Label
 
 var _bench_heard := false
 var _escolta_cooldown := 0.0
@@ -399,7 +419,7 @@ func build_level() -> void:
 	add_city_prop("bocacalle_bueno", Vector2(1600, 192), Vector2.ZERO)
 	# BLOQUE 3 NORTE: 800 px exactos entre Bueno y Reyes Ortiz (1696..2496)
 	add_facade("galeria_prado_128", 1760)          # 1696..1824 (128 px, Galería El Prado + BAÑOS ->)
-	add_facade("tienda_julia_facade", 1896)        # 1824..1968 (144 px, Snack & Confitería Doña Julia)
+	add_facade("tienda_julia_facade", 1896)        # 1824..1968 (144 px, Cafetería Doña Julia)
 	add_facade("edif_valdivia_208", 2072)          # 1968..2176 (208 px, Inversiones Valdivia S.A. + CARGA)
 	add_facade("heladeria_bits_and_ice_160", 2256) # 2176..2336 (160 px, Bits & Ice)
 	add_facade("fastfood_burger_queen_160", 2416)  # 2336..2496 (160 px, Burger Queen)
@@ -413,7 +433,7 @@ func build_level() -> void:
 	door_out.name = "PuertaTiendaExterior"
 	door_out.position = SHOP_DOOR_OUTSIDE
 	world.add_child(door_out)
-	register(door_out, "Entrar a la Confitería de Doña Julia", enter_shop, func(): return not is_inside_shop, 48.0)
+	register(door_out, "Entrar a la Cafetería de Doña Julia", enter_shop, func(): return not is_inside_shop, 48.0)
 
 	# Vendedor NPC de Pizza Cono integrado en la planta baja del Hotel Plaza (x = 2724, y = 202)
 	var pizzero_cono := add_street_npc("vendedor_pizzacono", "Pizzero de Pizza Cono", "pizzero", Vector2(2724, 202))
@@ -423,7 +443,8 @@ func build_level() -> void:
 		if GameManager.money_bs >= 5:
 			GameManager.add_money(-5)
 			GameManager.add_suspicion(-8.0)
-			hud.toast("Pizza Cono bien caliente de puerquito (-8 sospecha).", UIKit.GREEN)
+			GameManager.add_energy(45.0)
+			hud.toast("Pizza Cono caliente (+45 Energía, -8 Sospecha)", UIKit.GREEN)
 			say("ju_pizzacono")
 		else:
 			hud.toast("Cuesta 5 Bs. el pizza cono.", UIKit.MUTED),
@@ -494,7 +515,8 @@ func build_level() -> void:
 		if GameManager.money_bs >= 3:
 			GameManager.add_money(-3)
 			GameManager.add_suspicion(-6.0)
-			hud.toast("Paleta refrescante de maracuyá (-6 sospecha).", UIKit.GREEN)
+			GameManager.add_energy(30.0)
+			hud.toast("Paleta refrescante (+30 Energía, -6 Sospecha)", UIKit.GREEN)
 			say("ju_bits_and_ice")
 		else:
 			hud.toast("Cuesta 3 Bs. la paleta de helado.", UIKit.MUTED),
@@ -509,7 +531,8 @@ func build_level() -> void:
 		if GameManager.money_bs >= 6:
 			GameManager.add_money(-6)
 			GameManager.add_suspicion(-9.0)
-			hud.toast("Combo Queen a la parrilla (-9 sospecha).", UIKit.GREEN)
+			GameManager.add_energy(55.0)
+			hud.toast("Combo Queen a la parrilla (+55 Energía, -9 Sospecha)", UIKit.GREEN)
 			say("ju_burger_queen")
 		else:
 			hud.toast("Cuesta 6 Bs. el combo de hamburguesa.", UIKit.MUTED),
@@ -568,7 +591,8 @@ func build_level() -> void:
 		if GameManager.money_bs >= 5:
 			GameManager.add_money(-5)
 			GameManager.add_suspicion(-8.0)
-			hud.toast("Copa helada disfrutada (-8 sospecha).", UIKit.GREEN)
+			GameManager.add_energy(45.0)
+			hud.toast("Copa helada Brosso (+45 Energía, -8 Sospecha)", UIKit.GREEN)
 			say("ju_heladeria_brosso")
 		else:
 			hud.toast("Cuesta 5 Bs. la copa de helado.", UIKit.MUTED),
@@ -586,7 +610,8 @@ func build_level() -> void:
 		if GameManager.money_bs >= 4:
 			GameManager.add_money(-4)
 			GameManager.add_suspicion(-7.0)
-			hud.toast("Porción de pizza crocante (-7 sospecha).", UIKit.GREEN)
+			GameManager.add_energy(40.0)
+			hud.toast("Porción de pizza crocante (+40 Energía, -7 Sospecha)", UIKit.GREEN)
 			say("ju_pizzas_pelis")
 		else:
 			hud.toast("Cuesta 4 Bs. la porción.", UIKit.MUTED),
@@ -611,7 +636,7 @@ func build_level() -> void:
 
 	florista = add_street_npc("florista", "Florista del Prado", "vendedora", Vector2(2080, 486))
 	register(florista, "Hablar con la florista", func():
-		note(&"florista_cafe", "El contador de Valdivia no perdona su café negro y diario a las cinco.", "prado", "Florista")
+		note(&"florista_cafe", "El contador de Valdivia no perdona su café negro y queque casero a las cinco.", "prado", "Florista")
 		say("ju_florista"))
 
 	lustrabotas = add_scene_npc("res://scenes/entities/NPCLustrabotas.tscn", Vector2(1230, 474))
@@ -623,7 +648,8 @@ func build_level() -> void:
 			hud.toast("Zapatos relucientes (-8 sospecha).", UIKit.GREEN)
 			say("ju_lustrabotas")
 		else:
-			hud.toast("Cuesta 2 Bs. la lustrada.", UIKit.MUTED))
+			hud.toast("Cuesta 2 Bs. la lustrada.", UIKit.MUTED)
+	, Callable(), 52.0)
 
 	var yatiri := add_street_npc("yatiri", "Yatiri del Prado", "yatiri", Vector2(1460, 520))
 	register(yatiri, "Pedir lectura de coca (3 Bs.)", func():
@@ -632,7 +658,8 @@ func build_level() -> void:
 			note(&"yatiri_profecia", "Yatiri profetiza que una llave dorada abrirá las puertas del galpón de Pura Pura.", "prado", "Yatiri")
 			say("ju_yatiri")
 		else:
-			hud.toast("La consulta de coca cuesta 3 Bs.", UIKit.MUTED))
+			hud.toast("La consulta de coca cuesta 3 Bs.", UIKit.MUTED)
+	, Callable(), 52.0)
 
 	varita = add_street_npc("varita", "Varita de Tránsito", "policia_transito", Vector2(1560, 430))
 	register(varita, "Hablar con el Varita de Tránsito", func(): say("ju_varita"))
@@ -674,7 +701,8 @@ func build_level() -> void:
 		if GameManager.money_bs >= 2:
 			GameManager.add_money(-2)
 			GameManager.add_suspicion(-4.0)
-			hud.toast("Helado de canela refrescante (-4 sospecha).", UIKit.GREEN)
+			GameManager.add_energy(25.0)
+			hud.toast("Helado de canela refrescante (+25 Energía, -4 Sospecha)", UIKit.GREEN)
 			say("ju_heladero_ambulante")
 		else:
 			hud.toast("Cuesta 2 Bs. el helado.", UIKit.MUTED)
@@ -694,7 +722,8 @@ func build_level() -> void:
 		if GameManager.money_bs >= 3:
 			GameManager.add_money(-3)
 			GameManager.add_suspicion(-5.0)
-			hud.toast("Api morado caliente con pastel inflado (-5 sospecha).", UIKit.GREEN)
+			GameManager.add_energy(40.0)
+			hud.toast("Api morado caliente con pastel inflado (+40 Energía, -5 Sospecha)", UIKit.GREEN)
 			say("ju_casera_api")
 		else:
 			hud.toast("Cuesta 3 Bs. el api con pastel.", UIKit.MUTED)
@@ -743,7 +772,8 @@ func build_level() -> void:
 		if GameManager.money_bs >= 4:
 			GameManager.add_money(-4)
 			GameManager.add_suspicion(-6.0)
-			hud.toast("Anticucho con papa y maní (-6 sospecha).", UIKit.GREEN)
+			GameManager.add_energy(45.0)
+			hud.toast("Anticucho con papa y maní (+45 Energía, -6 Sospecha)", UIKit.GREEN)
 			say("ju_anticuchera")
 		else:
 			hud.toast("Cuesta 4 Bs. el anticucho.", UIKit.MUTED),
@@ -759,7 +789,8 @@ func build_level() -> void:
 		if GameManager.money_bs >= 2:
 			GameManager.add_money(-2)
 			GameManager.add_suspicion(-3.0)
-			hud.toast("Maní tostadito a la leña (-3 sospecha).", UIKit.GREEN)
+			GameManager.add_energy(25.0)
+			hud.toast("Maní tostadito a la leña (+25 Energía, -3 Sospecha)", UIKit.GREEN)
 			say("ju_mani_tostado")
 		else:
 			hud.toast("Cuesta 2 Bs. la bolsita de maní.", UIKit.MUTED),
@@ -835,7 +866,8 @@ func build_level() -> void:
 		if GameManager.money_bs >= 5:
 			GameManager.add_money(-5)
 			GameManager.add_suspicion(-7.0)
-			hud.toast("Salchipapa caliente y bien servida (-7 sospecha).", UIKit.GREEN)
+			GameManager.add_energy(50.0)
+			hud.toast("Salchipapa caliente y bien servida (+50 Energía, -7 Sospecha)", UIKit.GREEN)
 			say("ju_salchipapas")
 		else:
 			hud.toast("Cuesta 5 Bs. la salchipapa.", UIKit.MUTED)
@@ -893,13 +925,16 @@ func build_level() -> void:
 	# Transeúntes paseando por las aceras y La Alameda
 	setup_walkers([PRADO_NORTH_WALK_Y, PRADO_PASEO_NORTH_Y, PRADO_PASEO_SOUTH_Y, PRADO_SOUTH_WALK_Y], 32, 24)
 
-	# --- 8. SUB-ESCENARIO INTERIOR: TIENDA & CONFITERÍA DOÑA JULIA ---
+	# --- 8. SUB-ESCENARIO INTERIOR: TIENDA & CAFETERÍA DOÑA JULIA ---
 	_build_shop_interior()
 
 	# HUD de Bandeja de Servicio
 	tray_hud = TRAY_HUD_SCRIPT.new()
 	ui.add_child(tray_hud)
 	tray_hud.visible = false
+	tray_hud.items_changed.connect(_update_tray_visibility)
+	if dialogue:
+		dialogue.visibility_changed.connect(_update_tray_visibility)
 
 	# CounterOrderUI como respaldo compatible
 	counter_ui = CounterOrderUI.new()
@@ -965,16 +1000,17 @@ func _build_shop_interior() -> void:
 	cafetera.name = "EstacionCafetera"
 	register(cafetera, "Servir Café caliente en la cafetera", _open_coffee_minigame, func(): return is_inside_shop and (phase == Phase.SHIFT or phase == Phase.CONTADOR), 42.0)
 
-	# 4. Estante de Periódicos Presencia / El Diario (apoyado en la pared trasera)
-	var diarios := add_city_prop("tienda_diarios", Vector2(1950, -276), Vector2(30, 16))
-	diarios.name = "EstacionDiarios"
-	register(diarios, "Tomar Periódico Presencia", _pick_up_paper, func(): return is_inside_shop and (phase == Phase.SHIFT or phase == Phase.CONTADOR), 42.0)
+	# 4. Campana de Queque Casero Tradicional (apoyada en la mesada trasera)
+	var queque_prop := add_city_prop("tienda_queque", Vector2(1950, -276), Vector2(30, 16))
+	queque_prop.name = "EstacionQueque"
+	register(queque_prop, "Servir Porción de Queque Casero", _pick_up_queque, func(): return is_inside_shop and (phase == Phase.SHIFT or phase == Phase.CONTADOR), 42.0)
 
 	# 5. Banquetas de bar en el mostrador (asientos altos funcionales)
+	# Base del pie de la banqueta con colisión estrecha (10x6) para permitir acercarse y levantarse con total fluidez
 	var stool_xs := [1784.0, 1836.0, 1888.0, 1940.0]
 	for i in range(stool_xs.size()):
 		var sx: float = stool_xs[i]
-		var stool := add_city_prop("tienda_banqueta", Vector2(sx, -172), Vector2(14, 10))
+		var stool := add_city_prop("tienda_banqueta", Vector2(sx, -172), Vector2(10, 6))
 		stool.name = "Banqueta%d" % (i + 1)
 		register(stool, "Sentarse en la banqueta del mostrador", _sit_on_stool.bind(stool), func(): return not player.sitting and is_inside_shop, 26.0)
 
@@ -1015,6 +1051,26 @@ func _build_shop_interior() -> void:
 	world.add_child(caja)
 	cash_dish_prop = caja
 	register(caja, func(): return "Cobrar platillo de monedas (+%d Bs.) [E]" % pending_cash if pending_cash > 0 else "Caja Registradora", _collect_cash, func(): return is_inside_shop and pending_cash > 0, 55.0)
+
+	# Display digital dinámico en el visor de la caja registradora
+	# Posición del visor en tienda_mostrador: X local = 215..241 (centro ~228), Y local = 2..7 (centro ~4).
+	# Posición en world: mostrador está en Vector2(1890, -180), sprite de 260x54 tiene origen en Vector2(1890 - 130, -180 - 54) = Vector2(1760, -234).
+	# Por tanto, el visor queda en X = 1760 + 215 = 1975, Y = -234 + 1 = -233.
+	cash_register_label = Label.new()
+	cash_register_label.name = "CashRegisterDisplay"
+	cash_register_label.position = Vector2(1975, -233)
+	cash_register_label.size = Vector2(27, 8)
+	cash_register_label.text = "0.00"
+	cash_register_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	cash_register_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	cash_register_label.z_index = 20
+	var reg_font := load("res://assets/fonts/m5x7/m5x7.ttf") as Font
+	if reg_font:
+		cash_register_label.add_theme_font_override("font", reg_font)
+		cash_register_label.add_theme_font_size_override("font_size", 10)
+	cash_register_label.add_theme_color_override("font_color", Color(0.35, 1.0, 0.45, 0.95))
+	cash_register_label.add_theme_constant_override("line_spacing", 0)
+	world.add_child(cash_register_label)
 
 	# Doña Julia supervisando cerca de la trastienda
 	julia = add_street_npc("julia", "Doña Julia", "julia", Vector2(2025, -254))
@@ -1070,9 +1126,9 @@ func enter_shop() -> void:
 	camera.limit_right = 2090
 	camera.limit_bottom = -110
 	camera.reset_smoothing()
-	tray_hud.visible = true
+	_update_tray_visibility()
 	audio.play("bell_counter")
-	hud.toast("Entras a la Confitería de Doña Julia.", UIKit.GOLD)
+	hud.toast("Entras a la Cafetería de Doña Julia.", UIKit.GOLD)
 
 
 func exit_shop() -> void:
@@ -1089,16 +1145,60 @@ func exit_shop() -> void:
 	camera.limit_right = world_width
 	camera.limit_bottom = world_height
 	camera.reset_smoothing()
-	tray_hud.visible = false
+	_update_tray_visibility()
 	audio.play("bell_counter")
 	hud.toast("Sales a El Prado.", UIKit.MUTED)
+
+
+func has_active_orders() -> bool:
+	return phase == Phase.SHIFT or phase == Phase.CONTADOR or active_customer != null or not active_order.is_empty()
+
+
+func should_show_tray() -> bool:
+	if not is_instance_valid(tray_hud):
+		return false
+	if not is_inside_shop:
+		return false
+	if paused or _choice_open:
+		return false
+	if dialogue != null and (dialogue.active or dialogue.visible):
+		return false
+	if tray_hud.items.size() > 0:
+		return true
+	return has_active_orders()
+
+
+func _update_tray_visibility() -> void:
+	if not is_instance_valid(tray_hud):
+		return
+	tray_hud.visible = should_show_tray()
+
+
+func on_dialogue_started() -> void:
+	super.on_dialogue_started()
+	_update_tray_visibility()
+
+
+func on_dialogue_finished() -> void:
+	super.on_dialogue_finished()
+	_update_tray_visibility()
+
+
+func on_choice_opened() -> void:
+	super.on_choice_opened()
+	_update_tray_visibility()
+
+
+func on_choice_closed() -> void:
+	super.on_choice_closed()
+	_update_tray_visibility()
 
 
 func _talk_julia() -> void:
 	if phase == Phase.EXPLORE:
 		choose("¿Qué quieres hacer con Doña Julia?", [
 			"Repasar el tutorial de atención al cliente",
-			"Abrir turno de tarde en la confitería",
+			"Abrir turno de tarde en la cafetería",
 			"Seguir reconociendo El Prado",
 		] as Array[String], func(choice: int):
 			if choice == 0:
@@ -1135,7 +1235,8 @@ func _start_shift() -> void:
 	player.face(Vector2.DOWN)
 	phase = Phase.SHIFT
 	_update_objective()
-	hud.set_title("JUEVES  ·  EL PRADO  ·  16:30 (TURNO EN LA CONFITERÍA)")
+	_update_tray_visibility()
+	hud.set_title("JUEVES  ·  EL PRADO  ·  16:30 (TURNO EN LA CAFETERÍA)")
 	current_customer_idx = 0
 	_spawn_shop_customer(0)
 
@@ -1160,6 +1261,7 @@ func _spawn_shop_customer(idx: int) -> void:
 	active_customer.collision_layer = 0
 	active_customer.collision_mask = 0
 	active_customer.go_to(SHOP_COUNTER_CUSTOMER, 95.0)
+	_update_tray_visibility()
 	var cust := active_customer
 	cust.arrived.connect(func(_pos):
 		if not is_instance_valid(cust):
@@ -1194,29 +1296,49 @@ func _open_pastry_selection() -> void:
 			hud.toast("Bandeja llena (máximo 3 ítems). [Q] para descartar.", UIKit.MUTED))
 
 
+var _active_coffee_minigame: Node = null
+
+
 func _open_coffee_minigame() -> void:
+	if is_instance_valid(_active_coffee_minigame):
+		return
+	begin_cutscene()
 	var mg = COFFEE_MINIGAME_SCRIPT.new()
+	_active_coffee_minigame = mg
 	ui.add_child(mg)
 	mg.completed.connect(func(quality: String):
+		_active_coffee_minigame = null
+		end_cutscene()
 		var item := "cafe_negro"
+		if quality == "tibio":
+			item = "cafe_negro_tibio"
+		elif quality == "quemado":
+			item = "cafe_negro_quemado"
+
 		if tray_hud.add_item(item):
 			audio.play("coffee_pour")
 			if quality == "perfecto":
 				exact_drinks_count += 1
-				hud.toast("¡Café humeante y perfecto en la bandeja!", UIKit.GREEN)
+				hud.toast("¡Café humeante y perfecto servido en la bandeja!", UIKit.GREEN)
+			elif quality == "tibio":
+				hud.toast("Café tibio / apresurado servido. El cliente podría rechazarlo si no está óptimo.", UIKit.GOLD)
 			else:
-				hud.toast("Café servido (%s)." % quality, UIKit.GOLD)
+				hud.toast("¡Café desbordado y quemado! Deséchalo con [Q] o se quejarán.", UIKit.RED)
 		else:
 			hud.toast("Bandeja llena. [Q] para descartar.", UIKit.MUTED)
 	)
 
 
-func _pick_up_paper() -> void:
-	if tray_hud.add_item("diario"):
-		audio.play("paper_fold")
-		hud.toast("Tomas un ejemplar doblado de El Diario.", UIKit.GREEN)
+func _pick_up_queque() -> void:
+	if tray_hud.add_item("queque"):
+		audio.play("wood_tap")
+		hud.toast("Sirves una porción de queque casero en un platillo.", UIKit.GREEN)
 	else:
 		hud.toast("Bandeja llena. [Q] para descartar.", UIKit.MUTED)
+
+
+func _pick_up_paper() -> void:
+	_pick_up_queque()
 
 
 func _deliver_to_customer() -> void:
@@ -1228,12 +1350,32 @@ func _deliver_to_customer() -> void:
 	var req: Array = active_order["order"]
 	var missing: Array[String] = []
 	for it in req:
-		if not tray_hud.has_item(it):
+		# Si pide cafe_negro, se acepta cafe_negro (óptimo), pero si lleva tibio o quemado se activará rechazo
+		var has_exact: bool = tray_hud.has_item(it)
+		var has_bad_coffee: bool = (it == "cafe_negro" and (tray_hud.has_item("cafe_negro_tibio") or tray_hud.has_item("cafe_negro_quemado")))
+		if not has_exact and not has_bad_coffee:
 			missing.append(it.replace("_", " "))
 
 	if not missing.is_empty():
 		hud.toast("Te falta en la bandeja: %s para %s." % [", ".join(missing), active_order["name"]], UIKit.MUTED)
 		return
+
+	# MECÁNICA DE TEMPERATURA / CALIDAD DE CAFÉ:
+	# Si el pedido requería café y Samuel lleva café tibio o quemado (y NO el café perfecto)
+	if req.has("cafe_negro") and not tray_hud.has_item("cafe_negro"):
+		if tray_hud.has_item("cafe_negro_tibio"):
+			audio.play("scratch")
+			if active_order["id"] == "contador_mendez":
+				say("ju_contador_rechazo")
+			else:
+				say("ju_cliente_rechazo_frio")
+			hud.toast("¡Cliente rechazó el café tibio! Descártalo con [Q] y sirve uno óptimo en la franja verde.", UIKit.RED)
+			return
+		elif tray_hud.has_item("cafe_negro_quemado"):
+			audio.play("scratch")
+			say("ju_cliente_rechazo_quemado")
+			hud.toast("¡Cliente rechazó el café quemado! Descártalo con [Q] y vuelve a verter.", UIKit.RED)
+			return
 
 	# Despacho exitoso
 	for it in req:
@@ -1250,10 +1392,54 @@ func _deliver_to_customer() -> void:
 
 	var earned: int = int(active_order["pay"])
 	pending_cash += earned
-	hud.toast("¡Pedido entregado! %s dejó %d Bs. en el platillo de la caja." % [active_order["name"], earned], UIKit.GREEN)
+	accumulated_cash += earned
+	_update_cash_register_display(true)
+	hud.toast("¡Pedido entregado! %s pagó %d Bs. en el platillo." % [active_order["name"], earned], UIKit.GREEN)
 
 	var cust := active_customer
 	active_customer = null
+
+	# ANIMACIÓN DE PAGO VISUAL:
+	# 1. Moneda brillante flotante animada que salta desde el cliente hacia el platillo/caja
+	var coin_spr := Sprite2D.new()
+	coin_spr.texture = load("res://assets/sprites/items/monedas_bs.png")
+	coin_spr.position = cust.position + Vector2(0, -32)
+	coin_spr.z_index = 25
+	world.add_child(coin_spr)
+
+	# 2. Etiqueta "+14 Bs." de feedback flotante dorado estilo arcade
+	var pay_lbl := Label.new()
+	pay_lbl.text = "+%d Bs." % earned
+	pay_lbl.position = cust.position + Vector2(-16, -52)
+	pay_lbl.z_index = 26
+	var pixel_font := load("res://assets/fonts/m5x7/m5x7.ttf") as Font
+	if pixel_font:
+		pay_lbl.add_theme_font_override("font", pixel_font)
+		pay_lbl.add_theme_font_size_override("font_size", 16)
+	pay_lbl.add_theme_color_override("font_color", Color(1.0, 0.90, 0.25))
+	world.add_child(pay_lbl)
+
+	# Trayectoria parabólica de la moneda hacia el mostrador / platillo
+	var target_cash_pos := SHOP_COUNTER_DELIVERY + Vector2(25, 12)
+	var tw_coin := create_tween()
+	tw_coin.set_parallel(true)
+	tw_coin.tween_property(coin_spr, "position:x", target_cash_pos.x, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw_coin.tween_property(coin_spr, "position:y", target_cash_pos.y, 0.42).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	tw_coin.tween_property(coin_spr, "modulate:a", 0.0, 0.18).set_delay(0.38)
+	tw_coin.set_parallel(false)
+	tw_coin.tween_callback(coin_spr.queue_free)
+
+	var tw_lbl := create_tween()
+	tw_lbl.set_parallel(true)
+	tw_lbl.tween_property(pay_lbl, "position:y", pay_lbl.position.y - 18.0, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw_lbl.tween_property(pay_lbl, "modulate:a", 0.0, 0.3).set_delay(0.35)
+	tw_lbl.set_parallel(false)
+	tw_lbl.tween_callback(pay_lbl.queue_free)
+
+	# 3. Gesto de asentimiento / reverencia del cliente
+	var cust_anim := create_tween()
+	cust_anim.tween_property(cust, "position:y", cust.position.y - 3.0, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	cust_anim.tween_property(cust, "position:y", cust.position.y, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 	if active_order["id"] == "contador_mendez":
 		_on_contador_served(cust)
@@ -1275,13 +1461,25 @@ func _collect_cash() -> void:
 	audio.play("ting")
 	hud.toast("Cobraste +%d Bs. en la caja registradora." % pending_cash, UIKit.GOLD_BRIGHT)
 	pending_cash = 0
+	_update_cash_register_display(false)
+
+
+func _update_cash_register_display(pulse := false) -> void:
+	if not is_instance_valid(cash_register_label):
+		return
+	cash_register_label.text = "%.2f" % float(accumulated_cash)
+	if pulse:
+		# Pequeño destello fosforescente y micro-escala estilo display digital activo
+		var tw := create_tween()
+		cash_register_label.modulate = Color(1.8, 2.0, 1.2, 1.0)
+		tw.tween_property(cash_register_label, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 func _on_contador_served(cust: StreetNPC) -> void:
 	audio.play("clink")
 	GameManager.inventory["saw_contador_key"] = true
 	_show_key_discovery_card()
-	note(&"llavero_contador", "Lic. Méndez lleva el llavero dorado con llave maestra en el bolsillo derecho del saco.", "plan", "Observado en la confitería")
+	note(&"llavero_contador", "Lic. Méndez lleva el llavero dorado con llave maestra en el bolsillo derecho del saco.", "plan", "Observado en la cafetería")
 	note(&"rutina_contador", "Viernes 17:00 en punto pasa por su café en El Prado antes de subir al depósito de Pura Pura.", "plan", "Lic. Méndez")
 	GameManager.complete_plan(&"dato_contador")
 
@@ -1299,8 +1497,9 @@ func _on_shift_complete() -> void:
 	phase = Phase.CLOSE
 	_update_objective()
 	_collect_cash()
+	_update_tray_visibility()
 	hud.set_title("JUEVES  ·  EL PRADO  ·  17:30 (CIERRE)")
-	hud.toast("Turno concluido exitosamente en la Confitería.", UIKit.GOLD_BRIGHT)
+	hud.toast("Turno concluido exitosamente en la Cafetería.", UIKit.GOLD_BRIGHT)
 	say("ju_cierre", complete_stage)
 
 
@@ -1319,8 +1518,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	super._unhandled_input(event)
 	if is_inside_shop and event is InputEventKey and event.pressed and event.keycode == KEY_Q:
 		if tray_hud and tray_hud.items.size() > 0:
-			var dropped: String = tray_hud.items.pop_back()
-			tray_hud._refresh()
+			var dropped: String = tray_hud.pop_item()
+			_update_tray_visibility()
 			hud.toast("Descartas %s de la bandeja." % dropped.replace("_", " "), UIKit.MUTED)
 
 
@@ -1345,9 +1544,9 @@ func _show_key_discovery_card() -> void:
 func _update_objective() -> void:
 	match phase:
 		Phase.EXPLORE:
-			set_objective("Explora El Prado (cruza con semáforo/Cebra) o entra a la Confitería de Doña Julia")
+			set_objective("Explora El Prado (cruza con semáforo/Cebra) o entra a la Cafetería de Doña Julia")
 		Phase.SHIFT:
-			set_objective("Atiende a los clientes en la confitería (meta: juntar 40+ Bs.)")
+			set_objective("Atiende a los clientes en la cafetería (meta: juntar 60+ Bs. en caja)")
 		Phase.CONTADOR:
 			set_objective("Sirve al Lic. Méndez y observa su rutina y llavero sin levantar sospechas")
 		Phase.CLOSE:
@@ -1406,6 +1605,7 @@ func _build_intersections() -> void:
 
 
 func level_process(delta: float) -> void:
+	_update_tray_visibility()
 	_escolta_cooldown = maxf(_escolta_cooldown - delta, 0.0)
 	_jaywalk_cooldown = maxf(_jaywalk_cooldown - delta, 0.0)
 

@@ -421,7 +421,9 @@ func _run() -> void:
 	for w in mi.watchers:
 		w.position = Vector2(-500, -500)
 	await get_tree().physics_frame
+	await get_tree().process_frame
 	await interact_with(choco, Vector2(0, 14))
+	await get_tree().process_frame
 	menu = _find_choice()
 	check(menu != null, "Opciones con El Choco acorralado")
 	var money_before_deal: int = gm.money_bs

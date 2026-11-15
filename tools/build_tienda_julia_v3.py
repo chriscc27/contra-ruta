@@ -160,7 +160,7 @@ def build_tienda_julia_interior() -> Image.Image:
     text(img, 136, 29, "Salteñas ... 7Bs", rgb("ffffff"))
     text(img, 136, 37, "Llauchas ... 5Bs", rgb("ffffff"))
     text(img, 136, 45, "Café Tinto . 4Bs", rgb("ffffff"))
-    text(img, 136, 53, "El Diario .. 3Bs", rgb("fde047"))
+    text(img, 136, 53, "Queque ..... 3Bs", rgb("fde047"))
 
     # -------------------------------------------------------------------------
     # CUADRO AL ÓLEO DEL ILLIMANI (x = 226..286, y = 16..62)
@@ -451,8 +451,10 @@ def build_tienda_mostrador() -> Image.Image:
     # 4. Caja registradora mecánica clásica de bronce (x = 210..246, y = 0..18)
     rect(img, 210, 0, 246, 16, GOLD_SIGN.base)
     bevel(img, 210, 0, 246, 16, GOLD_SIGN)
-    rect(img, 216, 2, 240, 6, rgb("fffdf0"))
-    text(img, 218, 2, "0.00", rgb("1b2e24"))
+    # Visor digital / ventanilla verde oscuro retro biselada para display interactivo en tiempo real
+    rect(img, 215, 2, 241, 7, rgb("122418"))
+    frame(img, 215, 2, 241, 7, rgb("26442c"))
+    hline(img, 216, 240, 2, rgb("0c1910"))
     for kx in range(214, 244, 4):
         px(img, kx, 9, WHITE_PAINT.hl)
         px(img, kx, 12, WHITE_PAINT.hl)
@@ -478,7 +480,7 @@ def build_tienda_mostrador() -> Image.Image:
 
 
 def main():
-    print("Construyendo nuevos assets y props de la Confitería (v3 Masterpiece)...")
+    print("Construyendo nuevos assets y props de la Cafetería (v3 Masterpiece)...")
 
     # 1. Interior room background
     interior = build_tienda_julia_interior()
@@ -500,7 +502,7 @@ def main():
     banqueta = build_tienda_banqueta()
     save(banqueta, "assets/sprites/props/city/tienda_banqueta.png", preview=2)
 
-    print("¡Todos los assets de Confitería v3 generados con éxito!")
+    print("¡Todos los assets de Cafetería v3 generados con éxito!")
 
 
 if __name__ == "__main__":
