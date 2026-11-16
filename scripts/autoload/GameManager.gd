@@ -552,6 +552,7 @@ var music_volume: float = 0.8  # 0.0 .. 1.0
 var sfx_volume: float = 1.0    # 0.0 .. 1.0
 var audio_muted: bool = false
 var fullscreen_enabled: bool = false
+var game_cleared: bool = false
 
 signal settings_changed
 
@@ -568,6 +569,7 @@ func load_settings() -> void:
 		sfx_volume = clampf(float(cfg.get_value("audio", "sfx_volume", 1.0)), 0.0, 1.0)
 		audio_muted = bool(cfg.get_value("audio", "muted", false))
 		fullscreen_enabled = bool(cfg.get_value("display", "fullscreen", false))
+		game_cleared = bool(cfg.get_value("progress", "game_cleared", false))
 	apply_settings()
 
 
@@ -578,8 +580,27 @@ func save_settings() -> void:
 	cfg.set_value("audio", "sfx_volume", sfx_volume)
 	cfg.set_value("audio", "muted", audio_muted)
 	cfg.set_value("display", "fullscreen", fullscreen_enabled)
+	cfg.set_value("progress", "game_cleared", game_cleared)
 	cfg.save(SETTINGS_FILE)
 	settings_changed.emit()
+
+
+func mark_game_cleared() -> void:
+	game_cleared = true
+	save_settings()
+
+
+func is_game_cleared() -> bool:
+	if game_cleared:
+		return true
+	if ending == Ending.A_PONER_LA_CARA or ending == Ending.B_CONTRARUTA:
+		return true
+	var saved := saved_stage()
+	if not saved.is_empty():
+		var end_val = saved.get("state", {}).get("ending", Ending.NONE)
+		if end_val == Ending.A_PONER_LA_CARA or end_val == Ending.B_CONTRARUTA:
+			return true
+	return false
 
 
 func apply_settings() -> void:

@@ -409,6 +409,7 @@ func _finish() -> void:
 		return
 	panel = Cuadro.DONE
 	GameManager.ending = GameManager.Ending.B_CONTRARUTA
+	GameManager.mark_game_cleared()
 	audio.play("sleep_chime")
 	var shade := UIKit.rect(ui, Vector2.ZERO, Vector2(640, 360), Color(0.03, 0.04, 0.06, 0.0))
 	var tw := shade.create_tween()

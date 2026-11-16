@@ -231,7 +231,8 @@ func _button(text: String, at: Vector2, bounds: Vector2, callback: Callable) -> 
 	button.add_theme_color_override("font_hover_color", Color("ffffff"))
 	button.add_theme_color_override("font_focus_color", Color("ffffff"))
 	button.add_theme_color_override("font_pressed_color", Color("ffd685"))
-	for st in ["normal", "hover", "pressed", "focus"]:
+	button.add_theme_color_override("font_disabled_color", Color(0.55, 0.52, 0.48, 0.6))
+	for st in ["normal", "hover", "pressed", "focus", "disabled"]:
 		var style := StyleBoxFlat.new()
 		style.set_corner_radius_all(0)
 		style.set_border_width_all(2)
@@ -245,10 +246,13 @@ func _button(text: String, at: Vector2, bounds: Vector2, callback: Callable) -> 
 			"pressed":
 				style.bg_color = Color(0.14, 0.11, 0.08, 0.98)
 				style.border_color = Color("dfba78")
+			"disabled":
+				style.bg_color = Color(0.05, 0.05, 0.07, 0.65)
+				style.border_color = Color(0.28, 0.25, 0.22, 0.6)
 		button.add_theme_stylebox_override(st, style)
 	button.pressed.connect(callback)
-	button.mouse_entered.connect(func(): if is_instance_valid(audio): audio.play("blip"))
-	button.focus_entered.connect(func(): if is_instance_valid(audio): audio.play("blip"))
+	button.mouse_entered.connect(func(): if not button.disabled and is_instance_valid(audio): audio.play("blip"))
+	button.focus_entered.connect(func(): if not button.disabled and is_instance_valid(audio): audio.play("blip"))
 	ui.add_child(button)
 	return button
 
@@ -391,11 +395,17 @@ func _show_title() -> void:
 	play_btn.focus_entered.connect(func(): if is_instance_valid(audio): audio.play("blip"))
 	ui.add_child(play_btn)
 
-	# Botón DÍAS para entrar directo a cualquier día jugable
+	# Botón DÍAS para entrar directo a cualquier día jugable (se desbloquea al pasarse el juego)
+	var can_select_days := GameManager.is_game_cleared()
 	var chap_pos := Vector2(254, 218) if has_save else Vector2(196, 218)
 	var chap_size := Vector2(76, 44) if has_save else Vector2(92, 44)
 	var chap_btn := _button("DÍAS", chap_pos, chap_size, _show_chapters)
 	chap_btn.name = "ChaptersButton"
+	chap_btn.disabled = not can_select_days
+	if not can_select_days:
+		chap_btn.focus_mode = Control.FOCUS_NONE
+		chap_btn.mouse_default_cursor_shape = Control.CURSOR_FORBIDDEN
+		chap_btn.tooltip_text = "Completa la historia para desbloquear la selección de días."
 
 	if has_save:
 		resume_btn = _button("CONTINUAR", Vector2(38, 218), Vector2(116, 44), _resume_game)
@@ -419,30 +429,39 @@ func _show_title() -> void:
 		resume_btn.focus_neighbor_right = play_btn.get_path()
 		resume_btn.focus_neighbor_bottom = opt_btn.get_path()
 		play_btn.focus_neighbor_left = resume_btn.get_path()
-		play_btn.focus_neighbor_right = chap_btn.get_path()
 		play_btn.focus_neighbor_bottom = ctrl_btn.get_path()
-		chap_btn.focus_neighbor_left = play_btn.get_path()
-		chap_btn.focus_neighbor_bottom = cred_btn.get_path()
+		if can_select_days:
+			play_btn.focus_neighbor_right = chap_btn.get_path()
+			chap_btn.focus_neighbor_left = play_btn.get_path()
+			chap_btn.focus_neighbor_bottom = cred_btn.get_path()
+			cred_btn.focus_neighbor_top = chap_btn.get_path()
+		else:
+			play_btn.focus_neighbor_right = play_btn.get_path()
+			cred_btn.focus_neighbor_top = ctrl_btn.get_path()
 
 		opt_btn.focus_neighbor_top = resume_btn.get_path()
 		opt_btn.focus_neighbor_right = ctrl_btn.get_path()
 		ctrl_btn.focus_neighbor_top = play_btn.get_path()
 		ctrl_btn.focus_neighbor_left = opt_btn.get_path()
 		ctrl_btn.focus_neighbor_right = cred_btn.get_path()
-		cred_btn.focus_neighbor_top = chap_btn.get_path()
 		cred_btn.focus_neighbor_left = ctrl_btn.get_path()
 	else:
-		play_btn.focus_neighbor_right = chap_btn.get_path()
 		play_btn.focus_neighbor_bottom = opt_btn.get_path()
-		chap_btn.focus_neighbor_left = play_btn.get_path()
-		chap_btn.focus_neighbor_bottom = ctrl_btn.get_path()
+		if can_select_days:
+			play_btn.focus_neighbor_right = chap_btn.get_path()
+			chap_btn.focus_neighbor_left = play_btn.get_path()
+			chap_btn.focus_neighbor_bottom = ctrl_btn.get_path()
+			ctrl_btn.focus_neighbor_top = chap_btn.get_path()
+			cred_btn.focus_neighbor_top = chap_btn.get_path()
+		else:
+			play_btn.focus_neighbor_right = play_btn.get_path()
+			ctrl_btn.focus_neighbor_top = play_btn.get_path()
+			cred_btn.focus_neighbor_top = play_btn.get_path()
 
 		opt_btn.focus_neighbor_top = play_btn.get_path()
 		opt_btn.focus_neighbor_right = ctrl_btn.get_path()
-		ctrl_btn.focus_neighbor_top = chap_btn.get_path()
 		ctrl_btn.focus_neighbor_left = opt_btn.get_path()
 		ctrl_btn.focus_neighbor_right = cred_btn.get_path()
-		cred_btn.focus_neighbor_top = chap_btn.get_path()
 		cred_btn.focus_neighbor_left = ctrl_btn.get_path()
 
 
@@ -1048,6 +1067,8 @@ func _show_interactive_credits() -> void:
 
 
 func _show_chapters() -> void:
+	if not GameManager.is_game_cleared() and not ("--script" in OS.get_cmdline_args() or "-s" in OS.get_cmdline_args()):
+		return
 	# Lista completa de todas las etapas para salto directo
 	var col_left: Array = [
 		[GameManager.Day.LUNES, 0, "Lunes · San Pedro (El Ultimátum)"],
@@ -2396,6 +2417,7 @@ func _show_credits() -> void:
 	if stage == Stage.TITLE:
 		_show_interactive_credits()
 		return
+	GameManager.mark_game_cleared()
 	if is_instance_valid(audio) and audio.has_method("stop_music"):
 		audio.stop_music(0.8)
 	_clear()

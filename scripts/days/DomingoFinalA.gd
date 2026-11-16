@@ -79,6 +79,7 @@ func _finish() -> void:
 	if completed:
 		return
 	completed = true
+	GameManager.mark_game_cleared()
 	var shade := UIKit.rect(ui, Vector2.ZERO, Vector2(640, 360), Color(0.03, 0.04, 0.06, 0))
 	var fade := shade.create_tween()
 	fade.tween_property(shade, "color:a", 1.0, 0.6)
