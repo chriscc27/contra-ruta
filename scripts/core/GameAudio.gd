@@ -23,11 +23,149 @@ const NIGHT_DB := {
 	"tire_screech": -15.0, "applause": -12.0, "radio_static": -17.0, "heartbeat": -7.0, "success": -12.0,
 }
 var _ns := 1
+var _active_alarm: AudioStreamPlayer = null
+var _active_activity_player: AudioStreamPlayer = null
+
+
+## Detiene cualquier sonido de actividad o interacción en curso (té, viento, puerta, etc.)
+## de forma suave o inmediata para que no se mezcle con diálogos posteriores ni otras actividades.
+func stop_activity_audio(fade_duration: float = 0.25) -> void:
+	if not is_instance_valid(_active_activity_player):
+		_active_activity_player = null
+		return
+	var p := _active_activity_player
+	_active_activity_player = null
+	if not is_instance_valid(p) or not p.playing:
+		if is_instance_valid(p):
+			p.queue_free()
+		return
+	if fade_duration <= 0.02:
+		p.stop()
+		p.queue_free()
+		return
+	var tw := create_tween()
+	tw.tween_property(p, "volume_db", -80.0, fade_duration).set_trans(Tween.TRANS_QUAD)
+	tw.tween_callback(func():
+		if is_instance_valid(p):
+			p.stop()
+			p.queue_free()
+	)
+
+
+## Reproduce la alarma matutina (alarma.mp3) al despertar y abrir los ojos.
+func play_alarm_morning(volume_offset_db: float = 0.0) -> AudioStreamPlayer:
+	stop_alarm_morning()
+	if not enabled or GameManager.audio_muted:
+		return null
+	var path := "res://assets/audio/sfx/alarma.mp3"
+	var stream: AudioStream = null
+	if ResourceLoader.exists(path):
+		stream = load(path)
+	if not stream:
+		if not streams.has("alarm_clock"):
+			streams["alarm_clock"] = _make("alarm_clock")
+		stream = streams["alarm_clock"]
+	_active_alarm = AudioStreamPlayer.new()
+	_active_alarm.stream = stream
+	_active_alarm.volume_db = GameManager.get_sfx_db(-7.0 + volume_offset_db)
+	add_child(_active_alarm)
+	_active_alarm.play()
+	return _active_alarm
+
+
+## Apaga la alarma matutina cuando Sam se levanta de la cama.
+func stop_alarm_morning() -> void:
+	if is_instance_valid(_active_alarm):
+		_active_alarm.stop()
+		_active_alarm.queue_free()
+		_active_alarm = null
+
+
+## Reproduce el golpe de llamada a la puerta del día lunes (TOCANDO PUERTA SONIDO.mp3).
+func play_door_knock_lunes(volume_offset_db: float = 0.0) -> void:
+	stop_activity_audio(0.0)
+	if not enabled or GameManager.audio_muted:
+		return
+	var path := "res://assets/audio/sfx/TOCANDO PUERTA SONIDO.mp3"
+	var stream: AudioStream = null
+	if ResourceLoader.exists(path):
+		stream = load(path)
+	if not stream:
+		play("knock", 0.0, volume_offset_db)
+		return
+	var player := AudioStreamPlayer.new()
+	player.stream = stream
+	player.volume_db = GameManager.get_sfx_db(-3.0 + volume_offset_db)
+	add_child(player)
+	_active_activity_player = player
+	player.finished.connect(func():
+		if _active_activity_player == player:
+			_active_activity_player = null
+		player.queue_free()
+	)
+	player.play()
+
+
+## Reproduce el sonido de Sam bebiendo té caliente (sonido de alguien bebiendo.mp3).
+func play_tea_drinking(volume_offset_db: float = 0.0) -> void:
+	stop_activity_audio(0.0)
+	if not enabled or GameManager.audio_muted:
+		return
+	var path := "res://assets/audio/sfx/sonido de alguien bebiendo.mp3"
+	var stream: AudioStream = null
+	if ResourceLoader.exists(path):
+		stream = load(path)
+	if not stream:
+		play("tea_sip", 0.05, volume_offset_db)
+		return
+	var player := AudioStreamPlayer.new()
+	player.stream = stream
+	player.volume_db = GameManager.get_sfx_db(-5.0 + volume_offset_db)
+	add_child(player)
+	_active_activity_player = player
+	player.finished.connect(func():
+		if _active_activity_player == player:
+			_active_activity_player = null
+		player.queue_free()
+	)
+	player.play()
+
+
+## Reproduce el viento paceño al interactuar con la ventana (sonido de VIENTO.mp3).
+func play_window_wind(volume_offset_db: float = 0.0) -> void:
+	stop_activity_audio(0.0)
+	if not enabled or GameManager.audio_muted:
+		return
+	var path := "res://assets/audio/sfx/sonido de VIENTO.mp3"
+	var stream: AudioStream = null
+	if ResourceLoader.exists(path):
+		stream = load(path)
+	if not stream:
+		play("night_breeze", 0.0, volume_offset_db)
+		return
+	var player := AudioStreamPlayer.new()
+	player.stream = stream
+	player.volume_db = GameManager.get_sfx_db(-6.0 + volume_offset_db)
+	add_child(player)
+	_active_activity_player = player
+	player.finished.connect(func():
+		if _active_activity_player == player:
+			_active_activity_player = null
+		player.queue_free()
+	)
+	player.play()
+
 
 func play(cue: String, pitch_jitter: float = 0.0, volume_offset_db: float = 0.0) -> void:
-	if not enabled:
+	if not enabled or GameManager.audio_muted:
 		return
-	if not streams.has(cue):
+	if cue == "tea_sip":
+		play_tea_drinking(volume_offset_db)
+		return
+	elif cue == "night_breeze":
+		play_window_wind(volume_offset_db)
+		return
+	elif not streams.has(cue):
 		streams[cue] = _make(cue)
 	var player := AudioStreamPlayer.new()
 	player.stream = streams[cue]
@@ -38,8 +176,10 @@ func play(cue: String, pitch_jitter: float = 0.0, volume_offset_db: float = 0.0)
 		"footstep":
 			base_db = -21.0
 		"night_breeze":
-			base_db = -18.0
-		"ceramic", "wood_tap", "notebook", "door_locked", "coffee_pour", "paper_fold", "water_splash", "tea_sip", "yawn", "camera_shutter", "water_faucet":
+			base_db = -8.0
+		"tea_sip":
+			base_db = -6.0
+		"ceramic", "wood_tap", "notebook", "door_locked", "coffee_pour", "paper_fold", "water_splash", "yawn", "camera_shutter", "water_faucet":
 			base_db = -14.0
 		"radio_tune":
 			base_db = -16.0
@@ -49,7 +189,7 @@ func play(cue: String, pitch_jitter: float = 0.0, volume_offset_db: float = 0.0)
 			base_db = -13.0
 	if NIGHT_DB.has(cue):
 		base_db = NIGHT_DB[cue]
-	player.volume_db = base_db + volume_offset_db
+	player.volume_db = GameManager.get_sfx_db(base_db + volume_offset_db)
 	if pitch_jitter > 0.0:
 		player.pitch_scale = randf_range(1.0 - pitch_jitter, 1.0 + pitch_jitter)
 	add_child(player)
