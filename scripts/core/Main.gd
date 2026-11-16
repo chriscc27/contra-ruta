@@ -117,6 +117,10 @@ func _ready() -> void:
 	ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(ui)
 	GameManager.caught.connect(_caught)
+	GameManager.settings_changed.connect(func():
+		if is_instance_valid(title_music_player):
+			title_music_player.volume_db = GameManager.get_music_db(-6.0)
+	)
 	if DisplayServer.get_name() == "headless" or "--skip-splash" in OS.get_cmdline_args() or "--skip-splash" in OS.get_cmdline_user_args():
 		_show_title()
 	else:
@@ -514,313 +518,29 @@ func _show_toast_notification(text: String, is_alert: bool = false) -> void:
 
 
 func _show_options() -> void:
-	var existing := ui.get_node_or_null("OptionsFullScreen")
-	if existing:
+	var existing := ui.get_node_or_null("SettingsModal")
+	if is_instance_valid(existing):
 		existing.queue_free()
 		return
 	var ch_pan := ui.get_node_or_null("ChaptersPanel")
 	if is_instance_valid(ch_pan): ch_pan.queue_free()
-	var co := ui.get_node_or_null("ControlsFullScreen")
-	if is_instance_valid(co): co.queue_free()
 	var cr := ui.get_node_or_null("CreditsFullScreen")
 	if is_instance_valid(cr): cr.queue_free()
 
-	var root := Control.new()
-	root.name = "OptionsFullScreen"
-	root.size = Vector2(640, 360)
-	root.position = Vector2.ZERO
-	ui.add_child(root)
-
-	# Capa completa semitransparente que cubre exactamente toda la pantalla sobre el video
-	var bg := ColorRect.new()
-	bg.size = Vector2(640, 360)
-	bg.position = Vector2.ZERO
-	bg.color = Color(0.05, 0.06, 0.09, 0.88)
-	bg.mouse_filter = Control.MOUSE_FILTER_STOP
-	root.add_child(bg)
-
-	# Borde perimetral elegante a pantalla completa
-	var frame := ReferenceRect.new()
-	frame.position = Vector2(16, 12)
-	frame.size = Vector2(608, 336)
-	frame.border_color = Color("c7a368")
-	frame.border_width = 2.0
-	frame.editor_only = false
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(frame)
-
-	var title := UIKit.label(root, "AJUSTES Y OPCIONES", Vector2(40, 22), Vector2(560, 24), 22, UIKit.GOLD)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-
-	var dbar := ColorRect.new()
-	dbar.position = Vector2(40, 50)
-	dbar.size = Vector2(560, 2)
-	dbar.color = Color("8c734b")
-	root.add_child(dbar)
-
-	# Slider Volumen General
-	UIKit.label(root, "Volumen General", Vector2(60, 68), Vector2(180, 22), 16, UIKit.INK)
-	var master_slider := HSlider.new()
-	master_slider.position = Vector2(250, 70)
-	master_slider.size = Vector2(330, 18)
-	master_slider.min_value = 0.0
-	master_slider.max_value = 1.0
-	master_slider.step = 0.05
-	master_slider.value = GameManager.master_volume
-	master_slider.value_changed.connect(func(val: float):
-		GameManager.set_master_volume(val)
-		if is_instance_valid(title_music_player):
-			title_music_player.volume_db = GameManager.get_music_db(-6.0)
-	)
-	root.add_child(master_slider)
-
-	# Slider Música
-	UIKit.label(root, "Música de fondo", Vector2(60, 106), Vector2(180, 22), 16, UIKit.INK)
-	var music_slider := HSlider.new()
-	music_slider.position = Vector2(250, 108)
-	music_slider.size = Vector2(330, 18)
-	music_slider.min_value = 0.0
-	music_slider.max_value = 1.0
-	music_slider.step = 0.05
-	music_slider.value = GameManager.music_volume
-	music_slider.value_changed.connect(func(val: float):
-		GameManager.set_music_volume(val)
-		if is_instance_valid(title_music_player):
-			title_music_player.volume_db = GameManager.get_music_db(-6.0)
-	)
-	root.add_child(music_slider)
-
-	# Slider Efectos SFX
-	UIKit.label(root, "Efectos de sonido (SFX)", Vector2(60, 144), Vector2(180, 22), 16, UIKit.INK)
-	var sfx_slider := HSlider.new()
-	sfx_slider.position = Vector2(250, 146)
-	sfx_slider.size = Vector2(330, 18)
-	sfx_slider.min_value = 0.0
-	sfx_slider.max_value = 1.0
-	sfx_slider.step = 0.05
-	sfx_slider.value = GameManager.sfx_volume
-	sfx_slider.value_changed.connect(func(val: float):
-		GameManager.set_sfx_volume(val)
-	)
-	sfx_slider.drag_ended.connect(func(_val: bool):
-		if is_instance_valid(audio): audio.play("blip")
-	)
-	root.add_child(sfx_slider)
-
-	# Botón Sonido Mute
-	var mute_btn: Button
-	var update_mute = func():
-		if is_instance_valid(mute_btn):
-			var muted := GameManager.audio_muted
-			mute_btn.text = "Sonido: DESACTIVADO" if muted else "Sonido: ACTIVADO"
-			var b_style := StyleBoxFlat.new()
-			b_style.set_corner_radius_all(0)
-			b_style.set_border_width_all(2)
-			if muted:
-				b_style.bg_color = Color(0.18, 0.08, 0.08, 0.95)
-				b_style.border_color = Color("c94a4a")
-				mute_btn.add_theme_color_override("font_color", Color("fca5a5"))
-			else:
-				b_style.bg_color = Color(0.08, 0.08, 0.11, 0.94)
-				b_style.border_color = Color("b89354")
-				mute_btn.add_theme_color_override("font_color", Color("f6ecd5"))
-			mute_btn.add_theme_stylebox_override("normal", b_style)
-
-			var slider_alpha := 0.45 if muted else 1.0
-			master_slider.modulate.a = slider_alpha
-			music_slider.modulate.a = slider_alpha
-			sfx_slider.modulate.a = slider_alpha
-
-	mute_btn = _ui_button(root, "Sonido: ACTIVADO", Vector2(60, 186), Vector2(250, 38), func():
-		GameManager.toggle_audio_mute()
-		if is_instance_valid(title_music_player):
-			title_music_player.volume_db = GameManager.get_music_db(-6.0)
-		update_mute.call()
-		var msg := "🔇 SONIDO: DESACTIVADO" if GameManager.audio_muted else "🔊 SONIDO: ACTIVADO"
-		_show_toast_notification(msg, GameManager.audio_muted)
-	)
-	update_mute.call()
-
-	# Botón Pantalla Completa
-	var screen_btn: Button
-	var update_screen = func():
-		if is_instance_valid(screen_btn):
-			screen_btn.text = "Pantalla: COMPLETA" if GameManager.fullscreen_enabled else "Pantalla: VENTANA"
-	screen_btn = _ui_button(root, "Pantalla: VENTANA", Vector2(330, 186), Vector2(250, 38), func():
-		GameManager.toggle_fullscreen()
-		update_screen.call()
-		var s_msg := "⛶ PANTALLA: COMPLETA" if GameManager.fullscreen_enabled else "🗖 PANTALLA: VENTANA"
-		_show_toast_notification(s_msg, false)
-	)
-	update_screen.call()
-
-	# Botón Ver Controles
-	_ui_button(root, "Ver Guía Completa de Controles", Vector2(60, 236), Vector2(520, 38), func():
-		root.queue_free()
-		_show_controls()
-	)
-
-	# Botón Volver al Menú
-	var close_btn := _ui_button(root, "VOLVER AL MENÚ", Vector2(60, 286), Vector2(520, 40), func():
-		root.queue_free()
-	)
-	close_btn.grab_focus()
-
-
-func _create_key_badge(parent: Node, key_text: String, at: Vector2, size: Vector2) -> Panel:
-	var p := Panel.new()
-	p.position = at
-	p.size = size
-	var b_style := StyleBoxFlat.new()
-	b_style.bg_color = Color(0.18, 0.20, 0.26, 0.98)
-	b_style.border_color = Color("dfba78")
-	b_style.set_border_width_all(2)
-	b_style.set_corner_radius_all(3)
-	p.add_theme_stylebox_override("panel", b_style)
-	parent.add_child(p)
-
-	var lbl := Label.new()
-	lbl.text = key_text
-	lbl.position = Vector2.ZERO
-	lbl.size = size
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lbl.add_theme_font_size_override("font_size", 14)
-	lbl.add_theme_color_override("font_color", Color("ffffff"))
-	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p.add_child(lbl)
-	return p
+	SettingsModal.open_modal(ui, false)
 
 
 func _show_controls() -> void:
-	var existing := ui.get_node_or_null("ControlsFullScreen")
-	if existing:
+	var existing := ui.get_node_or_null("SettingsModal")
+	if is_instance_valid(existing):
 		existing.queue_free()
 		return
-	var op := ui.get_node_or_null("OptionsFullScreen")
-	if is_instance_valid(op): op.queue_free()
 	var ch_pan := ui.get_node_or_null("ChaptersPanel")
 	if is_instance_valid(ch_pan): ch_pan.queue_free()
 	var cr := ui.get_node_or_null("CreditsFullScreen")
 	if is_instance_valid(cr): cr.queue_free()
 
-	var root := Control.new()
-	root.name = "ControlsFullScreen"
-	root.size = Vector2(640, 360)
-	root.position = Vector2.ZERO
-	ui.add_child(root)
-
-	var bg := ColorRect.new()
-	bg.size = Vector2(640, 360)
-	bg.position = Vector2.ZERO
-	bg.color = Color(0.04, 0.05, 0.08, 0.88)
-	bg.mouse_filter = Control.MOUSE_FILTER_STOP
-	root.add_child(bg)
-
-	var frame := ReferenceRect.new()
-	frame.position = Vector2(16, 12)
-	frame.size = Vector2(608, 336)
-	frame.border_color = Color("c7a368")
-	frame.border_width = 2.0
-	frame.editor_only = false
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(frame)
-
-	var title := UIKit.label(root, "CONTROLES DEL JUEGO · TECLADO Y RATÓN", Vector2(20, 16), Vector2(600, 22), 22, UIKit.GOLD)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-
-	var dbar := ColorRect.new()
-	dbar.position = Vector2(30, 42)
-	dbar.size = Vector2(580, 2)
-	dbar.color = Color("8c734b")
-	root.add_child(dbar)
-
-	# --- Tarjeta Izquierda: Movimiento y Acción ---
-	var p_left := Panel.new()
-	p_left.position = Vector2(36, 52)
-	p_left.size = Vector2(276, 228)
-	var sb_left := StyleBoxFlat.new()
-	sb_left.bg_color = Color(0.07, 0.09, 0.13, 0.78)
-	sb_left.border_color = Color("8c734b")
-	sb_left.set_border_width_all(1)
-	sb_left.set_corner_radius_all(4)
-	p_left.add_theme_stylebox_override("panel", sb_left)
-	p_left.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(p_left)
-
-	var h_mov := UIKit.label(root, "MOVIMIENTO Y ACCIÓN", Vector2(46, 58), Vector2(256, 18), 15, UIKit.GOLD_BRIGHT)
-	h_mov.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-
-	var div_l := ColorRect.new()
-	div_l.position = Vector2(46, 78)
-	div_l.size = Vector2(256, 1)
-	div_l.color = Color(0.55, 0.45, 0.30, 0.6)
-	root.add_child(div_l)
-
-	# WASD
-	_create_key_badge(root, "W", Vector2(74, 88), Vector2(24, 22))
-	_create_key_badge(root, "A", Vector2(48, 112), Vector2(24, 22))
-	_create_key_badge(root, "S", Vector2(74, 112), Vector2(24, 22))
-	_create_key_badge(root, "D", Vector2(100, 112), Vector2(24, 22))
-	UIKit.label(root, "Moverse por La Paz", Vector2(132, 100), Vector2(165, 20), 14, UIKit.INK)
-
-	# Shift
-	_create_key_badge(root, "SHIFT", Vector2(48, 146), Vector2(72, 24))
-	UIKit.label(root, "Correr / Acelerar", Vector2(130, 148), Vector2(170, 20), 14, UIKit.INK)
-
-	# Espacio / X
-	_create_key_badge(root, "ESPACIO", Vector2(48, 182), Vector2(68, 24))
-	_create_key_badge(root, "X", Vector2(120, 182), Vector2(24, 24))
-	UIKit.label(root, "Vocear / Linterna / Bocina", Vector2(148, 184), Vector2(158, 20), 12, UIKit.INK)
-
-	# Q / T
-	_create_key_badge(root, "Q", Vector2(48, 218), Vector2(26, 24))
-	_create_key_badge(root, "T", Vector2(78, 218), Vector2(26, 24))
-	UIKit.label(root, "Señuelo / Termo (noche)", Vector2(110, 220), Vector2(196, 20), 13, UIKit.INK)
-
-	# --- Tarjeta Derecha: Interacción y Sistema ---
-	var p_right := Panel.new()
-	p_right.position = Vector2(328, 52)
-	p_right.size = Vector2(276, 228)
-	var sb_right := StyleBoxFlat.new()
-	sb_right.bg_color = Color(0.07, 0.09, 0.13, 0.78)
-	sb_right.border_color = Color("8c734b")
-	sb_right.set_border_width_all(1)
-	sb_right.set_corner_radius_all(4)
-	p_right.add_theme_stylebox_override("panel", sb_right)
-	p_right.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(p_right)
-
-	var h_sys := UIKit.label(root, "INTERACCIÓN Y SISTEMA", Vector2(338, 58), Vector2(256, 18), 15, UIKit.GOLD_BRIGHT)
-	h_sys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-
-	var div_r := ColorRect.new()
-	div_r.position = Vector2(338, 78)
-	div_r.size = Vector2(256, 1)
-	div_r.color = Color(0.55, 0.45, 0.30, 0.6)
-	root.add_child(div_r)
-
-	# E / Enter
-	_create_key_badge(root, "E", Vector2(342, 98), Vector2(26, 24))
-	_create_key_badge(root, "ENTER", Vector2(374, 98), Vector2(58, 24))
-	UIKit.label(root, "Interactuar / Hablar", Vector2(440, 100), Vector2(154, 20), 14, UIKit.INK)
-
-	# Click Izquierdo
-	_create_key_badge(root, "CLIC IZQ", Vector2(342, 134), Vector2(80, 24))
-	UIKit.label(root, "Seleccionar opciones", Vector2(430, 136), Vector2(164, 20), 14, UIKit.INK)
-
-	# Esc
-	_create_key_badge(root, "ESC", Vector2(342, 172), Vector2(52, 24))
-	UIKit.label(root, "Pausa y libreta de notas", Vector2(404, 174), Vector2(190, 20), 14, UIKit.INK)
-
-	# Flechas
-	_create_key_badge(root, "FLECHAS", Vector2(342, 210), Vector2(76, 24))
-	UIKit.label(root, "Navegar menús y listas", Vector2(426, 212), Vector2(168, 20), 14, UIKit.INK)
-
-	var close_btn := _ui_button(root, "VOLVER AL MENÚ", Vector2(40, 292), Vector2(560, 38), func():
-		root.queue_free()
-	)
-	close_btn.grab_focus()
+	SettingsModal.open_modal(ui, true)
 
 
 func _show_interactive_credits() -> void:
@@ -1724,14 +1444,22 @@ func _build_pause() -> void:
 	pause_notes = _label("", Vector2(52, 78), Vector2(536, 192), 16)
 	pause_notes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pause_notes.reparent(pause_panel)
-	_button("Continuar", Vector2(50, 286), Vector2(170, 38), _toggle_pause).reparent(pause_panel)
-	_button("Menú", Vector2(232, 286), Vector2(120, 38), _show_title).reparent(pause_panel)
-	_button("Sonido: activar / silenciar", Vector2(364, 286), Vector2(226, 38), _toggle_sound).reparent(pause_panel)
+	_button("Continuar", Vector2(40, 286), Vector2(125, 38), _toggle_pause).reparent(pause_panel)
+	_button("Ajustes", Vector2(175, 286), Vector2(120, 38), _open_pause_settings).reparent(pause_panel)
+	_button("Sonido", Vector2(305, 286), Vector2(165, 38), _toggle_sound).reparent(pause_panel)
+	_button("Menú", Vector2(480, 286), Vector2(110, 38), _show_title).reparent(pause_panel)
 	pause_panel.hide()
 
 
+func _open_pause_settings() -> void:
+	SettingsModal.open_modal(ui)
+
+
 func _toggle_sound() -> void:
-	audio.enabled = not audio.enabled
+	GameManager.toggle_audio_mute()
+	audio.enabled = not GameManager.audio_muted
+	var s_msg := "🔇 SONIDO: DESACTIVADO" if GameManager.audio_muted else "🔊 SONIDO: ACTIVADO"
+	_show_toast_notification(s_msg, GameManager.audio_muted)
 
 
 func _toggle_pause() -> void:
@@ -1739,6 +1467,10 @@ func _toggle_pause() -> void:
 	if is_instance_valid(audio):
 		audio.play("notebook", 0.06)
 	pause_panel.visible = paused
+	if not paused:
+		var s_modal := ui.get_node_or_null("SettingsModal")
+		if is_instance_valid(s_modal):
+			s_modal.queue_free()
 	var lunes_hud := ui.get_node_or_null("LunesHUD")
 	if lunes_hud:
 		lunes_hud.visible = not paused
@@ -1859,6 +1591,8 @@ func _can_board() -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if is_instance_valid(ui.get_node_or_null("SettingsModal")):
+		return
 	# Cerrar paneles secundarios o volver atrás en menús con Escape
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause") or (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE):
 		var cp := ui.get_node_or_null("ChaptersPanel")

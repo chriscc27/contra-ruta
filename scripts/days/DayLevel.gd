@@ -672,7 +672,11 @@ func _build_ui() -> void:
 	ui.add_child(notebook)
 	notebook.resume_requested.connect(toggle_pause)
 	notebook.menu_requested.connect(func(): menu_requested.emit())
-	notebook.sound_toggled.connect(func(): audio.enabled = not audio.enabled)
+	notebook.sound_toggled.connect(func():
+		GameManager.toggle_audio_mute()
+		audio.enabled = not GameManager.audio_muted
+		hud.toast("Sonido: " + ("DESACTIVADO" if GameManager.audio_muted else "ACTIVADO"), UIKit.INK)
+	)
 	objective_guide = OBJECTIVE_GUIDE_SCRIPT.new()
 	objective_guide.player_ref = player
 	objective_guide.dialogue_ref = dialogue
@@ -755,6 +759,8 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE)) and not finished and caught_screen == null and not _choice_open:
+		if is_instance_valid(ui.get_node_or_null("SettingsModal")):
+			return
 		get_viewport().set_input_as_handled()
 		toggle_pause()
 		return

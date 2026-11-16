@@ -42,6 +42,16 @@ var npc_pastora: Node2D
 var canopy: UmbrellaCanopy
 var night_modulate: CanvasModulate
 
+var rain_particles: CPUParticles2D
+var rain_splashes: CPUParticles2D
+var rain_audio: AudioStreamPlayer
+var duende: CharacterNPC
+var _duende_spawned := false
+var _duende_running := false
+var _duende_peeking := false
+var _duende_target_y := 188.0
+var _marvin_talked := false
+
 var choco_contacted := false
 var choco_code_known := false
 var choco_order_placed := false
@@ -155,6 +165,9 @@ func build_level() -> void:
 	canopy.name = "UmbrellaCanopy"
 	add_child(canopy)
 	
+	# Sistema de lluvia nocturna sobre Calle Linares
+	_setup_rain()
+	
 	_setup_objective_beacon()
 	_setup_compass_hud()
 	_update_objective_hud()
@@ -214,6 +227,12 @@ func level_process(delta: float) -> void:
 	if not _patrol_triggered and is_instance_valid(player) and player.position.x >= 1150.0 and not is_busy():
 		_patrol_triggered = true
 		_trigger_patrol_alert()
+	
+	# Aparición misteriosa del Duende Marvin corriendo verticalmente hacia la puerta de Artesanías Sagárnaga
+	if not _duende_spawned and is_instance_valid(player) and player.position.x >= 85.0 and not is_busy():
+		_trigger_duende_encounter()
+	
+	_process_duende(delta)
 	
 	if not _intro_triggered:
 		_intro_triggered = true
@@ -498,7 +517,7 @@ func _setup_npcs() -> void:
 	npc_eloy.set_facing(CharacterNPC.Facing.DOWN)
 	
 	# 2. Doña Remedios (Artesanías & Tejidos Illimani)
-	npc_remedios = add_street_npc("remedios", "Doña Remedios", "cholita", Vector2(464, 218))
+	npc_remedios = add_street_npc("remedios", "Doña Remedios", "cholita", Vector2(510, 218))
 	npc_remedios.set_facing(CharacterNPC.Facing.DOWN)
 	
 	# 3. Turista extranjero con cámara (Sébastien)
@@ -776,7 +795,7 @@ func _update_objective_hud() -> void:
 	
 	if not choco_code_known:
 		hud.set_objective("OBJETIVO 1/3: Consigue la contraseña con Don Saturnino")
-		hud.set_status("Taller de Máscaras (X=1392) · Don Saturnino conoce los toques clandestinos para El Choco")
+		hud.set_status("Taller de Máscaras · Don Saturnino conoce los toques clandestinos para El Choco")
 		if is_instance_valid(objective_beacon):
 			objective_beacon.position = Vector2(1392, 178)
 			var lbl := objective_beacon.get_node_or_null("Texto") as Label
@@ -788,7 +807,7 @@ func _update_objective_hud() -> void:
 			if is_instance_valid(compass_icon): compass_icon.text = "🎭"
 	elif not choco_order_placed and not key_duplicated:
 		hud.set_objective("OBJETIVO 2/3: Ve al portón de El Choco y entrega las fotos de la llave")
-		hud.set_status("Portón de El Choco (X=2024) · Usa los toques clandestinos en la mirilla")
+		hud.set_status("Portón de El Choco · Usa los toques clandestinos en la mirilla")
 		if is_instance_valid(objective_beacon):
 			objective_beacon.position = Vector2(2024, 178)
 			var lbl := objective_beacon.get_node_or_null("Texto") as Label
@@ -800,7 +819,7 @@ func _update_objective_hud() -> void:
 			if is_instance_valid(compass_icon): compass_icon.text = "🎯"
 	elif not supplies_bought:
 		hud.set_objective("OBJETIVO 2/3: Recoge el equipo en la Ferretería 'La Tuerca de Oro'")
-		hud.set_status("Ferretería (X=1776) · Don Hilarión: linterna táctica, alicate y pertrechos")
+		hud.set_status("Ferretería 'La Tuerca de Oro' · Don Hilarión: linterna táctica, alicate y pertrechos")
 		if is_instance_valid(objective_beacon):
 			objective_beacon.position = Vector2(1776, 178)
 			var lbl := objective_beacon.get_node_or_null("Texto") as Label
@@ -812,7 +831,7 @@ func _update_objective_hud() -> void:
 			if is_instance_valid(compass_icon): compass_icon.text = "🔧"
 	elif not key_duplicated:
 		hud.set_objective("OBJETIVO 3/3: ¡Equipo listo! Vuelve donde El Choco por la Llave Maestra")
-		hud.set_status("Portón de El Choco (X=2024) · El Choco ya terminó de calibrar la llave y ganzúas en el torno")
+		hud.set_status("Portón de El Choco · El Choco ya terminó de calibrar la llave y ganzúas en el torno")
 		if is_instance_valid(objective_beacon):
 			objective_beacon.position = Vector2(2024, 178)
 			var lbl := objective_beacon.get_node_or_null("Texto") as Label
@@ -865,14 +884,14 @@ func _play_intro_cutscene() -> void:
 			say("intro_linares", func():
 				end_cutscene()
 				_update_objective_hud()
-				hud.toast("Consigue la contraseña con Don Saturnino (X=1392) en el taller de máscaras.", UIKit.GOLD_BRIGHT)
+				hud.toast("Consigue la contraseña con Don Saturnino en el taller de máscaras.", UIKit.GOLD_BRIGHT)
 			)
 		)
 	else:
 		say("intro_linares", func():
 			end_cutscene()
 			_update_objective_hud()
-			hud.toast("Consigue la contraseña con Don Saturnino (X=1392) en el taller de máscaras.", UIKit.GOLD_BRIGHT)
+			hud.toast("Consigue la contraseña con Don Saturnino en el taller de máscaras.", UIKit.GOLD_BRIGHT)
 		)
 
 
@@ -943,7 +962,7 @@ func _on_choco_door_interacted() -> void:
 					# Flujo estándar: encarga la llave y manda a equiparse
 					say("choco_encargo_espera", func():
 						choco_order_placed = true
-						GameManager.add_note(&"guia_compras_sabado", "EQUIPO PARA PURA PURA:\nFerretería 'La Tuerca de Oro' (X=1776): Don Hilarión tiene linterna táctica, alicate para fusibles y pertrechos.", "plan", "El Choco")
+						GameManager.add_note(&"guia_compras_sabado", "EQUIPO PARA PURA PURA:\nFerretería 'La Tuerca de Oro': Don Hilarión tiene linterna táctica, alicate para fusibles y pertrechos.", "plan", "El Choco")
 						hud.toast("¡Fotos entregadas! Recoge tu equipo en la ferretería mientras El Choco calibra la llave.", UIKit.GOLD_BRIGHT)
 						_update_objective_hud()
 						_finish_choco_cutscene()
@@ -1355,3 +1374,189 @@ func add_mural(mural_name: String, at: Vector2) -> Node2D:
 	world.add_child(sprite)
 	murals.append(sprite)
 	return sprite
+
+
+# --- Sistema de Lluvia y Encuentro con el Duende -----------------------------
+
+func _setup_rain() -> void:
+	# Material sin sombreado para que la lluvia brille contra la noche paceña
+	var mat := CanvasItemMaterial.new()
+	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+
+	# Textura de gota de lluvia alargada en pixel-art (2x8 px con inclinación diagonal)
+	var drop_img := Image.create(2, 8, false, Image.FORMAT_RGBA8)
+	drop_img.fill(Color(0, 0, 0, 0))
+	drop_img.set_pixel(1, 0, Color(0.85, 0.92, 1.0, 0.35))
+	drop_img.set_pixel(1, 1, Color(0.85, 0.92, 1.0, 0.55))
+	drop_img.set_pixel(1, 2, Color(0.88, 0.95, 1.0, 0.75))
+	drop_img.set_pixel(0, 3, Color(0.88, 0.95, 1.0, 0.85))
+	drop_img.set_pixel(0, 4, Color(0.92, 0.97, 1.0, 0.90))
+	drop_img.set_pixel(0, 5, Color(0.88, 0.95, 1.0, 0.75))
+	drop_img.set_pixel(0, 6, Color(0.85, 0.92, 1.0, 0.50))
+	var drop_tex := ImageTexture.create_from_image(drop_img)
+
+	# 1. Gotas de lluvia cayendo en diagonal a lo largo de toda la calle (2400 px)
+	rain_particles = CPUParticles2D.new()
+	rain_particles.name = "LluviaLinares"
+	rain_particles.material = mat
+	rain_particles.texture = drop_tex
+	rain_particles.position = Vector2(world_width / 2.0, -10.0)
+	rain_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	rain_particles.emission_rect_extents = Vector2(world_width / 2.0 + 120.0, 10.0)
+	rain_particles.amount = 380
+	rain_particles.lifetime = 0.75
+	rain_particles.preprocess = 2.0
+	rain_particles.direction = Vector2(-0.25, 1.0)
+	rain_particles.spread = 4.0
+	rain_particles.gravity = Vector2(-35.0, 520.0)
+	rain_particles.initial_velocity_min = 450.0
+	rain_particles.initial_velocity_max = 580.0
+	rain_particles.scale_amount_min = 1.0
+	rain_particles.scale_amount_max = 1.8
+	rain_particles.color = Color(0.78, 0.88, 1.0, 0.75)
+	rain_particles.z_index = 15 # Capa superior por encima de canopia (12) y fachadas
+	add_child(rain_particles)
+
+	# Textura de salpicadura en cruz suave (3x3 px)
+	var splash_img := Image.create(3, 3, false, Image.FORMAT_RGBA8)
+	splash_img.fill(Color(0, 0, 0, 0))
+	splash_img.set_pixel(1, 0, Color(0.85, 0.92, 1.0, 0.60))
+	splash_img.set_pixel(0, 1, Color(0.85, 0.92, 1.0, 0.65))
+	splash_img.set_pixel(1, 1, Color(1.0, 1.0, 1.0, 0.95))
+	splash_img.set_pixel(2, 1, Color(0.85, 0.92, 1.0, 0.65))
+	splash_img.set_pixel(1, 2, Color(0.85, 0.92, 1.0, 0.60))
+	var splash_tex := ImageTexture.create_from_image(splash_img)
+
+	# 2. Salpicaduras de gotas en los adoquines y acera
+	rain_splashes = CPUParticles2D.new()
+	rain_splashes.name = "SalpicadurasLluvia"
+	rain_splashes.material = mat
+	rain_splashes.texture = splash_tex
+	rain_splashes.position = Vector2(world_width / 2.0, 275.0)
+	rain_splashes.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	rain_splashes.emission_rect_extents = Vector2(world_width / 2.0, 45.0)
+	rain_splashes.amount = 120
+	rain_splashes.lifetime = 0.22
+	rain_splashes.preprocess = 2.0
+	rain_splashes.direction = Vector2(0.0, -1.0)
+	rain_splashes.spread = 60.0
+	rain_splashes.gravity = Vector2(0.0, 320.0)
+	rain_splashes.initial_velocity_min = 25.0
+	rain_splashes.initial_velocity_max = 55.0
+	rain_splashes.scale_amount_min = 1.0
+	rain_splashes.scale_amount_max = 1.8
+	rain_splashes.color = Color(0.85, 0.92, 1.0, 0.65)
+	rain_splashes.z_index = 10
+	add_child(rain_splashes)
+
+	# 3. Audio ambiental de lluvia
+	_setup_rain_audio()
+
+
+func _generate_rain_audio_stream() -> AudioStreamWAV:
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = 22050
+	wav.stereo = false
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wav.loop_begin = 0
+	wav.loop_end = 22050 * 2
+	var total_samples := 22050 * 2
+	var bytes := PackedByteArray()
+	bytes.resize(total_samples * 2)
+	var noise_state := 1337
+	var lp := 0.0
+	for i in total_samples:
+		noise_state = (noise_state * 1103515245 + 12345) & 0x7fffffff
+		var white := (float(noise_state % 2000) / 1000.0) - 1.0
+		lp = lerpf(lp, white, 0.16)
+		var drop := 0.0
+		if (noise_state & 0xfff) < 8:
+			drop = ((float((noise_state >> 12) % 1000) / 1000.0) - 0.5) * 0.4
+		var sample := clampf((lp * 0.45 + drop) * 0.5, -1.0, 1.0)
+		var val := clampi(int(sample * 32767.0), -32768, 32767)
+		bytes.encode_s16(i * 2, val)
+	wav.data = bytes
+	return wav
+
+
+func _setup_rain_audio() -> void:
+	if not GameManager.audio_muted:
+		var stream := _generate_rain_audio_stream()
+		if stream:
+			rain_audio = AudioStreamPlayer.new()
+			rain_audio.name = "RainAudioPlayer"
+			rain_audio.stream = stream
+			rain_audio.volume_db = GameManager.get_sfx_db(-18.0)
+			rain_audio.autoplay = true
+			add_child(rain_audio)
+			rain_audio.play()
+
+
+func _trigger_duende_encounter() -> void:
+	_duende_spawned = true
+	_duende_running = true
+	
+	duende = CharacterNPC.new()
+	duende.name = "DuendeMarvin"
+	duende.character_id = "duende_marvin"
+	duende.display_name = "Duende Marvin"
+	duende.texture_path = "res://assets/sprites/characters/duende_32x48.png"
+	duende.walk_fps = 14.0
+	duende.position = Vector2(126, 345)
+	duende.z_index = 0
+	world.add_child(duende)
+	
+	duende.set_facing(CharacterNPC.Facing.UP)
+	duende.set_moving(true)
+	
+	if is_instance_valid(audio) and audio.has_method("play"):
+		audio.play("water_splash", 0.35, -3.0)
+
+
+func _process_duende(delta: float) -> void:
+	if not _duende_running or not is_instance_valid(duende) or _duende_peeking:
+		return
+	
+	var move_dist := 175.0 * delta
+	if duende.position.y - move_dist <= _duende_target_y:
+		duende.position = Vector2(126, _duende_target_y)
+		_duende_running = false
+		_duende_peeking = true
+		duende.set_moving(false)
+		duende.z_index = 1
+		duende.row_override = 7
+		duende.override_fps = 2.5
+		
+		# Material sin sombreado para que sus ojos y rostro pícaro brillen en la puerta oscura
+		if is_instance_valid(duende.sprite):
+			var mat := CanvasItemMaterial.new()
+			mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+			duende.sprite.material = mat
+		
+		# Registrar interacción con Duende Marvin en la entrada de la tienda
+		register(duende, "Hablar con Duende Marvin", _on_duende_marvin_interacted, func(): return true, 42.0)
+		
+		if is_instance_valid(hud):
+			hud.toast("¡Viste una figura escurrirse en la puerta de Artesanías Sagárnaga!", UIKit.GOLD_BRIGHT)
+		if is_instance_valid(player) and player.has_method("say"):
+			player.say("¿Qué demonios...? ¡¿Eso que corrió a la puerta era un duende?!", 3.0)
+		
+		if is_instance_valid(audio) and audio.has_method("play"):
+			audio.play("water_splash", 0.4, -6.0)
+	else:
+		duende.position.y -= move_dist
+		duende.set_facing(CharacterNPC.Facing.UP)
+
+
+func _on_duende_marvin_interacted() -> void:
+	if not _marvin_talked:
+		_marvin_talked = true
+		_record_npc_encounter("duende_marvin", "Duende Marvin")
+		say("duende_marvin_dialogo", func():
+			hud.toast("¡Duende Marvin te dio su bendición traviesa para la noche!", UIKit.GOLD_BRIGHT)
+			if is_instance_valid(audio) and audio.has_method("play"):
+				audio.play("clink")
+		)
+	else:
+		say("duende_marvin_repetir")

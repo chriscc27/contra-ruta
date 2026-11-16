@@ -2,7 +2,7 @@
   "intro_linares": [
     {
       "speaker": "CALLE LINARES · VIERNES 20:30",
-      "text": "El corazón colonial de La Paz brilla bajo un cielo suspendido de sombrillas de colores, pompones de lana y faroles cálidos."
+      "text": "La lluvia paceña cae sobre las sombrillas de colores, pompones de lana y adoquines coloniales. El corazón clandestino de la ciudad brilla bajo faroles cálidos."
     },
     {
       "speaker": "SAMUEL VILLCA",
@@ -391,6 +391,30 @@
     {
       "speaker": "MATEA (BARISTA)",
       "text": "Tiene tres dosis de cafeína pura. Cuando sientas que el cuerpo no te da más o te falte el aire al correr, dale un buen trago al termo y vas a recuperar las fuerzas de golpe."
+    }
+  ],
+  "duende_marvin_dialogo": [
+    {
+      "speaker": "DUENDE MARVIN",
+      "text": "¡Je, je, je! ¿Qué me miras, humano? ¡Casi me pisas en la calle mojada!"
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "¿Un... duende de verdad? ¿Qué haces escondido en la puerta de esta tienda de artesanías?"
+    },
+    {
+      "speaker": "DUENDE MARVIN",
+      "text": "¡Me llamo Marvin, pues! Vine por la lluvia, las sombrillas de colores y las monedas brillantes que se les caen a los turistas distraídos."
+    },
+    {
+      "speaker": "DUENDE MARVIN",
+      "text": "¡Shhh! No le digas a la casera que estoy aquí o me espanta con su escoba. ¡Toma esta suerte andina para tu noche, je, je!"
+    }
+  ],
+  "duende_marvin_repetir": [
+    {
+      "speaker": "DUENDE MARVIN",
+      "text": "¡Je, je! Sigue tu camino con cuidado, Samuel. Cuídate de las patrullas y no pises los charcos hondos."
     }
   ]
 }

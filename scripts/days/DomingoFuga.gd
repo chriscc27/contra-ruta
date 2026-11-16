@@ -1282,10 +1282,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if state == State.DONE:
 		return
 	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE):
+		if is_instance_valid(ui.get_node_or_null("SettingsModal")):
+			return
 		get_viewport().set_input_as_handled()
 		toggle_pause()
 		return
 	if paused:
+		if is_instance_valid(ui.get_node_or_null("SettingsModal")):
+			return
 		_pause_menu_input(event)
 		return
 	var accept := event.is_action_pressed("interact") or event.is_action_pressed("ui_accept")
@@ -1324,6 +1328,9 @@ func toggle_pause() -> void:
 	if paused:
 		_open_pause_menu()
 	elif is_instance_valid(pause_menu):
+		var sm := ui.get_node_or_null("SettingsModal")
+		if is_instance_valid(sm):
+			sm.queue_free()
 		pause_menu.queue_free()
 		pause_menu = null
 		get_viewport().gui_release_focus()
@@ -1335,16 +1342,25 @@ func _open_pause_menu() -> void:
 	pause_menu.mouse_filter = Control.MOUSE_FILTER_STOP
 	ui.add_child(pause_menu)
 	UIKit.rect(pause_menu, Vector2.ZERO, Vector2(640, 360), Color(0.02, 0.03, 0.05, 0.6))
-	UIKit.rect(pause_menu, Vector2(178, 82), Vector2(284, 196), Color("a58a60"))
-	UIKit.rect(pause_menu, Vector2(180, 84), Vector2(280, 192), Color(0.06, 0.08, 0.11, 0.98))
-	var title := UIKit.label(pause_menu, "PAUSA", Vector2(180, 90), Vector2(280, 40), 32, UIKit.GOLD)
+	UIKit.rect(pause_menu, Vector2(178, 64), Vector2(284, 232), Color("a58a60"))
+	UIKit.rect(pause_menu, Vector2(180, 66), Vector2(280, 228), Color(0.06, 0.08, 0.11, 0.98))
+	var title := UIKit.label(pause_menu, "PAUSA", Vector2(180, 72), Vector2(280, 40), 32, UIKit.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var sub := UIKit.label(pause_menu, "¡A CONTRA-RUTA!  ·  " + _clock_text(CLOCK_START + int(run_t)), Vector2(180, 128), Vector2(280, 20), 16, UIKit.MUTED)
+	var sub := UIKit.label(pause_menu, "¡A CONTRA-RUTA!  ·  " + _clock_text(CLOCK_START + int(run_t)), Vector2(180, 108), Vector2(280, 20), 16, UIKit.MUTED)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pause_buttons.clear()
-	pause_buttons.append(UIKit.button(pause_menu, "Continuar", Vector2(206, 156), Vector2(228, 30), toggle_pause))
-	pause_buttons.append(UIKit.button(pause_menu, "Reiniciar fuga", Vector2(206, 192), Vector2(228, 30), _restart_from_pause))
-	pause_buttons.append(UIKit.button(pause_menu, "Menú principal", Vector2(206, 228), Vector2(228, 30), _menu_from_pause))
+	pause_buttons.append(UIKit.button(pause_menu, "Continuar", Vector2(206, 134), Vector2(228, 30), toggle_pause))
+	pause_buttons.append(UIKit.button(pause_menu, "Reiniciar fuga", Vector2(206, 170), Vector2(228, 30), _restart_from_pause))
+	var settings_btn: Button
+	settings_btn = UIKit.button(pause_menu, "Ajustes", Vector2(206, 206), Vector2(228, 30), func():
+		var modal = SettingsModal.open_modal(ui)
+		modal.closed.connect(func():
+			if is_instance_valid(settings_btn):
+				settings_btn.grab_focus()
+		)
+	)
+	pause_buttons.append(settings_btn)
+	pause_buttons.append(UIKit.button(pause_menu, "Menú principal", Vector2(206, 242), Vector2(228, 30), _menu_from_pause))
 	for i in pause_buttons.size():
 		pause_buttons[i].focus_neighbor_top = pause_buttons[(i - 1 + pause_buttons.size()) % pause_buttons.size()].get_path()
 		pause_buttons[i].focus_neighbor_bottom = pause_buttons[(i + 1) % pause_buttons.size()].get_path()

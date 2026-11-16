@@ -22,8 +22,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_shown_throttle = move_toward(_shown_throttle, throttle, delta * 1.6)
 	pitch_scale = 0.75 + _shown_throttle * 0.95
-	var muted: bool = audio != null and audio.get("enabled") == false
-	var target_db := -80.0 if muted or stream_paused else -21.0 + _shown_throttle * 4.0
+	var muted: bool = (audio != null and audio.get("enabled") == false) or GameManager.audio_muted
+	var base_target := -21.0 + _shown_throttle * 4.0
+	var target_db := -80.0 if muted or stream_paused else GameManager.get_sfx_db(base_target)
 	volume_db = move_toward(volume_db, target_db, delta * 120.0)
 
 
