@@ -8,6 +8,7 @@ const ROOM := preload("res://scenes/levels/Prologo.tscn")
 const DIALOGUE := preload("res://scripts/ui/DialogueBox.gd")
 const DOC_VIEWER := preload("res://scripts/ui/DocumentViewer.gd")
 const DAY_TRANSITION := preload("res://scripts/ui/DayTransition.gd")
+const TRAILER_DIRECTOR := preload("res://scripts/core/TrailerDirector.gd")
 const DIALOGUES_LUNES := "res://data/dialogues/lunes.json"
 const STREETS := [preload("res://scenes/levels/SanPedro.tscn"), preload("res://scenes/levels/Obelisco.tscn"), preload("res://scenes/levels/PerezVelasco.tscn")]
 const STOP_NAMES := ["SAN PEDRO", "OBELISCO", "PÉREZ VELASCO"]
@@ -383,6 +384,12 @@ func _show_title() -> void:
 	var chap_btn := _button("DÍAS", Vector2(196, 218), Vector2(92, 44), _show_chapters)
 	chap_btn.name = "ChaptersButton"
 
+	# Botón DEMO para grabación cinematográfica del tráiler (cámara libre sin HUD)
+	var demo_btn := _button("DEMO", Vector2(298, 218), Vector2(84, 44), _show_trailer_director_menu)
+	demo_btn.name = "DemoButton"
+	demo_btn.add_theme_color_override("font_color", Color("ffd685"))
+	demo_btn.add_theme_color_override("font_hover_color", Color("ffffff"))
+
 	# Fila 2: Botonera complementaria (OPCIONES, CONTROLES, CRÉDITOS)
 	var opt_btn := _button("OPCIONES", Vector2(38, 272), Vector2(100, 32), _show_options)
 	opt_btn.name = "OptionsButton"
@@ -397,14 +404,17 @@ func _show_title() -> void:
 	play_btn.focus_neighbor_right = chap_btn.get_path()
 	play_btn.focus_neighbor_bottom = opt_btn.get_path()
 	chap_btn.focus_neighbor_left = play_btn.get_path()
+	chap_btn.focus_neighbor_right = demo_btn.get_path()
 	chap_btn.focus_neighbor_bottom = ctrl_btn.get_path()
+	demo_btn.focus_neighbor_left = chap_btn.get_path()
+	demo_btn.focus_neighbor_bottom = cred_btn.get_path()
 
 	opt_btn.focus_neighbor_top = play_btn.get_path()
 	opt_btn.focus_neighbor_right = ctrl_btn.get_path()
 	ctrl_btn.focus_neighbor_top = chap_btn.get_path()
 	ctrl_btn.focus_neighbor_left = opt_btn.get_path()
 	ctrl_btn.focus_neighbor_right = cred_btn.get_path()
-	cred_btn.focus_neighbor_top = chap_btn.get_path()
+	cred_btn.focus_neighbor_top = demo_btn.get_path()
 	cred_btn.focus_neighbor_left = ctrl_btn.get_path()
 
 
@@ -1101,6 +1111,154 @@ func _show_chapters() -> void:
 
 	if not buttons.is_empty():
 		buttons[0].grab_focus()
+
+
+func _show_trailer_director_menu() -> void:
+	var col_left: Array = [
+		["res://scenes/levels/Prologo.tscn", GameManager.Day.LUNES, 0, "1. San Pedro · Cuarto de Samuel (Prólogo)"],
+		["res://scenes/levels/MartesSanPedro.tscn", GameManager.Day.MARTES, 0, "2. San Pedro · Parada 131 y Don Torrico"],
+		["res://scenes/levels/MartesObelisco.tscn", GameManager.Day.MARTES, 1, "3. El Obelisco · Tráfico y Anticuchera"],
+		["res://scenes/levels/MiercolesPerez.tscn", GameManager.Day.MIERCOLES, 0, "4. Pérez Velasco · Cebras y Multitud"],
+		["res://scenes/levels/JuevesPrado.tscn", GameManager.Day.JUEVES, 0, "5. El Prado · Cafetería y Camellón"],
+		["res://scenes/levels/ViernesPrado.tscn", GameManager.Day.VIERNES, 0, "6. El Prado · Tarde (Oficinas Valdivia)"],
+	]
+	var col_right: Array = [
+		["res://scenes/levels/CalleLinaresNoche.tscn", GameManager.Day.VIERNES, 1, "★ 7. Calle Linares · Sombrillas y Noche"],
+		["res://scenes/levels/SabadoPatio.tscn", GameManager.Day.SABADO, 0, "8. Pura Pura · Patio y Reflectores"],
+		["res://scenes/levels/SabadoGalpon.tscn", GameManager.Day.SABADO, 2, "9. Pura Pura · Galpón y Bóveda"],
+		["res://scenes/levels/SabadoDespacho.tscn", GameManager.Day.SABADO, 1, "10. Pura Pura · Despacho de Valdivia"],
+		["res://scenes/levels/DomingoPorton.tscn", GameManager.Day.DOMINGO, 0, "11. Pura Pura · El Portón (Amanecer)"],
+		["res://scenes/levels/DomingoFuga.tscn", GameManager.Day.DOMINGO, 2, "12. Persecución · ¡A Contra-Ruta!"],
+	]
+
+	var panel := Panel.new()
+	panel.name = "TrailerDirectorPanel"
+	panel.size = Vector2(600, 260)
+	panel.position = Vector2(20, 35)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.06, 0.07, 0.10, 0.98)
+	style.border_color = Color("c7a368")
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(6)
+	panel.add_theme_stylebox_override("panel", style)
+	ui.add_child(panel)
+
+	var title := UIKit.label(panel, "MODO DEMO / TRÁILER · CÁMARA LIBRE (SIN HUD)", Vector2(16, 6), Vector2(568, 20), 16, UIKit.GOLD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+	var subtitle := UIKit.label(panel, "WASD: Mover Samuel  ·  FLECHAS: Paneo suave de cámara  ·  SHIFT: Rápido  ·  C: Seguir/Libre", Vector2(16, 26), Vector2(568, 16), 11, Color("bcb7a8"))
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+	var btn_w := 274
+	var btn_h := 24
+	var btn_gap := 27
+	var buttons: Array[Button] = []
+	var left_buttons: Array[Button] = []
+	var right_buttons: Array[Button] = []
+
+	for i in col_left.size():
+		var scene_path: String = col_left[i][0]
+		var day: int = col_left[i][1]
+		var stg: int = col_left[i][2]
+		var text: String = col_left[i][3]
+		var btn = UIKit.button(panel, text, Vector2(16, 46 + i * btn_gap), Vector2(btn_w, btn_h), func():
+			panel.queue_free()
+			start_trailer_demo_stage(scene_path, day, stg)
+		)
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		buttons.append(btn)
+		left_buttons.append(btn)
+
+	for i in col_right.size():
+		var scene_path: String = col_right[i][0]
+		var day: int = col_right[i][1]
+		var stg: int = col_right[i][2]
+		var text: String = col_right[i][3]
+		var btn = UIKit.button(panel, text, Vector2(308, 46 + i * btn_gap), Vector2(btn_w, btn_h), func():
+			panel.queue_free()
+			start_trailer_demo_stage(scene_path, day, stg)
+		)
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		if day == GameManager.Day.VIERNES and stg == 1:
+			btn.add_theme_color_override("font_color", Color("ffd685"))
+			btn.add_theme_color_override("font_hover_color", Color("ffffff"))
+		buttons.append(btn)
+		right_buttons.append(btn)
+
+	var close_btn = UIKit.button(panel, "Volver al Menú", Vector2(220, 222), Vector2(160, 24), func(): panel.queue_free())
+	buttons.append(close_btn)
+
+	# Foco de navegación de teclado
+	for i in left_buttons.size():
+		var lb := left_buttons[i]
+		lb.focus_neighbor_top = left_buttons[(i - 1 + left_buttons.size()) % left_buttons.size()].get_path()
+		lb.focus_neighbor_bottom = close_btn.get_path() if i == left_buttons.size() - 1 else left_buttons[i + 1].get_path()
+		if i < right_buttons.size():
+			lb.focus_neighbor_right = right_buttons[i].get_path()
+
+	for i in right_buttons.size():
+		var rb := right_buttons[i]
+		rb.focus_neighbor_top = right_buttons[(i - 1 + right_buttons.size()) % right_buttons.size()].get_path()
+		rb.focus_neighbor_bottom = close_btn.get_path() if i == right_buttons.size() - 1 else right_buttons[i + 1].get_path()
+		if i < left_buttons.size():
+			rb.focus_neighbor_left = left_buttons[i].get_path()
+
+	close_btn.focus_neighbor_top = left_buttons[left_buttons.size() - 1].get_path()
+	close_btn.focus_neighbor_bottom = left_buttons[0].get_path()
+	if not left_buttons.is_empty():
+		left_buttons[0].grab_focus()
+
+
+func start_trailer_demo_stage(scene_path: String, day: int, stage_idx: int) -> void:
+	_stop_title_music()
+	GameManager.trailer_mode = true
+	GameManager.set_day(day as GameManager.Day)
+	day_stage_index = stage_idx
+	GameManager.reset_suspicion()
+	GameManager.energy = 100.0
+
+	# Otorgar items adecuados para que no falten referencias
+	if day == GameManager.Day.MARTES and stage_idx == 1:
+		GameManager.money_bs = max(GameManager.money_bs, 15)
+	elif day == GameManager.Day.VIERNES:
+		GameManager.grant_key_photo()
+		GameManager.money_bs = max(GameManager.money_bs, 75)
+	elif day >= GameManager.Day.SABADO:
+		GameManager.set_item("has_patio_card", true)
+		GameManager.set_item("has_office_docs", true)
+		GameManager.set_item("has_master_key", true)
+		GameManager.set_item("has_wire_cutters", true)
+		GameManager.set_item("has_tactical_flashlight", true)
+		GameManager.money_bs = max(GameManager.money_bs, 90)
+
+	_clear()
+	stage = Stage.DAY
+
+	if not ResourceLoader.exists(scene_path):
+		push_error("No existe la escena: " + scene_path)
+		_show_title()
+		return
+
+	level = load(scene_path).instantiate()
+	level.set("audio", audio)
+	world = level
+	add_child(level)
+	player = level.get("player") as Player
+	if player == null and level.get("samuel") is Player:
+		player = level.get("samuel") as Player
+
+	if level.has_signal("menu_requested"):
+		level.connect("menu_requested", func():
+			GameManager.trailer_mode = false
+			_show_title()
+		)
+
+	var director := TRAILER_DIRECTOR.attach_to(level)
+	director.request_menu.connect(func():
+		GameManager.trailer_mode = false
+		_show_title()
+		_show_trailer_director_menu()
+	)
 
 
 func _start_game() -> void:

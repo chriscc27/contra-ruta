@@ -189,6 +189,25 @@ func _ready() -> void:
 	add_child(hotspot_indicator)
 
 	_build_hotspots()
+	if GameManager.trailer_mode:
+		in_intro = false
+		_visitors_entered = true
+		exploration_active = true
+		if is_instance_valid(samuel):
+			samuel.can_move = true
+			samuel.position = Vector2(280, 210)
+		if is_instance_valid(hotspot_indicator):
+			hotspot_indicator.hide()
+		if is_instance_valid(embargo_sprite):
+			embargo_sprite.show()
+		if is_instance_valid(torrico):
+			torrico.show()
+			torrico.position = Vector2(360, 150)
+			torrico.set_facing(CharacterNPC.Facing.SIDE, true)
+		if is_instance_valid(julia):
+			julia.show()
+			julia.position = Vector2(400, 150)
+			julia.set_facing(CharacterNPC.Facing.SIDE, true)
 
 
 func _spawn_visitor(id: String, title: String, tex: String, pos: Vector2) -> CharacterNPC:

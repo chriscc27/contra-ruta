@@ -48,6 +48,7 @@ var current_day: Day = Day.LUNES
 var suspicion: float = 0.0
 var energy: float = 100.0
 var money_bs: float = 0.0
+var trailer_mode: bool = false
 ## Pistas opcionales heredadas de la v1 (ver docs/HISTORIA.md).
 var clues: Dictionary = {}
 ## Libreta de Samuel: { "id", "category", "text", "source", "reliable" }.
@@ -129,6 +130,8 @@ func use_charge(item_id: String) -> bool:
 # --- Sospecha ---------------------------------------------------------------
 
 func add_suspicion(amount: float) -> void:
+	if trailer_mode:
+		return
 	suspicion = clampf(suspicion + amount, 0.0, MAX_SUSPICION)
 	suspicion_changed.emit(suspicion)
 	if suspicion >= MAX_SUSPICION:

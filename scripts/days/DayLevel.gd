@@ -99,6 +99,9 @@ func _ready() -> void:
 	camera.position_smoothing_speed = 7.0
 	player.add_child(camera)
 	_build_ui()
+	if GameManager.trailer_mode:
+		if is_instance_valid(ui_layer):
+			ui_layer.hide()
 	GameManager.caught.connect(_on_caught)
 	build_level()
 	camera.reset_smoothing()
@@ -546,6 +549,10 @@ func _update_indicators() -> void:
 
 ## Abre una conversación del JSON (clave) o una lista de líneas. on_done se llama al final.
 func say(content: Variant, on_done: Callable = Callable(), on_top: Variant = null) -> void:
+	if GameManager.trailer_mode:
+		if on_done.is_valid():
+			on_done.call()
+		return
 	var lines: Array = data.get(content, []) if content is String else content
 	_dialogue_callback = on_done
 	if is_instance_valid(player):
@@ -815,6 +822,8 @@ func _show_caught(reason: String) -> void:
 
 ## Cierra el tramo con un fundido y avisa a Main.
 func complete_stage() -> void:
+	if GameManager.trailer_mode:
+		return
 	if finished:
 		return
 	finished = true
