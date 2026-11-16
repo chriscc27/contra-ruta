@@ -172,15 +172,20 @@ func _clear() -> void:
 	choice_nodes.clear()
 
 
-func _label(text: String, at: Vector2, bounds: Vector2, font_size: int = 16, color: Color = Color("eee4d1")) -> Label:
+func _label(text: String, at: Vector2, bounds: Vector2, font_size: int = 16, color: Color = Color("eee4d1"), autowrap: bool = false) -> Label:
 	var label := Label.new()
-	label.text = text
+	if autowrap:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.custom_minimum_size = Vector2(bounds.x, 0)
 	label.position = at
 	label.size = bounds
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.text = text
 	ui.add_child(label)
+	if autowrap:
+		label.size = bounds
 	return label
 
 
@@ -297,7 +302,7 @@ func _show_title() -> void:
 			ui.add_child(sub_rect)
 
 	var synopsis := Label.new()
-	synopsis.text = "Una deuda ajena. Cinco días para el remate judicial.\nLa llave maestra está al fondo de Pura Pura."
+	synopsis.text = "Una deuda ajena. Una semana para frenar el remate.\nLa llave maestra está al fondo de Pura Pura."
 	synopsis.position = Vector2(38, 178)
 	synopsis.size = Vector2(320, 48)
 	synopsis.add_theme_font_size_override("font_size", 16)
@@ -307,7 +312,7 @@ func _show_title() -> void:
 
 	var play_btn := Button.new()
 	play_btn.name = "PlayButton"
-	play_btn.text = "JUGAR"
+	play_btn.text = "NUEVA"
 	play_btn.position = Vector2(38, 238)
 	play_btn.size = Vector2(110, 44)
 	play_btn.add_theme_font_size_override("font_size", 32)
@@ -348,6 +353,9 @@ func _show_title() -> void:
 	# Botón DÍAS para entrar directo a cualquier día jugable
 	var chap_btn := _button("DÍAS", Vector2(156, 238), Vector2(80, 44), _show_chapters)
 	chap_btn.name = "ChaptersButton"
+	if not GameManager.saved_stage().is_empty():
+		var resume_btn := _button("CONTINUAR", Vector2(372, 238), Vector2(148, 44), _resume_game)
+		resume_btn.name = "ContinueButton"
 
 	# Botón TRAILER: secuencia cinemática automática para grabación
 	var trailer_btn := _button("TRAILER", Vector2(244, 238), Vector2(115, 44), _start_trailer_demo)
@@ -400,7 +408,7 @@ func _show_controls() -> void:
 	var panel := Panel.new()
 	panel.name = "ControlsHelp"
 	panel.position = Vector2(24, 204)
-	panel.size = Vector2(370, 86)
+	panel.size = Vector2(470, 112)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.08, 0.08, 0.11, 0.96)
 	style.border_color = Color("ffd685")
@@ -410,9 +418,9 @@ func _show_controls() -> void:
 	ui.add_child(panel)
 
 	var text := Label.new()
-	text.text = "WASD: Mover   ·   Shift: Correr\nE: Acciones (hablar, pedir paso, etc.)\nEspacio: Vocear (fachada)\nEsc: Pausa y libreta"
+	text.text = "WASD / Flechas: Mover   ·   Shift: Correr\nE: Acciones (hablar, pedir paso, etc.)\nX / Espacio: Vocear, linterna o bocina\nQ: Señuelo   T: Termo (noche)\nEsc: Pausa y libreta"
 	text.position = Vector2(14, 11)
-	text.size = Vector2(342, 82)
+	text.size = Vector2(442, 110)
 	text.add_theme_font_size_override("font_size", 16)
 	text.add_theme_color_override("font_color", Color("f6ecd5"))
 	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -528,6 +536,7 @@ func _start_trailer_demo() -> void:
 func _start_game() -> void:
 	_clear()
 	GameManager.new_game()
+	GameManager.save_stage(0)
 	data = JSON.parse_string(FileAccess.get_file_as_string(DIALOGUES_LUNES))
 	stop_index = 0
 	met_torrico = false
@@ -1243,7 +1252,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 
 	# Atajo para pruebas: al pulsar 2 al ingresar o jugar el Martes va directo a Obelisco
-	if event is InputEventKey and event.pressed and not event.echo:
+	if "--dev-shortcuts" in OS.get_cmdline_user_args() and event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_2 or event.keycode == KEY_KP_2:
 			if stage == Stage.DAY_TRANSITION and GameManager.current_day == GameManager.Day.MARTES:
 				day_stage_index = 1
@@ -1550,6 +1559,23 @@ func _depart() -> void:
 
 # --- Flujo de días de la semana ----------------------------------------------
 
+func _resume_game() -> void:
+	var saved := GameManager.saved_stage()
+	if saved.is_empty():
+		return
+	if int(saved["state"]["day"]) == GameManager.Day.LUNES:
+		_start_game()
+		return
+	var day := int(saved["state"]["day"])
+	var saved_index := int(saved["stage"])
+	if not DAY_STAGES.has(day) or saved_index >= DAY_STAGES[day].size():
+		return
+	_clear()
+	GameManager.restore(saved["state"])
+	day_stage_index = saved_index
+	_load_stage()
+
+
 func start_day_from_menu(day: int, initial_stage: int = 0) -> void:
 	if day == GameManager.Day.LUNES:
 		_start_game()
@@ -1558,8 +1584,7 @@ func start_day_from_menu(day: int, initial_stage: int = 0) -> void:
 	if day == GameManager.Day.MARTES and initial_stage == 1:
 		GameManager.money_bs = max(GameManager.money_bs, 7)
 	if day == GameManager.Day.VIERNES and initial_stage == 1:
-		GameManager.grant_key_photo()
-		GameManager.money_bs = max(GameManager.money_bs, 70)
+		GameManager.prepare_linares_checkpoint()
 	if day == GameManager.Day.SABADO:
 		if initial_stage == 1:
 			GameManager.set_item("has_patio_card", true)
@@ -1580,8 +1605,7 @@ func start_day(day: int, initial_stage: int = 0) -> void:
 	if day == GameManager.Day.MARTES and initial_stage == 1:
 		GameManager.money_bs = max(GameManager.money_bs, 7)
 	if day == GameManager.Day.VIERNES and initial_stage == 1:
-		GameManager.grant_key_photo()
-		GameManager.money_bs = max(GameManager.money_bs, 70)
+		GameManager.prepare_linares_checkpoint()
 	if day == GameManager.Day.SABADO:
 		if initial_stage == 1:
 			GameManager.set_item("has_patio_card", true)
@@ -1641,6 +1665,9 @@ func _load_stage() -> void:
 	_clear()
 	stage = Stage.DAY
 	checkpoint = GameManager.snapshot()
+	var save_result := GameManager.save_stage(day_stage_index)
+	if save_result != OK:
+		push_warning("No se pudo guardar el tramo: " + error_string(save_result))
 	GameManager.reset_suspicion()
 	level = load(spec["scene"]).instantiate()
 	level.set("audio", audio)
@@ -1735,14 +1762,12 @@ func _show_credits() -> void:
 	_rect(Vector2(46, 40), Vector2(3, 268), Color("c7a368"))
 	_label("DOMINGO  ·  07:00  ·  NO HUBO REMATE", Vector2(66, 38), Vector2(550, 24), 16, Color("dfba78"))
 	_label("FINAL B  ·  ¡A CONTRA-RUTA!" if final_b else "FINAL A  ·  PONER LA CARA", Vector2(63, 62), Vector2(560, 45), 32)
-	var epilogue := "Las copias de los contratos salieron al aire antes de las siete. El remate cayó por escándalo y Valdivia dejó la ciudad. De Samuel no quedó registro: dicen que todavía vocea, colgado de alguna pisadera, rumbo a las laderas."
+	var epilogue := "Las pruebas salieron al aire antes de las siete. Días después, las familias lograron suspender el remate mientras se investigaba el fraude. Samuel todavía debe responder por haber entrado y huido; en San Pedro su voz sigue acompañando la ruta."
 	if not final_b:
 		epilogue = "La Carpeta Roja frenó el remate por fraude documentario y Valdivia fue intervenido. Samuel declaró por el allanamiento nocturno: cruzó la línea y dio la cara. San Pedro lo esperó con las escrituras en la mano."
-	var body := _label(epilogue, Vector2(66, 114), Vector2(520, 80), 16)
-	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_label(epilogue, Vector2(66, 114), Vector2(520, 80), 16, Color("eee4d1"), true)
 	_label("CONTRA-RUTA", Vector2(66, 202), Vector2(520, 24), 16, Color("ffe1a1"))
-	var credits := _label("Una historia paceña al otro lado de la ley.\nHecho en La Paz para la game jam · Godot 4 · Pixel art y sonido originales.", Vector2(66, 222), Vector2(520, 44), 16, Color("bcb7a8"))
-	credits.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_label("Una historia paceña al otro lado de la ley.\nHecho en La Paz para la game jam · Godot 4 · Pixel art y sonido originales.", Vector2(66, 222), Vector2(520, 44), 16, Color("bcb7a8"), true)
 	_label("¿Y si elegías el otro camino? Vuelve al Domingo desde DÍAS.", Vector2(66, 270), Vector2(540, 22), 16, Color("8fc27a"))
 	if is_instance_valid(audio):
 		audio.play("sleep_chime")

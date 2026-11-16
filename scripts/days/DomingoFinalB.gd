@@ -124,7 +124,7 @@ func _show_panel(next: Cuadro) -> void:
 			_fade_in()
 			dialogue.start(data.get("epilogo_radio", []))
 		Cuadro.REMATE:
-			caption.text = "DOMINGO  ·  07:00  ·  PLAZA SAN PEDRO"
+			caption.text = "DÍAS DESPUÉS  ·  SAN PEDRO"
 			_compose_remate()
 			audio.play("stamp")
 			_fade_in()
@@ -204,7 +204,7 @@ func _compose_remate() -> void:
 	mast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var head := UIKit.label(paper, "¡CAE EL REMATE!", Vector2(8, 26), Vector2(284, 40), 32, Color("a8322a"))
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var sub := UIKit.label(paper, "Contratos truchos al aire en la radio.\nValdivia deja la ciudad.", Vector2(8, 64), Vector2(284, 38), 16, Color("2a2328"))
+	var sub := UIKit.label(paper, "Días después: las pruebas sostienen\nla denuncia de las familias.", Vector2(8, 64), Vector2(284, 38), 16, Color("2a2328"))
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	paper.scale = Vector2(0.2, 0.2)
 	var pop := paper.create_tween()

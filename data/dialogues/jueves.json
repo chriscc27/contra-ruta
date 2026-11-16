@@ -24,7 +24,7 @@
     },
     {
       "speaker": "DOÑA JULIA",
-      "text": "Atrás en los estantes y en la cafetera tienes todo listo. Armá el pedido en la bandeja y lleváselo bien servido al mostrador."
+      "text": "Atrás en los estantes y en la cafetera tienes todo listo. Arma el pedido en la bandeja y llévaselo bien servido al mostrador."
     },
     {
       "speaker": "DOÑA JULIA",
@@ -32,7 +32,7 @@
     },
     {
       "speaker": "DOÑA JULIA",
-      "text": "La plata la dejan en el platillo de la caja registradora. Cobrás de inmediato en la caja... ¡y no des fiado a nadie!"
+      "text": "La plata la dejan en el platillo de la caja registradora. Cobras de inmediato en la caja... ¡y no des fiado a nadie!"
     }
   ],
   "ju_galeria_bano": [
@@ -66,7 +66,7 @@
   "ju_cine_monje": [
     {
       "speaker": "PORTERO DEL CINE MONJE",
-      "text": "A las seis empieza la tanda vermú, casero. A esa hora El Prado se llena... y a las cinco y cuarto en punto baja el contador de Valdivia con sus escoltas."
+      "text": "A las seis empieza la tanda vermú, casero. A esa hora El Prado se llena... y a las cinco en punto baja el contador de Valdivia con sus escoltas."
     }
   ],
   "ju_florista": [
@@ -90,7 +90,7 @@
   "ju_turno_fin": [
     {
       "speaker": "DOÑA JULIA",
-      "text": "Buen trabajo, sobrino. Ya son las cinco y catorce... mira la puerta: ahí entra el Licenciado Méndez a tomar su café."
+      "text": "Buen trabajo, sobrino. Ya son las cinco en punto... mira la puerta: ahí entra el Licenciado Méndez a tomar su café."
     }
   ],
   "ju_contador_llega": [
@@ -142,7 +142,7 @@
   "ju_cierre": [
     {
       "speaker": "DOÑA JULIA",
-      "text": "Se tragó enterito lo del sobrino, Samuel. Y ese escolta mirando encima confirma que hoy no tocaba mover un dedo. Toma 45 Bs. de tu jornal y propinas por darme una mano con los clientes en el turno."
+      "text": "Se tragó enterito lo del sobrino, Samuel. Y ese escolta mirando encima confirma que hoy no tocaba mover un dedo. Toma 50 Bs. de tu jornal por darme una mano con los clientes en el turno."
     },
     {
       "speaker": "SAMUEL VILLCA",
@@ -170,7 +170,7 @@
   "ju_copacabana": [
     {
       "speaker": "CLIENTE EN COPACABANA",
-      "text": "¡Qué cola para el cuarto de pollo! Por suerte los de Valdivia salen recién a las cinco y cuarto, si no no queda ni papa frita."
+      "text": "¡Qué cola para el cuarto de pollo! Por suerte los de Valdivia salen recién a las cinco en punto, si no no queda ni papa frita."
     }
   ],
   "ju_teatro_16": [
@@ -238,7 +238,7 @@
     },
     {
       "speaker": "YATIRI DEL PASEO",
-      "text": "Veo tres sombras pesadas y un candado viejo... Una llave dorada abrirá las puertas del galpón de trenes mañana viernes. No des un paso en falso ante los uniformados."
+      "text": "Veo tres sombras pesadas y un candado viejo... Una llave dorada abrirá las puertas del galpón de trenes el sábado por la noche. No des un paso en falso ante los uniformados."
     },
     {
       "speaker": "SAMUEL VILLCA",
@@ -392,7 +392,7 @@
     },
     {
       "speaker": "SAMUEL VILLCA",
-      "text": "Miro el reloj con él: a las cinco y cuarto baja el contador de Valdivia. Falta poco."
+      "text": "Miro el reloj con él: a las cinco en punto baja el contador de Valdivia. Falta poco."
     }
   ],
   "ju_turista_parada2": [

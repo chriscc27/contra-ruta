@@ -275,9 +275,10 @@ Reemplaza las antiguas variables sueltas del Acto 1 por un estado persistente de
   - **Vista:** Scroll horizontal rápido (derecha a izquierda o izquierda a derecha) de una avenida paceña en bajada de 3 carriles (`y = carril_arriba / medio / abajo`) al amanecer.
   - **Control del Minibús 131:**
     - `W` / `S` (o Flechas Arriba/Abajo): Cambio ágil entre los 3 carriles (`tween` rápido `0.15 s`).
-    - `X` / `Espacio` (**Bocina / Voceo Aliado**, cooldown `4 s`): Emite onda sonora hacia las esquinas; al activarlo cerca de un **minibús amigo detenido en la acera**, este sale un instante detrás tuyo **cerrándole el carril a las vagonetas negras de Valdivia** que te persiguen desde el borde izquierdo!
+    - `X` / `Espacio` (**Bocina / Voceo Aliado**, recarga `4 s`): Pide ayuda a los **taxis y minibuses que ya circulan hacia la izquierda** (indicador `X`). No se crean vehículos ni paradas adicionales. El aliado puede cambiar a un carril vecino detrás de la 131 si la trayectoria está libre; continúa con el tráfico. La persecución baja cuando una vagoneta realmente frena ante el aliado; el alivio dura `2 s`.
+    - La 131 se mantiene centrada (`x = 320` en 640 px) para dar visibilidad al tráfico delantero y a las vagonetas traseras. Valdivia comprueba el tráfico durante todo el cambio de carril; si no hay paso, frena y se rezaga hasta poder esquivar.
   - **Obstáculos en Contra-Ruta:**
-    - `VehicleTaxi1/2` circulando de frente por su carril normal.
+    - `VehicleTaxi1/2` circulando hacia la izquierda, de frente a la 131.
     - `VehiclePumakatari` ocupando 1 carril amplio de bajada/subida.
     - Conos de desvío nocturno.
     - **Vagoneta Negra de Valdivia** intentando empatarte por el carril trasero.

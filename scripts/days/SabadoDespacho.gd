@@ -111,7 +111,9 @@ func build_level() -> void:
 	], _leave_office, 44.0, "vent")
 
 	_update_objective()
-	say("despacho_intro")
+	if is_instance_valid(player):
+		player.say("Cámara y guardias. Con cuidado.", 3.5)
+	hud.toast("Esquiva el cono de la cámara y revisa el escritorio", UIKit.GOLD_BRIGHT)
 
 
 func _reveal_office() -> void:

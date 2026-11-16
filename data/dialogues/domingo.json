@@ -1,38 +1,104 @@
 {
   "porton": [
-    {"speaker":"SAMUEL", "text":"La Carpeta Roja y todos los pagarés. El barrio está aquí adentro. Ahora, la salida."},
-    {"speaker":"ALARMA DEL DEPÓSITO", "text":"Una luz roja se enciende sobre el portón. La alarma silenciosa ya dio aviso."},
-    {"speaker":"VALDIVIA", "text":"Hasta aquí, Villca. Mis hombres cierran el paso. Déjame esos documentos y podemos arreglarlo."},
-    {"speaker":"SAMUEL", "text":"¿Arreglar otra letra chica? La carpeta demuestra cómo alteraste los contratos."},
-    {"speaker":"DOÑA JULIA", "text":"¡Sam! Los vecinos estamos afuera. Vinimos antes del remate. ¡No estás solo!"},
-    {"speaker":"DON TORRICO", "text":"La 131 está encendida, hijo. Ya escucho las patrullas. Tú decides cómo salimos de ésta."},
-    {"speaker":"SAMUEL", "text":"Puedo entregar las pruebas y responder por haber entrado. O cortar la luz del portón y llegar con Torrico a la radio."}
+    {
+      "speaker": "SAMUEL",
+      "text": "La Carpeta Roja y todos los pagarés. El barrio está aquí adentro. Ahora, la salida."
+    },
+    {
+      "speaker": "ALARMA DEL DEPÓSITO",
+      "text": "Una luz roja se enciende sobre el portón. La alarma silenciosa ya dio aviso."
+    },
+    {
+      "speaker": "VALDIVIA",
+      "text": "Hasta aquí, Villca. Mis hombres cierran el paso. Déjame esos documentos y podemos arreglarlo."
+    },
+    {
+      "speaker": "SAMUEL",
+      "text": "¿Arreglar otra letra chica? La carpeta demuestra cómo alteraste los contratos."
+    },
+    {
+      "speaker": "DOÑA JULIA",
+      "text": "¡Sam! Torrico nos avisó al salir hacia Pura Pura. Vinimos juntos antes del remate. ¡No estás solo!"
+    },
+    {
+      "speaker": "DON TORRICO",
+      "text": "La 131 está encendida, hijo. Ya escucho las patrullas. Tú decides cómo salimos de ésta."
+    },
+    {
+      "speaker": "SAMUEL",
+      "text": "Puedo entregar las pruebas y responder por haber entrado. O subir a la 131 con Torrico y llegar a la radio."
+    }
   ],
   "entrega": [
-    {"speaker":"SAMUEL", "text":"Vecinos, las escrituras vuelven a sus dueños. Oficial, en esta Carpeta Roja están los contratos adulterados."},
-    {"speaker":"POLICÍA", "text":"Vamos a recibir las pruebas. También deberá acompañarnos para declarar por el ingreso al depósito."},
-    {"speaker":"SAMUEL", "text":"Voy a dar la cara. Pero primero mire las firmas y las cláusulas que cambió Valdivia."}
+    {
+      "speaker": "SAMUEL",
+      "text": "Vecinos, las escrituras vuelven a sus dueños. Oficial, en esta Carpeta Roja están los contratos adulterados."
+    },
+    {
+      "speaker": "POLICÍA",
+      "text": "Vamos a recibir las pruebas. También deberá acompañarnos para declarar por el ingreso al depósito."
+    },
+    {
+      "speaker": "SAMUEL",
+      "text": "Voy a dar la cara. Pero primero mire las firmas y las cláusulas que cambió Valdivia."
+    }
   ],
   "fuga": [
-    {"speaker":"SAMUEL", "text":"El tablero del portón. Un corte con el alicate... ¡Padrino, voy!"},
-    {"speaker":"DON TORRICO", "text":"¡Agárrate de la pisadera! A la radio antes de las siete. Los de Valdivia ya vienen detrás."}
+    {
+      "speaker": "SAMUEL",
+      "text": "¡Padrino, arranca! ¡Nos vamos a la radio!"
+    },
+    {
+      "speaker": "DON TORRICO",
+      "text": "¡Agárrate de la pisadera! A la radio antes de las siete. Los de Valdivia ya vienen detrás."
+    }
   ],
   "botin_incompleto": [
-    {"speaker":"SAMUEL", "text":"Todavía falta parte del botín. Tengo que recuperar la Carpeta Roja y todos los pagarés antes de salir."}
+    {
+      "speaker": "SAMUEL",
+      "text": "Todavía falta parte del botín. Tengo que recuperar la Carpeta Roja y todos los pagarés antes de salir."
+    }
   ],
   "final_a_intervencion": [
-    {"speaker":"POLICÍA", "text":"Las firmas originales y las copias alteradas no coinciden. Señor Valdivia, va a acompañarnos para aclarar esto."},
-    {"speaker":"VALDIVIA", "text":"Esos documentos salieron de mi propiedad. ¡Ese muchacho entró a robar!"},
-    {"speaker":"SAMUEL", "text":"Entré y me hago responsable. Los papeles también tienen una historia. Léala completa."}
+    {
+      "speaker": "POLICÍA",
+      "text": "Las firmas originales y las copias alteradas no coinciden. Señor Valdivia, va a acompañarnos para aclarar esto."
+    },
+    {
+      "speaker": "VALDIVIA",
+      "text": "Esos documentos salieron de mi propiedad. ¡Ese muchacho entró a robar!"
+    },
+    {
+      "speaker": "SAMUEL",
+      "text": "Entré y me hago responsable. Los papeles también tienen una historia. Léala completa."
+    }
   ],
   "final_a_remate": [
-    {"speaker":"LA VOZ DEL BARRIO", "text":"El remate queda suspendido por fraude documentario. Las escrituras y los pagarés originales vuelven a sus dueños."},
-    {"speaker":"DOÑA JULIA", "text":"Tenemos nuestras casas, Torrico. Y tus vecinos van a estar pendientes de Sam hasta que salga a declarar."},
-    {"speaker":"DON TORRICO", "text":"La 131 se queda con nosotros. Y este chico también es del barrio, pase lo que pase."}
+    {
+      "speaker": "LA VOZ DEL BARRIO",
+      "text": "Esa mañana se recibe la denuncia y se pide detener el remate. Días después, las pruebas permiten suspenderlo mientras se investiga el fraude."
+    },
+    {
+      "speaker": "DOÑA JULIA",
+      "text": "Por fin podemos defender nuestras casas, Torrico. Y el barrio acompañará a Sam mientras responde por lo que hizo."
+    },
+    {
+      "speaker": "DON TORRICO",
+      "text": "La 131 sigue con nosotros mientras se aclara todo. No vamos a dejar solo al muchacho."
+    }
   ],
   "final_a_despedida": [
-    {"speaker":"SAMUEL", "text":"Crucé la línea, padrino. Ahora toca responder por lo que hice."},
-    {"speaker":"DON TORRICO", "text":"Con la frente en alto, hijo. Aquí te esperamos. Nadie vuelve solo a San Pedro."},
-    {"speaker":"LA VOZ DEL BARRIO", "text":"Entre aplausos y un abrazo de su padrino, Samuel camina hacia la patrulla. El barrio conserva sus casas y la verdad queda por escrito."}
+    {
+      "speaker": "SAMUEL",
+      "text": "Crucé la línea, padrino. Ahora toca responder por lo que hice."
+    },
+    {
+      "speaker": "DON TORRICO",
+      "text": "Con la frente en alto, hijo. Aquí te esperamos. Nadie vuelve solo a San Pedro."
+    },
+    {
+      "speaker": "LA VOZ DEL BARRIO",
+      "text": "Samuel acompaña a los oficiales para declarar. Las familias conservan los documentos y se organizan para seguir la denuncia."
+    }
   ]
 }

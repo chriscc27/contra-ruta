@@ -120,7 +120,7 @@ func _on_dialogue_finished() -> void:
 			_phase = "choice"
 			choice_menu = ChoiceMenu.open(ui, "El barrio espera. ¿Qué decide Samuel?", [
 				"A · Entregar las pruebas y dar la cara",
-				"B · Cortar el portón y huir con la 131",
+				"B · Subir a la 131 y huir",
 			] as Array[String])
 			choice_menu.chosen.connect(select_ending)
 		"entrega", "fuga":

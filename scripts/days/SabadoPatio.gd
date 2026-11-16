@@ -100,7 +100,10 @@ func build_level() -> void:
 	# Entrada al despacho mediante conducto de ventilación en el zócalo de la fachada
 	exit_marker = add_exit(Vector2(698, 238), "Entrar por el conducto de ventilación al despacho", [], _enter_office, 46.0, "vent")
 	set_objective("Entra al despacho por el conducto. Usa los vagones como cobertura, distrae a los perros y corta los fusibles.", exit_marker, "Conducto al Despacho")
-	say("patio_intro")
+	if is_instance_valid(player):
+		player.say("Pura Pura. Torrico espera afuera.", 3.5)
+	hud.toast("Alumbra con [X] para ver calaminas y chatarra", UIKit.GOLD_BRIGHT)
+	hud.toast("Con [Q] lanzas señuelos para distraer guardias", UIKit.GREEN)
 
 
 func _enter_office() -> void:

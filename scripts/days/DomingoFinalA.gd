@@ -10,7 +10,7 @@ const AUDIO_SCRIPT := preload("res://scripts/core/GameAudio.gd")
 const DIALOGUE_SCRIPT := preload("res://scripts/ui/DialogueBox.gd")
 const PANELS := [
 	["final_a_1_intervencion", "final_a_intervencion", "FINAL A  ·  PONER LA CARA"],
-	["final_a_2_remate_suspendido", "final_a_remate", "DOMINGO  ·  07:00  ·  REMATE SUSPENDIDO"],
+	["final_a_2_remate_suspendido", "final_a_remate", "DÍAS DESPUÉS  ·  REMATE SUSPENDIDO"],
 	["final_a_3_frente_en_alto", "final_a_despedida", "SAN PEDRO ESPERA A SAMUEL"],
 ]
 

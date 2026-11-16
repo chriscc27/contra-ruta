@@ -705,11 +705,19 @@ func show_tutorial(title: String, text: String, seconds := 4.8) -> void:
 		hud.show_tutorial(title, text, seconds)
 
 
-func note(id: StringName, text: String, category := "pista", source := "", reliable := true) -> void:
+func note(id: StringName, text: String, category := "pista", source := "", reliable := true, toast_label := "") -> void:
 	if GameManager.has_note(id):
 		return
 	GameManager.add_note(id, text, category, source, reliable)
-	hud.toast("Libreta: " + text.substr(0, 26) + ("…" if text.length() > 26 else ""), UIKit.GREEN)
+	var label_to_show := toast_label
+	if label_to_show.is_empty():
+		if text.length() <= 38:
+			label_to_show = text
+		else:
+			var cut := text.substr(0, 36)
+			var last_space := cut.rfind(" ")
+			label_to_show = (cut.substr(0, last_space) if last_space > 15 else cut) + "…"
+	hud.toast("Libreta: " + label_to_show, UIKit.GREEN)
 
 
 func toggle_pause() -> void:

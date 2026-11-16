@@ -73,7 +73,7 @@ func _run() -> void:
 	await wait(0.15)
 
 	check(gm.current_day == GameManager.Day.VIERNES, "Día actual es VIERNES")
-	check(gm.money_bs >= 60, "Samuel posee fondos suficientes para la semana (%d Bs.)" % gm.money_bs)
+	check(gm.money_bs >= 54, "Samuel posee fondos suficientes para la semana (%d Bs.)" % gm.money_bs)
 	check(gm.inventory.get("has_mm_template", false), "Samuel porta la plantilla milimetrada de El Choco")
 	check(gm.inventory.get("saw_contador_key", false), "Samuel tiene memorizado el llavero del Contador")
 

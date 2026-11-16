@@ -3,8 +3,8 @@ extends RefCounted
 ## Generador de obstáculos de la fuga «¡A Contra-Ruta!» (DomingoFuga).
 ##
 ## Trabaja en tiempo de carrera (segundos desde la largada) y con índices de carril
-## (0 arriba, 1 medio, 2 abajo). Todo viene DE FRENTE: un obstáculo aparece por el borde
-## derecho y se mueve a la izquierda a la velocidad del scroll S(t) más la suya propia.
+## (0 arriba, 1 medio, 2 abajo). El tráfico viene de frente hacia la izquierda: aparece por el borde
+## derecho y avanza a la izquierda a la velocidad del scroll más la suya propia.
 ## S(t) es una función fija del tiempo, así que la posición de cada obstáculo es exacta:
 ##     x(t) = x0 - (D(t) - D(spawn_t)) - own · (t - spawn_t),   D = ∫ S
 ##
@@ -16,7 +16,7 @@ extends RefCounted
 const RUN_TIME := 45.0
 const LANES := 3
 ## x (pantalla) del centro de la 131 y medio largo de su caja de choque (sprite: 67).
-const PLAYER_X := 200.0
+const PLAYER_X := 320.0
 const PLAYER_HALF := 46.0
 ## Borde derecho donde nacen los obstáculos (fuera de pantalla).
 const SPAWN_EDGE := 646.0
@@ -289,6 +289,8 @@ func _make(kind: String, lane: int, decision_t: float, lead: float) -> Dictionar
 		"warn_t": decision_t,
 		"spawn_t": decision_t + lead,
 		"x0": SPAWN_EDGE + float(spec["half"]),
+		# Velocidad del tráfico que viene de frente hacia la izquierda.
+		# Se suma al desplazamiento relativo de la calzada.
 		"own": rng.randf_range(own_span.x, own_span.y),
 		"half": float(spec["half"]),
 		"hit": float(spec["hit"]),

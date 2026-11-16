@@ -1,15 +1,15 @@
 class_name MartesBase
 extends DayLevel
 ## Mecánicas compartidas del Martes: la 131 estacionada, Don Torrico en la puerta,
-## el voceo (VoceoWave) que atrae pasajeros reales al minibús (+5 Bs.) y la coartada
+## el voceo (VoceoWave) que atrae pasajeros reales al minibús (+1 Bs. por pasajero) y la coartada
 ## de trabajador (4 s de tapadera cerca de la 131 o de la gente que sube).
 
 const PASSENGER_SHEETS := ["pasajero", "vendedora", "cholita", "pasajero", "saltenera"]
 const PASSENGER_TINTS := [Color("ffffff"), Color("e6dccf"), Color("cfd8de"), Color("f0e2d0")]
 ## Pasaje del minibús (3 Bs. / 3 pesos).
 const FARE := 3.0
-## Pago al voceador / ayudante (50 centavos por pasajero que sube).
-const SAMUEL_CUT := 0.50
+## Pago al voceador / ayudante (1 Bs. por pasajero que sube).
+const SAMUEL_CUT := 1.0
 ## Capacidad máxima de pasajeros sentados (14 asientos en un Toyota HiAce, aparte de chofer y ayudante).
 const MAX_SEATS := 14
 const VOICE_COOLDOWN := 1.2

@@ -16,6 +16,9 @@ signal energy_changed(value: float)
 
 const MAX_SUSPICION := 100.0
 const MAX_ENERGY := 100.0
+const CAFE_WAGE := 50.0
+const CHOCO_PRICE := 40.0
+const REQUIRED_TOOLS_PRICE := 30.0
 
 enum Day { LUNES, MARTES, MIERCOLES, JUEVES, VIERNES, SABADO, DOMINGO }
 const DAY_NAMES := ["LUNES", "MARTES", "MIÉRCOLES", "JUEVES", "VIERNES", "SÁBADO", "DOMINGO"]
@@ -58,6 +61,9 @@ var inventory: Dictionary = {}
 var ending: Ending = Ending.NONE
 ## Clave semanal de la bóveda de Pura Pura (4 dígitos 0-9). Se sortea en new_game().
 var vault_code: Array[int] = [0, 0, 0, 0]
+var save_path := "user://contra_ruta_save.dat"
+## Las pruebas lanzadas con --script nunca pisan la partida de la persona.
+var persistence_enabled := not ("--script" in OS.get_cmdline_args() or "-s" in OS.get_cmdline_args())
 
 ## Id de la nota de la libreta con la clave de la bóveda (la usa SafeDial).
 const VAULT_NOTE_ID := &"clave_boveda"
@@ -168,11 +174,59 @@ func add_money(amount: float) -> void:
 
 ## Devuelve false si no alcanza (no descuenta nada).
 func spend_money(amount: float) -> bool:
-	if money_bs < amount:
+	if amount < 0.0 or money_bs < amount:
 		return false
 	money_bs -= amount
 	money_changed.emit(money_bs)
 	return true
+
+
+func pay_cafe_wage(day: Day) -> bool:
+	var id := "wage_jueves" if day == Day.JUEVES else "wage_viernes"
+	if has_item(id):
+		return false
+	set_item(id, true)
+	add_money(CAFE_WAGE)
+	return true
+
+
+func choco_balance() -> float:
+	if has_item("has_master_key"):
+		return 0.0
+	return maxf(0.0, CHOCO_PRICE - float(inventory.get("choco_advance_paid", 0)))
+
+
+func prepare_linares_checkpoint() -> void:
+	grant_key_photo()
+	pay_cafe_wage(Day.VIERNES)
+	if not has_item("mendez_tip_paid"):
+		set_item("mendez_tip_paid", true)
+		add_money(2)
+	if not has_item("merienda_viernes") and spend_money(5):
+		set_item("merienda_viernes", true)
+
+
+## Las compras opcionales nunca consumen el dinero de las obligaciones del plan.
+func optional_reserve() -> float:
+	if current_day >= Day.SABADO:
+		return 0.0
+	var needed := 0.0 if has_item("has_master_key") else choco_balance()
+	if not has_item("has_tactical_flashlight"):
+		needed += 15.0
+	if not has_item("has_wire_cutters"):
+		needed += 15.0
+	if not has_item("merienda_viernes"):
+		needed += 5.0
+	var future_wages := 0.0
+	if current_day <= Day.JUEVES and not has_item("wage_jueves"):
+		future_wages += CAFE_WAGE
+	if current_day <= Day.VIERNES and not has_item("wage_viernes"):
+		future_wages += CAFE_WAGE
+	return maxf(0.0, needed - future_wages)
+
+
+func can_afford_optional(amount: float) -> bool:
+	return amount >= 0.0 and money_bs - amount >= optional_reserve()
 
 
 func format_money(amount: float = -1.0) -> String:
@@ -236,6 +290,7 @@ func set_day(day: Day) -> void:
 	if current_day == day:
 		return
 	current_day = day
+	reset_energy()
 	day_changed.emit(day)
 
 
@@ -264,22 +319,23 @@ func clue_count() -> int:
 # --- Partida ----------------------------------------------------------------
 
 ## Estado acumulado con el que se entra a cada día desde el menú de capítulos
-## (lo que dejaron los días anteriores jugados "bien"). Dinero plausible por día:
-## Miércoles 35 Bs. · Jueves 25 (adelanto a El Choco) · Viernes 105 (ventas de la cafetería)
-## · Sábado 13 (saldo de la llave + ferretería) · Domingo 13 + botín completo.
+## Ruta de referencia sin gastos de paseo: 14 pasajeros × 1 - dato 10 = 4 Bs.
+## Jueves 4; Viernes 54 tras jornal 50; Linares 101 tras segundo jornal,
+## propina 2 y merienda 5. Llave 40 + equipo completo 60 dejan 1 Bs.
 func load_checkpoint(day: Day) -> void:
 	new_game()
 	if day >= Day.MARTES:
 		current_day = Day.MARTES
 	if day >= Day.MIERCOLES:
-		money_bs = 35
+		money_bs = 4
 		grant_cobradores_intel()
 		grant_choco_profile()
 	if day >= Day.JUEVES:
-		money_bs = 25
+		money_bs = 4
 		grant_choco_deal()
 	if day >= Day.VIERNES:
-		money_bs = 70
+		money_bs = 54
+		inventory["wage_jueves"] = true
 		inventory["saw_contador_key"] = true
 		add_note(&"llavero_contador", "Lic. Méndez lleva el llavero dorado con llave maestra en el bolsillo derecho del saco.", "plan", "Observado en la cafetería")
 		add_note(&"rutina_contador", "Viernes 17:00 en punto pasa por su café en El Prado antes de subir al depósito de Pura Pura.", "plan", "Lic. Méndez")
@@ -287,7 +343,9 @@ func load_checkpoint(day: Day) -> void:
 		grant_key_photo()
 		grant_master_key()
 		grant_night_gear()
-		money_bs = 13
+		inventory["wage_viernes"] = true
+		inventory["merienda_viernes"] = true
+		money_bs = 1
 	if day >= Day.DOMINGO:
 		grant_full_loot()
 	current_day = day
@@ -295,11 +353,11 @@ func load_checkpoint(day: Day) -> void:
 
 
 ## Miércoles: trato con El Choco (plantilla milimetrada + adelanto de 10 Bs.).
-func grant_choco_deal() -> void:
+func grant_choco_deal(advance_paid := 0) -> void:
 	set_item("has_mm_template", true)
-	inventory["choco_advance_paid"] = 10
+	inventory["choco_advance_paid"] = advance_paid
 	complete_plan(&"trato_choco")
-	add_note(&"choco_trato", "El Choco talla la llave con foto a escala (frente y dorso) sobre la plantilla. 40 Bs. el viernes.", "plan", "El Choco")
+	add_note(&"choco_trato", "Llave: 40 Bs. en total. Adelanto: %d Bs.; saldo: %d Bs. Viernes 20:30, zaguán de Calle Linares." % [advance_paid, int(choco_balance())], "plan", "El Choco")
 
 
 ## Viernes tarde: foto a escala (cara A y B) de la llave del Contador.
@@ -399,6 +457,55 @@ func snapshot() -> Dictionary:
 		"vault_code": vault_code.duplicate(),
 		"ending": ending,
 	}
+
+
+func save_stage(stage_index: int) -> Error:
+	if not persistence_enabled:
+		return OK
+	var temp_path := save_path + ".tmp"
+	var file := FileAccess.open(temp_path, FileAccess.WRITE)
+	if file == null:
+		return FileAccess.get_open_error()
+	file.store_var({"version": 1, "stage": stage_index, "state": snapshot()})
+	var result := file.get_error()
+	file.close()
+	if result != OK:
+		return result
+	return DirAccess.rename_absolute(ProjectSettings.globalize_path(temp_path), ProjectSettings.globalize_path(save_path))
+
+
+func saved_stage() -> Dictionary:
+	if not persistence_enabled or not FileAccess.file_exists(save_path):
+		return {}
+	var file := FileAccess.open(save_path, FileAccess.READ)
+	if file == null:
+		return {}
+	var payload: Variant = file.get_var(false)
+	if not payload is Dictionary or payload.get("version") != 1 or not payload.get("stage") is int:
+		return {}
+	var state: Variant = payload.get("state")
+	if not state is Dictionary:
+		return {}
+	for key in ["day", "money", "energy", "notes", "plan", "inventory", "clues", "vault_code", "ending"]:
+		if not state.has(key):
+			return {}
+	if not state["day"] is int or state["day"] < 0 or state["day"] > Day.DOMINGO or payload["stage"] < 0 or payload["stage"] > 4:
+		return {}
+	if not (state["money"] is int or state["money"] is float) or not is_finite(float(state["money"])) or state["money"] < 0:
+		return {}
+	if not (state["energy"] is int or state["energy"] is float) or not is_finite(float(state["energy"])):
+		return {}
+	if not state["notes"] is Array or not state["plan"] is Dictionary or not state["inventory"] is Dictionary or not state["clues"] is Dictionary or not state["vault_code"] is Array:
+		return {}
+	if state["vault_code"].size() != 4 or not state["ending"] is int or state["ending"] < 0 or state["ending"] > Ending.B_CONTRARUTA:
+		return {}
+	for digit in state["vault_code"]:
+		if not digit is int or digit < 0 or digit > 9:
+			return {}
+	for entry in state["notes"]:
+		if not entry is Dictionary or not entry.has("id"):
+			return {}
+	return payload
 
 
 func restore(snap: Dictionary) -> void:

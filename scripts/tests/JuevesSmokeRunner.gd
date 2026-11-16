@@ -134,7 +134,7 @@ func _run() -> void:
 	var jp: DayLevel = game.level
 	check(jp.world_width == 3200 and jp.world_height == 960, "El Prado es el mapa más extenso (3200x960)")
 	check(jp.floor_layer.get_cell_source_id(Vector2i(98, 28)) >= 0, "El Prado cubre los 3200x960 px sin huecos")
-	check(gm.inventory.get("has_mm_template", false) and (gm.money_bs == 25 or gm.money_bs == 35), "Checkpoint de Jueves carga 25 Bs. + plantilla")
+	check(gm.inventory.get("has_mm_template", false) and gm.money_bs == 4, "Checkpoint de Jueves carga 4 Bs. + plantilla sin adelanto")
 	var north_lanes := {}
 	var south_lanes := {}
 	for v in get_tree().get_nodes_in_group("traffic"):

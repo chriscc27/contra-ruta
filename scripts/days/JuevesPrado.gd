@@ -403,7 +403,7 @@ func build_level() -> void:
 	pizzero_cono.set_facing(CharacterNPC.Facing.DOWN)
 	pizzero_cono.collision_layer = 1
 	register(pizzero_cono, "Comprar Pizza Cono de Puerquito (5 Bs.)", func():
-		if GameManager.money_bs >= 5:
+		if GameManager.can_afford_optional(5):
 			GameManager.add_money(-5)
 			GameManager.add_suspicion(-8.0)
 			GameManager.add_energy(45.0)
@@ -475,7 +475,7 @@ func build_level() -> void:
 	bits_anchor.position = Vector2(2256, 212)
 	world.add_child(bits_anchor)
 	register(bits_anchor, "Comprar Paleta Bits & Ice (3 Bs.)", func():
-		if GameManager.money_bs >= 3:
+		if GameManager.can_afford_optional(3):
 			GameManager.add_money(-3)
 			GameManager.add_suspicion(-6.0)
 			GameManager.add_energy(30.0)
@@ -491,7 +491,7 @@ func build_level() -> void:
 	queen_anchor.position = Vector2(2416, 212)
 	world.add_child(queen_anchor)
 	register(queen_anchor, "Comprar Combo Queen Doble (6 Bs.)", func():
-		if GameManager.money_bs >= 6:
+		if GameManager.can_afford_optional(6):
 			GameManager.add_money(-6)
 			GameManager.add_suspicion(-9.0)
 			GameManager.add_energy(55.0)
@@ -551,7 +551,7 @@ func build_level() -> void:
 	var brosso_npc := add_street_npc("brosso_npc", "Heladero Brosso", "heladero", Vector2(1024, 224))
 	brosso_npc.set_facing(CharacterNPC.Facing.DOWN)
 	register(brosso_npc, "Comprar Copa Brosso (5 Bs.)", func():
-		if GameManager.money_bs >= 5:
+		if GameManager.can_afford_optional(5):
 			GameManager.add_money(-5)
 			GameManager.add_suspicion(-8.0)
 			GameManager.add_energy(45.0)
@@ -570,7 +570,7 @@ func build_level() -> void:
 	var pizzero := add_street_npc("pizzero_pelis", "Pizzero Pelis", "pizzero", Vector2(1408, 224))
 	pizzero.set_facing(CharacterNPC.Facing.DOWN)
 	register(pizzero, "Comprar Porción de Pizza (4 Bs.)", func():
-		if GameManager.money_bs >= 4:
+		if GameManager.can_afford_optional(4):
 			GameManager.add_money(-4)
 			GameManager.add_suspicion(-7.0)
 			GameManager.add_energy(40.0)
@@ -604,7 +604,7 @@ func build_level() -> void:
 
 	lustrabotas = add_scene_npc("res://scenes/entities/NPCLustrabotas.tscn", Vector2(1230, 474))
 	register(lustrabotas, "Lustrar calzados (2 Bs.)", func():
-		if GameManager.money_bs >= 2:
+		if GameManager.can_afford_optional(2):
 			GameManager.add_money(-2)
 			GameManager.add_suspicion(-8.0)
 			note(&"lustrabotas_bolsillo", "Lustrabotas vio al contador tocarse el bolsillo derecho con llaves.", "prado", "Lustrabotas")
@@ -615,13 +615,13 @@ func build_level() -> void:
 	, Callable(), 52.0)
 
 	var yatiri := add_street_npc("yatiri", "Yatiri del Prado", "yatiri", Vector2(1460, 520))
-	register(yatiri, "Pedir lectura de coca (3 Bs.)", func():
-		if GameManager.money_bs >= 3:
-			GameManager.add_money(-3)
+	register(yatiri, "Pedir lectura de coca (2 Bs.)", func():
+		if GameManager.can_afford_optional(2):
+			GameManager.add_money(-2)
 			note(&"yatiri_profecia", "Yatiri profetiza que una llave dorada abrirá las puertas del galpón de Pura Pura.", "prado", "Yatiri")
 			say("ju_yatiri")
 		else:
-			hud.toast("La consulta de coca cuesta 3 Bs.", UIKit.MUTED)
+			hud.toast("La consulta de coca cuesta 2 Bs.", UIKit.MUTED)
 	, Callable(), 52.0)
 
 	varita = add_street_npc("varita", "Varita de Tránsito", "policia_transito", Vector2(1560, 430))
@@ -661,7 +661,7 @@ func build_level() -> void:
 	heladero_amb.walk_speed = 22.0
 	heladero_amb.start_route([Vector2(550, 855), Vector2(572, 855)], [3.5, 4.0])
 	var buy_helado := func():
-		if GameManager.money_bs >= 2:
+		if GameManager.can_afford_optional(2):
 			GameManager.add_money(-2)
 			GameManager.add_suspicion(-4.0)
 			GameManager.add_energy(25.0)
@@ -682,7 +682,7 @@ func build_level() -> void:
 	casera_api_amb.walk_speed = 18.0
 	casera_api_amb.start_route([Vector2(825, 855), Vector2(842, 855)], [4.5, 4.0])
 	var buy_api := func():
-		if GameManager.money_bs >= 3:
+		if GameManager.can_afford_optional(3):
 			GameManager.add_money(-3)
 			GameManager.add_suspicion(-5.0)
 			GameManager.add_energy(40.0)
@@ -732,7 +732,7 @@ func build_level() -> void:
 	# VENDEDOR 3: Anticuchera tradicional (X = 1360)
 	var anticuchera := add_street_npc("anticuchera", "Anticuchera", "anticuchera", Vector2(1360, 860))
 	register(anticuchera, "Comprar anticucho al paso (4 Bs.)", func():
-		if GameManager.money_bs >= 4:
+		if GameManager.can_afford_optional(4):
 			GameManager.add_money(-4)
 			GameManager.add_suspicion(-6.0)
 			GameManager.add_energy(45.0)
@@ -749,7 +749,7 @@ func build_level() -> void:
 	# VENDEDOR 4: Casera de Maní y Pasankallas (X = 1450)
 	var casera_mani := add_street_npc("casera_mani_amb", "Casera del Maní Tostado", "vendedora", Vector2(1450, 855))
 	register(casera_mani, "Comprar maní tostado (2 Bs.)", func():
-		if GameManager.money_bs >= 2:
+		if GameManager.can_afford_optional(2):
 			GameManager.add_money(-2)
 			GameManager.add_suspicion(-3.0)
 			GameManager.add_energy(25.0)
@@ -779,7 +779,7 @@ func build_level() -> void:
 	canillita.walk_speed = 26.0
 	canillita.start_route([Vector2(1730, 855), Vector2(1755, 855)], [3.0, 3.5])
 	var buy_diario := func():
-		if GameManager.money_bs >= 3:
+		if GameManager.can_afford_optional(3):
 			GameManager.add_money(-3)
 			hud.toast("Compras El Diario con las noticias de la tarde.", UIKit.INK)
 			say("ju_canillita")
@@ -826,7 +826,7 @@ func build_level() -> void:
 	salchipapero.walk_speed = 22.0
 	salchipapero.start_route([Vector2(2335, 855), Vector2(2355, 855)], [4.0, 3.5])
 	var buy_salchipapa := func():
-		if GameManager.money_bs >= 5:
+		if GameManager.can_afford_optional(5):
 			GameManager.add_money(-5)
 			GameManager.add_suspicion(-7.0)
 			GameManager.add_energy(50.0)
@@ -871,7 +871,7 @@ func build_level() -> void:
 	flor_sur.walk_speed = 20.0
 	flor_sur.start_route([Vector2(2970, 855), Vector2(2990, 855)], [4.0, 4.0])
 	var buy_flores := func():
-		if GameManager.money_bs >= 5:
+		if GameManager.can_afford_optional(5):
 			GameManager.add_money(-5)
 			GameManager.add_suspicion(-8.0)
 			hud.toast("Ramo de claveles frescos para la basílica (-8 sospecha).", UIKit.GREEN)
@@ -1510,8 +1510,8 @@ func _on_contador_served(cust: StreetNPC) -> void:
 	audio.play("clink")
 	GameManager.inventory["saw_contador_key"] = true
 	_show_key_discovery_card()
-	note(&"llavero_contador", "Lic. Méndez lleva el llavero dorado con llave maestra en el bolsillo derecho del saco.", "plan", "Observado en la cafetería")
-	note(&"rutina_contador", "Viernes 17:00 en punto pasa por su café en El Prado antes de subir al depósito de Pura Pura.", "plan", "Lic. Méndez")
+	note(&"llavero_contador", "Lic. Méndez lleva el llavero dorado con llave maestra en el bolsillo derecho del saco.", "plan", "Observado en la cafetería", true, "Llavero de Méndez")
+	note(&"rutina_contador", "Viernes 17:00 en punto pasa por su café en El Prado antes de subir al depósito de Pura Pura.", "plan", "Lic. Méndez", true, "Rutina viernes 17:00")
 	GameManager.complete_plan(&"dato_contador")
 
 	say("ju_contador_exacto", func():
@@ -1531,7 +1531,7 @@ func _on_shift_complete() -> void:
 	_update_tray_visibility()
 	hud.set_title("JUEVES  ·  EL PRADO  ·  17:30 (CIERRE)")
 	hud.toast("Turno concluido exitosamente en la Cafetería.", UIKit.GOLD_BRIGHT)
-	GameManager.add_money(45)
+	GameManager.pay_cafe_wage(GameManager.Day.JUEVES)
 	say("ju_cierre", complete_stage)
 
 

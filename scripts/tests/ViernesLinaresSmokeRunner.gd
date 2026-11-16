@@ -29,6 +29,9 @@ func _run() -> void:
 		gm = gm_script.new()
 		gm.name = "GameManager"
 		get_tree().root.add_child(gm)
+	gm.load_checkpoint(GameManager.Day.VIERNES)
+	gm.prepare_linares_checkpoint()
+	gm.grant_key_photo()
 	
 	# 1. Cargar nivel
 	var scene := load("res://scenes/levels/CalleLinaresNoche.tscn")

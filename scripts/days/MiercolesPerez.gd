@@ -257,7 +257,7 @@ func build_level() -> void:
 		{"speaker": "SAMUEL VILLCA", "text": "¿Mucho movimiento de la policía hoy por la Pérez?"},
 		{"speaker": "CASERA DEL QUIOSCO", "text": "Los de Tránsito andan vigilando los pasos peatonales. Respete las cebras si no quiere que el guardia municipal le llame la atención."}
 	], func():
-		if GameManager.spend_money(6):
+		if GameManager.can_afford_optional(6) and GameManager.spend_money(6):
 			GameManager.add_energy(55.0)
 			GameManager.add_suspicion(-10.0)
 			hud.toast("Sándwich de chola tradicional (+55 Energía, -10 Sospecha)", UIKit.GREEN)
@@ -271,7 +271,7 @@ func build_level() -> void:
 		{"speaker": "SAMUEL VILLCA", "text": "Estoy tras un cerrajero con gorra amarilla y negra... ¿vino a comer por acá?"},
 		{"speaker": "COCINERO", "text": "Vino apurado a pedirme un vaso de refresco. Cuando se rio con la casera del frente le brilló un diente de oro. Luego cruzó por la cebra hacia la plaza."}
 	], func():
-		if GameManager.spend_money(5):
+		if GameManager.can_afford_optional(5) and GameManager.spend_money(5):
 			GameManager.add_energy(50.0)
 			GameManager.add_suspicion(-12.0)
 			hud.toast("Salchipapa completa (+50 Energía, -12 Sospecha)", UIKit.GREEN)
@@ -287,7 +287,7 @@ func build_level() -> void:
 	var puesto_api_perez := add_prop("res://scenes/props/PuestoApi.tscn", Vector2(1680, 536))
 	puesto_api_perez.set("collision_size", Vector2(56, 40))
 	var buy_api_perez := func():
-		if GameManager.spend_money(4):
+		if GameManager.can_afford_optional(4) and GameManager.spend_money(4):
 			GameManager.add_energy(50.0)
 			GameManager.add_suspicion(-6.0)
 			audio.play("coin")
@@ -304,7 +304,7 @@ func build_level() -> void:
 		{"speaker": "SAMUEL VILLCA", "text": "Se ve contundente, maestro. ¿Mucho trabajo hoy?"},
 		{"speaker": "COCINERO", "text": "Día de feria en la Pérez, joven. Todo el mundo pasa por aquí antes de tomar su micro."}
 	], func():
-		if GameManager.spend_money(5):
+		if GameManager.can_afford_optional(5) and GameManager.spend_money(5):
 			GameManager.add_energy(50.0)
 			GameManager.add_suspicion(-10.0)
 			hud.toast("Salchipapa al paso (+50 Energía, -10 Sospecha)", UIKit.GREEN)
@@ -322,7 +322,7 @@ func build_level() -> void:
 		{"speaker": "SAMUEL VILLCA", "text": "Huelen delicioso, casera. ¿Ha visto a un tipo con gorra amarilla y negra que anda rondando?"},
 		{"speaker": "CASERA DE LLAUCHAS", "text": "Ah, sí, ese que se limpia las manos con aceite de cerraduras. Estaba parado por la parada de micros hace un momento, contando unas llaves."}
 	], func():
-		if GameManager.spend_money(3):
+		if GameManager.can_afford_optional(3) and GameManager.spend_money(3):
 			GameManager.add_energy(35.0)
 			GameManager.add_suspicion(-10.0)
 			hud.toast("Llaucha caliente (+35 Energía, -10 Sospecha)", UIKit.GREEN)
@@ -336,7 +336,7 @@ func build_level() -> void:
 		{"speaker": "SAMUEL VILLCA", "text": "Deme uno bien frío, casera. Y dígame... ¿no vio pasar a un hombre de gorra amarilla y negra con morral de cerrajero?"},
 		{"speaker": "HELADERA", "text": "¡Cómo no! Ese cerrajero andaba por el atrio de la basílica hace un ratito. Se paró a mirar las puertas del convento y se fue hacia las jardineras."}
 	], func():
-		if GameManager.spend_money(2):
+		if GameManager.can_afford_optional(2) and GameManager.spend_money(2):
 			GameManager.add_energy(25.0)
 			GameManager.add_suspicion(-8.0)
 			hud.toast("Helado de canela (+25 Energía, -8 Sospecha)", UIKit.GREEN)
@@ -350,7 +350,7 @@ func build_level() -> void:
 		{"speaker": "SAMUEL VILLCA", "text": "Gracias casera, buena masa."},
 		{"speaker": "CASERA DE TUCUMANAS", "text": "Para servirle, joven. Cuidado con el tráfico que los micros bajan volando."}
 	], func():
-		if GameManager.spend_money(3):
+		if GameManager.can_afford_optional(3) and GameManager.spend_money(3):
 			GameManager.add_energy(35.0)
 			GameManager.add_suspicion(-8.0)
 			hud.toast("Tucumana (+35 Energía, -8 Sospecha)", UIKit.GREEN)
@@ -741,8 +741,8 @@ func _close_deal() -> void:
 		hud.toast("Recibiste: plantilla milimetrada", UIKit.GREEN)
 		audio.play("stamp")
 		var advance := GameManager.spend_money(10)
+		GameManager.grant_choco_deal(10 if advance else 0)
 		if advance:
-			GameManager.inventory["choco_advance_paid"] = 10
 			audio.play("coin")
 		say("mi_choco_tarifa_adelanto" if advance else "mi_choco_tarifa_fiado", func():
 			GameManager.complete_plan(&"trato_choco")

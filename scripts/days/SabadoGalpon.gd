@@ -98,7 +98,10 @@ func build_level() -> void:
 	], _leave_depot, 48.0, "vent")
 
 	_update_objective()
-	say("galpon_intro")
+	if is_instance_valid(player):
+		player.say("El galpón. La bóveda está al fondo.", 3.5)
+	hud.toast("El perro escucha todo. Con [Q] dale carne", UIKit.GREEN)
+	hud.toast("Abre la bóveda con la llave y la combinación", UIKit.GOLD_BRIGHT)
 
 
 func _open_vault() -> void:

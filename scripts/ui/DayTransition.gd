@@ -124,7 +124,7 @@ func _setup_calendar_ui() -> void:
 
 	# Instrucción para continuar
 	var prompt_text := "Pulsa E o Espacio para comenzar la jornada"
-	if day == GameManager.Day.MARTES:
+	if day == GameManager.Day.MARTES and "--dev-shortcuts" in OS.get_cmdline_user_args():
 		prompt_text = "Pulsa E para San Pedro  ·  Pulsa 2 para ir directo a Obelisco"
 	_stamp = UIKit.label(self, prompt_text, Vector2(32, 326), Vector2(576, 20), 16, UIKit.GOLD_BRIGHT)
 	_stamp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -245,7 +245,7 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if day == GameManager.Day.MARTES and event is InputEventKey and event.pressed and not event.echo:
+	if day == GameManager.Day.MARTES and "--dev-shortcuts" in OS.get_cmdline_user_args() and event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_2 or event.keycode == KEY_KP_2:
 			get_viewport().set_input_as_handled()
 			jump_stage_requested.emit(1)

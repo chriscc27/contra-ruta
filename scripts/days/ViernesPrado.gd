@@ -1103,6 +1103,9 @@ func _on_contador_returned_angry(_pos: Vector2 = Vector2.ZERO) -> void:
 		if not is_instance_valid(contador):
 			return
 		contador.say("Aquí está lo del café y dos pesos de propina por el susto.", 1.8)
+		if not GameManager.has_item("mendez_tip_paid"):
+			GameManager.set_item("mendez_tip_paid", true)
+			GameManager.add_money(2)
 		audio.play("coins")
 		_animate_saco_pickup()
 		get_tree().create_timer(1.1, false).timeout.connect(_on_mendez_depart)
@@ -1176,6 +1179,8 @@ func _on_varita_returned_south(_pos: Vector2 = Vector2.ZERO) -> void:
 
 
 func _on_julia_despacho_done() -> void:
+	GameManager.pay_cafe_wage(GameManager.Day.VIERNES)
+	hud.toast("Julia te paga 50 Bs. por tu segundo turno y el cierre.", UIKit.GOLD_BRIGHT)
 	v_phase = ViernesPhase.DESPACHO_JULIA
 	_update_objective()
 	_update_tray_visibility()
@@ -1188,6 +1193,7 @@ func _buy_merienda_api() -> void:
 	if GameManager.money_bs >= 5:
 		_merienda_comprada = true
 		GameManager.add_money(-5)
+		GameManager.set_item("merienda_viernes", true)
 		GameManager.add_energy(60.0)
 		audio.play("coins")
 		audio.play("ting")

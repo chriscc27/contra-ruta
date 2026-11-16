@@ -961,7 +961,7 @@ func _finish_choco_cutscene() -> void:
 
 
 func _are_supplies_ready() -> bool:
-	var ferreteria_ready := _ferreteria_done or (GameManager.has_item("has_tactical_flashlight") and GameManager.has_item("has_wire_cutters"))
+	var ferreteria_ready := GameManager.has_item("has_tactical_flashlight") and GameManager.has_item("has_wire_cutters")
 	return ferreteria_ready
 
 
@@ -993,13 +993,13 @@ func _play_cutting_sparks_effect() -> void:
 
 
 func _on_choco_duplication_complete() -> void:
+	if key_duplicated:
+		return
+	if not GameManager.spend_money(GameManager.choco_balance()):
+		hud.toast("Falta el saldo de la llave: %d Bs." % int(GameManager.choco_balance()), UIKit.RED)
+		return
 	key_duplicated = true
 	choco_order_placed = true
-	
-	if GameManager.money_bs >= 30:
-		GameManager.spend_money(30)
-	else:
-		GameManager.money_bs = 0
 	
 	GameManager.set_item("has_master_key", true)
 	GameManager.set_item("has_lockpicks", true)
@@ -1033,17 +1033,7 @@ func _open_ferreteria_shop() -> void:
 		if is_instance_valid(player):
 			player.can_move = true
 		_ferreteria_done = true
-		# Don Hilarión entrega el kit táctico completo y pertrechos de apoyo
-		if not GameManager.has_item("has_tactical_flashlight"):
-			GameManager.set_item("has_tactical_flashlight", true)
-		if not GameManager.has_item("has_wire_cutters"):
-			GameManager.set_item("has_wire_cutters", true)
-		if GameManager.item_count("dog_meat_charges") == 0:
-			GameManager.set_count("dog_meat_charges", 1)
-		if GameManager.item_count("coffee_charges") == 0:
-			GameManager.set_count("coffee_charges", 3)
-		audio.play("clink")
-		hud.toast("Kit táctico guardado en la chamarra (linterna, alicate y pertrechos).", UIKit.GOLD_BRIGHT)
+		hud.toast("Compras guardadas. Revisa tu equipo antes de salir.", UIKit.GOLD_BRIGHT)
 		_check_preparations()
 		_update_objective_hud()
 	)
@@ -1065,10 +1055,12 @@ func _check_preparations() -> void:
 
 
 func _buy_dog_meat() -> void:
-	if GameManager.money_bs >= 12:
-		GameManager.spend_money(12)
-	else:
-		GameManager.money_bs = 0
+	if _meat_bought:
+		hud.toast("Ya compraste este suministro.", UIKit.MUTED)
+		return
+	if not GameManager.can_afford_optional(12) or not GameManager.spend_money(12):
+		hud.toast("No alcanza sin gastar lo reservado para la llave y herramientas.", UIKit.RED)
+		return
 	GameManager.set_count("dog_meat_charges", GameManager.item_count("dog_meat_charges") + 1)
 	_meat_bought = true
 	audio.play("coin")
@@ -1078,10 +1070,12 @@ func _buy_dog_meat() -> void:
 
 
 func _buy_coffee_thermos() -> void:
-	if GameManager.money_bs >= 8:
-		GameManager.spend_money(8)
-	else:
-		GameManager.money_bs = 0
+	if _coffee_bought:
+		hud.toast("Ya compraste este suministro.", UIKit.MUTED)
+		return
+	if not GameManager.can_afford_optional(8) or not GameManager.spend_money(8):
+		hud.toast("No alcanza sin gastar lo reservado para la llave y herramientas.", UIKit.RED)
+		return
 	GameManager.set_count("coffee_charges", 3)
 	_coffee_bought = true
 	audio.play("coffee_pour")
@@ -1102,7 +1096,7 @@ func _on_pastora_interacted() -> void:
 			if choice == 0:
 				_buy_dog_meat()
 			elif choice == 1:
-				if GameManager.money_bs >= 5:
+				if GameManager.can_afford_optional(5):
 					GameManager.spend_money(5)
 					audio.play("ceramic")
 					GameManager.add_energy(35.0)
@@ -1130,7 +1124,7 @@ func _on_remedios_interacted() -> void:
 					{"speaker": "SAMUEL VILLCA", "text": "Es arte puro, casera. No hay máquina que iguale esto."}
 				])
 			elif choice == 1:
-				if GameManager.money_bs >= 10:
+				if GameManager.can_afford_optional(10):
 					GameManager.spend_money(10)
 					GameManager.set_item("has_alpaca_scarf", true)
 					audio.play("clink")
@@ -1177,7 +1171,7 @@ func _on_matea_interacted() -> void:
 				_buy_coffee_thermos()
 				say("matea_termo_info")
 			elif choice == 1:
-				if GameManager.money_bs >= 6:
+				if GameManager.can_afford_optional(6):
 					GameManager.spend_money(6)
 					audio.play("coffee_pour")
 					player.speed = 135.0 # Buff de velocidad temporal
@@ -1187,7 +1181,7 @@ func _on_matea_interacted() -> void:
 				else:
 					say([{"speaker": "MATEA (BARISTA)", "text": "Andas corto de monedas para el Geisha, Samuel. Para la próxima te invito un café."}])
 			elif choice == 2:
-				if GameManager.money_bs >= 5:
+				if GameManager.can_afford_optional(5):
 					GameManager.spend_money(5)
 					audio.play("ceramic")
 					GameManager.reduce_suspicion(8.0)
@@ -1233,7 +1227,7 @@ func _on_yatiri_interacted() -> void:
 			"Agradecer la bendición y continuar"
 		], func(choice: int):
 			if choice == 0:
-				if GameManager.money_bs >= 3:
+				if GameManager.can_afford_optional(3):
 					GameManager.spend_money(3)
 					audio.play("wood_tap")
 					say("yatiri_lectura_coca", func():
@@ -1308,7 +1302,7 @@ func _on_folk_group_interacted() -> void:
 			"Agradecer la cueca y seguir caminando"
 		], func(choice: int):
 			if choice == 0:
-				if GameManager.money_bs >= 2:
+				if GameManager.can_afford_optional(2):
 					GameManager.spend_money(2)
 					audio.play("coin")
 					

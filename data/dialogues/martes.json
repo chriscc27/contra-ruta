@@ -1,92 +1,224 @@
 {
   "sp_intro": [
-    {"speaker": "SAN PEDRO · MARTES 06:00", "text": "La plaza despierta entre palomas y bocinas. La 131 ya espera abajo, junto a la acera de la plaza."},
-    {"speaker": "SAMUEL VILLCA", "text": "Ahí está mi padrino parado junto a la 131. Voy a hablar con él para empezar la jornada."},
-    {"speaker": "SAMUEL VILLCA", "text": "Cinco días para el remate. Primero, plata para moverme. Segundo, saber dónde guarda Valdivia esos papeles."}
+    {
+      "speaker": "SAN PEDRO · MARTES 06:00",
+      "text": "La plaza despierta entre palomas y bocinas. La 131 ya espera abajo, junto a la acera de la plaza."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Ahí está mi padrino parado junto a la 131. Voy a hablar con él para empezar la jornada."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Cinco días para el remate. Primero, plata para moverme. Segundo, saber dónde guarda Valdivia esos papeles."
+    }
   ],
   "sp_torrico": [
-    {"speaker": "DON TORRICO · LÍNEA 131", "text": "¿Seguro que quieres vocear, hijo? Desde ayer andan dos cobradores de Valdivia buscando mi minibús por el centro."},
-    {"speaker": "SAMUEL VILLCA", "text": "Por eso mismo, padrino. Si los veo de cerca, capaz escucho algo que nos sirva."},
-    {"speaker": "DON TORRICO", "text": "Ay, este chico... Primero gánate el pasaje. Grita la ruta cerca de la puerta y la gente sube sola."},
-    {"speaker": "DON TORRICO", "text": "El pasaje son 3 pesos y 50 centavos son para vos. Con 14 llenamos la 131."}
+    {
+      "speaker": "DON TORRICO · LÍNEA 131",
+      "text": "¿Seguro que quieres vocear, hijo? Desde ayer andan dos cobradores de Valdivia buscando mi minibús por el centro."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Por eso mismo, padrino. Si los veo de cerca, capaz escucho algo que nos sirva."
+    },
+    {
+      "speaker": "DON TORRICO",
+      "text": "Ay, este chico... Primero gánate el pasaje. Grita la ruta cerca de la puerta y la gente sube sola."
+    },
+    {
+      "speaker": "DON TORRICO",
+      "text": "El pasaje son 3 pesos y un boliviano es tu pago como ayudante. Con 14 llenamos la 131."
+    }
   ],
   "sp_cuota": [
-    {"speaker": "DON TORRICO", "text": "¡Eso es, voceador! Siete pesitos para tu bolsillo. Ahora sí, súbete que nos vamos al Obelisco."}
+    {
+      "speaker": "DON TORRICO",
+      "text": "¡Eso es, voceador! Siete pesitos para tu bolsillo. Ahora sí, súbete que nos vamos al Obelisco."
+    }
   ],
   "sp_torrico_espera": [
-    {"speaker": "DON TORRICO", "text": "Vocea pegadito a la puerta, hijo. Si gritas desde la esquina, la gente piensa que estás vendiendo gelatina."}
+    {
+      "speaker": "DON TORRICO",
+      "text": "Vocea pegadito a la puerta, hijo. Si gritas desde la esquina, la gente piensa que estás vendiendo gelatina."
+    }
   ],
   "sp_subir": [
-    {"speaker": "DON TORRICO", "text": "¡Agárrate de donde puedas! Obelisco, Pérez... y que Dios nos libre de los cobradores."}
+    {
+      "speaker": "DON TORRICO",
+      "text": "¡Agárrate de donde puedas! Obelisco, Pérez... y que Dios nos libre de los cobradores."
+    }
   ],
   "sp_abuelo": [
-    {"speaker": "ABUELITO DE LAS PALOMAS", "text": "Si corres, se me espantan las palomas, joven. En esta plaza todo se hace despacito."}
+    {
+      "speaker": "ABUELITO DE LAS PALOMAS",
+      "text": "Si corres, se me espantan las palomas, joven. En esta plaza todo se hace despacito."
+    }
   ],
   "sp_cebra": [
-    {"speaker": "CEBRA", "text": "¡Buenos días, vecino! El paso pintado es suyo. Y si me llama, paro a los choferes un ratito."}
+    {
+      "speaker": "CEBRA",
+      "text": "¡Buenos días, vecino! El paso pintado es suyo. Y si me llama, paro a los choferes un ratito."
+    }
   ],
   "ob_intro": [
-    {"speaker": "DON TORRICO", "text": "¡Paciencia, vecinos, por favor! Se me apagó el motor, un ratito nomás voy a revisar qué pasó con el capot."},
-    {"speaker": "DON TORRICO", "text": "Hijo, aprovecha mientras disimulo revisando el motor. Pero apúrate, que la gente se impacienta y el policía nos tiene en la mira."},
-    {"speaker": "SAMUEL VILLCA", "text": "Allá arriba, en la acera norte cruzando la avenida: junto a esa vagoneta negra están los dos cobradores de Valdivia."},
-    {"speaker": "SAMUEL VILLCA", "text": "Tengo que cruzar con cuidado por las cebras y seguirlos a media distancia. Si el policía se pone pesado, tendré que inventarle algo para despacharlo."}
+    {
+      "speaker": "DON TORRICO",
+      "text": "¡Paciencia, vecinos, por favor! Se me apagó el motor, un ratito nomás voy a revisar qué pasó con el capot."
+    },
+    {
+      "speaker": "DON TORRICO",
+      "text": "Hijo, aprovecha mientras disimulo revisando el motor. Pero apúrate, que la gente se impacienta y el policía nos tiene en la mira."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Allá arriba, en la acera norte cruzando la avenida: junto a esa vagoneta negra están los dos cobradores de Valdivia."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Tengo que cruzar con cuidado por las cebras y seguirlos a media distancia. Si el policía se pone pesado, tendré que inventarle algo para despacharlo."
+    }
   ],
   "ob_torrico_antes": [
-    {"speaker": "DON TORRICO", "text": "Sigo fingiendo que reviso el carburador, hijo... pero los pasajeros hierven de rabia y el tránsito ya nos tiene en la mira."},
-    {"speaker": "DON TORRICO", "text": "Si te falta tiempo o el policía se pone pesado, inventale algo para distraerlo. Dile que hay pelea en la esquina o que chocaron más allá."},
-    {"speaker": "SAMUEL VILLCA", "text": "Entendido, padrino. Ya vuelvo."}
+    {
+      "speaker": "DON TORRICO",
+      "text": "Sigo fingiendo que reviso el carburador, hijo... pero los pasajeros hierven de rabia y el tránsito ya nos tiene en la mira."
+    },
+    {
+      "speaker": "DON TORRICO",
+      "text": "Si te falta tiempo o el policía se pone pesado, inventale algo para distraerlo. Dile que hay pelea en la esquina o que chocaron más allá."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Entendido, padrino. Ya vuelvo."
+    }
   ],
   "ob_intel_completa": [
-    {"speaker": "SAMUEL VILLCA", "text": "Pura Pura. Los pagarés originales están en el depósito privado de Valdivia, no en la oficina."},
-    {"speaker": "SAMUEL VILLCA", "text": "Y la llave maestra solo la tiene el Contador, un tal Méndez, que baja cada tarde al Prado. Necesito una copia de esa llave."}
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Pura Pura. Los pagarés originales están en el depósito privado de Valdivia, no en la oficina."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Y la llave maestra solo la tiene el Contador, un tal Méndez, que baja cada tarde al Prado. Necesito una copia de esa llave."
+    }
   ],
   "ob_torrico_choco": [
-    {"speaker": "SAMUEL VILLCA", "text": "Padrino, ¿conoce a alguien que pueda sacar copia de una llave de seguridad... sin preguntar mucho?"},
-    {"speaker": "DON TORRICO", "text": "Hmm... Antes había un cerrajero bueno en el centro. Le decían El Choco. Le perdí la pista hace años."},
-    {"speaker": "DON TORRICO", "text": "Pregúntale al lustrabotas de la plaza del Obelisco. Ese chico lustra los zapatos de medio centro."}
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Padrino, ¿conoce a alguien que pueda sacar copia de una llave de seguridad... sin preguntar mucho?"
+    },
+    {
+      "speaker": "DON TORRICO",
+      "text": "Hmm... Antes había un cerrajero bueno en el centro. Le decían El Choco. Le perdí la pista hace años."
+    },
+    {
+      "speaker": "DON TORRICO",
+      "text": "Pregúntale al lustrabotas de la plaza del Obelisco. Ese chico lustra los zapatos de medio centro."
+    }
   ],
   "ob_torrico_presta": [
-    {"speaker": "DON TORRICO", "text": "¿Y con qué le vas a pagar al chico? Toma, de la caja del día. Me lo devuelves cuando puedas, hijo."}
+    {
+      "speaker": "DON TORRICO",
+      "text": "¿Y con qué le vas a pagar al chico? Toma, de la caja del día. Me lo devuelves cuando puedas, hijo."
+    }
   ],
   "ob_torrico_espera_lustra": [
-    {"speaker": "DON TORRICO", "text": "El lustrabotas anda en la plaza, al pie del Obelisco, buscando zapatos que lustrar. Pregúntale a él."}
+    {
+      "speaker": "DON TORRICO",
+      "text": "El lustrabotas anda en la plaza, al pie del Obelisco, buscando zapatos que lustrar. Pregúntale a él."
+    }
   ],
   "ob_lustrabotas_saludo": [
-    {"speaker": "LUSTRABOTAS", "text": "¿Lustre, jefe? Pomada negra y café. Se lo dejo como espejo."}
+    {
+      "speaker": "LUSTRABOTAS",
+      "text": "¿Lustre, jefe? Pomada negra y café. Se lo dejo como espejo."
+    }
   ],
   "ob_lustrabotas_dato": [
-    {"speaker": "SAMUEL VILLCA", "text": "Busco a El Choco, el cerrajero. Me dijeron que tú conoces a todo el centro."},
-    {"speaker": "LUSTRABOTAS", "text": "El Choco sigue bajando por aquí, me debe dos lustres del mes pasado. Ahora para entre la plaza San Francisco y la Pérez Velasco."},
-    {"speaker": "LUSTRABOTAS", "text": "No sé cómo andará vestido hoy, pero si quieres pillarlo entre tanta gente, busca a tres caseros que lo ven todos los días: la salteñera de la acera de comida, una cholita que vende artesanías por la calle Sagárnaga y el yatiri del atrio."},
-    {"speaker": "LUSTRABOTAS", "text": "Ellos ven pasar a medio mundo y conocen bien las mañas del centro. Pregúntales a los tres antes de meter la pata. Eso sí, cuando lo reconozcas, no vayas corriendo ni con un paco mirando, o se te escapa."},
-    {"speaker": "LUSTRABOTAS", "text": "Acércate tranquilo y dile la seña secreta:"},
-    {"speaker": "LUSTRABOTAS", "text": "«Busco un duplicado sin factura, vengo de parte del lustrabotas del Obelisco.» Así sabe que te mandé yo."}
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Busco a El Choco, el cerrajero. Me dijeron que tú conoces a todo el centro."
+    },
+    {
+      "speaker": "LUSTRABOTAS",
+      "text": "El Choco sigue bajando por aquí, me debe dos lustres del mes pasado. Ahora para entre la plaza San Francisco y la Pérez Velasco."
+    },
+    {
+      "speaker": "LUSTRABOTAS",
+      "text": "No sé cómo andará vestido hoy, pero si quieres pillarlo entre tanta gente, busca a tres caseros que lo ven todos los días: la salteñera de la acera de comida, una cholita que vende artesanías por la calle Sagárnaga y el yatiri del atrio."
+    },
+    {
+      "speaker": "LUSTRABOTAS",
+      "text": "Ellos ven pasar a medio mundo y conocen bien las mañas del centro. Pregúntales a los tres antes de meter la pata. Eso sí, cuando lo reconozcas, no vayas corriendo ni con un paco mirando, o se te escapa."
+    },
+    {
+      "speaker": "LUSTRABOTAS",
+      "text": "Acércate tranquilo y dile la seña secreta:"
+    },
+    {
+      "speaker": "LUSTRABOTAS",
+      "text": "«Busco un duplicado sin factura, vengo de parte del lustrabotas del Obelisco.» Así sabe que te mandé yo."
+    }
   ],
   "ob_lustrabotas_ya": [
-    {"speaker": "LUSTRABOTAS", "text": "Ya te dije todo, jefe: baja a San Francisco. Pregúntales a la salteñera, a la cholita de artesanías de la Sagárnaga y al yatiri para no equivocarte de tipo, y recién le dices la seña secreta. Con calma, ¿ya?"}
+    {
+      "speaker": "LUSTRABOTAS",
+      "text": "Ya te dije todo, jefe: baja a San Francisco. Pregúntales a la salteñera, a la cholita de artesanías de la Sagárnaga y al yatiri para no equivocarte de tipo, y recién le dices la seña secreta. Con calma, ¿ya?"
+    }
   ],
   "ob_subir": [
-    {"speaker": "DON TORRICO", "text": "¡Arriba, voceador! Justo a tiempo, el de tránsito ya venía con su libreta."},
-    {"speaker": "SAMUEL VILLCA", "text": "Mañana, Pérez Velasco. Voy a encontrar a ese cerrajero."}
+    {
+      "speaker": "DON TORRICO",
+      "text": "¡Arriba, voceador! Justo a tiempo, el de tránsito ya venía con su libreta."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Mañana, Pérez Velasco. Voy a encontrar a ese cerrajero."
+    }
   ],
   "ob_policia": [
-    {"speaker": "POLICÍA DE TRÁNSITO", "text": "Joven, esa es parada prohibida. Si su chofer no hace arrancar esa máquina rápido, le saco la boleta. Así nomás es la norma."}
+    {
+      "speaker": "POLICÍA DE TRÁNSITO",
+      "text": "Joven, esa es parada prohibida. Si su chofer no hace arrancar esa máquina rápido, le saco la boleta. Así nomás es la norma."
+    }
   ],
   "ob_policia_pelea": [
-    {"speaker": "SAMUEL VILLCA", "text": "¡Oficial, oficial! Venga rápido, ¡allá en la otra esquina se están agarrando a puñetes dos choferes! ¡Hay una pelea brava!"},
-    {"speaker": "POLICÍA DE TRÁNSITO", "text": "¿Qué? ¿Pelea en plena vía pública? ¡A ver, no se muevan de aquí que ya vuelvo a revisar la boleta!"}
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "¡Oficial, oficial! Venga rápido, ¡allá en la otra esquina se están agarrando a puñetes dos choferes! ¡Hay una pelea brava!"
+    },
+    {
+      "speaker": "POLICÍA DE TRÁNSITO",
+      "text": "¿Qué? ¿Pelea en plena vía pública? ¡A ver, no se muevan de aquí que ya vuelvo a revisar la boleta!"
+    }
   ],
   "ob_policia_pelea_2": [
-    {"speaker": "SAMUEL VILLCA", "text": "¡Oficial, ahora se pasaron la roja frente al Correo y casi atropellan a una señora! ¡Vaya a ver!"},
-    {"speaker": "POLICÍA DE TRÁNSITO", "text": "¡Esos choferes imprudentes! ¡Ya me van a escuchar! ¡Voy para allá!"}
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "¡Oficial, ahora se pasaron la roja frente al Correo y casi atropellan a una señora! ¡Vaya a ver!"
+    },
+    {
+      "speaker": "POLICÍA DE TRÁNSITO",
+      "text": "¡Esos choferes imprudentes! ¡Ya me van a escuchar! ¡Voy para allá!"
+    }
   ],
   "ob_policia_distraido": [
-    {"speaker": "POLICÍA DE TRÁNSITO", "text": "¡Permiso, permiso! ¿Dónde era esa pelea...? ¡Circulen nomás!"}
+    {
+      "speaker": "POLICÍA DE TRÁNSITO",
+      "text": "¡Permiso, permiso! ¿Dónde era esa pelea...? ¡Circulen nomás!"
+    }
   ],
   "ob_anticuchera": [
-    {"speaker": "ANTICUCHERA", "text": "¡Anticucho calientito, caserito! Párese aquí nomás, que el humito espanta el frío... y a los curiosos."}
+    {
+      "speaker": "ANTICUCHERA",
+      "text": "¡Anticucho calientito, caserito! Párese aquí nomás, que el humito espanta el frío... y a los curiosos."
+    }
   ],
   "ob_cobradores_cerca": [
-    {"speaker": "COBRADOR DE VALDIVIA", "text": "¿Y tú qué miras, voceador? Anda a gritar tu ruta a otro lado."}
+    {
+      "speaker": "COBRADOR DE VALDIVIA",
+      "text": "¿Y tú qué miras, voceador? Anda a gritar tu ruta a otro lado."
+    }
   ]
 }

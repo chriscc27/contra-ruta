@@ -66,6 +66,15 @@ func _run() -> void:
 	audio = load("res://scripts/core/GameAudio.gd").new()
 	audio.enabled = false
 	add_child(audio)
+	if "--handling-only" in OS.get_cmdline_user_args():
+		await _check_fuga()
+		get_tree().quit(1 if failures else 0)
+		return
+	if "--traffic-only" in OS.get_cmdline_user_args():
+		await _check_traffic_motion()
+		get_tree().quit(1 if failures else 0)
+		return
+	await _check_traffic_motion()
 	print("== Generador: siempre hay un carril de paso ==")
 	_check_generator_routes()
 	print("== Fuga (instancia como la monta Main) ==")
@@ -84,6 +93,48 @@ func _run() -> void:
 
 
 # --- Generador ------------------------------------------------------------------------
+
+func _check_traffic_motion() -> void:
+	var fuga: Node = await _spawn_fuga()
+	fuga.skip_intro()
+	fuga.set_process(false)
+	fuga.debug_skip_to(19.0)
+	fuga.invincible = true
+	fuga.vag_entered = true
+	fuga.pursuit = 100.0
+	fuga._lane_pick_t = 0.0
+	fuga.vags[0]["x"] = 80.0
+	fuga.vags[0]["y"] = fuga.lane_y(0)
+	fuga.vags[0]["lane"] = 0
+	var overlaps := 0
+	var lane_changes := 0
+	var previous_lane := 0
+	for frame in 900:
+		if frame % 120 == 0:
+			fuga.debug_spawn_obstacle("taxi_blanco" if frame % 240 == 0 else "pumakatari", (frame / 120) as int % 3, 780.0)
+			# debug helper normally creates stationary hazards; these cars are moving traffic.
+			fuga.obstacles.back()["ev"]["own"] = 75.0
+		fuga.run_t += 1.0 / 60.0
+		fuga.speed = FugaGenerator.speed_at(fuga.run_t)
+		fuga._update_obstacles()
+		fuga._update_allies(1.0 / 60.0)
+		fuga._update_vagonetas(1.0 / 60.0)
+		if int(fuga.vags[0]["lane"]) != previous_lane:
+			lane_changes += 1
+			previous_lane = fuga.vags[0]["lane"]
+		for v in fuga.vags:
+			for o in fuga.obstacles:
+				if absf(float(v["y"]) - float(o["node"].position.y)) < 35.0 and absf(float(v["x"]) - float(o["node"].position.x)) < 64.0 + float(o["ev"]["half"]):
+					overlaps += 1
+		if frame == 60:
+			await screenshot("trafico_centrado")
+		if frame % 120 == 0:
+			await frames(1)
+	check(overlaps == 0, "Las vagonetas nunca atraviesan taxis ni PumaKatari durante 900 pasos")
+	check(lane_changes > 0, "Valdivia cambia de carril para esquivar el trafico")
+	fuga.queue_free()
+	await frames(2)
+
 
 func _check_generator_routes() -> void:
 	var seeds := [1, 7, 42, 1234, 99991]
@@ -109,7 +160,7 @@ func _check_generator_routes() -> void:
 			pumas += 1
 		last_tout = maxf(last_tout, ev["tout"])
 	print("    obstáculos por fase: %s · PumaKatari: %d · último pasa en t=%.1f" % [str(per_phase.slice(1)), pumas, last_tout])
-	check(per_phase[1] < per_phase[2] and per_phase[2] <= per_phase[3] + 4, "La dificultad crece por fase (%s)" % str(per_phase.slice(1)))
+	check(per_phase[1] > 0 and per_phase[2] > 0 and per_phase[3] > 0 and g._interval(5.0) > g._interval(35.0) and FugaGenerator.speed_at(35.0) > FugaGenerator.speed_at(5.0), "Las fases aumentan velocidad y frecuencia manteniendo tráfico (%s)" % str(per_phase.slice(1)))
 	check(pumas >= 1, "La fase 3 trae al menos un PumaKatari (%d)" % pumas)
 	check(last_tout < 45.0, "El tráfico termina antes de la meta (%.1f s)" % last_tout)
 	check(absf(FugaGenerator.distance_at(20.0) - (230.0 * 15.0 + 250.0 + 270.0 * 4.0)) < 0.01, "Distancia exacta del perfil de velocidad")
@@ -283,25 +334,63 @@ func _check_fuga() -> void:
 	await wait(0.3)
 	fuga.pursuit = 72.0
 	fuga.horn_cd = 0.0
-	var ally: Dictionary = fuga.spawn_ally(FugaGenerator.PLAYER_X + 60.0)
-	await wait(0.5)
-	await screenshot("03a_aliado_listo")
-	check(ally["marker"].in_range, "El aliado muestra «X · ¡AHORA!» cuando está a tiro")
-	await key("action_secondary")
-	check(ally["state"] == "active", "El minibús aliado sale de la acera")
-	check(fuga.pursuit <= 15.0, "La persecución cae en picada (%.1f)" % fuga.pursuit)
-	check(fuga.block_t > 4.0, "El aliado bloquea a las vagonetas unos segundos")
-	await wait(0.7)
-	await screenshot("03_bocina_aliado")
-	var p_block: float = fuga.pursuit
-	await wait(1.0)
-	check(fuga.pursuit <= p_block, "Mientras el aliado tapa, la persecución no sube")
+	fuga.debug_skip_to(19.5)
+	fuga.set_process(false)
+	fuga.debug_spawn_obstacle("taxi_blanco", 0, FugaGenerator.PLAYER_X + 60.0)
+	var ally: Dictionary = fuga.allies.back()
+	fuga._update_allies(0.0)
+	check(ally["marker"].in_range, "El taxi del trafico muestra X cuando esta al alcance")
+	check(ally["node"] == fuga.obstacles.back()["node"], "El aliado es el mismo auto del trafico, sin duplicados")
+	check(fuga.bus.position.x == 320.0, "La 131 esta centrada y deja espacio para ver perseguidores")
+	var traffic_count: int = fuga.obstacles.size()
+	var pursuit_before_help: float = fuga.pursuit
+	var horn_key := InputEventKey.new()
+	horn_key.physical_keycode = KEY_X
+	horn_key.pressed = true
+	check(horn_key.is_action_pressed("action_secondary"), "X fisica sigue asignada a la bocina")
+	Input.parse_input_event(horn_key)
+	await frames(2)
+	horn_key = InputEventKey.new()
+	horn_key.physical_keycode = KEY_X
+	Input.parse_input_event(horn_key)
+	check(ally["state"] == "active" and fuga.obstacles.size() == traffic_count, "X pide ayuda al taxi existente sin crear autos")
+	check(fuga.pursuit == pursuit_before_help and fuga.block_t == 0.0, "La ayuda requiere frenar realmente al perseguidor")
+	ally["node"].position.x = 100.0
+	ally["source"]["ev"]["x0"] = 100.0
+	ally["x"] = 100.0
+	fuga.vags[0]["lane"] = 1
+	fuga.vags[0]["y"] = fuga.lane_y(1)
+	fuga.vags[0]["x"] = -260.0
+	fuga.debug_spawn_obstacle("auto_rojo", 1, 100.0)
+	check(not fuga._traffic_ally_path_clear(ally, 1), "El aliado no se cruza sobre otro auto")
+	fuga._update_traffic_ally(ally, 0.4)
+	check(ally["node"].position.y == fuga.lane_y(0), "El aliado espera hueco mientras sigue en su carril")
+	fuga.obstacles.back()["knocked"] = true
+	check(fuga._traffic_ally_path_clear(ally, 1), "Un carril despejado permite ayudar detras de la 131")
+	fuga._update_traffic_ally(ally, 0.4)
+	check(ally["lane"] == 1, "El mismo auto se incorpora al carril trasero")
+	fuga.pursuit = 72.0
+	fuga.vags[0]["x"] = -35.0
+	fuga.vag_entered = true
+	fuga._lane_pick_t = 99.0
+	fuga._update_allies(0.0)
+	fuga._update_vagonetas(1.0 / 60.0)
+	check(ally["helped"] and fuga.block_t > 0.0, "El taxi hace frenar a Valdivia y da ventaja")
+	check(float(fuga.vags[0]["x"]) <= 100.0 - 57.0 - 76.0, "Valdivia no atraviesa al taxi de frente")
+	check(not fuga._vag_path_clear(0, Vector2(100, fuga.lane_y(0)), Vector2(100, fuga.lane_y(2)), 0.0), "El cambio de carril respeta el trafico intermedio")
+	# Prueba de circulacion completa sin depender de posiciones programadas de aliados.
+	var last_x: float = ally["node"].position.x
+	fuga.run_t += 0.1
+	fuga._update_obstacles()
+	check(float(ally["node"].position.x) < last_x, "El aliado continua hacia la izquierda con el trafico")
+	fuga.set_process(true)
 	# --- Persecución al tope: embestida = 1 impacto
 	fuga.invincible = false
 	fuga.block_t = 0.0
 	fuga.invuln = 0.0
 	fuga.health = 3
 	fuga.debug_skip_to(22.0)
+	fuga._lane_pick_t = 0.0
 	fuga.pursuit = 99.9
 	var embestida := false
 	for i in 80:

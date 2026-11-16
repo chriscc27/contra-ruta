@@ -7,7 +7,7 @@
 
 ## 1. Premisa en una frase
 
-El financista privado **Dr. Valdivia** estafó a **Don Torrico** y a las familias de San Pedro con contratos trampa y mañana domingo remata sus bienes; como la vía judicial tardará años, **Samuel Villca** decide pasarse **al otro lado de la ley durante una semana** para infiltrarse en el centro, conseguir la llave de la bóveda, asaltar el depósito privado de Valdivia y escapar en minibús por toda La Paz.
+El financista privado **Dr. Valdivia** estafó a **Don Torrico** y a las familias de San Pedro con contratos trampa y el domingo de esa semana pretende rematar sus bienes; como la vía judicial tardará años, **Samuel Villca** decide pasarse **al otro lado de la ley durante una semana** para infiltrarse en el centro, conseguir la llave de la bóveda, asaltar el depósito privado de Valdivia y escapar en minibús por toda La Paz.
 
 ---
 
@@ -16,6 +16,7 @@ El financista privado **Dr. Valdivia** estafó a **Don Torrico** y a las familia
 - **Noir andino con ritmo de atraco (*heist*) y sabor paceño.** La ciudad entera respira: minibuses de la 131, PumaKatari cruzando avenidas, cebras en los pasos peatonales, lustrabotas, salteñeras, anticucheras, el Illimani y las laderas.
 - **Cero acusaciones a instituciones públicas.** La Policía de Tránsito, los Guardias Municipales, las Cebras y el PumaKatari representan el orden cotidiano y honesto de La Paz. Si frenan o persiguen a Samuel, no es por corrupción, sino porque **él mismo está actuando al margen de la ley** (estacionando en zona prohibida para vigilar, copiando una llave ajena o entrando de noche a propiedad privada).
 - **Atractivo para todo público.** Sin enredos burocráticos: un estafador privado abusa de contratos de letra chica, y un barrio unido ejecuta un golpe astuto y arriesgado para recuperar lo suyo antes del remate.
+- **Contexto legal y documentos físicos (La Paz, 2026):** En el régimen judicial de cobro coactivo y ejecución de garantías, el remate de inmuebles y líneas de transporte exige obligatoriamente los **títulos ejecutivos y pagarés físicos originales con firma manuscrita**. Valdivia custodia estos pagarés y escrituras originales en su bóveda privada, habiendo adulterado físicamente sobre papel las cláusulas de vencimiento y mora. Ni denuncias verbales ni fotos digitales de celular frenan una subasta judicial programada; solo la recuperación física de las escrituras legítimas y la exhibición de la **Carpeta Roja con los contratos adulterados** ante el juez, notario y medios de comunicación suspende de inmediato la ejecución por fraude documentario flagrante.
 
 ---
 
@@ -115,7 +116,7 @@ Samuel se niega a entregarle los documentos a Valdivia y decide tampoco huir de 
 
 #### Final B — "¡A Contra-Ruta!" *(Fuga Arcade Jugable en Minibús)*
 Samuel provoca un cortocircuito en el tablero del portón, salta el cerco en medio de las chispas y aterriza directo en el **minibús 131 de Don Torrico** que lo esperaba con el motor rugiendo.
-* **Persecución Final Jugable (45 seg):** El jugador controla la 131 cambiando de carril a toda velocidad bajando **en contra-ruta** por La Paz antes del amanecer, esquivando las vagonetas negras de Valdivia, taxis madrugadores y un **PumaKatari** iniciando turno, mientras toca bocina/vocea (`X`) para que otros choferes aliados bloqueen a los perseguidores en las esquinas.
+* **Persecución Final Jugable (45 seg):** El jugador controla la 131 cambiando de carril a toda velocidad bajando **en contra-ruta** por La Paz antes del amanecer, esquivando las vagonetas negras de Valdivia, taxis madrugadores y un **PumaKatari** iniciando turno. Al tocar bocina/vocear (`X`) cerca de un taxi o minibús que ya circula hacia la izquierda, su chofer ayuda a frenar a los perseguidores. Puede cambiar de carril detrás de la 131 si hay espacio y continúa su recorrido normal; nunca queda estacionado bloqueando la avenida. Las vagonetas también deben esquivar el tráfico o frenar cuando no tienen paso.
 * **Cierre:** Llegan antes de las 07:00 AM a la radio comunitaria y difunden copias de los contratos truchos. El remate cae por escándalo público y Valdivia huye de la ciudad. Como Samuel forzó el depósito y escapó de un reporte policial, desaparece de los archivos oficiales y pasa a ser leyenda paceña: el plano final lo muestra al amanecer colgado en la pisadera de una línea rumbo a las laderas con el Illimani de fondo, gritando como al principio: ***"¡Contra-ruta, contra-ruta, sube, sube!"***
 
 ---

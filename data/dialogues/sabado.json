@@ -1,22 +1,66 @@
 {
   "patio_intro": [
-    {"speaker": "SAMUEL", "text": "Pura Pura. Entré por los rieles viejos. Torrico espera afuera hasta el amanecer."},
-    {"speaker": "SAMUEL", "text": "Guardias, perros y el suelo lleno de chatarra y calaminas oxidadas. A oscuras no se ven y si piso una chapa haré un estruendo metálico; debo alumbrar con la linterna (X) para detectarlas antes de pisarlas. Con Q uso un señuelo."},
-    {"speaker": "SAMUEL", "text": "El despacho está al fondo. Puedo cortar los fusibles con el alicate o pasar cuando el reflector mire al otro lado."}
+    {
+      "speaker": "SAMUEL",
+      "text": "Pura Pura. Entré por los rieles viejos. Torrico espera afuera hasta el amanecer."
+    },
+    {
+      "speaker": "SAMUEL",
+      "text": "Guardias, perros y el suelo lleno de chatarra y calaminas oxidadas. A oscuras no se ven y si piso una chapa haré un estruendo metálico; debo alumbrar con la linterna (X) para detectarlas antes de pisarlas. Con Q uso un señuelo."
+    },
+    {
+      "speaker": "SAMUEL",
+      "text": "El despacho está al fondo. Puedo cortar los fusibles con el alicate o pasar cuando el reflector mire al otro lado."
+    }
   ],
-  "patio_salida": [{"speaker": "SAMUEL", "text": "La oficina de Valdivia. Primero los contratos y la combinación. Después, la bóveda."}],
+  "patio_salida": [
+    {
+      "speaker": "SAMUEL",
+      "text": "La oficina de Valdivia. Primero los contratos y la combinación. Después, la bóveda."
+    }
+  ],
   "despacho_intro": [
-    {"speaker": "SAMUEL", "text": "Dos guardias patrullan el pasillo y hay una cámara de seguridad barriendo el despacho. Tengo que esquivar su cono y revisar el escritorio."}
+    {
+      "speaker": "SAMUEL",
+      "text": "Dos guardias patrullan el pasillo y hay una cámara de seguridad barriendo el despacho. Tengo que esquivar su cono y revisar el escritorio."
+    }
   ],
   "despacho_carpeta": [
-    {"speaker": "SAMUEL", "text": "Aquí están los contratos alterados y la lista de vecinos. La casa de Julia, la 131, todo... La Carpeta Roja viene conmigo."}
+    {
+      "speaker": "SAMUEL",
+      "text": "Aquí están los contratos alterados y la lista de vecinos. La casa de Julia, la 131, todo... La Carpeta Roja viene conmigo."
+    }
   ],
-  "despacho_salida": [{"speaker": "SAMUEL", "text": "La clave quedó anotada. Tengo las pruebas del fraude. Ahora faltan los pagarés originales del galpón."}],
+  "despacho_salida": [
+    {
+      "speaker": "SAMUEL",
+      "text": "La clave quedó anotada. Tengo las pruebas del fraude. Ahora faltan los pagarés originales del galpón."
+    }
+  ],
   "galpon_intro": [
-    {"speaker": "SAMUEL", "text": "Llegué al galpón de maestranza. La bóveda está al fondo a la derecha; patrullas coordinadas y perros custodiando los pasillos."},
-    {"speaker": "SAMUEL", "text": "Ese perro escucha todo. Cuando levante la cabeza, me quedo quieto hasta que deje de olfatear. Con Q puedo darle carne si me queda."},
-    {"speaker": "SAMUEL", "text": "La llave de El Choco y los cuatro números de la libreta abren la bóveda. Tengo que sacar ambas cosas: los pagarés y las pruebas."}
+    {
+      "speaker": "SAMUEL",
+      "text": "Llegué al galpón de maestranza. La bóveda está al fondo a la derecha; patrullas coordinadas y perros custodiando los pasillos."
+    },
+    {
+      "speaker": "SAMUEL",
+      "text": "Ese perro escucha todo. Cuando levante la cabeza, me quedo quieto hasta que deje de olfatear. Con Q puedo darle carne si me queda."
+    },
+    {
+      "speaker": "SAMUEL",
+      "text": "La llave de El Choco y los cuatro números de la libreta abren la bóveda. Tengo que sacar ambas cosas: los pagarés y las pruebas."
+    }
   ],
-  "galpon_botin": [{"speaker": "SAMUEL", "text": "Todas las escrituras y pagarés. Están los nombres de todo el barrio. Ahora hacia el conducto de ventilación para salir. Ya casi amanece."}],
-  "galpon_alarma": [{"speaker": "SAMUEL", "text": "¡Alarma silenciosa! Salí por la ventilación directo al patio del portón exterior... Valdivia ya bloquea la salida con sus matones. ¡Tengo que salir!"}]
+  "galpon_botin": [
+    {
+      "speaker": "SAMUEL",
+      "text": "Todas las escrituras y pagarés. Están los nombres de todo el barrio. Ahora hacia el conducto de ventilación para salir. Ya casi amanece."
+    }
+  ],
+  "galpon_alarma": [
+    {
+      "speaker": "SAMUEL",
+      "text": "¡Alarma silenciosa! Salgo por la ventilación directo al patio del portón exterior... Valdivia ya bloquea la salida con sus matones. ¡Tengo que salir!"
+    }
+  ]
 }
