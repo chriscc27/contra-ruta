@@ -43,6 +43,7 @@ func _init() -> void:
 	world_height = 640
 	stage_title = "MIÉRCOLES  ·  PLAZA SAN FRANCISCO  ·  09:20"
 	dialogue_file = "res://data/dialogues/miercoles.json"
+	music_track = "res://assets/audio/music/El Ritmo de la Hoyada.mp3"
 
 
 func crossing_columns() -> Array[int]:

@@ -32,6 +32,8 @@ func _ready() -> void:
 	if audio == null:
 		audio = AUDIO_SCRIPT.new()
 		add_child(audio)
+	if is_instance_valid(audio) and audio.has_method("play_music"):
+		audio.play_music("res://assets/audio/music/Sombras en Linares.mp3")
 	var layer := CanvasLayer.new()
 	layer.layer = 5
 	add_child(layer)
@@ -158,6 +160,8 @@ func _finish_choice() -> void:
 		walk.tween_property(samuel, "position", Vector2(314, 242), 0.65)
 		await walk.finished
 	var shade := UIKit.rect(ui, Vector2.ZERO, Vector2(640, 360), Color(0.03, 0.04, 0.06, 0))
+	if is_instance_valid(audio) and audio.has_method("stop_music"):
+		audio.stop_music(0.8)
 	var fade := shade.create_tween()
 	fade.tween_property(shade, "color:a", 1.0, 0.4)
 	await fade.finished

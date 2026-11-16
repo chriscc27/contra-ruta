@@ -13,33 +13,36 @@ const STREETS := [preload("res://scenes/levels/SanPedro.tscn"), preload("res://s
 const STOP_NAMES := ["SAN PEDRO", "OBELISCO", "PÉREZ VELASCO"]
 const INTERACTION_RANGE := 48.0
 const STREET_WIDTH := 1344.0
+const MUSIC_HOYADA := "res://assets/audio/music/El Ritmo de la Hoyada.mp3"
+const MUSIC_LINARES := "res://assets/audio/music/Sombras en Linares.mp3"
+const MUSIC_CONTRARUTA := "res://assets/audio/music/CONTRA-RUTA.mp3"
 
 ## Tramos jugables de cada día, en orden.
 var DAY_STAGES := {
 	GameManager.Day.MARTES: [
-		{"scene": "res://scenes/levels/MartesSanPedro.tscn", "caption": "LÍNEA 131  ·  SAN PEDRO"},
-		{"scene": "res://scenes/levels/MartesObelisco.tscn", "caption": "LÍNEA 131  ·  OBELISCO"},
+		{"scene": "res://scenes/levels/MartesSanPedro.tscn", "caption": "LÍNEA 131  ·  SAN PEDRO", "music": MUSIC_HOYADA},
+		{"scene": "res://scenes/levels/MartesObelisco.tscn", "caption": "LÍNEA 131  ·  OBELISCO", "music": MUSIC_HOYADA},
 	],
 	GameManager.Day.MIERCOLES: [
-		{"scene": "res://scenes/levels/MiercolesPerez.tscn", "caption": "PÉREZ VELASCO  ·  SAN FRANCISCO"},
+		{"scene": "res://scenes/levels/MiercolesPerez.tscn", "caption": "PÉREZ VELASCO  ·  SAN FRANCISCO", "music": MUSIC_HOYADA},
 	],
 	GameManager.Day.JUEVES: [
-		{"scene": "res://scenes/levels/JuevesPrado.tscn", "caption": "EL PRADO  ·  AV. 16 DE JULIO"},
+		{"scene": "res://scenes/levels/JuevesPrado.tscn", "caption": "EL PRADO  ·  AV. 16 DE JULIO", "music": MUSIC_HOYADA},
 	],
 	GameManager.Day.VIERNES: [
-		{"scene": "res://scenes/levels/ViernesPrado.tscn", "caption": "EL PRADO  ·  AV. 16 DE JULIO  ·  16:45"},
-		{"scene": "res://scenes/levels/CalleLinaresNoche.tscn", "caption": "CALLE LINARES  ·  MERCADO DE LAS BRUJAS  ·  20:30"},
+		{"scene": "res://scenes/levels/ViernesPrado.tscn", "caption": "EL PRADO  ·  AV. 16 DE JULIO  ·  16:45", "music": MUSIC_HOYADA},
+		{"scene": "res://scenes/levels/CalleLinaresNoche.tscn", "caption": "CALLE LINARES  ·  MERCADO DE LAS BRUJAS  ·  20:30", "music": MUSIC_LINARES},
 	],
 	GameManager.Day.SABADO: [
-		{"scene": "res://scenes/levels/SabadoPatio.tscn", "caption": "PURA PURA  ·  PATIO DE CARGA"},
-		{"scene": "res://scenes/levels/SabadoDespacho.tscn", "caption": "PURA PURA  ·  DESPACHO DE VALDIVIA"},
-		{"scene": "res://scenes/levels/SabadoGalpon.tscn", "caption": "PURA PURA  ·  GALPÓN Y BÓVEDA"},
+		{"scene": "res://scenes/levels/SabadoPatio.tscn", "caption": "PURA PURA  ·  PATIO DE CARGA", "music": MUSIC_LINARES},
+		{"scene": "res://scenes/levels/SabadoDespacho.tscn", "caption": "PURA PURA  ·  DESPACHO DE VALDIVIA", "music": MUSIC_LINARES},
+		{"scene": "res://scenes/levels/SabadoGalpon.tscn", "caption": "PURA PURA  ·  GALPÓN Y BÓVEDA", "music": MUSIC_LINARES},
 	],
 	# "ending": el tramo solo se juega si GameManager.ending coincide (los dos finales).
 	GameManager.Day.DOMINGO: [
-		{"scene": "res://scenes/levels/DomingoPorton.tscn", "caption": "PURA PURA  ·  EL PORTÓN  ·  06:00"},
+		{"scene": "res://scenes/levels/DomingoPorton.tscn", "caption": "PURA PURA  ·  EL PORTÓN  ·  06:00", "music": MUSIC_LINARES},
 		{"scene": "res://scenes/levels/DomingoFinalA.tscn", "caption": "FINAL A  ·  PONER LA CARA", "ending": GameManager.Ending.A_PONER_LA_CARA},
-		{"scene": "res://scenes/levels/DomingoFuga.tscn", "caption": "FINAL B  ·  ¡A CONTRA-RUTA!", "ending": GameManager.Ending.B_CONTRARUTA},
+		{"scene": "res://scenes/levels/DomingoFuga.tscn", "caption": "FINAL B  ·  ¡A CONTRA-RUTA!", "ending": GameManager.Ending.B_CONTRARUTA, "music": MUSIC_CONTRARUTA},
 		{"scene": "res://scenes/levels/DomingoFinalB.tscn", "caption": "RADIO COMUNITARIA  ·  06:52", "ending": GameManager.Ending.B_CONTRARUTA},
 	],
 }
@@ -251,6 +254,8 @@ func _button(text: String, at: Vector2, bounds: Vector2, callback: Callable) -> 
 
 
 func _show_title() -> void:
+	if is_instance_valid(audio) and audio.has_method("stop_music"):
+		audio.stop_music(0.3)
 	_clear()
 	stage = Stage.TITLE
 	var video_path := "res://assets/videos/video-inicio.ogv"
@@ -1140,6 +1145,8 @@ func _show_chapters() -> void:
 
 func _start_game() -> void:
 	_stop_title_music()
+	if is_instance_valid(audio) and audio.has_method("stop_music"):
+		audio.stop_music(0.4)
 	_clear()
 	GameManager.new_game()
 	GameManager.save_stage(0)
@@ -2252,6 +2259,8 @@ func start_day(day: int, initial_stage: int = 0) -> void:
 			GameManager.ending = GameManager.Ending.B_CONTRARUTA
 	_clear()
 	stage = Stage.DAY_TRANSITION
+	if is_instance_valid(audio) and audio.has_method("stop_music"):
+		audio.stop_music(0.5)
 	audio.play("stamp")
 	day_transition = DayTransition.open(ui, day)
 	if day_transition.has_signal("jump_stage_requested"):
@@ -2313,6 +2322,12 @@ func _load_stage() -> void:
 	if level.has_signal("checkpoint_requested"):
 		level.connect("checkpoint_requested", func(): checkpoint = GameManager.snapshot())
 	_stage_caption(spec["caption"])
+	if is_instance_valid(audio) and audio.has_method("play_music"):
+		var music_path: String = str(spec.get("music", ""))
+		if not music_path.is_empty():
+			audio.play_music(music_path)
+		else:
+			audio.stop_music(0.8)
 
 
 func _stage_caption(text: String) -> void:
@@ -2381,6 +2396,8 @@ func _show_credits() -> void:
 	if stage == Stage.TITLE:
 		_show_interactive_credits()
 		return
+	if is_instance_valid(audio) and audio.has_method("stop_music"):
+		audio.stop_music(0.8)
 	_clear()
 	stage = Stage.CREDITS
 	var final_b := GameManager.ending == GameManager.Ending.B_CONTRARUTA

@@ -147,6 +147,7 @@ func _init() -> void:
 	world_height = 960
 	stage_title = "JUEVES  ·  EL PRADO (AV. 16 DE JULIO)  ·  15:30"
 	dialogue_file = "res://data/dialogues/jueves.json"
+	music_track = "res://assets/audio/music/El Ritmo de la Hoyada.mp3"
 
 
 func crossing_columns() -> Array[int]:

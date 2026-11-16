@@ -91,6 +91,7 @@ func _init() -> void:
 	world_height = 960
 	stage_title = "VIERNES  ·  EL PRADO (AV. 16 DE JULIO)  ·  16:45"
 	dialogue_file = "res://data/dialogues/viernes_prado.json"
+	music_track = "res://assets/audio/music/El Ritmo de la Hoyada.mp3"
 
 
 func build_level() -> void:

@@ -28,6 +28,9 @@ const LANE_WEST_Y := 344.0   ## Carril inferior (línea de ruedas): hacia la izq
 const CITY_PROPS := "res://assets/sprites/props/city/%s.png"
 const PROP_SCRIPT := preload("res://scripts/entities/Prop.gd")
 const OBJECTIVE_GUIDE_SCRIPT := preload("res://scripts/ui/ObjectiveGuide.gd")
+const MUSIC_HOYADA := "res://assets/audio/music/El Ritmo de la Hoyada.mp3"
+const MUSIC_LINARES := "res://assets/audio/music/Sombras en Linares.mp3"
+const MUSIC_CONTRARUTA := "res://assets/audio/music/CONTRA-RUTA.mp3"
 ## Hojas de peatones que pasean por las aceras.
 const WALKER_SHEETS := ["oficinista", "estudiante", "senora", "joven_chompa", "obrero", "pasajero", "cholita", "vendedora", "saltenera"]
 const NORTH_WALK_Y := 232.0
@@ -37,6 +40,7 @@ const SOUTH_WALK_Y := 372.0
 @export var world_height := 576
 @export var stage_title := ""
 @export var dialogue_file := ""
+@export var music_track := ""
 
 var floor_layer: TileMapLayer
 var world: Node2D
@@ -102,6 +106,8 @@ func _ready() -> void:
 	GameManager.caught.connect(_on_caught)
 	build_level()
 	camera.reset_smoothing()
+	if not music_track.is_empty() and is_instance_valid(audio) and audio.has_method("play_music"):
+		audio.play_music(music_track)
 
 
 ## Las subclases montan aquí props, NPCs, tráfico y estado inicial.

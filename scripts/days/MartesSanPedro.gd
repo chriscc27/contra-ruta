@@ -18,6 +18,7 @@ func _init() -> void:
 	world_height = GROUND_SCRIPT.HEIGHT
 	stage_title = "MARTES  ·  SAN PEDRO  ·  06:00"
 	dialogue_file = "res://data/dialogues/martes.json"
+	music_track = "res://assets/audio/music/El Ritmo de la Hoyada.mp3"
 
 
 func crossing_columns() -> Array[int]:

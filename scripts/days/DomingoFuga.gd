@@ -156,6 +156,8 @@ func _ready() -> void:
 	if audio == null:
 		audio = AUDIO_SCRIPT.new()
 		add_child(audio)
+	if is_instance_valid(audio) and audio.has_method("play_music"):
+		audio.play_music("res://assets/audio/music/CONTRA-RUTA.mp3", 0.6, -14.0)
 	GameManager.ending = GameManager.Ending.B_CONTRARUTA
 	_rng.randomize()
 	seed_base = _rng.randi()
@@ -1124,6 +1126,8 @@ func _complete() -> void:
 		return
 	state = State.DONE
 	engine.throttle = 0.0
+	if is_instance_valid(audio) and audio.has_method("stop_music"):
+		audio.stop_music(0.8)
 	var shade := UIKit.rect(ui, Vector2.ZERO, Vector2(640, 360), Color(0.03, 0.04, 0.06, 0.0))
 	var tw := shade.create_tween()
 	tw.tween_property(shade, "color:a", 1.0, 0.45)

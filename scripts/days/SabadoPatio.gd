@@ -12,6 +12,7 @@ var exit_marker: Node2D
 func _init() -> void:
 	stage_title = "SÁBADO  ·  PURA PURA  ·  02:10"
 	dialogue_file = "res://data/dialogues/sabado.json"
+	music_track = "res://assets/audio/music/Sombras en Linares.mp3"
 
 
 func map_rows() -> PackedStringArray:

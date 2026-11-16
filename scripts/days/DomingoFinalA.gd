@@ -32,6 +32,8 @@ func _ready() -> void:
 	if audio == null:
 		audio = AUDIO_SCRIPT.new()
 		add_child(audio)
+	if is_instance_valid(audio) and audio.has_method("stop_music"):
+		audio.stop_music(0.6)
 	GameManager.ending = GameManager.Ending.A_PONER_LA_CARA
 	var layer := CanvasLayer.new()
 	layer.layer = 5

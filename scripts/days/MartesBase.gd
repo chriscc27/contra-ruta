@@ -33,6 +33,10 @@ var _voice_bubble_time := 0.0
 var _passenger_serial := 0
 
 
+func _init() -> void:
+	music_track = "res://assets/audio/music/El Ritmo de la Hoyada.mp3"
+
+
 ## La 131 de Torrico (Toyota Hiace blanca con franjas azul y roja) estacionada en una bahía
 ## de parada pegada a la acera sur: queda fuera de los carriles y el tráfico pasa sin trancarse.
 func setup_bus(x: float) -> void:

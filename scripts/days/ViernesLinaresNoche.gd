@@ -71,6 +71,7 @@ func _init() -> void:
 	world_height = 360 # Altura exacta del viewport: sin vacío inferior ni zonas muertas
 	stage_title = "VIERNES  ·  CALLE LINARES  ·  20:30"
 	dialogue_file = "res://data/dialogues/viernes_linares.json"
+	music_track = "res://assets/audio/music/Sombras en Linares.mp3"
 
 
 ## En Calle Linares la calle es un cañón colonial cerrado: no se ve la ladera lejana.

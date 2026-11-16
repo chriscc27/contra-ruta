@@ -215,6 +215,10 @@ var _warned_seen := false
 var _status_vis := ""
 
 
+func _init() -> void:
+	music_track = "res://assets/audio/music/Sombras en Linares.mp3"
+
+
 # --- API de rejilla (sobrescribir) --------------------------------------------------
 
 ## Filas ASCII del mapa. Las subclases DEBEN sobrescribirlo.
