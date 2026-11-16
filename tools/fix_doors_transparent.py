@@ -24,10 +24,12 @@ LEAF_DARK = (78, 50, 32, 255)
 GOLD_HL = (246, 222, 144, 255)
 GOLD_BASE = (222, 186, 92, 255)
 
-STEEL_HL = (170, 178, 186, 255)
-STEEL_BASE = (136, 144, 152, 255)
-STEEL_SHADOW = (106, 112, 120, 255)
-STEEL_DARK = (70, 76, 84, 255)
+STEEL_HL = (188, 196, 206, 255)
+STEEL_BASE = (130, 138, 148, 255)
+STEEL_SHADOW = (92, 98, 108, 255)
+STEEL_DARK = (58, 64, 72, 255)
+STEEL_DARKER = (38, 42, 48, 255)
+DEEP_VOID = (16, 18, 24, 255)
 
 
 def build_puerta_interior(open_=False):
@@ -104,41 +106,137 @@ def build_puerta_interior(open_=False):
     return img
 
 
+def draw_vault_frame(draw, W, H):
+    # Marco macizo de acero empotrado en el muro de Pura Pura
+    draw.rectangle([1, 1, W - 2, H - 1], fill=STEEL_SHADOW)
+    draw.rectangle([1, 1, W - 2, H - 1], outline=OUT)
+    draw.line([(2, 2), (W - 3, 2)], fill=STEEL_HL)
+    draw.line([(2, 2), (2, H - 2)], fill=STEEL_HL)
+    draw.line([(W - 3, 2), (W - 3, H - 2)], fill=STEEL_DARK)
+    draw.line([(2, H - 2), (W - 3, H - 2)], fill=STEEL_DARK)
+
+    # Remaches industriales reforzados
+    for x in range(6, W - 5, 8):
+        for y in (5, H - 6):
+            draw.point((x, y), STEEL_HL)
+            draw.point((x + 1, y + 1), STEEL_DARKER)
+    for y in range(12, H - 10, 10):
+        for x in (5, W - 6):
+            draw.point((x, y), STEEL_HL)
+            draw.point((x + 1, y + 1), STEEL_DARKER)
+
+
 def build_puerta_boveda(open_=False):
     W, H = 64, 88
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
+    draw_vault_frame(draw, W, H)
 
-    # Marco de acero
-    draw.rectangle([1, 1, W - 2, H - 1], outline=STEEL_DARK)
-    draw.rectangle([2, 2, W - 3, H - 2], outline=STEEL_BASE)
-
-    cx, cy, R = 32, 44, 25
+    cx, cy, R = 30, 44, 23
     if not open_:
-        # Disco de la puerta blindada
-        draw.ellipse([cx - R, cy - R, cx + R, cy + R], fill=STEEL_BASE, outline=OUT)
-        draw.ellipse([cx - R + 3, cy - R + 3, cx + R - 3, cy + R - 3], outline=STEEL_HL)
-        # Volante
+        # 1. Anillo exterior y disco blindado cerrado
+        draw.ellipse([cx - R, cy - R, cx + R, cy + R], fill=STEEL_DARK, outline=OUT)
+        draw.ellipse([cx - R + 2, cy - R + 2, cx + R - 2, cy + R - 2], fill=STEEL_BASE, outline=OUT)
+        draw.ellipse([cx - R + 4, cy - R + 4, cx + R - 4, cy + R - 4], fill=STEEL_SHADOW, outline=STEEL_DARKER)
+        draw.ellipse([cx - R + 6, cy - R + 6, cx + R - 6, cy + R - 6], fill=STEEL_BASE, outline=OUT)
+
+        # Pernos radiales de bloqueo
+        for a in range(0, 360, 30):
+            rad = math.radians(a)
+            px = cx + int(math.cos(rad) * (R - 4))
+            py = cy + int(math.sin(rad) * (R - 4))
+            draw.point((px, py), STEEL_HL)
+
+        # Bisagras pesadas a la derecha
+        for hy in (24, 56):
+            draw.rectangle([cx + R - 3, hy - 1, cx + R + 4, hy + 7], fill=STEEL_SHADOW, outline=OUT)
+            draw.line([(cx + R - 2, hy), (cx + R + 3, hy)], fill=STEEL_HL)
+            draw.line([(cx + R + 1, hy - 1), (cx + R + 1, hy + 7)], fill=STEEL_HL)
+
+        # Volante de cierre de 4 rayos
         for a in (45, 135, 225, 315):
             rad = math.radians(a)
             x1 = cx + int(math.cos(rad) * 11)
             y1 = cy + 4 + int(math.sin(rad) * 11)
-            draw.line([(cx, cy + 4), (x1, y1)], fill=(216, 220, 224, 255), width=2)
-        draw.ellipse([cx - 3, cy + 1, cx + 3, cy + 7], fill=GOLD_BASE)
-        # Dial
-        draw.ellipse([cx - 6, cy - 20, cx + 6, cy - 8], fill=(42, 44, 48, 255))
-        draw.ellipse([cx - 4, cy - 18, cx + 4, cy - 10], outline=(184, 188, 194, 255))
+            draw.line([(cx, cy + 4), (x1, y1)], fill=(224, 228, 234, 255), width=2)
+            draw.line([(cx, cy + 4), (x1, y1)], fill=OUT)
+            draw.line([(cx - 1, cy + 4), (x1 - 1, y1)], fill=(224, 228, 234, 255))
+        draw.ellipse([cx - 4, cy + 1, cx + 4, cy + 7], fill=GOLD_BASE, outline=OUT)
+        draw.point((cx - 1, cy + 3), GOLD_HL)
+
+        # Dial de combinación numérica
+        draw.ellipse([cx - 6, cy - 16, cx + 6, cy - 6], fill=STEEL_DARKER, outline=OUT)
+        draw.ellipse([cx - 4, cy - 14, cx + 4, cy - 8], fill=(50, 54, 62, 255), outline=STEEL_HL)
+        draw.point((cx, cy - 17), (220, 60, 50, 255))
+        draw.point((cx, cy - 11), STEEL_HL)
     else:
-        # VANO ABIERTO TRANSPARENTE: El círculo interior es TRANSPARENTE
-        # Bisagras pesadas a la derecha
-        for hy in (28, 54):
-            draw.rectangle([cx + R - 3, hy, cx + R + 4, hy + 8], fill=STEEL_HL, outline=OUT)
-        # Hoja abierta abatida a la derecha
-        draw.rectangle([cx + R + 2, cy - R + 6, cx + R + 14, cy + R - 6], fill=STEEL_BASE, outline=OUT)
-        draw.line([(cx + R + 4, cy - R + 8), (cx + R + 4, cy + R - 8)], fill=STEEL_HL)
-        # Marco del vano abierto
-        draw.ellipse([cx - R, cy - R, cx + R, cy + R], outline=STEEL_DARK, width=3)
-        draw.ellipse([cx - R + 2, cy - R + 2, cx + R - 2, cy + R - 2], outline=STEEL_HL, width=1)
+        # 1. Collar exterior cilíndrico del vano de la bóveda
+        draw.ellipse([cx - R, cy - R, cx + R, cy + R], fill=STEEL_DARK, outline=OUT)
+        draw.ellipse([cx - R + 2, cy - R + 2, cx + R - 2, cy + R - 2], fill=STEEL_BASE, outline=OUT)
+        draw.ellipse([cx - R + 3, cy - R + 3, cx + R - 3, cy + R - 3], fill=STEEL_SHADOW)
+        draw.ellipse([cx - R + 4, cy - R + 4, cx + R - 4, cy + R - 4], fill=DEEP_VOID, outline=OUT)
+
+        # Gradiente de profundidad en el interior de la bóveda
+        for y in range(cy - R + 5, cy + R - 4):
+            for x in range(cx - R + 5, cx + R - 4):
+                dx = x - cx
+                dy = y - cy
+                if dx * dx + dy * dy < (R - 5) * (R - 5):
+                    t = (dy + R) / (2.0 * R)
+                    r = int(14 + t * 20)
+                    g = int(16 + t * 22)
+                    b = int(22 + t * 28)
+                    draw.point((x, y), (r, g, b, 255))
+
+        # Alojamientos cilíndricos para los pernos de seguridad
+        for a in range(0, 360, 30):
+            rad = math.radians(a)
+            hx = cx + int(math.cos(rad) * (R - 3))
+            hy = cy + int(math.sin(rad) * (R - 3))
+            draw.point((hx, hy), DEEP_VOID)
+            draw.point((hx, hy + 1), STEEL_DARKER)
+
+        # Umbral de suelo de acero en la base del portal
+        draw.line([(cx - 15, cy + R - 3), (cx + 15, cy + R - 3)], fill=STEEL_BASE)
+        draw.line([(cx - 15, cy + R - 2), (cx + 15, cy + R - 2)], fill=STEEL_HL)
+        draw.line([(cx - 15, cy + R - 1), (cx + 15, cy + R - 1)], fill=OUT)
+
+        # 2. Bisagras dobles articuladas hacia la hoja abierta
+        for hy in (22, 58):
+            draw.rectangle([cx + R - 3, hy - 1, cx + R + 2, hy + 7], fill=STEEL_SHADOW, outline=OUT)
+            draw.line([(cx + R - 2, hy), (cx + R + 1, hy)], fill=STEEL_HL)
+            draw.rectangle([cx + R + 1, hy + 1, cx + R + 6, hy + 5], fill=STEEL_BASE, outline=OUT)
+            draw.line([(cx + R + 2, hy + 2), (cx + R + 5, hy + 2)], fill=STEEL_HL)
+
+        # 3. HOJA DE LA PUERTA BLINDADA (abierta hacia la derecha, vista en 3/4)
+        hx0, hx1 = 52, 62
+        hy0, hy1 = 17, 71
+        # Silueta en 3/4 de la puerta pesada
+        draw.ellipse([hx0, hy0, hx1 + 3, hy1], fill=STEEL_BASE, outline=OUT)
+        draw.ellipse([hx0 + 1, hy0 + 1, hx1 + 2, hy1 - 1], outline=STEEL_HL)
+        draw.ellipse([hx0 + 3, hy0 + 3, hx1, hy1 - 3], fill=STEEL_SHADOW, outline=STEEL_DARKER)
+
+        # Canto grueso de la puerta que mira hacia el vano
+        draw.rectangle([hx0 - 1, hy0 + 6, hx0 + 2, hy1 - 6], fill=STEEL_DARK, outline=OUT)
+        draw.line([(hx0, hy0 + 7), (hx0, hy1 - 7)], fill=STEEL_HL)
+
+        # Pernos de cierre cromados proyectados desde el canto hacia el vano
+        for by in (25, 35, 44, 53, 63):
+            draw.rectangle([hx0 - 4, by - 1, hx0 - 1, by + 1], fill=(228, 234, 242, 255), outline=OUT)
+            draw.line([(hx0 - 3, by), (hx0 - 1, by)], fill=(255, 255, 255, 255))
+            draw.point((hx0 - 4, by + 1), STEEL_DARKER)
+
+        # Volante y mecanismo en la cara visible de la puerta
+        mcy = (hy0 + hy1) // 2
+        mcx = hx0 + 4
+        draw.ellipse([mcx - 2, mcy - 8, mcx + 3, mcy + 8], fill=STEEL_DARK, outline=OUT)
+        draw.line([(mcx, mcy - 7), (mcx, mcy + 7)], fill=STEEL_HL)
+        draw.line([(mcx - 2, mcy), (mcx + 3, mcy)], fill=(220, 224, 230, 255))
+        draw.ellipse([mcx - 1, mcy - 2, mcx + 2, mcy + 2], fill=GOLD_BASE, outline=OUT)
+
+    # Placa de fabricante dorada en la base
+    draw.rectangle([18, H - 9, 40, H - 5], fill=GOLD_BASE, outline=OUT)
+    draw.line([(19, H - 8), (39, H - 8)], fill=GOLD_HL)
 
     return img
 
@@ -146,6 +244,9 @@ def build_puerta_boveda(open_=False):
 def save(img, name):
     p = os.path.join(PROPS_DIR, name + ".png")
     img.save(p)
+    preview = img.resize((img.width * 2, img.height * 2), Image.NEAREST)
+    prev_p = os.path.join(PROPS_DIR, name + "_preview.png")
+    preview.save(prev_p)
     print(f"Saved: {p} ({img.size[0]}x{img.size[1]})")
 
 

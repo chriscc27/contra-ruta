@@ -1544,13 +1544,14 @@ class NightDoor extends StaticBody2D:
 			return
 		is_open = true
 		shape.set_deferred("disabled", true)
-		z_index = 0
+		z_index = -1
 		if level != null:
 			level.audio.play(sound)
 		_refresh()
 		opened.emit()
 
 	func _refresh() -> void:
+		z_index = -1 if is_open else 0
 		var tex := open_tex if is_open and open_tex != null else closed_tex
 		sprite.texture = tex
 		sprite.visible = not (is_open and open_tex == null)
