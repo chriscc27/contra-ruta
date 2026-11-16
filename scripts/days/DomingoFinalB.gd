@@ -336,6 +336,8 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE)) and panel != Cuadro.DONE and not _busy:
+		if is_instance_valid(ui.get_node_or_null("SettingsModal")):
+			return
 		get_viewport().set_input_as_handled()
 		toggle_pause()
 		return
@@ -359,6 +361,9 @@ func toggle_pause() -> void:
 	stage_root.process_mode = Node.PROCESS_MODE_DISABLED if paused else Node.PROCESS_MODE_INHERIT
 	dialogue.process_mode = Node.PROCESS_MODE_DISABLED if paused else Node.PROCESS_MODE_INHERIT
 	if not paused:
+		var sm := ui.get_node_or_null("SettingsModal")
+		if is_instance_valid(sm):
+			sm.queue_free()
 		if is_instance_valid(pause_menu):
 			pause_menu.queue_free()
 		pause_menu = null
@@ -368,10 +373,18 @@ func toggle_pause() -> void:
 	pause_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.add_child(pause_menu)
 	UIKit.rect(pause_menu, Vector2.ZERO, Vector2(640, 360), Color(0.02, 0.03, 0.05, 0.85))
-	var title := UIKit.label(pause_menu, "PAUSA", Vector2(180, 100), Vector2(280, 40), 32, UIKit.GOLD)
+	var title := UIKit.label(pause_menu, "PAUSA", Vector2(180, 85), Vector2(280, 40), 32, UIKit.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var resume := UIKit.button(pause_menu, "Continuar", Vector2(206, 160), Vector2(228, 34), toggle_pause)
-	UIKit.button(pause_menu, "Menú principal", Vector2(206, 206), Vector2(228, 34), func(): menu_requested.emit())
+	var resume := UIKit.button(pause_menu, "Continuar", Vector2(206, 140), Vector2(228, 34), toggle_pause)
+	var settings_btn: Button
+	settings_btn = UIKit.button(pause_menu, "Ajustes", Vector2(206, 182), Vector2(228, 34), func():
+		var modal = SettingsModal.open_modal(ui)
+		modal.closed.connect(func():
+			if is_instance_valid(settings_btn):
+				settings_btn.grab_focus()
+		)
+	)
+	UIKit.button(pause_menu, "Menú principal", Vector2(206, 224), Vector2(228, 34), func(): menu_requested.emit())
 	resume.grab_focus()
 
 
