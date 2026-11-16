@@ -195,19 +195,24 @@ func _ready() -> void:
 		exploration_active = true
 		if is_instance_valid(samuel):
 			samuel.can_move = true
-			samuel.position = Vector2(280, 210)
+			samuel.position = Vector2(246, 218)
+			samuel.face(Vector2.RIGHT)
 		if is_instance_valid(hotspot_indicator):
 			hotspot_indicator.hide()
 		if is_instance_valid(embargo_sprite):
 			embargo_sprite.show()
 		if is_instance_valid(torrico):
 			torrico.show()
-			torrico.position = Vector2(360, 150)
+			torrico.position = Vector2(336, 214)
 			torrico.set_facing(CharacterNPC.Facing.SIDE, true)
+			if is_instance_valid(torrico.indicator):
+				torrico.indicator.hide()
 		if is_instance_valid(julia):
 			julia.show()
-			julia.position = Vector2(400, 150)
+			julia.position = Vector2(398, 222)
 			julia.set_facing(CharacterNPC.Facing.SIDE, true)
+			if is_instance_valid(julia.indicator):
+				julia.indicator.hide()
 
 
 func _spawn_visitor(id: String, title: String, tex: String, pos: Vector2) -> CharacterNPC:
@@ -711,8 +716,9 @@ func _process(delta: float) -> void:
 	elif is_instance_valid(embargo_sprite) and _embargo_placed:
 		embargo_sprite.modulate = Color.WHITE
 
-	if not exploration_active or not is_instance_valid(samuel) or not samuel.can_move:
-		hotspot_indicator.hide()
+	if GameManager.trailer_mode or not exploration_active or not is_instance_valid(samuel) or not samuel.can_move:
+		if is_instance_valid(hotspot_indicator):
+			hotspot_indicator.hide()
 		return
 
 	var spot := nearest_hotspot()

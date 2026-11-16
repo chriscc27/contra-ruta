@@ -328,24 +328,26 @@ func add_traffic_lane(lane_y: float, direction: int, kinds: Array, gap := Vector
 
 
 func _tick_traffic(delta: float) -> void:
-	var p_x: float = player.position.x if is_instance_valid(player) else world_width * 0.5
+	var cam := get_viewport().get_camera_2d()
+	var focus_x: float = cam.global_position.x if (GameManager.trailer_mode and is_instance_valid(cam)) else (player.position.x if is_instance_valid(player) else world_width * 0.5)
 	for lane in traffic_lanes:
 		lane["timer"] -= delta
 		if lane["timer"] > 0.0:
 			continue
 		
-		# Mantener una densidad pareja y constante de 4 a 5 vehículos por carril
+		# Mantener densidad de vehículos por carril (mayor en modo tráiler para calles vivas)
+		var max_lane_count: int = 9 if (GameManager.trailer_mode and world_width > 1500.0) else 5
 		var lane_count := 0
 		for v in TrafficVehicle.all_vehicles:
 			if is_instance_valid(v) and absf(v.position.y - lane["y"]) < 14.0:
 				lane_count += 1
-		if lane_count >= 5:
+		if lane_count >= max_lane_count:
 			lane["timer"] = 0.8
 			continue
 
 		var spawn_x: float = -170.0 if lane["dir"] > 0 else world_width + 170.0
 		if world_width > 1500.0:
-			var cam_spawn := (p_x - 460.0) if lane["dir"] > 0 else (p_x + 460.0)
+			var cam_spawn := (focus_x - 460.0) if lane["dir"] > 0 else (focus_x + 460.0)
 			if randf() < 0.65 and cam_spawn > 0.0 and cam_spawn < world_width:
 				spawn_x = cam_spawn
 			
@@ -366,11 +368,13 @@ func _tick_traffic(delta: float) -> void:
 ## Peatones de fondo: caminan de un extremo al otro por las aceras y la plaza.
 func setup_walkers(lanes_y: Array[float], max_count := 10, prefill := 6) -> void:
 	walker_lanes = lanes_y
-	walker_max = max_count
-	var p_x: float = player.position.x if is_instance_valid(player) else world_width * 0.5
-	for i in prefill:
-		var min_x := maxf(80.0, p_x - 500.0) if world_width > 1500.0 else 80.0
-		var max_x := minf(world_width - 80.0, p_x + 500.0) if world_width > 1500.0 else (world_width - 80.0)
+	walker_max = 22 if (GameManager.trailer_mode and world_width > 1500.0) else max_count
+	var cam := get_viewport().get_camera_2d()
+	var focus_x: float = cam.global_position.x if (GameManager.trailer_mode and is_instance_valid(cam)) else (player.position.x if is_instance_valid(player) else world_width * 0.5)
+	var fill_count: int = 14 if (GameManager.trailer_mode and world_width > 1500.0) else prefill
+	for i in fill_count:
+		var min_x := 80.0 if GameManager.trailer_mode else (maxf(80.0, focus_x - 500.0) if world_width > 1500.0 else 80.0)
+		var max_x := (world_width - 80.0) if GameManager.trailer_mode else (minf(world_width - 80.0, focus_x + 500.0) if world_width > 1500.0 else (world_width - 80.0))
 		_spawn_walker(randf_range(min_x, max_x))
 
 
@@ -401,9 +405,15 @@ func _tick_walkers(delta: float) -> void:
 		return
 	_walker_timer -= delta
 	if _walker_timer <= 0.0:
-		_walker_timer = randf_range(1.2, 2.6)
+		_walker_timer = randf_range(0.9, 1.8) if GameManager.trailer_mode else randf_range(1.2, 2.6)
 		if walkers.size() < walker_max:
-			_spawn_walker()
+			var cam := get_viewport().get_camera_2d()
+			if GameManager.trailer_mode and is_instance_valid(cam) and randf() < 0.5:
+				var min_x := maxf(80.0, cam.global_position.x - 380.0)
+				var max_x := minf(world_width - 80.0, cam.global_position.x + 380.0)
+				_spawn_walker(randf_range(min_x, max_x))
+			else:
+				_spawn_walker()
 	# De vez en cuando alguien se detiene a mirar una vitrina
 	for w in walkers:
 		if is_instance_valid(w) and w.mode == StreetNPC.Mode.GOTO and randf() < delta * 0.05:

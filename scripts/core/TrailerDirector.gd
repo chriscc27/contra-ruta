@@ -168,6 +168,9 @@ func _process(delta: float) -> void:
 	if is_instance_valid(player):
 		player.exhausted = false
 
+	if level.get("hotspot_indicator") is CanvasItem:
+		level.get("hotspot_indicator").hide()
+
 	if is_instance_valid(pause_menu) and pause_menu.visible:
 		return
 

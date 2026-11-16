@@ -96,7 +96,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	var p := Player.instance
 	var is_far := false
-	if is_instance_valid(p):
+	if not GameManager.trailer_mode and is_instance_valid(p):
 		var dist_x := absf(global_position.x - p.global_position.x)
 		if dist_x > 600.0:
 			if dist_x > 900.0 and despawn_on_exit:

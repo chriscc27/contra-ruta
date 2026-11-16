@@ -9,6 +9,7 @@ const DIALOGUE := preload("res://scripts/ui/DialogueBox.gd")
 const DOC_VIEWER := preload("res://scripts/ui/DocumentViewer.gd")
 const DAY_TRANSITION := preload("res://scripts/ui/DayTransition.gd")
 const TRAILER_DIRECTOR := preload("res://scripts/core/TrailerDirector.gd")
+const TRAILER_PLAYER := preload("res://scripts/core/TrailerPlayer.gd")
 const DIALOGUES_LUNES := "res://data/dialogues/lunes.json"
 const STREETS := [preload("res://scenes/levels/SanPedro.tscn"), preload("res://scenes/levels/Obelisco.tscn"), preload("res://scenes/levels/PerezVelasco.tscn")]
 const STOP_NAMES := ["SAN PEDRO", "OBELISCO", "PÉREZ VELASCO"]
@@ -1133,8 +1134,8 @@ func _show_trailer_director_menu() -> void:
 
 	var panel := Panel.new()
 	panel.name = "TrailerDirectorPanel"
-	panel.size = Vector2(600, 260)
-	panel.position = Vector2(20, 35)
+	panel.size = Vector2(600, 292)
+	panel.position = Vector2(20, 24)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.06, 0.07, 0.10, 0.98)
 	style.border_color = Color("c7a368")
@@ -1143,16 +1144,24 @@ func _show_trailer_director_menu() -> void:
 	panel.add_theme_stylebox_override("panel", style)
 	ui.add_child(panel)
 
-	var title := UIKit.label(panel, "MODO DEMO / TRÁILER · CÁMARA LIBRE (SIN HUD)", Vector2(16, 6), Vector2(568, 20), 16, UIKit.GOLD)
+	var title := UIKit.label(panel, "MODO DEMO / TRÁILER · CÁMARA LIBRE Y SECUENCIA", Vector2(16, 5), Vector2(568, 18), 16, UIKit.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
-	var subtitle := UIKit.label(panel, "WASD: Mover Samuel  ·  FLECHAS: Paneo suave de cámara  ·  SHIFT: Rápido  ·  C: Seguir/Libre", Vector2(16, 26), Vector2(568, 16), 11, Color("bcb7a8"))
+	var subtitle := UIKit.label(panel, "WASD: Samuel  ·  FLECHAS: Paneo cámara  ·  SHIFT: Rápido  ·  C: Seguir/Libre  ·  ESC: Pausa", Vector2(16, 23), Vector2(568, 14), 11, Color("bcb7a8"))
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
+	# Botón Todo en Uno: Reproductor automático de tráiler
+	var auto_btn = UIKit.button(panel, "▶ REPRODUCIR TRÁILER COMPLETO (TODO EN UNO · SECUENCIA OFICIAL)", Vector2(16, 40), Vector2(568, 26), func():
+		panel.queue_free()
+		_start_full_automated_trailer()
+	)
+	auto_btn.add_theme_color_override("font_color", Color("ffd685"))
+	auto_btn.add_theme_color_override("font_hover_color", Color("ffffff"))
+
 	var btn_w := 274
-	var btn_h := 24
-	var btn_gap := 27
-	var buttons: Array[Button] = []
+	var btn_h := 23
+	var btn_gap := 25
+	var buttons: Array[Button] = [auto_btn]
 	var left_buttons: Array[Button] = []
 	var right_buttons: Array[Button] = []
 
@@ -1161,7 +1170,7 @@ func _show_trailer_director_menu() -> void:
 		var day: int = col_left[i][1]
 		var stg: int = col_left[i][2]
 		var text: String = col_left[i][3]
-		var btn = UIKit.button(panel, text, Vector2(16, 46 + i * btn_gap), Vector2(btn_w, btn_h), func():
+		var btn = UIKit.button(panel, text, Vector2(16, 72 + i * btn_gap), Vector2(btn_w, btn_h), func():
 			panel.queue_free()
 			start_trailer_demo_stage(scene_path, day, stg)
 		)
@@ -1174,7 +1183,7 @@ func _show_trailer_director_menu() -> void:
 		var day: int = col_right[i][1]
 		var stg: int = col_right[i][2]
 		var text: String = col_right[i][3]
-		var btn = UIKit.button(panel, text, Vector2(308, 46 + i * btn_gap), Vector2(btn_w, btn_h), func():
+		var btn = UIKit.button(panel, text, Vector2(308, 72 + i * btn_gap), Vector2(btn_w, btn_h), func():
 			panel.queue_free()
 			start_trailer_demo_stage(scene_path, day, stg)
 		)
@@ -1185,28 +1194,46 @@ func _show_trailer_director_menu() -> void:
 		buttons.append(btn)
 		right_buttons.append(btn)
 
-	var close_btn = UIKit.button(panel, "Volver al Menú", Vector2(220, 222), Vector2(160, 24), func(): panel.queue_free())
+	var close_btn = UIKit.button(panel, "Volver al Menú", Vector2(220, 260), Vector2(160, 22), func(): panel.queue_free())
 	buttons.append(close_btn)
 
 	# Foco de navegación de teclado
+	auto_btn.focus_neighbor_bottom = left_buttons[0].get_path()
 	for i in left_buttons.size():
 		var lb := left_buttons[i]
-		lb.focus_neighbor_top = left_buttons[(i - 1 + left_buttons.size()) % left_buttons.size()].get_path()
+		lb.focus_neighbor_top = auto_btn.get_path() if i == 0 else left_buttons[i - 1].get_path()
 		lb.focus_neighbor_bottom = close_btn.get_path() if i == left_buttons.size() - 1 else left_buttons[i + 1].get_path()
 		if i < right_buttons.size():
 			lb.focus_neighbor_right = right_buttons[i].get_path()
 
 	for i in right_buttons.size():
 		var rb := right_buttons[i]
-		rb.focus_neighbor_top = right_buttons[(i - 1 + right_buttons.size()) % right_buttons.size()].get_path()
+		rb.focus_neighbor_top = auto_btn.get_path() if i == 0 else right_buttons[i - 1].get_path()
 		rb.focus_neighbor_bottom = close_btn.get_path() if i == right_buttons.size() - 1 else right_buttons[i + 1].get_path()
 		if i < left_buttons.size():
 			rb.focus_neighbor_left = left_buttons[i].get_path()
 
 	close_btn.focus_neighbor_top = left_buttons[left_buttons.size() - 1].get_path()
-	close_btn.focus_neighbor_bottom = left_buttons[0].get_path()
-	if not left_buttons.is_empty():
-		left_buttons[0].grab_focus()
+	close_btn.focus_neighbor_bottom = auto_btn.get_path()
+	auto_btn.grab_focus()
+
+
+func _start_full_automated_trailer() -> void:
+	_stop_title_music()
+	_clear()
+	stage = Stage.DAY
+
+	var player_node: Node = TRAILER_PLAYER.new()
+	player_node.name = "TrailerPlayer"
+	add_child(player_node)
+	player_node.connect("finished", func():
+		_show_title()
+		_show_trailer_director_menu()
+	)
+	player_node.connect("exited", func():
+		_show_title()
+		_show_trailer_director_menu()
+	)
 
 
 func start_trailer_demo_stage(scene_path: String, day: int, stage_idx: int) -> void:
