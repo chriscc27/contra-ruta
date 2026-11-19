@@ -52,6 +52,8 @@ func _ready() -> void:
 	if audio == null:
 		audio = AUDIO_SCRIPT.new()
 		add_child(audio)
+	if is_instance_valid(audio) and audio.has_method("stop_music"):
+		audio.stop_music(0.6)
 	GameManager.ending = GameManager.Ending.B_CONTRARUTA
 	ui_layer = CanvasLayer.new()
 	ui_layer.layer = 5
@@ -124,7 +126,7 @@ func _show_panel(next: Cuadro) -> void:
 			_fade_in()
 			dialogue.start(data.get("epilogo_radio", []))
 		Cuadro.REMATE:
-			caption.text = "DOMINGO  ·  07:00  ·  PLAZA SAN PEDRO"
+			caption.text = "DÍAS DESPUÉS  ·  SAN PEDRO"
 			_compose_remate()
 			audio.play("stamp")
 			_fade_in()
@@ -204,7 +206,7 @@ func _compose_remate() -> void:
 	mast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var head := UIKit.label(paper, "¡CAE EL REMATE!", Vector2(8, 26), Vector2(284, 40), 32, Color("a8322a"))
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var sub := UIKit.label(paper, "Contratos truchos al aire en la radio.\nValdivia deja la ciudad.", Vector2(8, 64), Vector2(284, 38), 16, Color("2a2328"))
+	var sub := UIKit.label(paper, "Días después: las pruebas sostienen\nla denuncia de las familias.", Vector2(8, 64), Vector2(284, 38), 16, Color("2a2328"))
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	paper.scale = Vector2(0.2, 0.2)
 	var pop := paper.create_tween()
@@ -334,6 +336,8 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE)) and panel != Cuadro.DONE and not _busy:
+		if is_instance_valid(ui.get_node_or_null("SettingsModal")):
+			return
 		get_viewport().set_input_as_handled()
 		toggle_pause()
 		return
@@ -357,6 +361,9 @@ func toggle_pause() -> void:
 	stage_root.process_mode = Node.PROCESS_MODE_DISABLED if paused else Node.PROCESS_MODE_INHERIT
 	dialogue.process_mode = Node.PROCESS_MODE_DISABLED if paused else Node.PROCESS_MODE_INHERIT
 	if not paused:
+		var sm := ui.get_node_or_null("SettingsModal")
+		if is_instance_valid(sm):
+			sm.queue_free()
 		if is_instance_valid(pause_menu):
 			pause_menu.queue_free()
 		pause_menu = null
@@ -366,10 +373,18 @@ func toggle_pause() -> void:
 	pause_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.add_child(pause_menu)
 	UIKit.rect(pause_menu, Vector2.ZERO, Vector2(640, 360), Color(0.02, 0.03, 0.05, 0.85))
-	var title := UIKit.label(pause_menu, "PAUSA", Vector2(180, 100), Vector2(280, 40), 32, UIKit.GOLD)
+	var title := UIKit.label(pause_menu, "PAUSA", Vector2(180, 85), Vector2(280, 40), 32, UIKit.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var resume := UIKit.button(pause_menu, "Continuar", Vector2(206, 160), Vector2(228, 34), toggle_pause)
-	UIKit.button(pause_menu, "Menú principal", Vector2(206, 206), Vector2(228, 34), func(): menu_requested.emit())
+	var resume := UIKit.button(pause_menu, "Continuar", Vector2(206, 140), Vector2(228, 34), toggle_pause)
+	var settings_btn: Button
+	settings_btn = UIKit.button(pause_menu, "Ajustes", Vector2(206, 182), Vector2(228, 34), func():
+		var modal = SettingsModal.open_modal(ui)
+		modal.closed.connect(func():
+			if is_instance_valid(settings_btn):
+				settings_btn.grab_focus()
+		)
+	)
+	UIKit.button(pause_menu, "Menú principal", Vector2(206, 224), Vector2(228, 34), func(): menu_requested.emit())
 	resume.grab_focus()
 
 
@@ -407,6 +422,7 @@ func _finish() -> void:
 		return
 	panel = Cuadro.DONE
 	GameManager.ending = GameManager.Ending.B_CONTRARUTA
+	GameManager.mark_game_cleared()
 	audio.play("sleep_chime")
 	var shade := UIKit.rect(ui, Vector2.ZERO, Vector2(640, 360), Color(0.03, 0.04, 0.06, 0.0))
 	var tw := shade.create_tween()

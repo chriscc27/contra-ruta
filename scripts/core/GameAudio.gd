@@ -25,6 +25,114 @@ const NIGHT_DB := {
 var _ns := 1
 var _active_alarm: AudioStreamPlayer = null
 var _active_activity_player: AudioStreamPlayer = null
+var _active_music_player: AudioStreamPlayer = null
+var _music_fade_tween: Tween = null
+var _current_music_path: String = ""
+var _current_music_base_db: float = -15.0
+
+
+func _ready() -> void:
+	if not GameManager.settings_changed.is_connected(_on_settings_changed):
+		GameManager.settings_changed.connect(_on_settings_changed)
+
+
+func _on_settings_changed() -> void:
+	if is_instance_valid(_active_music_player) and _active_music_player.playing:
+		if is_instance_valid(_music_fade_tween) and _music_fade_tween.is_running():
+			return
+		_active_music_player.volume_db = GameManager.get_music_db(_current_music_base_db)
+
+
+## Reproduce una pista musical de fondo en bucle, con fundido suave y volumen no invasivo.
+## Si la misma pista ya está sonando, mantiene la reproducción sin reiniciarla.
+func play_music(path: String, fade_in_sec: float = 0.8, base_db: float = -15.0) -> void:
+	if path.is_empty():
+		stop_music(fade_in_sec)
+		return
+	if not enabled or DisplayServer.get_name() == "headless":
+		return
+	_current_music_base_db = base_db
+	if is_instance_valid(_active_music_player) and _active_music_player.playing and _current_music_path == path:
+		_active_music_player.volume_db = GameManager.get_music_db(_current_music_base_db)
+		return
+
+	if is_instance_valid(_active_music_player):
+		var old_player := _active_music_player
+		_active_music_player = null
+		if old_player.playing:
+			var tw_out := create_tween()
+			tw_out.tween_property(old_player, "volume_db", -80.0, maxf(0.3, fade_in_sec * 0.6)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw_out.tween_callback(func():
+				if is_instance_valid(old_player):
+					old_player.stop()
+					old_player.queue_free()
+			)
+		else:
+			old_player.stop()
+			old_player.queue_free()
+
+	var stream: AudioStream = null
+	if ResourceLoader.exists(path):
+		stream = load(path)
+	if stream == null:
+		push_warning("No se pudo cargar la música: " + path)
+		return
+
+	if stream is AudioStreamMP3:
+		stream.loop = true
+
+	var player := AudioStreamPlayer.new()
+	player.name = "LevelBGMPlayer"
+	player.process_mode = Node.PROCESS_MODE_ALWAYS
+	player.stream = stream
+	player.volume_db = -80.0
+	add_child(player)
+	_active_music_player = player
+	_current_music_path = path
+
+	player.finished.connect(func():
+		if is_instance_valid(player) and _active_music_player == player and enabled and not GameManager.audio_muted:
+			player.play()
+	)
+	player.play()
+
+	var target_db := GameManager.get_music_db(_current_music_base_db)
+	if fade_in_sec > 0.05:
+		if is_instance_valid(_music_fade_tween):
+			_music_fade_tween.kill()
+		_music_fade_tween = create_tween()
+		_music_fade_tween.tween_property(player, "volume_db", target_db, fade_in_sec).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	else:
+		player.volume_db = target_db
+
+
+## Detiene la música de fondo con un fade-out suave.
+func stop_music(fade_duration: float = 0.6) -> void:
+	_current_music_path = ""
+	if is_instance_valid(_music_fade_tween):
+		_music_fade_tween.kill()
+		_music_fade_tween = null
+	if not is_instance_valid(_active_music_player):
+		_active_music_player = null
+		return
+	var p := _active_music_player
+	_active_music_player = null
+	if not is_instance_valid(p) or not p.playing or fade_duration <= 0.05:
+		if is_instance_valid(p):
+			p.stop()
+			p.queue_free()
+		return
+	var tw := create_tween()
+	tw.tween_property(p, "volume_db", -80.0, fade_duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func():
+		if is_instance_valid(p):
+			p.stop()
+			p.queue_free()
+	)
+
+
+func get_current_music_path() -> String:
+	return _current_music_path
 
 
 ## Detiene cualquier sonido de actividad o interacción en curso (té, viento, puerta, etc.)

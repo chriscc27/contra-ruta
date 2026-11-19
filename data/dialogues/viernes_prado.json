@@ -16,7 +16,7 @@
   "vie_spot_vagoneta": [
     {
       "speaker": "SAMUEL VILLCA",
-      "text": "(Un momento... Esa es la vagoneta blindada de Valdivia aparcada en plena rampa exterior)."
+      "text": "(Un momento... Esa es la vagoneta blindada de Valdivia aparcada en plena vereda)."
     },
     {
       "speaker": "SAMUEL VILLCA",
@@ -24,13 +24,13 @@
     },
     {
       "speaker": "SAMUEL VILLCA",
-      "text": "(Tengo que distraerlos para que no miren hacia adentro. Aparcaron invadiendo la rampa peatonal... El Varita de Tránsito del cruce central no perdona eso. Voy a darle la queja para que los encare y arme lío)."
+      "text": "(Tengo que distraerlos para que no miren hacia adentro. Se subieron a la vereda bloqueando el paso peatonal... El Varita de Tránsito del cruce central no perdona eso. Voy a darle la queja para que los encare y arme lío)."
     }
   ],
   "vie_varita_denuncia": [
     {
       "speaker": "SAMUEL VILLCA",
-      "text": "Buenas tardes, oficial. En la rampa de enfrente hay una vagoneta negra blindada cruzada sobre el paso peatonal. Los choferes están prepotentes y no dejan cruzar a nadie."
+      "text": "Buenas tardes, oficial. En la vereda de enfrente hay una vagoneta negra blindada subida sobre el paso peatonal. Los choferes están prepotentes y no dejan pasar a nadie."
     },
     {
       "speaker": "VARITA DE TRÁNSITO",
@@ -40,7 +40,7 @@
   "vie_varita_discute": [
     {
       "speaker": "VARITA DE TRÁNSITO",
-      "text": "¡Piiiip! ¡Buenas tardes, chofer! ¡Documentos del vehículo y licencia! ¡Está prohibido aparcar sobre la rampa de acceso peatonal!"
+      "text": "¡Piiiip! ¡Buenas tardes, chofer! ¡Documentos del vehículo y licencia! ¡Está prohibido estacionarse encima de la vereda peatonal!"
     },
     {
       "speaker": "ESCOLTA DE VALDIVIA",
@@ -86,13 +86,13 @@
   "vie_julia_espera_distraccion": [
     {
       "speaker": "DOÑA JULIA",
-      "text": "Avisa al Varita de Tránsito del cruce central, Samuel. Esa vagoneta está mal aparcada en la rampa."
+      "text": "Avisa al Varita de Tránsito del cruce central, Samuel. Esa vagoneta está mal estacionada encima de la vereda."
     }
   ],
   "vie_cajas_derrumbe": [
     {
       "speaker": "VARITA DE TRÁNSITO",
-      "text": "¡Piiiip! ¡Buenas tardes, chofer! ¡Documentos del vehículo y licencia! ¡Está prohibido aparcar sobre la rampa de acceso peatonal!"
+      "text": "¡Piiiip! ¡Buenas tardes, chofer! ¡Documentos del vehículo y licencia! ¡Está prohibido estacionarse encima de la vereda peatonal!"
     },
     {
       "speaker": "ESCOLTA DE VALDIVIA",
@@ -190,7 +190,7 @@
     },
     {
       "speaker": "DOÑA JULIA",
-      "text": "Tu turno de la tarde terminó por hoy. Sal a tomar aire a El Prado, merienda algo caliente en los puestos de la Alameda y haz hora. A las siete de la noche baja hacia la Calle de los Paraguas."
+      "text": "Tu turno de la tarde terminó por hoy. Sal a tomar aire a El Prado, merienda algo caliente en los puestos de la Alameda y haz hora. A las siete sal hacia Linares; El Choco te espera a las ocho y media."
     }
   ],
   "vie_hambre_prado": [
@@ -230,17 +230,17 @@
   "vie_escolta_alerta": [
     {
       "speaker": "ESCOLTA DE VALDIVIA",
-      "text": "Circulen, circulen. Esta zona de rampa está reservada para ejecutivos de Inversiones Valdivia S.A. No se queden parados mirando."
+      "text": "Circulen, circulen. Esta vereda está reservada para ejecutivos de Inversiones Valdivia S.A. No se queden parados mirando."
     }
   ],
   "ju_galeria_bano": [
     {
-      "speaker": "GALERÍA EL PRADO · PASAJE",
+      "speaker": "SAMUEL VILLCA",
       "text": "Un pasillo estrecho lleva al fondo hacia los baños compartidos de la galería."
     },
     {
-      "speaker": "DOÑA JULIA",
-      "text": "Los de traje siempre entran ahí a lavarse las manos cuando toman café al paso. El lavamanos queda al fondo, lejos de la calle."
+      "speaker": "SAMUEL VILLCA",
+      "text": "Doña Julia me comentó que los de traje siempre entran ahí a lavarse las manos. El lavamanos queda al fondo, lejos de la calle."
     }
   ],
   "ju_valdivia_rampa": [
@@ -264,7 +264,7 @@
   "ju_cine_monje": [
     {
       "speaker": "PORTERO DEL CINE MONJE",
-      "text": "A las seis empieza la tanda vermú, casero. A esa hora El Prado se llena... y a las cinco y cuarto en punto baja el contador de Valdivia con sus escoltas."
+      "text": "A las seis empieza la tanda vermú, casero. A esa hora El Prado se llena... y a las cinco en punto baja el contador de Valdivia con sus escoltas."
     }
   ],
   "ju_florista": [
@@ -282,13 +282,13 @@
   "ju_escucha_banca": [
     {
       "speaker": "OFICINISTA EN LA BANCA",
-      "text": "Mañana viernes toca cierre largo en Pura Pura... Menos mal que el Licenciado Méndez sube directo con el manojo de llaves después de su café."
+      "text": "Hoy viernes toca cierre largo en Pura Pura... Menos mal que el Licenciado Méndez sube directo con el manojo de llaves después de su café."
     }
   ],
   "ju_turno_fin": [
     {
       "speaker": "DOÑA JULIA",
-      "text": "Buen trabajo, sobrino. Ya son las cinco y catorce... mira la puerta: ahí entra el Licenciado Méndez a tomar su café."
+      "text": "Buen trabajo, sobrino. Ya son las cinco en punto... mira la puerta: ahí entra el Licenciado Méndez a tomar su café."
     }
   ],
   "ju_discolandia": [
@@ -312,7 +312,7 @@
   "ju_copacabana": [
     {
       "speaker": "CLIENTE EN COPACABANA",
-      "text": "¡Qué cola para el cuarto de pollo! Por suerte los de Valdivia salen recién a las cinco y cuarto, si no no queda ni papa frita."
+      "text": "¡Qué cola para el cuarto de pollo! Por suerte los de Valdivia salen recién a las cinco en punto, si no no queda ni papa frita."
     }
   ],
   "ju_teatro_16": [
@@ -380,7 +380,7 @@
     },
     {
       "speaker": "YATIRI DEL PASEO",
-      "text": "Veo tres sombras pesadas y un candado viejo... Una llave dorada abrirá las puertas del galpón de trenes mañana viernes. No des un paso en falso ante los uniformados."
+      "text": "Veo tres sombras pesadas y un candado viejo... Una llave dorada abrirá las puertas del galpón de trenes mañana por la noche. No des un paso en falso ante los uniformados."
     },
     {
       "speaker": "SAMUEL VILLCA",
@@ -534,7 +534,7 @@
     },
     {
       "speaker": "SAMUEL VILLCA",
-      "text": "Miro el reloj con él: a las cinco y cuarto baja el contador de Valdivia. Falta poco."
+      "text": "Miro el reloj con él: a las cinco en punto baja el contador de Valdivia. Falta poco."
     }
   ],
   "ju_turista_parada2": [

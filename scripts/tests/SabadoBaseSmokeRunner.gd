@@ -117,7 +117,7 @@ func _test_game_manager() -> void:
 	for p in plans:
 		all_plans = all_plans and gm.has_plan(p)
 	check(all_plans and not gm.has_plan(&"botin"), "Sábado: plan completo salvo el botín")
-	check(gm.money_bs == 13, "Sábado: dinero plausible (%d Bs.)" % gm.money_bs)
+	check(gm.money_bs == 1, "Sábado: dinero plausible (%d Bs.)" % gm.money_bs)
 	check(gm.has_note(&"choco_sena") and gm.has_note(&"llave_maestra"), "Sábado: libreta acumulada")
 	# snapshot / restore conservan la clave
 	var snap: Dictionary = gm.snapshot()
@@ -131,11 +131,11 @@ func _test_game_manager() -> void:
 	check(gm.has_item("has_fraud_folder") and gm.has_item("has_deeds_box") and gm.has_plan(&"botin"), "Domingo: botín completo")
 	check(gm.has_note(gm.VAULT_NOTE_ID), "Domingo: nota de la clave")
 	gm.load_checkpoint(gm.Day.MIERCOLES)
-	check(gm.money_bs == 35 and not gm.has_item("has_mm_template") and gm.has_note(&"choco_sena"), "Miércoles sigue igual (35 Bs., sin plantilla)")
+	check(gm.money_bs == 4 and not gm.has_item("has_mm_template") and gm.has_note(&"choco_sena"), "Miércoles sigue igual (4 Bs., sin plantilla)")
 	gm.load_checkpoint(gm.Day.JUEVES)
-	check(gm.has_plan(&"trato_choco") and gm.has_item("has_mm_template") and gm.money_bs == 25, "Jueves: trato con El Choco + plantilla")
+	check(gm.has_plan(&"trato_choco") and gm.has_item("has_mm_template") and gm.money_bs == 4, "Jueves: trato con El Choco + plantilla")
 	gm.load_checkpoint(gm.Day.VIERNES)
-	check((gm.money_bs == 70 or gm.money_bs == 105) and not gm.has_item("has_master_key"), "Viernes: fondos de cafetería, sin llave aún")
+	check(gm.money_bs == 54 and not gm.has_item("has_master_key"), "Viernes: fondos de cafetería, sin llave aún")
 	check(gm.use_charge("decoy_charges") == false, "use_charge sin cargas devuelve false")
 
 

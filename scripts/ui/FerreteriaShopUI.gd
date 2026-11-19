@@ -17,7 +17,7 @@ var _items: Array[Dictionary] = [
 		"id": "has_tactical_flashlight",
 		"name": "Linterna Táctica Regulada",
 		"price": 15,
-		"desc": "Luz focal que reduce en 55% la detección por guardias en Pura Pura.",
+		"desc": "Al encenderla, te ven desde 81 px en vez de 117 px. Apagada: 65 px, salvo zonas iluminadas.",
 		"type": "unique"
 	},
 	{
@@ -124,21 +124,20 @@ func _on_item_pressed(index: int) -> void:
 		return
 	
 	var price: int = it["price"]
-	var affordable := GameManager.money_bs >= price
-	
-	if affordable:
-		GameManager.spend_money(price)
-	else:
-		# Regla anti-softlock de solidaridad barrial
-		GameManager.money_bs = 0
-		_info_label.text = "Don Hilarión: 'Te lo fío por Don Torrico. Mañana recuperamos lo nuestro.'"
+	if it["type"] == "consumable" and not GameManager.can_afford_optional(price):
+		_info_label.text = "Primero reserva el saldo de la llave y las dos herramientas. El señuelo es opcional."
+		return
+	if not GameManager.spend_money(price):
+		_info_label.text = "No alcanza. La compra no se realizó y conservas tu dinero."
+		return
 	
 	if it["type"] == "unique":
 		GameManager.set_item(it["id"], true)
 	else:
-		GameManager.inventory[it["id"]] = GameManager.inventory.get(it["id"], 0) + 1
+		GameManager.set_count(it["id"], GameManager.item_count(it["id"]) + 1)
 	
-	GameManager.complete_plan(&"equipo_noche")
+	if GameManager.has_item("has_tactical_flashlight") and GameManager.has_item("has_wire_cutters"):
+		GameManager.complete_plan(&"equipo_noche")
 	_refresh_buttons()
 
 
@@ -149,6 +148,5 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _close() -> void:
-	GameManager.complete_plan(&"equipo_noche")
 	closed.emit()
 	queue_free()

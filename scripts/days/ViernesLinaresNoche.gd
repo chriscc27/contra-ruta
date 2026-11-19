@@ -42,6 +42,16 @@ var npc_pastora: Node2D
 var canopy: UmbrellaCanopy
 var night_modulate: CanvasModulate
 
+var rain_particles: CPUParticles2D
+var rain_splashes: CPUParticles2D
+var rain_audio: AudioStreamPlayer
+var duende: CharacterNPC
+var _duende_spawned := false
+var _duende_running := false
+var _duende_peeking := false
+var _duende_target_y := 188.0
+var _marvin_talked := false
+
 var choco_contacted := false
 var choco_code_known := false
 var choco_order_placed := false
@@ -71,6 +81,7 @@ func _init() -> void:
 	world_height = 360 # Altura exacta del viewport: sin vacío inferior ni zonas muertas
 	stage_title = "VIERNES  ·  CALLE LINARES  ·  20:30"
 	dialogue_file = "res://data/dialogues/viernes_linares.json"
+	music_track = "res://assets/audio/music/Sombras en Linares.mp3"
 
 
 ## En Calle Linares la calle es un cañón colonial cerrado: no se ve la ladera lejana.
@@ -155,6 +166,9 @@ func build_level() -> void:
 	canopy.name = "UmbrellaCanopy"
 	add_child(canopy)
 	
+	# Sistema de lluvia nocturna sobre Calle Linares
+	_setup_rain()
+	
 	_setup_objective_beacon()
 	_setup_compass_hud()
 	_update_objective_hud()
@@ -214,6 +228,12 @@ func level_process(delta: float) -> void:
 	if not _patrol_triggered and is_instance_valid(player) and player.position.x >= 1150.0 and not is_busy():
 		_patrol_triggered = true
 		_trigger_patrol_alert()
+	
+	# Aparición misteriosa del Duende Marvin corriendo verticalmente hacia la puerta de Artesanías Sagárnaga
+	if not _duende_spawned and is_instance_valid(player) and player.position.x >= 85.0 and not is_busy():
+		_trigger_duende_encounter()
+	
+	_process_duende(delta)
 	
 	if not _intro_triggered:
 		_intro_triggered = true
@@ -498,7 +518,7 @@ func _setup_npcs() -> void:
 	npc_eloy.set_facing(CharacterNPC.Facing.DOWN)
 	
 	# 2. Doña Remedios (Artesanías & Tejidos Illimani)
-	npc_remedios = add_street_npc("remedios", "Doña Remedios", "cholita", Vector2(464, 218))
+	npc_remedios = add_street_npc("remedios", "Doña Remedios", "cholita", Vector2(510, 218))
 	npc_remedios.set_facing(CharacterNPC.Facing.DOWN)
 	
 	# 3. Turista extranjero con cámara (Sébastien)
@@ -776,7 +796,7 @@ func _update_objective_hud() -> void:
 	
 	if not choco_code_known:
 		hud.set_objective("OBJETIVO 1/3: Consigue la contraseña con Don Saturnino")
-		hud.set_status("Taller de Máscaras (X=1392) · Don Saturnino conoce los toques clandestinos para El Choco")
+		hud.set_status("Taller de Máscaras · Don Saturnino conoce los toques clandestinos para El Choco")
 		if is_instance_valid(objective_beacon):
 			objective_beacon.position = Vector2(1392, 178)
 			var lbl := objective_beacon.get_node_or_null("Texto") as Label
@@ -788,7 +808,7 @@ func _update_objective_hud() -> void:
 			if is_instance_valid(compass_icon): compass_icon.text = "🎭"
 	elif not choco_order_placed and not key_duplicated:
 		hud.set_objective("OBJETIVO 2/3: Ve al portón de El Choco y entrega las fotos de la llave")
-		hud.set_status("Portón de El Choco (X=2024) · Usa los toques clandestinos en la mirilla")
+		hud.set_status("Portón de El Choco · Usa los toques clandestinos en la mirilla")
 		if is_instance_valid(objective_beacon):
 			objective_beacon.position = Vector2(2024, 178)
 			var lbl := objective_beacon.get_node_or_null("Texto") as Label
@@ -800,7 +820,7 @@ func _update_objective_hud() -> void:
 			if is_instance_valid(compass_icon): compass_icon.text = "🎯"
 	elif not supplies_bought:
 		hud.set_objective("OBJETIVO 2/3: Recoge el equipo en la Ferretería 'La Tuerca de Oro'")
-		hud.set_status("Ferretería (X=1776) · Don Hilarión: linterna táctica, alicate y pertrechos")
+		hud.set_status("Ferretería 'La Tuerca de Oro' · Don Hilarión: linterna táctica, alicate y pertrechos")
 		if is_instance_valid(objective_beacon):
 			objective_beacon.position = Vector2(1776, 178)
 			var lbl := objective_beacon.get_node_or_null("Texto") as Label
@@ -812,7 +832,7 @@ func _update_objective_hud() -> void:
 			if is_instance_valid(compass_icon): compass_icon.text = "🔧"
 	elif not key_duplicated:
 		hud.set_objective("OBJETIVO 3/3: ¡Equipo listo! Vuelve donde El Choco por la Llave Maestra")
-		hud.set_status("Portón de El Choco (X=2024) · El Choco ya terminó de calibrar la llave y ganzúas en el torno")
+		hud.set_status("Portón de El Choco · El Choco ya terminó de calibrar la llave y ganzúas en el torno")
 		if is_instance_valid(objective_beacon):
 			objective_beacon.position = Vector2(2024, 178)
 			var lbl := objective_beacon.get_node_or_null("Texto") as Label
@@ -865,14 +885,14 @@ func _play_intro_cutscene() -> void:
 			say("intro_linares", func():
 				end_cutscene()
 				_update_objective_hud()
-				hud.toast("Consigue la contraseña con Don Saturnino (X=1392) en el taller de máscaras.", UIKit.GOLD_BRIGHT)
+				hud.toast("Consigue la contraseña con Don Saturnino en el taller de máscaras.", UIKit.GOLD_BRIGHT)
 			)
 		)
 	else:
 		say("intro_linares", func():
 			end_cutscene()
 			_update_objective_hud()
-			hud.toast("Consigue la contraseña con Don Saturnino (X=1392) en el taller de máscaras.", UIKit.GOLD_BRIGHT)
+			hud.toast("Consigue la contraseña con Don Saturnino en el taller de máscaras.", UIKit.GOLD_BRIGHT)
 		)
 
 
@@ -943,7 +963,7 @@ func _on_choco_door_interacted() -> void:
 					# Flujo estándar: encarga la llave y manda a equiparse
 					say("choco_encargo_espera", func():
 						choco_order_placed = true
-						GameManager.add_note(&"guia_compras_sabado", "EQUIPO PARA PURA PURA:\nFerretería 'La Tuerca de Oro' (X=1776): Don Hilarión tiene linterna táctica, alicate para fusibles y pertrechos.", "plan", "El Choco")
+						GameManager.add_note(&"guia_compras_sabado", "EQUIPO PARA PURA PURA:\nFerretería 'La Tuerca de Oro': Don Hilarión tiene linterna táctica, alicate para fusibles y pertrechos.", "plan", "El Choco")
 						hud.toast("¡Fotos entregadas! Recoge tu equipo en la ferretería mientras El Choco calibra la llave.", UIKit.GOLD_BRIGHT)
 						_update_objective_hud()
 						_finish_choco_cutscene()
@@ -961,7 +981,7 @@ func _finish_choco_cutscene() -> void:
 
 
 func _are_supplies_ready() -> bool:
-	var ferreteria_ready := _ferreteria_done or (GameManager.has_item("has_tactical_flashlight") and GameManager.has_item("has_wire_cutters"))
+	var ferreteria_ready := GameManager.has_item("has_tactical_flashlight") and GameManager.has_item("has_wire_cutters")
 	return ferreteria_ready
 
 
@@ -993,13 +1013,13 @@ func _play_cutting_sparks_effect() -> void:
 
 
 func _on_choco_duplication_complete() -> void:
+	if key_duplicated:
+		return
+	if not GameManager.spend_money(GameManager.choco_balance()):
+		hud.toast("Falta el saldo de la llave: %d Bs." % int(GameManager.choco_balance()), UIKit.RED)
+		return
 	key_duplicated = true
 	choco_order_placed = true
-	
-	if GameManager.money_bs >= 30:
-		GameManager.spend_money(30)
-	else:
-		GameManager.money_bs = 0
 	
 	GameManager.set_item("has_master_key", true)
 	GameManager.set_item("has_lockpicks", true)
@@ -1033,17 +1053,7 @@ func _open_ferreteria_shop() -> void:
 		if is_instance_valid(player):
 			player.can_move = true
 		_ferreteria_done = true
-		# Don Hilarión entrega el kit táctico completo y pertrechos de apoyo
-		if not GameManager.has_item("has_tactical_flashlight"):
-			GameManager.set_item("has_tactical_flashlight", true)
-		if not GameManager.has_item("has_wire_cutters"):
-			GameManager.set_item("has_wire_cutters", true)
-		if GameManager.item_count("dog_meat_charges") == 0:
-			GameManager.set_count("dog_meat_charges", 1)
-		if GameManager.item_count("coffee_charges") == 0:
-			GameManager.set_count("coffee_charges", 3)
-		audio.play("clink")
-		hud.toast("Kit táctico guardado en la chamarra (linterna, alicate y pertrechos).", UIKit.GOLD_BRIGHT)
+		hud.toast("Compras guardadas. Revisa tu equipo antes de salir.", UIKit.GOLD_BRIGHT)
 		_check_preparations()
 		_update_objective_hud()
 	)
@@ -1065,10 +1075,12 @@ func _check_preparations() -> void:
 
 
 func _buy_dog_meat() -> void:
-	if GameManager.money_bs >= 12:
-		GameManager.spend_money(12)
-	else:
-		GameManager.money_bs = 0
+	if _meat_bought:
+		hud.toast("Ya compraste este suministro.", UIKit.MUTED)
+		return
+	if not GameManager.can_afford_optional(12) or not GameManager.spend_money(12):
+		hud.toast("No alcanza sin gastar lo reservado para la llave y herramientas.", UIKit.RED)
+		return
 	GameManager.set_count("dog_meat_charges", GameManager.item_count("dog_meat_charges") + 1)
 	_meat_bought = true
 	audio.play("coin")
@@ -1078,10 +1090,12 @@ func _buy_dog_meat() -> void:
 
 
 func _buy_coffee_thermos() -> void:
-	if GameManager.money_bs >= 8:
-		GameManager.spend_money(8)
-	else:
-		GameManager.money_bs = 0
+	if _coffee_bought:
+		hud.toast("Ya compraste este suministro.", UIKit.MUTED)
+		return
+	if not GameManager.can_afford_optional(8) or not GameManager.spend_money(8):
+		hud.toast("No alcanza sin gastar lo reservado para la llave y herramientas.", UIKit.RED)
+		return
 	GameManager.set_count("coffee_charges", 3)
 	_coffee_bought = true
 	audio.play("coffee_pour")
@@ -1102,7 +1116,7 @@ func _on_pastora_interacted() -> void:
 			if choice == 0:
 				_buy_dog_meat()
 			elif choice == 1:
-				if GameManager.money_bs >= 5:
+				if GameManager.can_afford_optional(5):
 					GameManager.spend_money(5)
 					audio.play("ceramic")
 					GameManager.add_energy(35.0)
@@ -1130,7 +1144,7 @@ func _on_remedios_interacted() -> void:
 					{"speaker": "SAMUEL VILLCA", "text": "Es arte puro, casera. No hay máquina que iguale esto."}
 				])
 			elif choice == 1:
-				if GameManager.money_bs >= 10:
+				if GameManager.can_afford_optional(10):
 					GameManager.spend_money(10)
 					GameManager.set_item("has_alpaca_scarf", true)
 					audio.play("clink")
@@ -1177,7 +1191,7 @@ func _on_matea_interacted() -> void:
 				_buy_coffee_thermos()
 				say("matea_termo_info")
 			elif choice == 1:
-				if GameManager.money_bs >= 6:
+				if GameManager.can_afford_optional(6):
 					GameManager.spend_money(6)
 					audio.play("coffee_pour")
 					player.speed = 135.0 # Buff de velocidad temporal
@@ -1187,7 +1201,7 @@ func _on_matea_interacted() -> void:
 				else:
 					say([{"speaker": "MATEA (BARISTA)", "text": "Andas corto de monedas para el Geisha, Samuel. Para la próxima te invito un café."}])
 			elif choice == 2:
-				if GameManager.money_bs >= 5:
+				if GameManager.can_afford_optional(5):
 					GameManager.spend_money(5)
 					audio.play("ceramic")
 					GameManager.reduce_suspicion(8.0)
@@ -1233,7 +1247,7 @@ func _on_yatiri_interacted() -> void:
 			"Agradecer la bendición y continuar"
 		], func(choice: int):
 			if choice == 0:
-				if GameManager.money_bs >= 3:
+				if GameManager.can_afford_optional(3):
 					GameManager.spend_money(3)
 					audio.play("wood_tap")
 					say("yatiri_lectura_coca", func():
@@ -1308,7 +1322,7 @@ func _on_folk_group_interacted() -> void:
 			"Agradecer la cueca y seguir caminando"
 		], func(choice: int):
 			if choice == 0:
-				if GameManager.money_bs >= 2:
+				if GameManager.can_afford_optional(2):
 					GameManager.spend_money(2)
 					audio.play("coin")
 					
@@ -1361,3 +1375,189 @@ func add_mural(mural_name: String, at: Vector2) -> Node2D:
 	world.add_child(sprite)
 	murals.append(sprite)
 	return sprite
+
+
+# --- Sistema de Lluvia y Encuentro con el Duende -----------------------------
+
+func _setup_rain() -> void:
+	# Material sin sombreado para que la lluvia brille contra la noche paceña
+	var mat := CanvasItemMaterial.new()
+	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+
+	# Textura de gota de lluvia alargada en pixel-art (2x8 px con inclinación diagonal)
+	var drop_img := Image.create(2, 8, false, Image.FORMAT_RGBA8)
+	drop_img.fill(Color(0, 0, 0, 0))
+	drop_img.set_pixel(1, 0, Color(0.85, 0.92, 1.0, 0.35))
+	drop_img.set_pixel(1, 1, Color(0.85, 0.92, 1.0, 0.55))
+	drop_img.set_pixel(1, 2, Color(0.88, 0.95, 1.0, 0.75))
+	drop_img.set_pixel(0, 3, Color(0.88, 0.95, 1.0, 0.85))
+	drop_img.set_pixel(0, 4, Color(0.92, 0.97, 1.0, 0.90))
+	drop_img.set_pixel(0, 5, Color(0.88, 0.95, 1.0, 0.75))
+	drop_img.set_pixel(0, 6, Color(0.85, 0.92, 1.0, 0.50))
+	var drop_tex := ImageTexture.create_from_image(drop_img)
+
+	# 1. Gotas de lluvia cayendo en diagonal a lo largo de toda la calle (2400 px)
+	rain_particles = CPUParticles2D.new()
+	rain_particles.name = "LluviaLinares"
+	rain_particles.material = mat
+	rain_particles.texture = drop_tex
+	rain_particles.position = Vector2(world_width / 2.0, -10.0)
+	rain_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	rain_particles.emission_rect_extents = Vector2(world_width / 2.0 + 120.0, 10.0)
+	rain_particles.amount = 380
+	rain_particles.lifetime = 0.75
+	rain_particles.preprocess = 2.0
+	rain_particles.direction = Vector2(-0.25, 1.0)
+	rain_particles.spread = 4.0
+	rain_particles.gravity = Vector2(-35.0, 520.0)
+	rain_particles.initial_velocity_min = 450.0
+	rain_particles.initial_velocity_max = 580.0
+	rain_particles.scale_amount_min = 1.0
+	rain_particles.scale_amount_max = 1.8
+	rain_particles.color = Color(0.78, 0.88, 1.0, 0.75)
+	rain_particles.z_index = 15 # Capa superior por encima de canopia (12) y fachadas
+	add_child(rain_particles)
+
+	# Textura de salpicadura en cruz suave (3x3 px)
+	var splash_img := Image.create(3, 3, false, Image.FORMAT_RGBA8)
+	splash_img.fill(Color(0, 0, 0, 0))
+	splash_img.set_pixel(1, 0, Color(0.85, 0.92, 1.0, 0.60))
+	splash_img.set_pixel(0, 1, Color(0.85, 0.92, 1.0, 0.65))
+	splash_img.set_pixel(1, 1, Color(1.0, 1.0, 1.0, 0.95))
+	splash_img.set_pixel(2, 1, Color(0.85, 0.92, 1.0, 0.65))
+	splash_img.set_pixel(1, 2, Color(0.85, 0.92, 1.0, 0.60))
+	var splash_tex := ImageTexture.create_from_image(splash_img)
+
+	# 2. Salpicaduras de gotas en los adoquines y acera
+	rain_splashes = CPUParticles2D.new()
+	rain_splashes.name = "SalpicadurasLluvia"
+	rain_splashes.material = mat
+	rain_splashes.texture = splash_tex
+	rain_splashes.position = Vector2(world_width / 2.0, 275.0)
+	rain_splashes.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	rain_splashes.emission_rect_extents = Vector2(world_width / 2.0, 45.0)
+	rain_splashes.amount = 120
+	rain_splashes.lifetime = 0.22
+	rain_splashes.preprocess = 2.0
+	rain_splashes.direction = Vector2(0.0, -1.0)
+	rain_splashes.spread = 60.0
+	rain_splashes.gravity = Vector2(0.0, 320.0)
+	rain_splashes.initial_velocity_min = 25.0
+	rain_splashes.initial_velocity_max = 55.0
+	rain_splashes.scale_amount_min = 1.0
+	rain_splashes.scale_amount_max = 1.8
+	rain_splashes.color = Color(0.85, 0.92, 1.0, 0.65)
+	rain_splashes.z_index = 10
+	add_child(rain_splashes)
+
+	# 3. Audio ambiental de lluvia
+	_setup_rain_audio()
+
+
+func _generate_rain_audio_stream() -> AudioStreamWAV:
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = 22050
+	wav.stereo = false
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wav.loop_begin = 0
+	wav.loop_end = 22050 * 2
+	var total_samples := 22050 * 2
+	var bytes := PackedByteArray()
+	bytes.resize(total_samples * 2)
+	var noise_state := 1337
+	var lp := 0.0
+	for i in total_samples:
+		noise_state = (noise_state * 1103515245 + 12345) & 0x7fffffff
+		var white := (float(noise_state % 2000) / 1000.0) - 1.0
+		lp = lerpf(lp, white, 0.16)
+		var drop := 0.0
+		if (noise_state & 0xfff) < 8:
+			drop = ((float((noise_state >> 12) % 1000) / 1000.0) - 0.5) * 0.4
+		var sample := clampf((lp * 0.45 + drop) * 0.5, -1.0, 1.0)
+		var val := clampi(int(sample * 32767.0), -32768, 32767)
+		bytes.encode_s16(i * 2, val)
+	wav.data = bytes
+	return wav
+
+
+func _setup_rain_audio() -> void:
+	if not GameManager.audio_muted:
+		var stream := _generate_rain_audio_stream()
+		if stream:
+			rain_audio = AudioStreamPlayer.new()
+			rain_audio.name = "RainAudioPlayer"
+			rain_audio.stream = stream
+			rain_audio.volume_db = GameManager.get_sfx_db(-18.0)
+			rain_audio.autoplay = true
+			add_child(rain_audio)
+			rain_audio.play()
+
+
+func _trigger_duende_encounter() -> void:
+	_duende_spawned = true
+	_duende_running = true
+	
+	duende = CharacterNPC.new()
+	duende.name = "DuendeMarvin"
+	duende.character_id = "duende_marvin"
+	duende.display_name = "Duende Marvin"
+	duende.texture_path = "res://assets/sprites/characters/duende_32x48.png"
+	duende.walk_fps = 14.0
+	duende.position = Vector2(126, 345)
+	duende.z_index = 0
+	world.add_child(duende)
+	
+	duende.set_facing(CharacterNPC.Facing.UP)
+	duende.set_moving(true)
+	
+	if is_instance_valid(audio) and audio.has_method("play"):
+		audio.play("water_splash", 0.35, -3.0)
+
+
+func _process_duende(delta: float) -> void:
+	if not _duende_running or not is_instance_valid(duende) or _duende_peeking:
+		return
+	
+	var move_dist := 175.0 * delta
+	if duende.position.y - move_dist <= _duende_target_y:
+		duende.position = Vector2(126, _duende_target_y)
+		_duende_running = false
+		_duende_peeking = true
+		duende.set_moving(false)
+		duende.z_index = 1
+		duende.row_override = 7
+		duende.override_fps = 2.5
+		
+		# Material sin sombreado para que sus ojos y rostro pícaro brillen en la puerta oscura
+		if is_instance_valid(duende.sprite):
+			var mat := CanvasItemMaterial.new()
+			mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+			duende.sprite.material = mat
+		
+		# Registrar interacción con Duende Marvin en la entrada de la tienda
+		register(duende, "Hablar con Duende Marvin", _on_duende_marvin_interacted, func(): return true, 42.0)
+		
+		if is_instance_valid(hud):
+			hud.toast("¡Viste una figura escurrirse en la puerta de Artesanías Sagárnaga!", UIKit.GOLD_BRIGHT)
+		if is_instance_valid(player) and player.has_method("say"):
+			player.say("¿Qué demonios...? ¡¿Eso que corrió a la puerta era un duende?!", 3.0)
+		
+		if is_instance_valid(audio) and audio.has_method("play"):
+			audio.play("water_splash", 0.4, -6.0)
+	else:
+		duende.position.y -= move_dist
+		duende.set_facing(CharacterNPC.Facing.UP)
+
+
+func _on_duende_marvin_interacted() -> void:
+	if not _marvin_talked:
+		_marvin_talked = true
+		_record_npc_encounter("duende_marvin", "Duende Marvin")
+		say("duende_marvin_dialogo", func():
+			hud.toast("¡Duende Marvin te dio su bendición traviesa para la noche!", UIKit.GOLD_BRIGHT)
+			if is_instance_valid(audio) and audio.has_method("play"):
+				audio.play("clink")
+		)
+	else:
+		say("duende_marvin_repetir")

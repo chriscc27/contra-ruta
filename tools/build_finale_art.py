@@ -1787,6 +1787,9 @@ def final_a_3():
     shadow_ellipse(img, px0 + 122, pb, 120, 8, 110)
     siren_glow(img, px0 + 90, pb - pat.height + 10, 2)
     paste(img, pat, px0, pb - pat.height + 2)
+    # Rayos de sol y viñeta sobre el escenario (antes de los personajes para no crear ruido de dithering sobre sus caras)
+    sun_rays(img, (-30, 170), n=6, spread=0.32, strength=0.2, y_max=300)
+    vignette(img, 0.42, inner=0.55)
     # Barrio al fondo aplaudiendo y con escrituras en alto (×2)
     back = [("cholita", "paper", -1, 20), ("obrero", "clap", 0, 62), ("saltenera", "paper", 1, 104),
             ("estudiante", "clap", 0, 146), ("anticuchera", "paper", -1, 188), ("lustrabotas", "clap", 0, 230),
@@ -1802,8 +1805,6 @@ def final_a_3():
     sam = "samuel_noche" if exists(CHARS + "samuel_noche_32x48.png") else "samuel_villca"
     figure(img, char_frame(sam, 2, 1), 330, 284, k=3)
     figure(img, policia_frame(6), 446, 280, k=3, flip_x=True)
-    sun_rays(img, (-30, 170), n=6, spread=0.32, strength=0.2, y_max=300)
-    vignette(img, 0.42, inner=0.55)
     return img
 
 

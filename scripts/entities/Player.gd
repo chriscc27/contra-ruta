@@ -51,6 +51,8 @@ const SIX_SEVEN_WINDOW := 0.8
 const SIX_SEVEN_DURATION := 1.4
 var _six_window := 0.0
 var _six_seven_remaining := 0.0
+var bubble: SpeechBubble
+var _bubble_time := 0.0
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var six_seven: Node2D = $SixSeven
@@ -94,6 +96,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _bubble_time > 0.0:
+		_bubble_time -= delta
+		if _bubble_time <= 0.0 and bubble != null:
+			bubble.hide()
 	_six_window = maxf(0.0, _six_window - delta)
 	if not can_move or carrying:
 		_six_window = 0.0
@@ -236,3 +242,17 @@ func stumble(seconds: float) -> void:
 func face(direction: Vector2) -> void:
 	if direction != Vector2.ZERO:
 		_update_facing(direction)
+
+
+## Muestra un pensamiento o línea de diálogo flotante sobre Samuel sin pausar el juego.
+func say(text: String, seconds := 3.2) -> void:
+	if bubble == null:
+		bubble = SpeechBubble.new()
+		bubble.position = Vector2(0, -52)
+		bubble.font_size = 14
+		bubble.z_index = 35
+		bubble.z_as_relative = false
+		add_child(bubble)
+	bubble.text = text
+	bubble.show()
+	_bubble_time = seconds

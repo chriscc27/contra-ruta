@@ -18,6 +18,7 @@ func _init() -> void:
 	world_height = GROUND_SCRIPT.HEIGHT
 	stage_title = "MARTES  ·  SAN PEDRO  ·  06:00"
 	dialogue_file = "res://data/dialogues/martes.json"
+	music_track = "res://assets/audio/music/El Ritmo de la Hoyada.mp3"
 
 
 func crossing_columns() -> Array[int]:
@@ -163,7 +164,7 @@ func build_level() -> void:
 	var api := add_street_npc("api", "Vendedora de api", "vendedora", Vector2(384, 584))
 	api.set_facing(CharacterNPC.Facing.DOWN)
 	var buy_api_sp := func():
-		if GameManager.money_bs >= 4:
+		if GameManager.can_afford_optional(4):
 			GameManager.add_money(-4)
 			GameManager.add_energy(50.0)
 			audio.play("coin")
@@ -184,7 +185,7 @@ func build_level() -> void:
 	var heladero := add_street_npc("heladero", "Heladero", "joven_chompa", Vector2(1256, 612))
 	heladero.set_facing(CharacterNPC.Facing.DOWN)
 	var buy_helado_sp := func():
-		if GameManager.money_bs >= 2:
+		if GameManager.can_afford_optional(2):
 			GameManager.add_money(-2)
 			GameManager.add_energy(25.0)
 			audio.play("coin")

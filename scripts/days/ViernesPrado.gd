@@ -75,7 +75,7 @@ var _night_active := false
 var _lamp_time := 0.0
 
 const DISPUTE_LINES: Array[Dictionary] = [
-	{"speaker": "varita", "text": "¡Circule, le digo! ¡Está bloqueando la rampa peatonal!"},
+	{"speaker": "varita", "text": "¡Circule, le digo! ¡Está bloqueando toda la vereda!"},
 	{"speaker": "escolta", "text": "¡Es vehículo oficial de Inversiones Valdivia, oficial!"},
 	{"speaker": "varita", "text": "¡Me da igual de quién sea! ¡Licencia y documentos!"},
 	{"speaker": "escolta", "text": "¡Tenemos orden de gerencia para recoger archivos!"},
@@ -91,6 +91,7 @@ func _init() -> void:
 	world_height = 960
 	stage_title = "VIERNES  ·  EL PRADO (AV. 16 DE JULIO)  ·  16:45"
 	dialogue_file = "res://data/dialogues/viernes_prado.json"
+	music_track = "res://assets/audio/music/El Ritmo de la Hoyada.mp3"
 
 
 func build_level() -> void:
@@ -114,7 +115,7 @@ func build_level() -> void:
 	# Bandeja empieza oculta en la calle
 	_update_tray_visibility()
 
-	# 1. Vagoneta Valdivia estacionada en la rampa exterior (acera norte, X = 1700, Y = 224)
+	# 1. Vagoneta Valdivia estacionada encima de la vereda (acera norte, X = 1700, Y = 224)
 	var vag_tex: Texture2D = load("res://assets/sprites/vehicles/v2/vagoneta_valdivia.png")
 	if vag_tex == null:
 		vag_tex = load("res://assets/sprites/vehicles/vagoneta_valdivia.png")
@@ -526,7 +527,7 @@ func _update_varita_interaction() -> void:
 	if v_phase == ViernesPhase.AVISAR_VARITA and not _varita_denounced:
 		register(varita, "Denunciar vagoneta mal aparcada al Varita [E]", _talk_varita_denuncia, func(): return not is_inside_shop and not _varita_denounced and not is_in_cutscene(), 55.0)
 	elif v_phase == ViernesPhase.AVISAR_VARITA and _varita_denounced:
-		register(varita, "Varita de Tránsito (acudiendo a despejar la rampa)", func():
+		register(varita, "Varita de Tránsito (acudiendo a despejar la vereda)", func():
 			hud.toast("El Varita va camino a intervenir al chofer de la vagoneta.", UIKit.MUTED)
 		, func(): return not is_inside_shop, 55.0)
 	elif v_phase == ViernesPhase.DISCUSION_TRANSITO:
@@ -536,7 +537,7 @@ func _update_varita_interaction() -> void:
 			if v_phase == ViernesPhase.LLEGADA_PRADO:
 				hud.toast("El Varita está controlando el tráfico del cruce central.", UIKit.MUTED)
 			else:
-				hud.toast("El Varita ya despejó la rampa de acceso.", UIKit.MUTED)
+				hud.toast("El Varita ya despejó la vereda de acceso.", UIKit.MUTED)
 		, func(): return not is_inside_shop and not is_in_cutscene(), 55.0)
 
 
@@ -662,7 +663,7 @@ func enter_shop() -> void:
 		_spot_vagoneta()
 		return
 	elif v_phase == ViernesPhase.AVISAR_VARITA:
-		hud.toast("¡El escolta armado vigila la rampa! Denuncia la vagoneta al Varita primero.", UIKit.RED)
+		hud.toast("¡El escolta armado vigila la vereda! Denuncia la vagoneta al Varita primero.", UIKit.RED)
 		return
 
 	super.enter_shop()
@@ -1103,6 +1104,9 @@ func _on_contador_returned_angry(_pos: Vector2 = Vector2.ZERO) -> void:
 		if not is_instance_valid(contador):
 			return
 		contador.say("Aquí está lo del café y dos pesos de propina por el susto.", 1.8)
+		if not GameManager.has_item("mendez_tip_paid"):
+			GameManager.set_item("mendez_tip_paid", true)
+			GameManager.add_money(2)
 		audio.play("coins")
 		_animate_saco_pickup()
 		get_tree().create_timer(1.1, false).timeout.connect(_on_mendez_depart)
@@ -1176,6 +1180,8 @@ func _on_varita_returned_south(_pos: Vector2 = Vector2.ZERO) -> void:
 
 
 func _on_julia_despacho_done() -> void:
+	GameManager.pay_cafe_wage(GameManager.Day.VIERNES)
+	hud.toast("Julia te paga 50 Bs. por tu segundo turno y el cierre.", UIKit.GOLD_BRIGHT)
 	v_phase = ViernesPhase.DESPACHO_JULIA
 	_update_objective()
 	_update_tray_visibility()
@@ -1188,6 +1194,7 @@ func _buy_merienda_api() -> void:
 	if GameManager.money_bs >= 5:
 		_merienda_comprada = true
 		GameManager.add_money(-5)
+		GameManager.set_item("merienda_viernes", true)
 		GameManager.add_energy(60.0)
 		audio.play("coins")
 		audio.play("ting")

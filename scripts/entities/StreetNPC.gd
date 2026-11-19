@@ -28,8 +28,6 @@ var route_index := 0
 var target := Vector2.ZERO
 var current_speed := 0.0
 var stop_left := 0.0
-var row_override := -1
-var override_fps := 6.0
 ## Cono de visión opcional que sigue la dirección en la que mira.
 var cone: VisionCone
 var look_direction := Vector2.DOWN

@@ -28,6 +28,9 @@ const LANE_WEST_Y := 344.0   ## Carril inferior (línea de ruedas): hacia la izq
 const CITY_PROPS := "res://assets/sprites/props/city/%s.png"
 const PROP_SCRIPT := preload("res://scripts/entities/Prop.gd")
 const OBJECTIVE_GUIDE_SCRIPT := preload("res://scripts/ui/ObjectiveGuide.gd")
+const MUSIC_HOYADA := "res://assets/audio/music/El Ritmo de la Hoyada.mp3"
+const MUSIC_LINARES := "res://assets/audio/music/Sombras en Linares.mp3"
+const MUSIC_CONTRARUTA := "res://assets/audio/music/CONTRA-RUTA.mp3"
 ## Hojas de peatones que pasean por las aceras.
 const WALKER_SHEETS := ["oficinista", "estudiante", "senora", "joven_chompa", "obrero", "pasajero", "cholita", "vendedora", "saltenera"]
 const NORTH_WALK_Y := 232.0
@@ -37,6 +40,7 @@ const SOUTH_WALK_Y := 372.0
 @export var world_height := 576
 @export var stage_title := ""
 @export var dialogue_file := ""
+@export var music_track := ""
 
 var floor_layer: TileMapLayer
 var world: Node2D
@@ -105,6 +109,8 @@ func _ready() -> void:
 	GameManager.caught.connect(_on_caught)
 	build_level()
 	camera.reset_smoothing()
+	if not music_track.is_empty() and is_instance_valid(audio) and audio.has_method("play_music"):
+		audio.play_music(music_track)
 
 
 ## Las subclases montan aquí props, NPCs, tráfico y estado inicial.
@@ -689,7 +695,11 @@ func _build_ui() -> void:
 	ui.add_child(notebook)
 	notebook.resume_requested.connect(toggle_pause)
 	notebook.menu_requested.connect(func(): menu_requested.emit())
-	notebook.sound_toggled.connect(func(): audio.enabled = not audio.enabled)
+	notebook.sound_toggled.connect(func():
+		GameManager.toggle_audio_mute()
+		audio.enabled = not GameManager.audio_muted
+		hud.toast("Sonido: " + ("DESACTIVADO" if GameManager.audio_muted else "ACTIVADO"), UIKit.INK)
+	)
 	objective_guide = OBJECTIVE_GUIDE_SCRIPT.new()
 	objective_guide.player_ref = player
 	objective_guide.dialogue_ref = dialogue
@@ -722,11 +732,19 @@ func show_tutorial(title: String, text: String, seconds := 4.8) -> void:
 		hud.show_tutorial(title, text, seconds)
 
 
-func note(id: StringName, text: String, category := "pista", source := "", reliable := true) -> void:
+func note(id: StringName, text: String, category := "pista", source := "", reliable := true, toast_label := "") -> void:
 	if GameManager.has_note(id):
 		return
 	GameManager.add_note(id, text, category, source, reliable)
-	hud.toast("Libreta: " + text.substr(0, 26) + ("…" if text.length() > 26 else ""), UIKit.GREEN)
+	var label_to_show := toast_label
+	if label_to_show.is_empty():
+		if text.length() <= 38:
+			label_to_show = text
+		else:
+			var cut := text.substr(0, 36)
+			var last_space := cut.rfind(" ")
+			label_to_show = (cut.substr(0, last_space) if last_space > 15 else cut) + "…"
+	hud.toast("Libreta: " + label_to_show, UIKit.GREEN)
 
 
 func toggle_pause() -> void:
@@ -764,6 +782,8 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE)) and not finished and caught_screen == null and not _choice_open:
+		if is_instance_valid(ui.get_node_or_null("SettingsModal")):
+			return
 		get_viewport().set_input_as_handled()
 		toggle_pause()
 		return

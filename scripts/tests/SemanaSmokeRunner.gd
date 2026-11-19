@@ -336,6 +336,11 @@ func _run() -> void:
 		cebra = mi.cebras[0]
 	await interact_with(cebra, Vector2(0, 12))
 	check(cebra.is_holding_traffic() and cw.is_active(), "La Cebra levanta el PARE")
+	# Testigo determinista: el tráfico aleatorio puede no tener ningún auto llegando
+	# a este cruce durante la ventana de cuatro segundos (especialmente sin pantalla).
+	var witness := mi.add_vehicle("taxi_blanco", cw.position.y, cw.position.x + cw.half_width + 100.0, -1)
+	witness.position.x = cw.position.x + cw.half_width + witness.half_length() + 8.0
+	witness.current_speed = 0.0
 	# Vehículos que todavía no pisaban el paso al levantar el PARE: ninguno debe cruzarlo.
 	var approaching: Array = []
 	for v in get_tree().get_nodes_in_group("traffic"):
@@ -454,7 +459,7 @@ func _run() -> void:
 	# Entrada directa desde el menú de días
 	game._show_title()
 	game.start_day_from_menu(gm.Day.MIERCOLES)
-	check(gm.has_note(&"choco_sena") and gm.money_bs == 35, "El menú de días carga lo del Martes")
+	check(gm.has_note(&"choco_sena") and gm.money_bs == 4, "El menú carga 14 Bs. ganados menos 10 Bs. del dato")
 	await wait_stage("MiercolesPerez")
 	check(level() != null, "Miércoles se puede jugar directo")
 

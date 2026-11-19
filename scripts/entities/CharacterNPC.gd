@@ -21,6 +21,8 @@ var is_moving := false
 var anim_time := 0.0
 var walk_fps := 8.0
 var idle_fps := 3.0
+var row_override := -1
+var override_fps := 6.0
 
 func _ready() -> void:
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
@@ -82,8 +84,14 @@ func set_moving(moving: bool) -> void:
 
 func _apply_frame() -> void:
 	if is_animated and is_instance_valid(sprite):
-		var row: int = ROW_WALK[facing] if is_moving else ROW_IDLE[facing]
-		var fps := walk_fps if is_moving else idle_fps
+		var row: int
+		var fps: float
+		if row_override >= 0:
+			row = row_override
+			fps = override_fps
+		else:
+			row = ROW_WALK[facing] if is_moving else ROW_IDLE[facing]
+			fps = walk_fps if is_moving else idle_fps
 		var col := int(anim_time * fps) % COLUMNS
 		sprite.frame = row * COLUMNS + col
 

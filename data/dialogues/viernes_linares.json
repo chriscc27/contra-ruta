@@ -1,147 +1,420 @@
 {
   "intro_linares": [
-    {"speaker": "CALLE LINARES · VIERNES 20:30", "text": "El corazón colonial de La Paz brilla bajo un cielo suspendido de sombrillas de colores, pompones de lana y faroles cálidos."},
-    {"speaker": "SAMUEL VILLCA", "text": "Méndez ya cayó en la trampa de la cafetería y tengo las fotos de la llave en el teléfono."},
-    {"speaker": "SAMUEL VILLCA", "text": "El taller clandestino de El Choco está al fondo de la calle. Don Saturnino en el taller de máscaras conoce la contraseña de toques para que me abra el portón."},
-    {"speaker": "SAMUEL VILLCA", "text": "Con lo que cobré en la cafetería podré pagar el equipo en la ferretería y el saldo de la llave."}
+    {
+      "speaker": "CALLE LINARES · VIERNES 20:30",
+      "text": "La lluvia paceña cae sobre las sombrillas de colores, pompones de lana y adoquines coloniales. El corazón clandestino de la ciudad brilla bajo faroles cálidos."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Méndez ya cayó en la trampa de la cafetería y tengo las fotos de la llave en el teléfono."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "El taller clandestino de El Choco está al fondo de la calle. Don Saturnino en el taller de máscaras conoce la contraseña de toques para que me abra el portón."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Con lo que cobré en la cafetería podré pagar el equipo en la ferretería y el saldo de la llave."
+    }
   ],
   "remedios_textiles": [
-    {"speaker": "DOÑA REMEDIOS", "text": "¡Pasa pues caserito, mira qué linda chompa de alpaca baby tejida a mano! Nada de sintético chino, pura lana andina."},
-    {"speaker": "SAMUEL VILLCA", "text": "Buenas noches, doña Remedios. Lindas prendas, como siempre."},
-    {"speaker": "DOÑA REMEDIOS", "text": "¿Apurado, Samuelito? Date un paseíto por la calle, hijo. Tómate un café en Typica, escucha a Los Masis y habla con los artesanos antes de tus asuntos. La noche paceña cuida a quien camina con calma."}
+    {
+      "speaker": "DOÑA REMEDIOS",
+      "text": "¡Pasa pues caserito, mira qué linda chompa de alpaca baby tejida a mano! Nada de sintético chino, pura lana andina."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Buenas noches, doña Remedios. Lindas prendas, como siempre."
+    },
+    {
+      "speaker": "DOÑA REMEDIOS",
+      "text": "¿Apurado, Samuelito? Date un paseíto por la calle, hijo. Tómate un café en Typica, escucha a Los Masis y habla con los artesanos antes de tus asuntos. La noche paceña cuida a quien camina con calma."
+    }
   ],
   "eloy_lutier": [
-    {"speaker": "DON ELOY (LUTIER)", "text": "Esta madera de naranjillo canta con el viento de la noche, joven. En estas cuestas empedradas hasta los fantasmas coloniales se quedan a escuchar."},
-    {"speaker": "SAMUEL VILLCA", "text": "Don Eloy, ¿sabe por dónde anda El Choco?"},
-    {"speaker": "DON ELOY (LUTIER)", "text": "Ese bribón no asoma de día, pero su torno de cerrajería ya está prendido al fondo de la cuesta, pasando el taller de máscaras."},
-    {"speaker": "DON ELOY (LUTIER)", "text": "Fíjate en el portón colonial con mirilla de fierro y farol verdoso, casi al fondo de la cuesta. Dale tres toques secos y una pausa para que sepa que no es la policía."}
+    {
+      "speaker": "DON ELOY (LUTIER)",
+      "text": "Esta madera de naranjillo canta con el viento de la noche, joven. En estas cuestas empedradas hasta los fantasmas coloniales se quedan a escuchar."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Don Eloy, ¿sabe por dónde anda El Choco?"
+    },
+    {
+      "speaker": "DON ELOY (LUTIER)",
+      "text": "Ese bribón no asoma de día, pero su torno de cerrajería ya está prendido al fondo de la cuesta, pasando el taller de máscaras."
+    },
+    {
+      "speaker": "DON ELOY (LUTIER)",
+      "text": "Fíjate en el portón colonial con mirilla de fierro y farol verdoso, casi al fondo de la cuesta. Dale tres toques secos y una pausa para que sepa que no es la policía."
+    }
   ],
   "saturnino_mascaras": [
-    {"speaker": "DON SATURNINO", "text": "Treinta años moldeando diablos y morenos con yeso y hojalata para el Gran Poder y Oruro..."},
-    {"speaker": "DON SATURNINO", "text": "Valdivia querrá embargar minibuses y casas con letras chicas, pero la dignidad y la fiesta de La Paz no se las quita nadie. ¡Fuerza, Sam!"}
+    {
+      "speaker": "DON SATURNINO",
+      "text": "Treinta años moldeando diablos y morenos con yeso y hojalata para el Gran Poder y Oruro..."
+    },
+    {
+      "speaker": "DON SATURNINO",
+      "text": "Valdivia querrá embargar minibuses y casas con letras chicas, pero la dignidad y la fiesta de La Paz no se las quita nadie. ¡Fuerza, Sam!"
+    }
   ],
   "saturnino_mascara_detalle": [
-    {"speaker": "DON SATURNINO", "text": "Los ojos saltones son de vidrio soplado y los cuernos de hojalata dorada. Cuando bailas de Lucifer, sientes el retumbar de las bandas en el pecho."},
-    {"speaker": "DON SATURNINO", "text": "El Choco anda en su zaguán al fondo. Si vas a buscarlo, dale tres golpes secos y una pausa. Y ojo con las patrullas que andan rondando."}
+    {
+      "speaker": "DON SATURNINO",
+      "text": "Los ojos saltones son de vidrio soplado y los cuernos de hojalata dorada. Cuando bailas de Lucifer, sientes el retumbar de las bandas en el pecho."
+    },
+    {
+      "speaker": "DON SATURNINO",
+      "text": "El Choco anda en su zaguán al fondo. Si vas a buscarlo, dale tres golpes secos y una pausa. Y ojo con las patrullas que andan rondando."
+    }
   ],
   "matea_barista": [
-    {"speaker": "MATEA (BARISTA)", "text": "¡Hola Samuel! Este microlote es de Caranavi, cosechado a 1.600 metros en los Yungas. Un filtrado V60 te levanta el ánimo y te da energía al instante."},
-    {"speaker": "MATEA (BARISTA)", "text": "Los turistas quedan locos con nuestro café Geisha. En Bolivia tenemos el mejor grano del mundo."}
+    {
+      "speaker": "MATEA (BARISTA)",
+      "text": "¡Hola Samuel! Este microlote es de Caranavi, cosechado a 1.600 metros en los Yungas. Un filtrado V60 te levanta el ánimo y te da energía al instante."
+    },
+    {
+      "speaker": "MATEA (BARISTA)",
+      "text": "Los turistas quedan locos con nuestro café Geisha. En Bolivia tenemos el mejor grano del mundo."
+    }
   ],
   "matea_turistas": [
-    {"speaker": "MATEA (BARISTA)", "text": "A esta hora los turistas pasean fascinados sacando fotos a las sombrillas, pero no te descuides."},
-    {"speaker": "MATEA (BARISTA)", "text": "Más tarde la policía suele pasar en patrullas a dispersar la calle por el control nocturno. Haz tus vueltas pronto, Samuel."}
+    {
+      "speaker": "MATEA (BARISTA)",
+      "text": "A esta hora los turistas pasean fascinados sacando fotos a las sombrillas, pero no te descuides."
+    },
+    {
+      "speaker": "MATEA (BARISTA)",
+      "text": "Más tarde la policía suele pasar en patrullas a dispersar la calle por el control nocturno. Haz tus vueltas pronto, Samuel."
+    }
   ],
   "sebastien_fotografo": [
-    {"speaker": "TURISTA CON CÁMARA", "text": "¡Ah, bonsoir! Perdón por bloquear el paso... Solo estoy maravillado con los colores de estas sombrillas sobre los adoquines húmedos. ¿Te molestaría si tomo una foto con tu silueta pasando bajo las luces?"}
+    {
+      "speaker": "TURISTA CON CÁMARA",
+      "text": "¡Ah, bonsoir! Perdón por bloquear el paso... Solo estoy maravillado con los colores de estas sombrillas sobre los adoquines húmedos. ¿Te molestaría si tomo una foto con tu silueta pasando bajo las luces?"
+    }
   ],
   "sebastien_foto_posar": [
-    {"speaker": "TURISTA CON CÁMARA", "text": "¡Clac! ¡Magnifique! Esa luz dorada sobre tu chamarra bajo el techo de sombrillas... ¡C'est de la poésie pure!"},
-    {"speaker": "TURISTA CON CÁMARA", "text": "Merci beaucoup, amigo. Me llamo Sébastien, viajo desde Lyon. Esta foto irá a mi exposición de Sudamérica. ¡Bonne chance!"}
+    {
+      "speaker": "TURISTA CON CÁMARA",
+      "text": "¡Clac! ¡Magnifique! Esa luz dorada sobre tu chamarra bajo el techo de sombrillas... ¡C'est de la poésie pure!"
+    },
+    {
+      "speaker": "TURISTA CON CÁMARA",
+      "text": "Merci beaucoup, amigo. Me llamo Sébastien, viajo desde Lyon. Esta foto irá a mi exposición de Sudamérica. ¡Bonne chance!"
+    }
   ],
   "gareth_mochilero": [
-    {"speaker": "SAMUEL VILLCA", "text": "Buenas noches. ¿Qué tal el viaje, amigos?"},
-    {"speaker": "MOCHILERO EN BANCA", "text": "Uff, mate... Esta cuesta empedrada con mochila de 20 kilos a 3.600 metros casi me revienta los pulmones. ¿Es normal marearse tanto?"},
-    {"speaker": "SAMUEL VILLCA", "text": "Es el soroche de la altura. Tienen que caminar lento y tomarse un mate de coca caliente en la chiflería de al frente."},
-    {"speaker": "MOCHILERO EN BANCA", "text": "Cheers for the advice, brother! I'm Gareth and this is Emma. La calle iluminada es alucinante, valió cada paso de subida."}
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Buenas noches. ¿Qué tal el viaje, amigos?"
+    },
+    {
+      "speaker": "MOCHILERO EN BANCA",
+      "text": "Uff, mate... Esta cuesta empedrada con mochila de 20 kilos a 3.600 metros casi me revienta los pulmones. ¿Es normal marearse tanto?"
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Es el soroche de la altura. Tienen que caminar lento y tomarse un mate de coca caliente en la chiflería de al frente."
+    },
+    {
+      "speaker": "MOCHILERO EN BANCA",
+      "text": "Cheers for the advice, brother! I'm Gareth and this is Emma. La calle iluminada es alucinante, valió cada paso de subida."
+    }
   ],
   "takashi_viajero": [
-    {"speaker": "SAMUEL VILLCA", "text": "Buenas noches. ¿Buscando algún recuerdo?"},
-    {"speaker": "TURISTA EN VITRINA", "text": "¡Konbanwa! Sí, estaba mirando este pequeño muñequito sonriente con saquitos de plata y billetitos... Ekeko, ¿verdad?"},
-    {"speaker": "SAMUEL VILLCA", "text": "Así es, es el Ekeko, el dios de la abundancia. Si le invitas un cigarrito encendido los viernes y le echas alcohol de ch'alla, te cumple lo que pidas."},
-    {"speaker": "TURISTA EN VITRINA", "text": "¡Qué fascinante tradición! Me llamo Takashi, vengo de Osaka. Que el Ekeko te traiga mucha fortuna y protección a ti también esta noche, amigo."}
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Buenas noches. ¿Buscando algún recuerdo?"
+    },
+    {
+      "speaker": "TURISTA EN VITRINA",
+      "text": "¡Konbanwa! Sí, estaba mirando este pequeño muñequito sonriente con saquitos de plata y billetitos... Ekeko, ¿verdad?"
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Así es, es el Ekeko, el dios de la abundancia. Si le invitas un cigarrito encendido los viernes y le echas alcohol de ch'alla, te cumple lo que pidas."
+    },
+    {
+      "speaker": "TURISTA EN VITRINA",
+      "text": "¡Qué fascinante tradición! Me llamo Takashi, vengo de Osaka. Que el Ekeko te traiga mucha fortuna y protección a ti también esta noche, amigo."
+    }
   ],
   "yatiri_calle_linares": [
-    {"speaker": "YATIRI DON CARLOS", "text": "Pasa, Samuelito... El viento de la noche trae secretos de Pura Pura. Siéntate frente a la mesa ritual."},
-    {"speaker": "YATIRI DON CARLOS", "text": "Veo metales fríos en tu bolsillo... y un camino oscuro mañana entre los rieles de la ladera norte."}
+    {
+      "speaker": "YATIRI DON CARLOS",
+      "text": "Pasa, Samuelito... El viento de la noche trae secretos de Pura Pura. Siéntate frente a la mesa ritual."
+    },
+    {
+      "speaker": "YATIRI DON CARLOS",
+      "text": "Veo metales fríos en tu bolsillo... y un camino oscuro mañana entre los rieles de la ladera norte."
+    }
   ],
   "yatiri_lectura_coca": [
-    {"speaker": "YATIRI DON CARLOS", "text": "*[EL SABIO ANDINO LANZA TRES PUÑADOS DE COCA SOBRE EL AGUAYO VERDE Y OBSERVA EN SILENCIO]*"},
-    {"speaker": "YATIRI DON CARLOS", "text": "Tres hojas de cara y una doblada... La puerta de hierro se abrirá ante tu mano, pero el corazón del guardián de cuatro patas no entiende de llaves."},
-    {"speaker": "YATIRI DON CARLOS", "text": "Si vas a los galpones de Pura Pura, no olvides comprar recortes de carne donde Doña Pastora la anticuchera para calmar al perro. Y pásate por Typica a llenar tu termo de café. Toma esta ruda de sahumerio (-10 sospecha)."}
+    {
+      "speaker": "YATIRI DON CARLOS",
+      "text": "*[EL SABIO ANDINO LANZA TRES PUÑADOS DE COCA SOBRE EL AGUAYO VERDE Y OBSERVA EN SILENCIO]*"
+    },
+    {
+      "speaker": "YATIRI DON CARLOS",
+      "text": "Tres hojas de cara y una doblada... La puerta de hierro se abrirá ante tu mano, pero el corazón del guardián de cuatro patas no entiende de llaves."
+    },
+    {
+      "speaker": "YATIRI DON CARLOS",
+      "text": "Si vas a los galpones de Pura Pura, no olvides comprar recortes de carne donde Doña Pastora la anticuchera para calmar al perro. Y pásate por Typica a llenar tu termo de café. Toma esta ruda de sahumerio (-10 sospecha)."
+    }
   ],
   "choco_puerta_bloqueada": [
-    {"speaker": "VOZ TRAS EL PORTÓN", "text": "¡Largo de aquí! No abro a desconocidos ni a soplones de la policía. ¡Circule antes de que suelte a los perros!"},
-    {"speaker": "SAMUEL VILLCA", "text": "(Maldición... El Choco desconfía de cualquiera que llegue sin la contraseña clandestina)."},
-    {"speaker": "SAMUEL VILLCA", "text": "(Don Saturnino en el taller de máscaras de La Diablada o Don Eloy en la luthería son del barrio y deben saber la clave de golpes)."}
+    {
+      "speaker": "VOZ TRAS EL PORTÓN",
+      "text": "¡Largo de aquí! No abro a desconocidos ni a soplones de la policía. ¡Circule antes de que suelte a los perros!"
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "(Maldición... El Choco desconfía de cualquiera que llegue sin la contraseña clandestina)."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "(Don Saturnino en el taller de máscaras de La Diablada o Don Eloy en la luthería son del barrio y deben saber la clave de golpes)."
+    }
   ],
   "puerta_choco_secreta": [
-    {"speaker": "PORTÓN COLONIAL", "text": "*[TOC... TOC... TOC... PAUSA... TOC]* Golpeas los pesados maderos de roble con el ritmo clandestino acordado."},
-    {"speaker": "MIRILLA METÁLICA", "text": "*[CHIRRIDO METÁLICO]* Se desliza una pequeña mirilla de hierro en el portón. Unos ojos desconfiados asoman entre la penumbra."},
-    {"speaker": "EL CHOCO", "text": "¿Quién carajos es a esta hora? El taller está cerrado."},
-    {"speaker": "SAMUEL VILLCA", "text": "Busco un duplicado sin factura. Vengo del cajón tres del Obelisco con las fotos de la llave."},
-    {"speaker": "EL CHOCO", "text": "¡Samuel! Pásame las fotos por la mirilla... A ver... Cara A, cara B sobre el papel milimetrado. ¡Impecable! Se notan claritos los seis dientes de la combinación."}
+    {
+      "speaker": "PORTÓN COLONIAL",
+      "text": "*[TOC... TOC... TOC... PAUSA... TOC]* Golpeas los pesados maderos de roble con el ritmo clandestino acordado."
+    },
+    {
+      "speaker": "MIRILLA METÁLICA",
+      "text": "*[CHIRRIDO METÁLICO]* Se desliza una pequeña mirilla de hierro en el portón. Unos ojos desconfiados asoman entre la penumbra."
+    },
+    {
+      "speaker": "EL CHOCO",
+      "text": "¿Quién carajos es a esta hora? El taller está cerrado."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Busco un duplicado sin factura. Vengo de parte del lustrabotas del Obelisco, con las fotos de la llave."
+    },
+    {
+      "speaker": "EL CHOCO",
+      "text": "¡Samuel! Pásame las fotos por la mirilla... A ver... Cara A, cara B sobre el papel milimetrado. ¡Impecable! Se notan claritos los seis dientes de la combinación."
+    }
   ],
   "choco_encargo_espera": [
-    {"speaker": "EL CHOCO", "text": "Tallar y templar una llave de doble paleta al micrómetro no es cosa de dos segundos. Me tomará unos minutos calibrar los dientes en el torno suizo."},
-    {"speaker": "EL CHOCO", "text": "No te quedes aquí parado en la acera llamando la atención de la guardia. Mientras termino, cruzá a la ferretería de Don Hilarión."},
-    {"speaker": "EL CHOCO", "text": "Dile que vas de mi parte. Él tiene listo tu equipo de infiltración: linterna táctica, alicate para los fusibles y pertrechos."},
-    {"speaker": "EL CHOCO", "text": "Cuando tengas tu equipo, vuelve a tocar la mirilla. Para entonces tendré tu llave maestra y las ganzúas listas."}
+    {
+      "speaker": "EL CHOCO",
+      "text": "Tallar y templar una llave de doble paleta al micrómetro no es cosa de dos segundos. Me tomará unos minutos calibrar los dientes en el torno suizo."
+    },
+    {
+      "speaker": "EL CHOCO",
+      "text": "No te quedes aquí parado en la acera llamando la atención de la guardia. Mientras termino, cruzá a la ferretería de Don Hilarión."
+    },
+    {
+      "speaker": "EL CHOCO",
+      "text": "Dile que vas de mi parte. Él tiene listo tu equipo de infiltración: linterna táctica, alicate para los fusibles y pertrechos."
+    },
+    {
+      "speaker": "EL CHOCO",
+      "text": "Cuando tengas tu equipo, vuelve a tocar la mirilla. Para entonces tendré tu llave maestra y las ganzúas listas."
+    }
   ],
   "choco_aun_trabajando": [
-    {"speaker": "MIRILLA METÁLICA", "text": "*[CHIRRIDO METÁLICO]* El Choco asoma brevemente con gafas de protección y una lima de precisión en la mano."},
-    {"speaker": "EL CHOCO", "text": "¡Calma, muchacho! Todavía estoy templando los dientes de la llave en el torno suizo. No te quedes parado en la calle."},
-    {"speaker": "EL CHOCO", "text": "Cruza a la ferretería de Don Hilarión por tu equipo. Vuelve cuando lo tengas listo en mano."}
+    {
+      "speaker": "MIRILLA METÁLICA",
+      "text": "*[CHIRRIDO METÁLICO]* El Choco asoma brevemente con gafas de protección y una lima de precisión en la mano."
+    },
+    {
+      "speaker": "EL CHOCO",
+      "text": "¡Calma, muchacho! Todavía estoy templando los dientes de la llave en el torno suizo. No te quedes parado en la calle."
+    },
+    {
+      "speaker": "EL CHOCO",
+      "text": "Cruza a la ferretería de Don Hilarión por tu equipo. Vuelve cuando lo tengas listo en mano."
+    }
   ],
   "choco_entrega_llave": [
-    {"speaker": "PORTÓN COLONIAL", "text": "*[TOC... TOC... TOC... PAUSA... TOC]* Golpeas la mirilla con la señal clandestina acordada."},
-    {"speaker": "MIRILLA METÁLICA", "text": "*[CHIRRIDO METÁLICO]* La mirilla se abre de golpe. Un olor a limaduras de bronce y aceite templado escapa del taller."},
-    {"speaker": "EL CHOCO", "text": "¡Justo a tiempo, Samuel! Acabo de pulir el último diente en el torno suizo. Mira esta belleza: Llave Maestra física de Pura Pura templada en bronce y acero."},
-    {"speaker": "EL CHOCO", "text": "Y toma este estuche con dos ganzúas de acero templado para la caja fuerte de los pagarés."},
-    {"speaker": "SAMUEL VILLCA", "text": "Cumpliste, Choco. Aquí tienes los treinta bolivianos del saldo acordado."},
-    {"speaker": "EL CHOCO", "text": "Trato cerrado. Ya tienes la llave, las ganzúas y todo tu equipo listo para infiltrarte en Pura Pura."},
-    {"speaker": "EL CHOCO", "text": "Ahora sal de la calle Linares hacia la Plaza San Francisco antes de que la guardia municipal cierre el paso."}
+    {
+      "speaker": "PORTÓN COLONIAL",
+      "text": "*[TOC... TOC... TOC... PAUSA... TOC]* Golpeas la mirilla con la señal clandestina acordada."
+    },
+    {
+      "speaker": "MIRILLA METÁLICA",
+      "text": "*[CHIRRIDO METÁLICO]* La mirilla se abre de golpe. Un olor a limaduras de bronce y aceite templado escapa del taller."
+    },
+    {
+      "speaker": "EL CHOCO",
+      "text": "¡Justo a tiempo, Samuel! Acabo de pulir el último diente en el torno suizo. Mira esta belleza: Llave Maestra física de Pura Pura templada en bronce y acero."
+    },
+    {
+      "speaker": "EL CHOCO",
+      "text": "Y toma este estuche con dos ganzúas de acero templado para la caja fuerte de los pagarés."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Cumpliste, Choco. Aquí tienes el saldo acordado de la llave."
+    },
+    {
+      "speaker": "EL CHOCO",
+      "text": "Trato cerrado. Ya tienes la llave, las ganzúas y todo tu equipo listo para infiltrarte en Pura Pura."
+    },
+    {
+      "speaker": "EL CHOCO",
+      "text": "Ahora sal de la calle Linares hacia la Plaza San Francisco antes de que la guardia municipal cierre el paso."
+    }
   ],
   "choco_entrega_inmediata": [
-    {"speaker": "EL CHOCO", "text": "Y veo que ya fuiste precavido y compraste tus herramientas, la carne y el termo de café. Excelente."},
-    {"speaker": "EL CHOCO", "text": "Dame dos minutos mientras fijo la llave en bruto en el torno suizo..."},
-    {"speaker": "TORNO DE CERRAJERÍA", "text": "*[CHISPAS METÁLICAS Y ZUMBIDO AGUDO DE CORTE: BRRRRR-KLINK]*"},
-    {"speaker": "EL CHOCO", "text": "¡Listo! Aquí tienes la Llave Maestra física de Pura Pura y tu estuche con dos ganzúas."},
-    {"speaker": "SAMUEL VILLCA", "text": "Cumpliste, Choco. Aquí tienes los treinta bolivianos del saldo acordado."},
-    {"speaker": "EL CHOCO", "text": "Trato cerrado. Tienes todo tu equipo completo. Ahora sal de la calle Linares hacia la Plaza San Francisco antes de que la guardia cierre el paso."}
+    {
+      "speaker": "EL CHOCO",
+      "text": "Y veo que ya fuiste precavido y compraste tus herramientas, la carne y el termo de café. Excelente."
+    },
+    {
+      "speaker": "EL CHOCO",
+      "text": "Dame dos minutos mientras fijo la llave en bruto en el torno suizo..."
+    },
+    {
+      "speaker": "TORNO DE CERRAJERÍA",
+      "text": "*[CHISPAS METÁLICAS Y ZUMBIDO AGUDO DE CORTE: BRRRRR-KLINK]*"
+    },
+    {
+      "speaker": "EL CHOCO",
+      "text": "¡Listo! Aquí tienes la Llave Maestra física de Pura Pura y tu estuche con dos ganzúas."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Cumpliste, Choco. Aquí tienes el saldo acordado de la llave."
+    },
+    {
+      "speaker": "EL CHOCO",
+      "text": "Trato cerrado. Tienes todo tu equipo completo. Ahora sal de la calle Linares hacia la Plaza San Francisco antes de que la guardia cierre el paso."
+    }
   ],
   "ferreteria_tuerca_oro": [
-    {"speaker": "DON HILARIÓN (FERRETERO)", "text": "Buenas noches, Samuel. El Choco me avisó que pasarías a recoger pertrechos."},
-    {"speaker": "DON HILARIÓN (FERRETERO)", "text": "Tengo listo el equipo para mañana: linterna táctica de haz regulado, alicate aislado para fusibles y pertrechos de apoyo. Elige en el mostrador."}
+    {
+      "speaker": "DON HILARIÓN (FERRETERO)",
+      "text": "Buenas noches, Samuel. El Choco me avisó que pasarías a recoger pertrechos."
+    },
+    {
+      "speaker": "DON HILARIÓN (FERRETERO)",
+      "text": "Tengo listo el equipo para mañana: linterna táctica de haz regulado, alicate aislado para fusibles y pertrechos de apoyo. Elige en el mostrador."
+    }
   ],
   "patrulla_alerta": [
-    {"speaker": "GUARDIA MUNICIPAL", "text": "¡Atención peatones! Mantengan la circulación despejada. Ronda de control nocturno por orden de la subalcaldía."},
-    {"speaker": "SAMUEL VILLCA", "text": "(Disimula mirando las sombrillas y las artesanías... que no sospechen nada de lo que llevo en los bolsillos)."}
+    {
+      "speaker": "GUARDIA MUNICIPAL",
+      "text": "¡Atención peatones! Mantengan la circulación despejada. Ronda de control nocturno por orden de la subalcaldía."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "(Disimula mirando las sombrillas y las artesanías... que no sospechen nada de lo que llevo en los bolsillos)."
+    }
   ],
   "mural_condor_inspeccion": [
-    {"speaker": "MURAL ANDINO", "text": "El Vuelo del Cóndor y la Chakana: 'El cielo pertenece a los que resisten'. El street art paceño iluminado por las bombillas doradas."}
+    {
+      "speaker": "MURAL ANDINO",
+      "text": "El Vuelo del Cóndor y la Chakana: 'El cielo pertenece a los que resisten'. El street art paceño iluminado por las bombillas doradas."
+    }
   ],
   "mural_cholita_inspeccion": [
-    {"speaker": "MURAL ANDINO", "text": "La Cholita Galáctica: 'Jaqi Kamani - Poder de la Pollera'. Un stencil moderno que celebra la fuerza de las mujeres de San Pedro y La Paz."}
+    {
+      "speaker": "MURAL ANDINO",
+      "text": "La Cholita Galáctica: 'Jaqi Kamani - Poder de la Pollera'. Un stencil moderno que celebra la fuerza de las mujeres de San Pedro y La Paz."
+    }
   ],
   "mural_diablada_inspeccion": [
-    {"speaker": "MURAL ANDINO", "text": "La Máscara del Diablo Neón: Pintura fluorescente que parece arder con luz propia bajo los LEDs violetas de las sombrillas."}
+    {
+      "speaker": "MURAL ANDINO",
+      "text": "La Máscara del Diablo Neón: Pintura fluorescente que parece arder con luz propia bajo los LEDs violetas de las sombrillas."
+    }
   ],
   "mural_illimani_inspeccion": [
-    {"speaker": "MURAL ANDINO", "text": "Achachila Illimani: Los tres picos nevados recortados sobre la noche paceña, vigilando en silencio toda la ciudad."}
+    {
+      "speaker": "MURAL ANDINO",
+      "text": "Achachila Illimani: Los tres picos nevados recortados sobre la noche paceña, vigilando en silencio toda la ciudad."
+    }
   ],
   "folk_los_masis": [
-    {"speaker": "LOS MASIS (MÚSICA ANDINA)", "text": "¡Buenas noches, paisano! Somos el grupo folklórico 'Los Masis'. Estamos regalándole una cuequita y un huayño a la calle antes de subir a la peña folklórica."},
-    {"speaker": "SAMUEL VILLCA", "text": "Suena hermoso, maestros. El charango, las quenas y las zampoñas le dan vida a estas sombrillas de noche."},
-    {"speaker": "LOS MASIS (MÚSICA ANDINA)", "text": "La música andina es la fuerza y la memoria viva de nuestro pueblo, muchacho. Ni el frío ni las penas apagan este canto."}
+    {
+      "speaker": "LOS MASIS (MÚSICA ANDINA)",
+      "text": "¡Buenas noches, paisano! Somos el grupo folklórico 'Los Masis'. Estamos regalándole una cuequita y un huayño a la calle antes de subir a la peña folklórica."
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "Suena hermoso, maestros. El charango, las quenas y las zampoñas le dan vida a estas sombrillas de noche."
+    },
+    {
+      "speaker": "LOS MASIS (MÚSICA ANDINA)",
+      "text": "La música andina es la fuerza y la memoria viva de nuestro pueblo, muchacho. Ni el frío ni las penas apagan este canto."
+    }
   ],
   "folk_instrumentos_lore": [
-    {"speaker": "DIRECTOR DE LOS MASIS", "text": "Las zampoñas y quenas son de caña de los valles interandinos, curadas al sol y al humo para que el sonido no desafine con el frío."},
-    {"speaker": "DIRECTOR DE LOS MASIS", "text": "Y este charanguito es de madera maciza de naranjillo. Tiene diez cuerdas templadas que lloran y alegran el corazón al mismo tiempo."}
+    {
+      "speaker": "DIRECTOR DE LOS MASIS",
+      "text": "Las zampoñas y quenas son de caña de los valles interandinos, curadas al sol y al humo para que el sonido no desafine con el frío."
+    },
+    {
+      "speaker": "DIRECTOR DE LOS MASIS",
+      "text": "Y este charanguito es de madera maciza de naranjillo. Tiene diez cuerdas templadas que lloran y alegran el corazón al mismo tiempo."
+    }
   ],
   "folk_solo_agradecimiento": [
-    {"speaker": "DIRECTOR DE LOS MASIS", "text": "¡Eso, con alma y corazón! ¡Un repique de charango para el hermano que apoya el arte nacional!"},
-    {"speaker": "PEATOR (APLAUSO)", "text": "¡Bravo muchachos! ¡Jallalla la cueca paceña!"}
+    {
+      "speaker": "DIRECTOR DE LOS MASIS",
+      "text": "¡Eso, con alma y corazón! ¡Un repique de charango para el hermano que apoya el arte nacional!"
+    },
+    {
+      "speaker": "PEATOR (APLAUSO)",
+      "text": "¡Bravo muchachos! ¡Jallalla la cueca paceña!"
+    }
   ],
   "pastora_anticuchera": [
-    {"speaker": "DOÑA PASTORA", "text": "¡Buenas noches, joven! Salen anticuchos calientes al carbón con papita con cáscara y salsa de maní picante."},
-    {"speaker": "DOÑA PASTORA", "text": "También guardo recortes frescos de carne y grasa en papel periódico. Varios vecinos me compran para apaciguar a los perros bravos del barrio."}
+    {
+      "speaker": "DOÑA PASTORA",
+      "text": "¡Buenas noches, joven! Salen anticuchos calientes al carbón con papita con cáscara y salsa de maní picante."
+    },
+    {
+      "speaker": "DOÑA PASTORA",
+      "text": "También guardo recortes frescos de carne y grasa en papel periódico. Varios vecinos me compran para apaciguar a los perros bravos del barrio."
+    }
   ],
   "pastora_perros_consejo": [
-    {"speaker": "DOÑA PASTORA", "text": "Si te cruzas con un perro guardián rabioso en la noche, no salgas corriendo que te muerde. Le tiras un buen bife de recorte y mientras mastica pasas sin ruido."}
+    {
+      "speaker": "DOÑA PASTORA",
+      "text": "Si te cruzas con un perro guardián rabioso en la noche, no salgas corriendo que te muerde. Le tiras un buen bife de recorte y mientras mastica pasas sin ruido."
+    }
   ],
   "matea_termo_info": [
-    {"speaker": "MATEA (BARISTA)", "text": "Te preparé un termo de acero con café Geisha de los Yungas bien concentrado."},
-    {"speaker": "MATEA (BARISTA)", "text": "Tiene tres dosis de cafeína pura. Cuando sientas que el cuerpo no te da más o te falte el aire al correr, dale un buen trago al termo y vas a recuperar las fuerzas de golpe."}
+    {
+      "speaker": "MATEA (BARISTA)",
+      "text": "Te preparé un termo de acero con café Geisha de los Yungas bien concentrado."
+    },
+    {
+      "speaker": "MATEA (BARISTA)",
+      "text": "Tiene tres dosis de cafeína pura. Cuando sientas que el cuerpo no te da más o te falte el aire al correr, dale un buen trago al termo y vas a recuperar las fuerzas de golpe."
+    }
+  ],
+  "duende_marvin_dialogo": [
+    {
+      "speaker": "DUENDE MARVIN",
+      "text": "¡Je, je, je! ¿Qué me miras, humano? ¡Casi me pisas en la calle mojada!"
+    },
+    {
+      "speaker": "SAMUEL VILLCA",
+      "text": "¿Un... duende de verdad? ¿Qué haces escondido en la puerta de esta tienda de artesanías?"
+    },
+    {
+      "speaker": "DUENDE MARVIN",
+      "text": "¡Me llamo Marvin, pues! Vine por la lluvia, las sombrillas de colores y las monedas brillantes que se les caen a los turistas distraídos."
+    },
+    {
+      "speaker": "DUENDE MARVIN",
+      "text": "¡Shhh! No le digas a la casera que estoy aquí o me espanta con su escoba. ¡Toma esta suerte andina para tu noche, je, je!"
+    }
+  ],
+  "duende_marvin_repetir": [
+    {
+      "speaker": "DUENDE MARVIN",
+      "text": "¡Je, je! Sigue tu camino con cuidado, Samuel. Cuídate de las patrullas y no pises los charcos hondos."
+    }
   ]
 }

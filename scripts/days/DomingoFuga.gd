@@ -2,10 +2,10 @@ extends Node2D
 ## DOMINGO · FINAL B · «¡A Contra-Ruta!» — persecución arcade de 45 s en la 131.
 ##
 ## Vista lateral con parallax al amanecer (cielo fijo → ladera → casas → calle). La 131 de
-## Don Torrico baja en contra-ruta hacia la derecha: todo el tráfico viene de frente.
+## Don Torrico avanza hacia la derecha; el tráfico viene de frente hacia la izquierda.
 ## - W/S o Flechas: cambio de carril (tween de 0.15 s, con buffer de entrada).
-## - X/Espacio: bocina/voceo (recarga de 4 s). Junto a un minibús aliado detenido en la
-##   acera, este sale detrás de la 131 y le cierra el carril a las vagonetas de Valdivia.
+## - X/Espacio: bocina/voceo (recarga de 4 s). Los taxis y minibuses del tráfico pueden
+##   ayudar a frenar a las vagonetas, cambiando de carril solo si hay espacio detrás de la 131.
 ## - 3 LLANTAS (impactos). Al tercero la 131 pincha y la fuga se reinicia al instante, sin
 ##   recargar el tramo (y con un poco menos de tráfico: se gana al 2º–3er intento).
 ## - PERSECUCIÓN: las vagonetas negras vienen desde atrás; si el medidor llega al tope, te
@@ -42,15 +42,12 @@ const RUN_TIME := FugaGenerator.RUN_TIME
 const MAX_HEALTH := 3
 const INVULN_TIME := 1.2
 const HORN_COOLDOWN := 4.0
-## Instantes en que cada minibús aliado pasa junto a la 131.
-const ALLY_TIMES := [18.0, 25.0, 32.0, 39.0]
-const ALLY_KINDS := ["minibus_verde", "minibus_celeste", "minibus_rojo", "minibus_verde"]
-## Ventana (x relativa a la 131) en la que la bocina alcanza al aliado.
-const ALLY_RANGE := Vector2(-150.0, 215.0)
+## Aliados tomados del trafico existente, sin spawns adicionales.
+const ALLY_KINDS := ["taxi_blanco", "taxi_radio", "minibus_celeste", "minibus_rojo"]
+const ALLY_RANGE := Vector2(-170.0, 215.0)
 const ALLY_DROP := 60.0
-const ALLY_BLOCK := 4.5
-const ALLY_HOLD_X := 40.0
-## Persecución: entra la primera vagoneta, sube por fase, embestida al tope.
+const ALLY_BLOCK := 2.0
+const ALLY_MERGE_TIME := 0.28
 const PURSUIT_START := 6.0
 const PURSUIT_ENTRY := 22.0
 const PURSUIT_RATE := [0.0, 2.6, 4.0, 5.6]
@@ -58,7 +55,7 @@ const PURSUIT_HIT := 8.0
 const PURSUIT_HONK := 5.0
 const RAM_RESET := 42.0
 const SECOND_VAGONETA_T := 30.0
-## Reloj: 06:07 → 06:52 (un minuto por segundo de carrera).
+## Reloj: 06:07 → 06:52 (montaje arcade: un minuto narrativo por segundo).
 const CLOCK_START := 6 * 60 + 7
 const BRAKE_TIME := 2.0
 const RADIO_STOP_X := 330.0
@@ -126,7 +123,6 @@ var radio: Sprite2D
 var obstacles: Array[Dictionary] = []
 var pending: Array[Dictionary] = []
 var allies: Array[Dictionary] = []
-var ally_spawned: Array[bool] = []
 var vags: Array[Dictionary] = []
 
 var ui_layer: CanvasLayer
@@ -150,7 +146,7 @@ var _lane_pick_t := 0.0
 var _anim_t := 0.0
 var _rng := RandomNumberGenerator.new()
 var _hint_tween: Tween
-## La vagoneta frena por el tráfico de frente como mucho cada 1.5 s.
+## La vagoneta frena por el tráfico lento como mucho cada 1.5 s.
 var _brake_until := 0.0
 
 
@@ -160,6 +156,8 @@ func _ready() -> void:
 	if audio == null:
 		audio = AUDIO_SCRIPT.new()
 		add_child(audio)
+	if is_instance_valid(audio) and audio.has_method("play_music"):
+		audio.play_music("res://assets/audio/music/CONTRA-RUTA.mp3", 0.6, -14.0)
 	GameManager.ending = GameManager.Ending.B_CONTRARUTA
 	_rng.randomize()
 	seed_base = _rng.randi()
@@ -369,11 +367,9 @@ func _reset_run() -> void:
 	pending.clear()
 	avisos.items.clear()
 	_clear_allies()
-	ally_spawned.clear()
-	for i in ALLY_TIMES.size():
-		ally_spawned.append(false)
 	for v in vags:
 		v["x"] = -260.0
+		v["yielding"] = false
 		v["ram"] = 0.0
 		v["sprite"].position.x = -260.0
 	if is_instance_valid(radio):
@@ -384,8 +380,9 @@ func _reset_run() -> void:
 
 func _clear_allies() -> void:
 	for a in allies:
-		a["node"].queue_free()
-		a["stop"].queue_free()
+		for key in ["marker", "bubble"]:
+			if is_instance_valid(a[key]):
+				a[key].queue_free()
 	allies.clear()
 
 
@@ -544,8 +541,8 @@ func _process_run(delta: float) -> void:
 	_update_pursuit(delta)
 	if state != State.RUN:
 		return
-	_update_vagonetas(delta)
 	_update_allies(delta)
+	_update_vagonetas(delta)
 	_update_radio()
 	_script_events()
 	gen.forget_before(run_t)
@@ -620,7 +617,10 @@ func _spawn_obstacle(ev: Dictionary) -> void:
 	node.name = "%s_%d" % [kind, ev["id"]]
 	node.position = Vector2(roundf(FugaGenerator.x_at(ev, run_t)), lane_y(ev["lane"]))
 	calzada.add_child(node)
-	obstacles.append({"ev": ev, "node": node, "knocked": false})
+	var obstacle := {"ev": ev, "node": node, "knocked": false}
+	obstacles.append(obstacle)
+	if kind in ALLY_KINDS:
+		_register_traffic_ally(obstacle)
 
 
 func _update_obstacles() -> void:
@@ -628,6 +628,7 @@ func _update_obstacles() -> void:
 	for o in obstacles:
 		var ev: Dictionary = o["ev"]
 		var node: Node2D = o["node"]
+		o["previous_x"] = node.position.x
 		var x := FugaGenerator.x_at(ev, run_t)
 		if x < -ev["half"] - 60.0:
 			node.queue_free()
@@ -651,7 +652,7 @@ func _check_collisions() -> void:
 		if o["knocked"]:
 			continue
 		var ev: Dictionary = o["ev"]
-		if absf(bus.position.y - lane_y(ev["lane"])) >= LANE_TOLERANCE:
+		if absf(bus.position.y - float(o["node"].position.y)) >= LANE_TOLERANCE:
 			continue
 		if FugaGenerator.overlaps_player(ev, run_t, half):
 			_knock(o)
@@ -758,7 +759,7 @@ func _ram() -> void:
 	_take_hit("embestida", Vector2(PLAYER_X - 30.0, bus.position.y - 24.0))
 	if state == State.RUN:
 		pursuit = RAM_RESET
-		_hint("¡Te embistieron! Toca bocina junto a un minibús amigo.", Color("e58a76"), 2.4)
+		_hint("¡Te embistieron! Pide ayuda a un auto con la marca X.", Color("e58a76"), 2.4)
 
 
 func _vag_target_x(i: int) -> float:
@@ -780,15 +781,31 @@ func _update_vagonetas(delta: float) -> void:
 			_marks["vag2"] = true
 			_hint("¡Otra vagoneta más! ¡Y hay obras en la bajada!", Color("e58a76"), 2.6)
 			audio.play("tire_screech", 0.05, -6.0)
+		if pick and active:
+			_pick_vag_lane(i)
 		var target := _vag_target_x(i) if active else -260.0
-		target = minf(target, _vag_room_x(i, float(v["y"])))
+		if active and v.get("yielding", false):
+			target = minf(target, PLAYER_X - 230.0)
+		var room := _vag_room_x(i, float(v["y"]))
+		if active and room < target and float(v["x"]) >= room - 20.0:
+			for a in allies:
+				if a["state"] == "active" and not a.get("helped", false) and float(a["x"]) > -100.0 and absf(float(v["y"]) - float(a["node"].position.y)) < 36.0 and absf(room - (float(a["x"]) - float(a["source"]["ev"]["half"]) - 76.0)) < 4.0:
+					a["helped"] = true
+					pursuit = maxf(0.0, pursuit - ALLY_DROP)
+					block_t = maxf(block_t, ALLY_BLOCK)
+					ram_pending = false
+					audio.play("tire_screech", 0.0, -5.0)
+					_hint("¡Frenaron! ¡Sigue, Torrico!", UIKit.GREEN, 2.0)
+		target = minf(target, room)
 		var x: float = v["x"]
 		# Frena rápido (aliado, choque, 131 en su carril), alcanza despacio.
-		x = move_toward(x, target, (620.0 if target < x else 150.0) * delta)
+		x = minf(move_toward(x, target, (620.0 if target < x else 150.0) * delta), _vag_room_x(i, float(v["y"])))
 		v["x"] = x
-		if pick and x > -230.0:
-			_pick_vag_lane(i)
-		v["y"] = move_toward(float(v["y"]), lane_y(int(v["lane"])), 150.0 * delta)
+		var next_y := move_toward(float(v["y"]), lane_y(int(v["lane"])), 150.0 * delta)
+		if _vag_path_clear(i, Vector2(x, float(v["y"])), Vector2(x, next_y), 0.0):
+			v["y"] = next_y
+		x = minf(x, _vag_room_x(i, float(v["y"])))
+		v["x"] = x
 		var s: Sprite2D = v["sprite"]
 		s.position = Vector2(roundf(x), roundf(float(v["y"]) + float(v["ram"])))
 		s.visible = x > -230.0
@@ -803,9 +820,16 @@ func _vag_room_x(i: int, y: float) -> float:
 		room = minf(room, PLAYER_X - 67.0 - 64.0)
 	if i == 1 and absf(y - float(vags[0]["y"])) < 36.0:
 		room = minf(room, float(vags[0]["x"]) - 128.0)
-	for a in allies:
-		if a["state"] == "active" and absf(y - float(a["node"].position.y)) < 36.0:
-			room = minf(room, float(a["x"]) - 132.0)
+	var vx: float = vags[i]["x"]
+	for o in obstacles:
+		if o["knocked"] or absf(y - float(o["node"].position.y)) >= 36.0:
+			continue
+		var ox: float = o["node"].position.x
+		var previous: float = o.get("previous_x", ox)
+		var half: float = o["ev"]["half"]
+		# Barrido del trafico: tampoco puede saltar de un lado al otro entre frames.
+		if maxf(previous, ox) + half > vx - 64.0:
+			room = minf(room, ox - half - 76.0)
 	return room
 
 
@@ -816,19 +840,23 @@ func _pick_vag_lane(i: int) -> void:
 	var current: int = v["lane"]
 	var options: Array[int] = []
 	for l in LANE_Y.size():
+		if absi(l - current) > 1:
+			continue
 		if i == 1 and l == int(vags[0]["lane"]) and float(vags[0]["x"]) > -230.0:
 			continue
 		# Muy cerca de la 131, nunca en su mismo carril (se emparejan al costado).
 		if l == lane and x > PLAYER_X - 190.0:
 			continue
-		if _rear_lane_free(l, x):
+		if _rear_lane_free(l, x) and _vag_path_clear(i, Vector2(x, float(v["y"])), Vector2(x, lane_y(l)), 0.4):
 			options.append(l)
 	if options.is_empty():
-		# Tráfico de frente en todos lados: frenazo.
+		v["yielding"] = not _rear_lane_free(current, x)
+		# Tráfico lento en todos lados: frenazo.
 		if x > -120.0 and i == 0 and run_t >= _brake_until:
 			_brake_until = run_t + 1.5
 			pursuit = maxf(0.0, pursuit - 3.0)
 		return
+	v["yielding"] = false
 	var best := options[0]
 	for l in options:
 		var score := absi(l - lane) * 3 + absi(l - current)
@@ -843,19 +871,39 @@ func _pick_vag_lane(i: int) -> void:
 
 func _rear_lane_free(l: int, x: float) -> bool:
 	for o in obstacles:
-		if o["knocked"] or int(o["ev"]["lane"]) != l:
+		if o["knocked"] or absf(float(o["node"].position.y) - lane_y(l)) >= 36.0:
 			continue
 		var ox: float = o["node"].position.x
-		var oh: float = o["ev"]["half"]
-		if ox + oh > x - 80.0 and ox - oh < x + 61.0 + 260.0:
-			return false
-	for a in allies:
-		if a["state"] == "active" and int(a["lane"]) == l and absf(float(a["x"]) - x) < 150.0:
+		var future := FugaGenerator.x_at(o["ev"], run_t + 0.5)
+		var half: float = o["ev"]["half"]
+		if maxf(ox, future) + half > x - 76.0 and minf(ox, future) - half < x + 90.0:
 			return false
 	return true
 
 
-# --- Bocina y aliados -------------------------------------------------------------
+func _vag_path_clear(i: int, start: Vector2, finish: Vector2, prediction: float) -> bool:
+	var left := minf(start.x, finish.x) - 64.0
+	var right := maxf(start.x, finish.x) + 64.0
+	var top := minf(start.y, finish.y) - 36.0
+	var bottom := maxf(start.y, finish.y) + 36.0
+	if bus.position.y > top and bus.position.y < bottom and PLAYER_X + 67.0 > left and PLAYER_X - 67.0 < right:
+		return false
+	for j in vags.size():
+		if j == i:
+			continue
+		var v: Dictionary = vags[j]
+		if float(v["y"]) > top and float(v["y"]) < bottom and float(v["x"]) + 64.0 > left and float(v["x"]) - 64.0 < right:
+			return false
+	for o in obstacles:
+		if o["knocked"]:
+			continue
+		var y: float = o["node"].position.y
+		var ox: float = o["node"].position.x
+		var future := FugaGenerator.x_at(o["ev"], run_t + prediction)
+		if y > top and y < bottom and maxf(ox, future) + float(o["ev"]["half"]) > left and minf(ox, future) - float(o["ev"]["half"]) < right:
+			return false
+	return true
+
 
 func honk() -> bool:
 	if horn_cd > 0.0 or state != State.RUN:
@@ -877,126 +925,106 @@ func honk() -> bool:
 
 func _ally_in_range() -> Dictionary:
 	for a in allies:
-		if a["state"] != "parked":
+		if a["state"] != "cruising" or a["source"]["knocked"]:
 			continue
-		var rel: float = float(a["x"]) - PLAYER_X
+		var rel := float(a["node"].position.x) - PLAYER_X
 		if rel >= ALLY_RANGE.x and rel <= ALLY_RANGE.y:
 			return a
 	return {}
 
 
-func ally_x_at(arrive_t: float) -> float:
-	return PLAYER_X + (FugaGenerator.distance_at(arrive_t) - FugaGenerator.distance_at(run_t))
+func _register_traffic_ally(o: Dictionary) -> Dictionary:
+	var node: Sprite2D = o["node"]
+	var marker := AllyMarker.new()
+	marker.font = THEME.default_font
+	marker.position = Vector2(0, -node.texture.get_height() - 4.0)
+	marker.z_index = 35
+	node.add_child(marker)
+	var bubble := _bubble(node, Vector2(0, -node.texture.get_height() - 2.0))
+	var a := {"node": node, "source": o, "marker": marker, "bubble": bubble,
+		"x": node.position.x, "state": "cruising", "lane": int(o["ev"]["lane"]),
+		"timer": 0.0, "helped": false, "target_lane": int(o["ev"]["lane"])}
+	allies.append(a)
+	return a
 
 
 func _update_allies(delta: float) -> void:
-	for i in ALLY_TIMES.size():
-		if ally_spawned[i]:
-			continue
-		var x := ally_x_at(ALLY_TIMES[i])
-		if x <= 760.0:
-			ally_spawned[i] = true
-			var a := spawn_ally(x, ALLY_KINDS[i])
-			a["arrive_t"] = ALLY_TIMES[i]
-			if not _marks.has("ally_hint"):
-				_marks["ally_hint"] = true
-				_hint(_line("fuga_hints", 3, "X / Espacio · ¡Bocina! Pide ayuda al minibús amigo."), UIKit.GREEN, 3.6)
 	var keep: Array[Dictionary] = []
 	for a in allies:
-		match a["state"]:
-			"parked":
-				if a.has("arrive_t"):
-					a["x"] = ally_x_at(a["arrive_t"])
-				else:
-					a["x"] = float(a["x"]) - speed * delta
-				var rel: float = float(a["x"]) - PLAYER_X
-				a["marker"].in_range = rel >= ALLY_RANGE.x and rel <= ALLY_RANGE.y and horn_cd <= 0.0
-				a["marker"].cooling = rel >= ALLY_RANGE.x and rel <= ALLY_RANGE.y and horn_cd > 0.0
-			"active":
-				a["timer"] = float(a["timer"]) + delta
-				if a["timer"] > ALLY_BLOCK:
-					a["x"] = float(a["x"]) - 95.0 * delta
-				# El globo del chofer nunca se sale por la izquierda.
-				a["bubble"].position.x = maxf(30.0, 100.0 - float(a["x"]))
-				a["bubble"].visible = float(a["timer"]) < 2.2
-		_scroll_ally_stop(a, delta)
 		var node: Node2D = a["node"]
-		node.position.x = roundf(float(a["x"]))
-		if a["state"] == "active":
-			_animate_wheels(a["sprite"], 0.5)
-		if float(a["x"]) < -260.0 and float(a["stop_x"]) < -80.0:
-			node.queue_free()
-			a["stop"].queue_free()
+		if not is_instance_valid(node) or node.is_queued_for_deletion() or not a["source"] in obstacles:
 			continue
+		a["x"] = node.position.x
+		var rel := node.position.x - PLAYER_X
+		a["marker"].visible = a["state"] == "cruising" and not a["source"]["knocked"]
+		a["marker"].in_range = rel >= ALLY_RANGE.x and rel <= ALLY_RANGE.y and horn_cd <= 0.0
+		a["marker"].cooling = rel >= ALLY_RANGE.x and rel <= ALLY_RANGE.y and horn_cd > 0.0
+		if a["marker"].in_range and a["state"] == "cruising" and not _marks.has("ally_hint"):
+			_marks["ally_hint"] = true
+			_hint(_line("fuga_hints", 3, "X / Espacio · Pide ayuda a ese chofer."), UIKit.GREEN, 3.0)
+		if a["state"] == "active":
+			a["timer"] = float(a["timer"]) + delta
+			a["bubble"].visible = float(a["timer"]) < 2.0
+			_update_traffic_ally(a, delta)
 		keep.append(a)
 	allies = keep
 
 
-## La parada del aliado queda plantada en la acera (se mueve con la calle).
-func _scroll_ally_stop(a: Dictionary, delta: float) -> void:
-	if a["state"] == "parked":
-		a["stop_x"] = float(a["x"]) + 96.0
-	else:
-		a["stop_x"] = float(a["stop_x"]) - speed * delta
-	a["stop"].position.x = roundf(float(a["stop_x"]))
+func _update_traffic_ally(a: Dictionary, delta: float) -> void:
+	var node: Node2D = a["node"]
+	var half: float = float(a["source"]["ev"]["half"])
+	var current: int = a["lane"]
+	var target: int = a["target_lane"]
+	if target == current:
+		var desired: int = int(vags[0]["lane"]) if vag_entered and float(vags[0]["x"]) > -220.0 else lane
+		if desired != current:
+			var step := clampi(desired - current, -1, 1)
+			var next_lane: int = current + step
+			if _traffic_ally_path_clear(a, next_lane):
+				target = next_lane
+				a["target_lane"] = target
+	# Si va a cruzar al carril de la 131, esperar a quedar detrás de Samuel para no colisionar con él
+	if target == lane and node.position.x + half >= PLAYER_X - FugaGenerator.PLAYER_HALF - 8.0:
+		return
+	if target == current or not _traffic_ally_path_clear(a, target):
+		return
+	node.position.y = move_toward(node.position.y, lane_y(target), 44.0 / ALLY_MERGE_TIME * delta)
+	if is_equal_approx(node.position.y, lane_y(target)):
+		a["lane"] = target
+		a["source"]["ev"]["lane"] = target
+		node.position.y = lane_y(target)
 
 
-## Minibús aliado detenido en la acera (con su parada y el indicador «X»).
-func spawn_ally(x: float, kind := "minibus_verde") -> Dictionary:
-	var node := Node2D.new()
-	node.name = "Aliado_%d" % allies.size()
-	node.position = Vector2(roundf(x), SIDEWALK_Y)
-	calzada.add_child(node)
-	var stop := Sprite2D.new()
-	stop.name = "Parada_%d" % allies.size()
-	stop.texture = _tex(FUGA_ART % "parada_aliada", Vector2i(64, 48), Color("3c7a52"))
-	stop.offset = Vector2(0, -stop.texture.get_height() / 2.0)
-	stop.position = Vector2(roundf(x) + 96.0, SIDEWALK_Y - 4.0)
-	calzada.add_child(stop)
-	var sprite := _vehicle_sprite(kind, false)
-	sprite.frame = 0
-	node.add_child(sprite)
-	var marker := AllyMarker.new()
-	marker.font = THEME.default_font
-	marker.position = Vector2(0, -sprite.texture.get_height() - 4.0)
-	marker.z_index = 35
-	node.add_child(marker)
-	var bubble := _bubble(node, Vector2(30, -sprite.texture.get_height() - 2.0))
-	var a := {"node": node, "sprite": sprite, "marker": marker, "bubble": bubble, "stop": stop, "stop_x": x + 96.0,
-		"x": x, "state": "parked", "lane": -1, "timer": 0.0}
-	allies.append(a)
-	return a
+func _traffic_ally_path_clear(a: Dictionary, target_lane: int) -> bool:
+	var node: Node2D = a["node"]
+	var half: float = a["source"]["ev"]["half"]
+	var top := minf(node.position.y, lane_y(target_lane)) - 36.0
+	var bottom := maxf(node.position.y, lane_y(target_lane)) + 36.0
+	var future_x := FugaGenerator.x_at(a["source"]["ev"], run_t + ALLY_MERGE_TIME)
+	for o in obstacles:
+		if o == a["source"] or o["knocked"]:
+			continue
+		var y: float = o["node"].position.y
+		var future := FugaGenerator.x_at(o["ev"], run_t + ALLY_MERGE_TIME)
+		if y > top and y < bottom and minf(node.position.x, future_x) - half - 12.0 < maxf(float(o["node"].position.x), future) + float(o["ev"]["half"]) and maxf(node.position.x, future_x) + half + 12.0 > minf(float(o["node"].position.x), future) - float(o["ev"]["half"]):
+			return false
+	for v in vags:
+		if float(v["y"]) > top and float(v["y"]) < bottom:
+			var vx: float = float(v["x"])
+			if vx >= node.position.x - half - 16.0 and vx <= node.position.x + half + 48.0:
+				return false
+	return true
 
 
 func _activate_ally(a: Dictionary) -> void:
 	a["state"] = "active"
 	a["timer"] = 0.0
-	a["marker"].queue_free()
-	var target_lane: int = vags[0]["lane"] if vag_entered else lane
-	if target_lane == lane:
-		target_lane = clampi(lane + (1 if lane < 2 else -1), 0, 2)
-	a["lane"] = target_lane
-	pursuit = maxf(0.0, pursuit - ALLY_DROP)
-	block_t = ALLY_BLOCK
-	ram_pending = false
-	var node: Node2D = a["node"]
-	var tw := node.create_tween()
-	tw.tween_method(func(xx: float): a["x"] = xx, float(a["x"]), ALLY_HOLD_X, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.parallel().tween_property(node, "position:y", lane_y(target_lane), 0.4).set_delay(0.2).set_trans(Tween.TRANS_SINE)
-	var lines: Array = data.get("fuga_aliados", [])
-	var text := "¡Dale, Torrico, yo los tapo!"
-	if not lines.is_empty():
-		text = str(lines[(horns_used - 1) % lines.size()].get("text", text)) if _marks.has("ally_first") else str(lines[0].get("text", text))
-	_marks["ally_first"] = true
-	var bubble: SpeechBubble = a["bubble"]
-	bubble.text = text
-	bubble.show()
+	a["marker"].hide()
+	a["bubble"].text = "¡Dale, compadre, yo los freno!"
+	a["bubble"].show()
 	audio.play("horn", 0.0, -3.0)
-	audio.play("tire_screech", 0.08, -5.0)
-	_hint("¡Un minibús amigo les cierra el carril!", UIKit.GREEN, 2.0)
+	_hint("¡Ese chofer te ayuda! Sigue esquivando el tráfico.", UIKit.GREEN, 2.0)
 
-
-# --- Llegada a la radio --------------------------------------------------------------
 
 func _update_radio() -> void:
 	var stop_dist := FugaGenerator.distance_at(RUN_TIME) - FugaGenerator.distance_at(run_t)
@@ -1038,13 +1066,6 @@ func _process_outro(delta: float) -> void:
 	for o in obstacles:
 		var node: Node2D = o["node"]
 		node.position.x -= (speed + float(o["ev"]["own"])) * delta
-	for a in allies:
-		if a["state"] == "parked":
-			a["x"] = float(a["x"]) - speed * delta
-		else:
-			a["x"] = float(a["x"]) - 95.0 * delta
-		a["node"].position.x = roundf(float(a["x"]))
-		_scroll_ally_stop(a, delta)
 	pursuit = move_toward(pursuit, 0.0, 60.0 * delta)
 	if radio:
 		radio.position.x -= speed * delta
@@ -1105,6 +1126,8 @@ func _complete() -> void:
 		return
 	state = State.DONE
 	engine.throttle = 0.0
+	if is_instance_valid(audio) and audio.has_method("stop_music"):
+		audio.stop_music(0.8)
 	var shade := UIKit.rect(ui, Vector2.ZERO, Vector2(640, 360), Color(0.03, 0.04, 0.06, 0.0))
 	var tw := shade.create_tween()
 	tw.tween_property(shade, "color:a", 1.0, 0.45)
@@ -1263,10 +1286,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if state == State.DONE:
 		return
 	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE):
+		if is_instance_valid(ui.get_node_or_null("SettingsModal")):
+			return
 		get_viewport().set_input_as_handled()
 		toggle_pause()
 		return
 	if paused:
+		if is_instance_valid(ui.get_node_or_null("SettingsModal")):
+			return
 		_pause_menu_input(event)
 		return
 	var accept := event.is_action_pressed("interact") or event.is_action_pressed("ui_accept")
@@ -1305,6 +1332,9 @@ func toggle_pause() -> void:
 	if paused:
 		_open_pause_menu()
 	elif is_instance_valid(pause_menu):
+		var sm := ui.get_node_or_null("SettingsModal")
+		if is_instance_valid(sm):
+			sm.queue_free()
 		pause_menu.queue_free()
 		pause_menu = null
 		get_viewport().gui_release_focus()
@@ -1316,16 +1346,25 @@ func _open_pause_menu() -> void:
 	pause_menu.mouse_filter = Control.MOUSE_FILTER_STOP
 	ui.add_child(pause_menu)
 	UIKit.rect(pause_menu, Vector2.ZERO, Vector2(640, 360), Color(0.02, 0.03, 0.05, 0.6))
-	UIKit.rect(pause_menu, Vector2(178, 82), Vector2(284, 196), Color("a58a60"))
-	UIKit.rect(pause_menu, Vector2(180, 84), Vector2(280, 192), Color(0.06, 0.08, 0.11, 0.98))
-	var title := UIKit.label(pause_menu, "PAUSA", Vector2(180, 90), Vector2(280, 40), 32, UIKit.GOLD)
+	UIKit.rect(pause_menu, Vector2(178, 64), Vector2(284, 232), Color("a58a60"))
+	UIKit.rect(pause_menu, Vector2(180, 66), Vector2(280, 228), Color(0.06, 0.08, 0.11, 0.98))
+	var title := UIKit.label(pause_menu, "PAUSA", Vector2(180, 72), Vector2(280, 40), 32, UIKit.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var sub := UIKit.label(pause_menu, "¡A CONTRA-RUTA!  ·  " + _clock_text(CLOCK_START + int(run_t)), Vector2(180, 128), Vector2(280, 20), 16, UIKit.MUTED)
+	var sub := UIKit.label(pause_menu, "¡A CONTRA-RUTA!  ·  " + _clock_text(CLOCK_START + int(run_t)), Vector2(180, 108), Vector2(280, 20), 16, UIKit.MUTED)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pause_buttons.clear()
-	pause_buttons.append(UIKit.button(pause_menu, "Continuar", Vector2(206, 156), Vector2(228, 30), toggle_pause))
-	pause_buttons.append(UIKit.button(pause_menu, "Reiniciar fuga", Vector2(206, 192), Vector2(228, 30), _restart_from_pause))
-	pause_buttons.append(UIKit.button(pause_menu, "Menú principal", Vector2(206, 228), Vector2(228, 30), _menu_from_pause))
+	pause_buttons.append(UIKit.button(pause_menu, "Continuar", Vector2(206, 134), Vector2(228, 30), toggle_pause))
+	pause_buttons.append(UIKit.button(pause_menu, "Reiniciar fuga", Vector2(206, 170), Vector2(228, 30), _restart_from_pause))
+	var settings_btn: Button
+	settings_btn = UIKit.button(pause_menu, "Ajustes", Vector2(206, 206), Vector2(228, 30), func():
+		var modal = SettingsModal.open_modal(ui)
+		modal.closed.connect(func():
+			if is_instance_valid(settings_btn):
+				settings_btn.grab_focus()
+		)
+	)
+	pause_buttons.append(settings_btn)
+	pause_buttons.append(UIKit.button(pause_menu, "Menú principal", Vector2(206, 242), Vector2(228, 30), _menu_from_pause))
 	for i in pause_buttons.size():
 		pause_buttons[i].focus_neighbor_top = pause_buttons[(i - 1 + pause_buttons.size()) % pause_buttons.size()].get_path()
 		pause_buttons[i].focus_neighbor_bottom = pause_buttons[(i + 1) % pause_buttons.size()].get_path()
@@ -1380,8 +1419,6 @@ func debug_skip_to(t: float) -> void:
 	run_t = t
 	gen.fast_forward(t)
 	vag_entered = t >= PURSUIT_START
-	for i in ALLY_TIMES.size():
-		ally_spawned[i] = ALLY_TIMES[i] < t + 1.6
 	for id in ["hint_controls", "hint_front", "radio_patrulla", "fase2", "siren_1", "siren_7", "siren_13", "siren_19"]:
 		if t > 2.0:
 			_marks[id] = true
@@ -1473,7 +1510,7 @@ class Avisos extends Node2D:
 				draw_string(font, Vector2(x - 86, y + 5), "PUMA", HORIZONTAL_ALIGNMENT_RIGHT, 50, 16, col)
 
 
-## Indicador «X» sobre un minibús aliado detenido.
+## Indicador «X» sobre un taxi o minibús del tráfico que puede ayudar.
 class AllyMarker extends Node2D:
 	var font: Font
 	var in_range := false

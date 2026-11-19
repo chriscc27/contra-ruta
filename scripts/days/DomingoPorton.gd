@@ -32,6 +32,8 @@ func _ready() -> void:
 	if audio == null:
 		audio = AUDIO_SCRIPT.new()
 		add_child(audio)
+	if is_instance_valid(audio) and audio.has_method("play_music"):
+		audio.play_music("res://assets/audio/music/Sombras en Linares.mp3")
 	var layer := CanvasLayer.new()
 	layer.layer = 5
 	add_child(layer)
@@ -120,7 +122,7 @@ func _on_dialogue_finished() -> void:
 			_phase = "choice"
 			choice_menu = ChoiceMenu.open(ui, "El barrio espera. ¿Qué decide Samuel?", [
 				"A · Entregar las pruebas y dar la cara",
-				"B · Cortar el portón y huir con la 131",
+				"B · Subir a la 131 y huir",
 			] as Array[String])
 			choice_menu.chosen.connect(select_ending)
 		"entrega", "fuga":
@@ -158,6 +160,8 @@ func _finish_choice() -> void:
 		walk.tween_property(samuel, "position", Vector2(314, 242), 0.65)
 		await walk.finished
 	var shade := UIKit.rect(ui, Vector2.ZERO, Vector2(640, 360), Color(0.03, 0.04, 0.06, 0))
+	if is_instance_valid(audio) and audio.has_method("stop_music"):
+		audio.stop_music(0.8)
 	var fade := shade.create_tween()
 	fade.tween_property(shade, "color:a", 1.0, 0.4)
 	await fade.finished
@@ -173,6 +177,8 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE)) and not completed and _phase != "departing":
+		if is_instance_valid(ui.get_node_or_null("SettingsModal")):
+			return
 		get_viewport().set_input_as_handled()
 		if is_instance_valid(_pause_panel):
 			_resume()
@@ -189,12 +195,23 @@ func _pause() -> void:
 	_pause_panel = Control.new()
 	ui.add_child(_pause_panel)
 	UIKit.rect(_pause_panel, Vector2.ZERO, Vector2(640, 360), Color(0.03, 0.04, 0.06, 0.92))
-	UIKit.label(_pause_panel, "PAUSA", Vector2(224, 105), Vector2(224, 40), 32, UIKit.GOLD)
-	UIKit.button(_pause_panel, "Continuar", Vector2(208, 165), Vector2(224, 38), _resume).grab_focus()
-	UIKit.button(_pause_panel, "Menú principal", Vector2(208, 212), Vector2(224, 38), func(): menu_requested.emit())
+	UIKit.label(_pause_panel, "PAUSA", Vector2(224, 90), Vector2(224, 40), 32, UIKit.GOLD)
+	UIKit.button(_pause_panel, "Continuar", Vector2(208, 145), Vector2(224, 34), _resume).grab_focus()
+	var settings_btn: Button
+	settings_btn = UIKit.button(_pause_panel, "Ajustes", Vector2(208, 186), Vector2(224, 34), func():
+		var modal = SettingsModal.open_modal(ui)
+		modal.closed.connect(func():
+			if is_instance_valid(settings_btn):
+				settings_btn.grab_focus()
+		)
+	)
+	UIKit.button(_pause_panel, "Menú principal", Vector2(208, 227), Vector2(224, 34), func(): menu_requested.emit())
 
 
 func _resume() -> void:
+	var sm := ui.get_node_or_null("SettingsModal")
+	if is_instance_valid(sm):
+		sm.queue_free()
 	_pause_panel.queue_free()
 	_pause_panel = null
 	set_process(true)

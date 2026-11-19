@@ -7,10 +7,14 @@ extends Control
 signal resume_requested
 signal menu_requested
 signal sound_toggled
+signal settings_requested
+
+const SETTINGS_MODAL := preload("res://scripts/ui/SettingsModal.gd")
 
 var _body: RichTextLabel
 var _side: RichTextLabel
 var _first_button: Button
+var _settings_button: Button
 var objective_text := ""
 
 
@@ -31,9 +35,15 @@ func _ready() -> void:
 	UIKit.label(self, "LIBRETA DE SAMUEL", Vector2(52, 20), Vector2(260, 22), 16, Color("5a3b2a"))
 	_side = _rich(Vector2(30, 44), Vector2(282, 248))
 	_body = _rich(Vector2(328, 22), Vector2(284, 270))
-	_first_button = UIKit.button(self, "Continuar", Vector2(20, 310), Vector2(170, 36), func(): resume_requested.emit())
-	UIKit.button(self, "Menú principal", Vector2(200, 310), Vector2(170, 36), func(): menu_requested.emit())
-	UIKit.button(self, "Sonido on/off", Vector2(380, 310), Vector2(150, 36), func(): sound_toggled.emit())
+	_first_button = UIKit.button(self, "Continuar", Vector2(20, 310), Vector2(138, 36), func(): resume_requested.emit())
+	_settings_button = UIKit.button(self, "Ajustes", Vector2(174, 310), Vector2(138, 36), _open_settings)
+	var sound_btn := UIKit.button(self, "Sonido on/off", Vector2(328, 310), Vector2(138, 36), func(): sound_toggled.emit())
+	var menu_btn := UIKit.button(self, "Menú principal", Vector2(482, 310), Vector2(138, 36), func(): menu_requested.emit())
+
+	var btns: Array[Button] = [_first_button, _settings_button, sound_btn, menu_btn]
+	for i in btns.size():
+		btns[i].focus_neighbor_left = btns[(i - 1 + btns.size()) % btns.size()].get_path()
+		btns[i].focus_neighbor_right = btns[(i + 1) % btns.size()].get_path()
 	hide()
 
 
@@ -51,6 +61,16 @@ func _rich(at: Vector2, bounds: Vector2) -> RichTextLabel:
 	return r
 
 
+func _open_settings() -> void:
+	settings_requested.emit()
+	var parent_node := get_parent() if is_instance_valid(get_parent()) else self
+	var modal: Node = SETTINGS_MODAL.open_modal(parent_node)
+	modal.closed.connect(func():
+		if is_instance_valid(self) and visible and is_instance_valid(_settings_button):
+			_settings_button.grab_focus()
+	)
+
+
 func open() -> void:
 	refresh()
 	show()
@@ -58,12 +78,19 @@ func open() -> void:
 
 
 func close() -> void:
+	var parent_node := get_parent() if is_instance_valid(get_parent()) else self
+	var modal := parent_node.get_node_or_null("SettingsModal")
+	if is_instance_valid(modal):
+		modal.queue_free()
 	hide()
 	get_viewport().gui_release_focus()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
+		return
+	var parent_node := get_parent() if is_instance_valid(get_parent()) else self
+	if is_instance_valid(parent_node.get_node_or_null("SettingsModal")):
 		return
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause") or (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE):
 		get_viewport().set_input_as_handled()

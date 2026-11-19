@@ -61,6 +61,7 @@ func _init() -> void:
 	world_height = GROUND_SCRIPT.HEIGHT
 	stage_title = "MARTES  ·  OBELISCO  ·  11:40"
 	dialogue_file = "res://data/dialogues/martes.json"
+	music_track = "res://assets/audio/music/El Ritmo de la Hoyada.mp3"
 
 
 func crossing_columns() -> Array[int]:
@@ -155,7 +156,7 @@ func build_level() -> void:
 		add_city_prop("arbol_sucre", at, Vector2(10, 6))
 	var puesto_api_ob := add_prop("res://scenes/props/PuestoApi.tscn", Vector2(1280, 420))
 	var buy_api_ob := func():
-		if GameManager.money_bs >= 4:
+		if GameManager.can_afford_optional(4):
 			GameManager.add_money(-4)
 			GameManager.add_energy(50.0)
 			audio.play("coin")
@@ -177,7 +178,7 @@ func build_level() -> void:
 	var salchi := add_street_npc("salchipapera", "Salchipapera", "senora", Vector2(1552, 468))
 	salchi.set_facing(CharacterNPC.Facing.DOWN)
 	var buy_salchi_ob := func():
-		if GameManager.money_bs >= 5:
+		if GameManager.can_afford_optional(5):
 			GameManager.add_money(-5)
 			GameManager.add_energy(45.0)
 			audio.play("coin")
@@ -238,7 +239,7 @@ func build_level() -> void:
 	var anticuchera := add_scene_npc("res://scenes/entities/NPCAnticuchera.tscn", Vector2(1012, 410))
 	anticuchera.set("speed", 0.0)
 	var buy_anticucho_ob := func():
-		if GameManager.money_bs >= 6:
+		if GameManager.can_afford_optional(6):
 			GameManager.add_money(-6)
 			GameManager.add_energy(50.0)
 			GameManager.add_suspicion(-10.0)

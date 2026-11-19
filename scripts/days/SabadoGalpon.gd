@@ -15,6 +15,7 @@ func _init() -> void:
 	fog_enabled = false
 	stage_title = "SÁBADO  ·  GALPÓN Y BÓVEDA  ·  05:40"
 	dialogue_file = "res://data/dialogues/sabado.json"
+	music_track = "res://assets/audio/music/Sombras en Linares.mp3"
 
 
 func map_rows() -> PackedStringArray:
@@ -98,7 +99,10 @@ func build_level() -> void:
 	], _leave_depot, 48.0, "vent")
 
 	_update_objective()
-	say("galpon_intro")
+	if is_instance_valid(player):
+		player.say("El galpón. La bóveda está al fondo.", 3.5)
+	hud.toast("El perro escucha todo. Con [Q] dale carne", UIKit.GREEN)
+	hud.toast("Abre la bóveda con la llave y la combinación", UIKit.GOLD_BRIGHT)
 
 
 func _open_vault() -> void:

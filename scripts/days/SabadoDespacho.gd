@@ -18,6 +18,7 @@ func _init() -> void:
 	fog_enabled = false
 	stage_title = "SÁBADO  ·  DESPACHO DE VALDIVIA  ·  03:05"
 	dialogue_file = "res://data/dialogues/sabado.json"
+	music_track = "res://assets/audio/music/Sombras en Linares.mp3"
 
 
 func map_rows() -> PackedStringArray:
@@ -111,7 +112,9 @@ func build_level() -> void:
 	], _leave_office, 44.0, "vent")
 
 	_update_objective()
-	say("despacho_intro")
+	if is_instance_valid(player):
+		player.say("Cámara y guardias. Con cuidado.", 3.5)
+	hud.toast("Esquiva el cono de la cámara y revisa el escritorio", UIKit.GOLD_BRIGHT)
 
 
 func _reveal_office() -> void:

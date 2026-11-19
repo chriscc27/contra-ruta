@@ -29,6 +29,9 @@ func _run() -> void:
 		gm = gm_script.new()
 		gm.name = "GameManager"
 		get_tree().root.add_child(gm)
+	gm.load_checkpoint(GameManager.Day.VIERNES)
+	gm.prepare_linares_checkpoint()
+	gm.grant_key_photo()
 	
 	# 1. Cargar nivel
 	var scene := load("res://scenes/levels/CalleLinaresNoche.tscn")
@@ -54,6 +57,15 @@ func _run() -> void:
 	check(level.canopy.z_index == 12, "UmbrellaCanopy tiene z_index = 12 (capa aérea sobre jugador)")
 	check(level.canopy.lights.size() == 72, "72 nodos PointLight2D dinámicos creados en la canopia")
 	check(is_instance_valid(level.night_modulate), "CanvasModulate nocturno aplicado")
+	
+	# 3b. Sistema de Lluvia y Salpicaduras
+	print("\n--- Probando sistema de lluvia nocturna ---")
+	check(is_instance_valid(level.rain_particles), "Sistema de lluvia (LluviaLinares) instanciado")
+	check(level.rain_particles.amount == 380, "380 partículas de lluvia diagonal")
+	check(level.rain_particles.z_index == 15, "Lluvia tiene z_index = 15 (capa frontal sobre sombrillas y fachadas)")
+	check(is_instance_valid(level.rain_splashes), "Salpicaduras de lluvia en empedrado instanciadas")
+	check(level.rain_splashes.amount == 120, "120 partículas de salpicadura en suelo")
+	check(is_instance_valid(level.rain_audio) or GameManager.audio_muted, "Audio ambiental de lluvia activo o muteado")
 	
 	# 4. Faroles con luz real en AMBAS aceras
 	check(level.street_lamps.size() >= 20, "Faroles coloniales en ambas aceras: %d" % level.street_lamps.size())
@@ -192,6 +204,28 @@ func _run() -> void:
 	level.player.position = Vector2(1040, 238)
 	var hits_folk := level.player.test_move(level.player.global_transform, Vector2(0, -16))
 	check(hits_folk, "Samuel colisiona sólidamente contra el estuche/músicos (test_move detecta obstáculo, no los atraviesa)")
+	
+	# 9. Verificación de la aparición del Duende Marvin en Calle Linares
+	print("\n--- Probando aparición y carrera del Duende Marvin en Calle Linares ---")
+	check(ResourceLoader.exists("res://assets/sprites/characters/duende_32x48.png"), "Sprite sheet del duende duende_32x48.png existe en assets")
+	level.player.position = Vector2(530, 225)
+	level.level_process(0.016)
+	check(level._duende_spawned == true, "Duende disparado al avanzar Samuel por Calle Linares (X >= 85)")
+	check(is_instance_valid(level.duende), "Instancia del Duende Marvin creada en el mundo")
+	check(level.duende.texture_path.ends_with("duende_32x48.png"), "Duende utiliza la sprite sheet oficial")
+	check(level._duende_running == true, "Duende inicia carrera vertical a través de la calle")
+	# Simular avance del duende verticalmente hasta la puerta
+	for i in range(150):
+		level.level_process(0.033)
+	check(level._duende_peeking == true, "Duende Marvin llegó a la puerta de artesanías y quedó asomado/escondido")
+	check(level.duende.position.x == 126.0, "Duende Marvin se ubicó en la puerta señalada de Casona Sagárnaga (X = 126)")
+	check(level.duende.row_override == 7, "Duende Marvin reproduce animación de asomarse (fila 7)")
+	var marvin_interact := false
+	for entry in level.interactables:
+		if entry.get("node") == level.duende:
+			marvin_interact = true
+			break
+	check(marvin_interact, "Interacción con Duende Marvin registrada en la puerta")
 	
 	print("\n==================================================")
 	if failures == 0:

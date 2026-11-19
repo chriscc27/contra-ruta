@@ -15,33 +15,36 @@ const STREETS := [preload("res://scenes/levels/SanPedro.tscn"), preload("res://s
 const STOP_NAMES := ["SAN PEDRO", "OBELISCO", "PÉREZ VELASCO"]
 const INTERACTION_RANGE := 48.0
 const STREET_WIDTH := 1344.0
+const MUSIC_HOYADA := "res://assets/audio/music/El Ritmo de la Hoyada.mp3"
+const MUSIC_LINARES := "res://assets/audio/music/Sombras en Linares.mp3"
+const MUSIC_CONTRARUTA := "res://assets/audio/music/CONTRA-RUTA.mp3"
 
 ## Tramos jugables de cada día, en orden.
 var DAY_STAGES := {
 	GameManager.Day.MARTES: [
-		{"scene": "res://scenes/levels/MartesSanPedro.tscn", "caption": "LÍNEA 131  ·  SAN PEDRO"},
-		{"scene": "res://scenes/levels/MartesObelisco.tscn", "caption": "LÍNEA 131  ·  OBELISCO"},
+		{"scene": "res://scenes/levels/MartesSanPedro.tscn", "caption": "LÍNEA 131  ·  SAN PEDRO", "music": MUSIC_HOYADA},
+		{"scene": "res://scenes/levels/MartesObelisco.tscn", "caption": "LÍNEA 131  ·  OBELISCO", "music": MUSIC_HOYADA},
 	],
 	GameManager.Day.MIERCOLES: [
-		{"scene": "res://scenes/levels/MiercolesPerez.tscn", "caption": "PÉREZ VELASCO  ·  SAN FRANCISCO"},
+		{"scene": "res://scenes/levels/MiercolesPerez.tscn", "caption": "PÉREZ VELASCO  ·  SAN FRANCISCO", "music": MUSIC_HOYADA},
 	],
 	GameManager.Day.JUEVES: [
-		{"scene": "res://scenes/levels/JuevesPrado.tscn", "caption": "EL PRADO  ·  AV. 16 DE JULIO"},
+		{"scene": "res://scenes/levels/JuevesPrado.tscn", "caption": "EL PRADO  ·  AV. 16 DE JULIO", "music": MUSIC_HOYADA},
 	],
 	GameManager.Day.VIERNES: [
-		{"scene": "res://scenes/levels/ViernesPrado.tscn", "caption": "EL PRADO  ·  AV. 16 DE JULIO  ·  16:45"},
-		{"scene": "res://scenes/levels/CalleLinaresNoche.tscn", "caption": "CALLE LINARES  ·  MERCADO DE LAS BRUJAS  ·  20:30"},
+		{"scene": "res://scenes/levels/ViernesPrado.tscn", "caption": "EL PRADO  ·  AV. 16 DE JULIO  ·  16:45", "music": MUSIC_HOYADA},
+		{"scene": "res://scenes/levels/CalleLinaresNoche.tscn", "caption": "CALLE LINARES  ·  MERCADO DE LAS BRUJAS  ·  20:30", "music": MUSIC_LINARES},
 	],
 	GameManager.Day.SABADO: [
-		{"scene": "res://scenes/levels/SabadoPatio.tscn", "caption": "PURA PURA  ·  PATIO DE CARGA"},
-		{"scene": "res://scenes/levels/SabadoDespacho.tscn", "caption": "PURA PURA  ·  DESPACHO DE VALDIVIA"},
-		{"scene": "res://scenes/levels/SabadoGalpon.tscn", "caption": "PURA PURA  ·  GALPÓN Y BÓVEDA"},
+		{"scene": "res://scenes/levels/SabadoPatio.tscn", "caption": "PURA PURA  ·  PATIO DE CARGA", "music": MUSIC_LINARES},
+		{"scene": "res://scenes/levels/SabadoDespacho.tscn", "caption": "PURA PURA  ·  DESPACHO DE VALDIVIA", "music": MUSIC_LINARES},
+		{"scene": "res://scenes/levels/SabadoGalpon.tscn", "caption": "PURA PURA  ·  GALPÓN Y BÓVEDA", "music": MUSIC_LINARES},
 	],
 	# "ending": el tramo solo se juega si GameManager.ending coincide (los dos finales).
 	GameManager.Day.DOMINGO: [
-		{"scene": "res://scenes/levels/DomingoPorton.tscn", "caption": "PURA PURA  ·  EL PORTÓN  ·  06:00"},
+		{"scene": "res://scenes/levels/DomingoPorton.tscn", "caption": "PURA PURA  ·  EL PORTÓN  ·  06:00", "music": MUSIC_LINARES},
 		{"scene": "res://scenes/levels/DomingoFinalA.tscn", "caption": "FINAL A  ·  PONER LA CARA", "ending": GameManager.Ending.A_PONER_LA_CARA},
-		{"scene": "res://scenes/levels/DomingoFuga.tscn", "caption": "FINAL B  ·  ¡A CONTRA-RUTA!", "ending": GameManager.Ending.B_CONTRARUTA},
+		{"scene": "res://scenes/levels/DomingoFuga.tscn", "caption": "FINAL B  ·  ¡A CONTRA-RUTA!", "ending": GameManager.Ending.B_CONTRARUTA, "music": MUSIC_CONTRARUTA},
 		{"scene": "res://scenes/levels/DomingoFinalB.tscn", "caption": "RADIO COMUNITARIA  ·  06:52", "ending": GameManager.Ending.B_CONTRARUTA},
 	],
 }
@@ -119,6 +122,10 @@ func _ready() -> void:
 	ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(ui)
 	GameManager.caught.connect(_caught)
+	GameManager.settings_changed.connect(func():
+		if is_instance_valid(title_music_player):
+			title_music_player.volume_db = GameManager.get_music_db(-6.0)
+	)
 	if DisplayServer.get_name() == "headless" or "--skip-splash" in OS.get_cmdline_args() or "--skip-splash" in OS.get_cmdline_user_args():
 		_show_title()
 	else:
@@ -193,15 +200,20 @@ func _stop_title_music() -> void:
 		title_music_player = null
 
 
-func _label(text: String, at: Vector2, bounds: Vector2, font_size: int = 16, color: Color = Color("eee4d1")) -> Label:
+func _label(text: String, at: Vector2, bounds: Vector2, font_size: int = 16, color: Color = Color("eee4d1"), autowrap: bool = false) -> Label:
 	var label := Label.new()
-	label.text = text
+	if autowrap:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.custom_minimum_size = Vector2(bounds.x, 0)
 	label.position = at
 	label.size = bounds
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.text = text
 	ui.add_child(label)
+	if autowrap:
+		label.size = bounds
 	return label
 
 
@@ -225,7 +237,8 @@ func _button(text: String, at: Vector2, bounds: Vector2, callback: Callable) -> 
 	button.add_theme_color_override("font_hover_color", Color("ffffff"))
 	button.add_theme_color_override("font_focus_color", Color("ffffff"))
 	button.add_theme_color_override("font_pressed_color", Color("ffd685"))
-	for st in ["normal", "hover", "pressed", "focus"]:
+	button.add_theme_color_override("font_disabled_color", Color(0.55, 0.52, 0.48, 0.6))
+	for st in ["normal", "hover", "pressed", "focus", "disabled"]:
 		var style := StyleBoxFlat.new()
 		style.set_corner_radius_all(0)
 		style.set_border_width_all(2)
@@ -239,15 +252,20 @@ func _button(text: String, at: Vector2, bounds: Vector2, callback: Callable) -> 
 			"pressed":
 				style.bg_color = Color(0.14, 0.11, 0.08, 0.98)
 				style.border_color = Color("dfba78")
+			"disabled":
+				style.bg_color = Color(0.05, 0.05, 0.07, 0.65)
+				style.border_color = Color(0.28, 0.25, 0.22, 0.6)
 		button.add_theme_stylebox_override(st, style)
 	button.pressed.connect(callback)
-	button.mouse_entered.connect(func(): if is_instance_valid(audio): audio.play("blip"))
-	button.focus_entered.connect(func(): if is_instance_valid(audio): audio.play("blip"))
+	button.mouse_entered.connect(func(): if not button.disabled and is_instance_valid(audio): audio.play("blip"))
+	button.focus_entered.connect(func(): if not button.disabled and is_instance_valid(audio): audio.play("blip"))
 	ui.add_child(button)
 	return button
 
 
 func _show_title() -> void:
+	if is_instance_valid(audio) and audio.has_method("stop_music"):
+		audio.stop_music(0.3)
 	_clear()
 	stage = Stage.TITLE
 	var video_path := "res://assets/videos/video-inicio.ogv"
@@ -340,13 +358,16 @@ func _show_title() -> void:
 			sub_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			ui.add_child(sub_rect)
 
-	# Fila 1: Botón Principal JUGAR y Botón DÍAS
+	# Fila 1: Botón Principal JUGAR (o CONTINUAR / NUEVA si hay partida guardada) y Botón DÍAS
+	var has_save := not GameManager.saved_stage().is_empty()
+	var resume_btn: Button = null
+
 	var play_btn := Button.new()
 	play_btn.name = "PlayButton"
-	play_btn.text = "JUGAR"
-	play_btn.position = Vector2(38, 218)
-	play_btn.size = Vector2(148, 44)
-	play_btn.add_theme_font_size_override("font_size", 32)
+	play_btn.text = "NUEVA" if has_save else "JUGAR"
+	play_btn.position = Vector2(160, 218) if has_save else Vector2(38, 218)
+	play_btn.size = Vector2(88, 44) if has_save else Vector2(148, 44)
+	play_btn.add_theme_font_size_override("font_size", 22 if has_save else 32)
 	play_btn.add_theme_color_override("font_color", Color("ffffff"))
 	play_btn.add_theme_color_override("font_hover_color", Color("fff2c4"))
 	play_btn.add_theme_color_override("font_focus_color", Color("fff2c4"))
@@ -379,14 +400,30 @@ func _show_title() -> void:
 	play_btn.mouse_entered.connect(func(): if is_instance_valid(audio): audio.play("blip"))
 	play_btn.focus_entered.connect(func(): if is_instance_valid(audio): audio.play("blip"))
 	ui.add_child(play_btn)
-	play_btn.grab_focus()
 
-	# Botón DÍAS para entrar directo a cualquier día jugable
-	var chap_btn := _button("DÍAS", Vector2(196, 218), Vector2(92, 44), _show_chapters)
+	# Botón DÍAS para entrar directo a cualquier día jugable (se desbloquea al pasarse el juego)
+	var can_select_days := GameManager.is_game_cleared()
+	var chap_pos := Vector2(254, 218) if has_save else Vector2(196, 218)
+	var chap_size := Vector2(76, 44) if has_save else Vector2(92, 44)
+	var chap_btn := _button("DÍAS", chap_pos, chap_size, _show_chapters)
 	chap_btn.name = "ChaptersButton"
+	chap_btn.disabled = not can_select_days
+	if not can_select_days:
+		chap_btn.focus_mode = Control.FOCUS_NONE
+		chap_btn.mouse_default_cursor_shape = Control.CURSOR_FORBIDDEN
+		chap_btn.tooltip_text = "Completa la historia para desbloquear la selección de días."
+
+	if has_save:
+		resume_btn = _button("CONTINUAR", Vector2(38, 218), Vector2(116, 44), _resume_game)
+		resume_btn.name = "ContinueButton"
+		resume_btn.grab_focus()
+	else:
+		play_btn.grab_focus()
 
 	# Botón DEMO para grabación cinematográfica del tráiler (cámara libre sin HUD)
-	var demo_btn := _button("DEMO", Vector2(298, 218), Vector2(84, 44), _show_trailer_director_menu)
+	var demo_pos := Vector2(336, 218) if has_save else Vector2(286, 218)
+	var demo_size := Vector2(76, 44) if has_save else Vector2(84, 44)
+	var demo_btn := _button("DEMO", demo_pos, demo_size, _show_trailer_director_menu)
 	demo_btn.name = "DemoButton"
 	demo_btn.add_theme_color_override("font_color", Color("ffd685"))
 	demo_btn.add_theme_color_override("font_hover_color", Color("ffffff"))
@@ -402,21 +439,54 @@ func _show_title() -> void:
 	cred_btn.name = "CreditsButton"
 
 	# Conexión de vecinos de foco para navegación perfecta con teclado/gamepad
-	play_btn.focus_neighbor_right = chap_btn.get_path()
-	play_btn.focus_neighbor_bottom = opt_btn.get_path()
-	chap_btn.focus_neighbor_left = play_btn.get_path()
-	chap_btn.focus_neighbor_right = demo_btn.get_path()
-	chap_btn.focus_neighbor_bottom = ctrl_btn.get_path()
-	demo_btn.focus_neighbor_left = chap_btn.get_path()
-	demo_btn.focus_neighbor_bottom = cred_btn.get_path()
+	if has_save and is_instance_valid(resume_btn):
+		resume_btn.focus_neighbor_right = play_btn.get_path()
+		resume_btn.focus_neighbor_bottom = opt_btn.get_path()
+		play_btn.focus_neighbor_left = resume_btn.get_path()
+		play_btn.focus_neighbor_bottom = ctrl_btn.get_path()
+		if can_select_days:
+			play_btn.focus_neighbor_right = chap_btn.get_path()
+			chap_btn.focus_neighbor_left = play_btn.get_path()
+			chap_btn.focus_neighbor_right = demo_btn.get_path()
+			chap_btn.focus_neighbor_bottom = cred_btn.get_path()
+			demo_btn.focus_neighbor_left = chap_btn.get_path()
+			demo_btn.focus_neighbor_bottom = cred_btn.get_path()
+			cred_btn.focus_neighbor_top = chap_btn.get_path()
+		else:
+			play_btn.focus_neighbor_right = demo_btn.get_path()
+			demo_btn.focus_neighbor_left = play_btn.get_path()
+			demo_btn.focus_neighbor_bottom = cred_btn.get_path()
+			cred_btn.focus_neighbor_top = demo_btn.get_path()
 
-	opt_btn.focus_neighbor_top = play_btn.get_path()
-	opt_btn.focus_neighbor_right = ctrl_btn.get_path()
-	ctrl_btn.focus_neighbor_top = chap_btn.get_path()
-	ctrl_btn.focus_neighbor_left = opt_btn.get_path()
-	ctrl_btn.focus_neighbor_right = cred_btn.get_path()
-	cred_btn.focus_neighbor_top = demo_btn.get_path()
-	cred_btn.focus_neighbor_left = ctrl_btn.get_path()
+		opt_btn.focus_neighbor_top = resume_btn.get_path()
+		opt_btn.focus_neighbor_right = ctrl_btn.get_path()
+		ctrl_btn.focus_neighbor_top = play_btn.get_path()
+		ctrl_btn.focus_neighbor_left = opt_btn.get_path()
+		ctrl_btn.focus_neighbor_right = cred_btn.get_path()
+		cred_btn.focus_neighbor_left = ctrl_btn.get_path()
+	else:
+		play_btn.focus_neighbor_bottom = opt_btn.get_path()
+		if can_select_days:
+			play_btn.focus_neighbor_right = chap_btn.get_path()
+			chap_btn.focus_neighbor_left = play_btn.get_path()
+			chap_btn.focus_neighbor_right = demo_btn.get_path()
+			chap_btn.focus_neighbor_bottom = ctrl_btn.get_path()
+			demo_btn.focus_neighbor_left = chap_btn.get_path()
+			demo_btn.focus_neighbor_bottom = cred_btn.get_path()
+			ctrl_btn.focus_neighbor_top = chap_btn.get_path()
+			cred_btn.focus_neighbor_top = demo_btn.get_path()
+		else:
+			play_btn.focus_neighbor_right = demo_btn.get_path()
+			demo_btn.focus_neighbor_left = play_btn.get_path()
+			demo_btn.focus_neighbor_bottom = cred_btn.get_path()
+			ctrl_btn.focus_neighbor_top = play_btn.get_path()
+			cred_btn.focus_neighbor_top = demo_btn.get_path()
+
+		opt_btn.focus_neighbor_top = play_btn.get_path()
+		opt_btn.focus_neighbor_right = ctrl_btn.get_path()
+		ctrl_btn.focus_neighbor_left = opt_btn.get_path()
+		ctrl_btn.focus_neighbor_right = cred_btn.get_path()
+		cred_btn.focus_neighbor_left = ctrl_btn.get_path()
 
 
 func _ui_button(parent: Node, text: String, at: Vector2, bounds: Vector2, callback: Callable) -> Button:
@@ -492,311 +562,29 @@ func _show_toast_notification(text: String, is_alert: bool = false) -> void:
 
 
 func _show_options() -> void:
-	var existing := ui.get_node_or_null("OptionsFullScreen")
-	if existing:
+	var existing := ui.get_node_or_null("SettingsModal")
+	if is_instance_valid(existing):
 		existing.queue_free()
 		return
 	var ch_pan := ui.get_node_or_null("ChaptersPanel")
 	if is_instance_valid(ch_pan): ch_pan.queue_free()
-	var co := ui.get_node_or_null("ControlsFullScreen")
-	if is_instance_valid(co): co.queue_free()
 	var cr := ui.get_node_or_null("CreditsFullScreen")
 	if is_instance_valid(cr): cr.queue_free()
 
-	var root := Control.new()
-	root.name = "OptionsFullScreen"
-	root.size = Vector2(640, 360)
-	root.position = Vector2.ZERO
-	ui.add_child(root)
-
-	# Capa completa semitransparente que cubre exactamente toda la pantalla sobre el video
-	var bg := ColorRect.new()
-	bg.size = Vector2(640, 360)
-	bg.position = Vector2.ZERO
-	bg.color = Color(0.05, 0.06, 0.09, 0.88)
-	bg.mouse_filter = Control.MOUSE_FILTER_STOP
-	root.add_child(bg)
-
-	# Borde perimetral elegante a pantalla completa
-	var frame := ReferenceRect.new()
-	frame.position = Vector2(16, 12)
-	frame.size = Vector2(608, 336)
-	frame.border_color = Color("c7a368")
-	frame.border_width = 2.0
-	frame.editor_only = false
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(frame)
-
-	var title := UIKit.label(root, "AJUSTES Y OPCIONES", Vector2(40, 22), Vector2(560, 24), 22, UIKit.GOLD)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-
-	var dbar := ColorRect.new()
-	dbar.position = Vector2(40, 50)
-	dbar.size = Vector2(560, 2)
-	dbar.color = Color("8c734b")
-	root.add_child(dbar)
-
-	# Slider Volumen General
-	UIKit.label(root, "Volumen General", Vector2(60, 68), Vector2(180, 22), 16, UIKit.INK)
-	var master_slider := HSlider.new()
-	master_slider.position = Vector2(250, 70)
-	master_slider.size = Vector2(330, 18)
-	master_slider.min_value = 0.0
-	master_slider.max_value = 1.0
-	master_slider.step = 0.05
-	master_slider.value = GameManager.master_volume
-	master_slider.value_changed.connect(func(val: float):
-		GameManager.set_master_volume(val)
-		if is_instance_valid(title_music_player):
-			title_music_player.volume_db = GameManager.get_music_db(-6.0)
-	)
-	root.add_child(master_slider)
-
-	# Slider Música
-	UIKit.label(root, "Música de fondo", Vector2(60, 106), Vector2(180, 22), 16, UIKit.INK)
-	var music_slider := HSlider.new()
-	music_slider.position = Vector2(250, 108)
-	music_slider.size = Vector2(330, 18)
-	music_slider.min_value = 0.0
-	music_slider.max_value = 1.0
-	music_slider.step = 0.05
-	music_slider.value = GameManager.music_volume
-	music_slider.value_changed.connect(func(val: float):
-		GameManager.set_music_volume(val)
-		if is_instance_valid(title_music_player):
-			title_music_player.volume_db = GameManager.get_music_db(-6.0)
-	)
-	root.add_child(music_slider)
-
-	# Slider Efectos SFX
-	UIKit.label(root, "Efectos de sonido (SFX)", Vector2(60, 144), Vector2(180, 22), 16, UIKit.INK)
-	var sfx_slider := HSlider.new()
-	sfx_slider.position = Vector2(250, 146)
-	sfx_slider.size = Vector2(330, 18)
-	sfx_slider.min_value = 0.0
-	sfx_slider.max_value = 1.0
-	sfx_slider.step = 0.05
-	sfx_slider.value = GameManager.sfx_volume
-	sfx_slider.value_changed.connect(func(val: float):
-		GameManager.set_sfx_volume(val)
-	)
-	sfx_slider.drag_ended.connect(func(_val: bool):
-		if is_instance_valid(audio): audio.play("blip")
-	)
-	root.add_child(sfx_slider)
-
-	# Botón Sonido Mute
-	var mute_btn: Button
-	var update_mute = func():
-		if is_instance_valid(mute_btn):
-			var muted := GameManager.audio_muted
-			mute_btn.text = "Sonido: DESACTIVADO" if muted else "Sonido: ACTIVADO"
-			var b_style := StyleBoxFlat.new()
-			b_style.set_corner_radius_all(0)
-			b_style.set_border_width_all(2)
-			if muted:
-				b_style.bg_color = Color(0.18, 0.08, 0.08, 0.95)
-				b_style.border_color = Color("c94a4a")
-				mute_btn.add_theme_color_override("font_color", Color("fca5a5"))
-			else:
-				b_style.bg_color = Color(0.08, 0.08, 0.11, 0.94)
-				b_style.border_color = Color("b89354")
-				mute_btn.add_theme_color_override("font_color", Color("f6ecd5"))
-			mute_btn.add_theme_stylebox_override("normal", b_style)
-
-			var slider_alpha := 0.45 if muted else 1.0
-			master_slider.modulate.a = slider_alpha
-			music_slider.modulate.a = slider_alpha
-			sfx_slider.modulate.a = slider_alpha
-
-	mute_btn = _ui_button(root, "Sonido: ACTIVADO", Vector2(60, 186), Vector2(250, 38), func():
-		GameManager.toggle_audio_mute()
-		if is_instance_valid(title_music_player):
-			title_music_player.volume_db = GameManager.get_music_db(-6.0)
-		update_mute.call()
-		var msg := "🔇 SONIDO: DESACTIVADO" if GameManager.audio_muted else "🔊 SONIDO: ACTIVADO"
-		_show_toast_notification(msg, GameManager.audio_muted)
-	)
-	update_mute.call()
-
-	# Botón Pantalla Completa
-	var screen_btn: Button
-	var update_screen = func():
-		if is_instance_valid(screen_btn):
-			screen_btn.text = "Pantalla: COMPLETA" if GameManager.fullscreen_enabled else "Pantalla: VENTANA"
-	screen_btn = _ui_button(root, "Pantalla: VENTANA", Vector2(330, 186), Vector2(250, 38), func():
-		GameManager.toggle_fullscreen()
-		update_screen.call()
-		var s_msg := "⛶ PANTALLA: COMPLETA" if GameManager.fullscreen_enabled else "🗖 PANTALLA: VENTANA"
-		_show_toast_notification(s_msg, false)
-	)
-	update_screen.call()
-
-	# Botón Ver Controles
-	_ui_button(root, "Ver Guía Completa de Controles", Vector2(60, 236), Vector2(520, 38), func():
-		root.queue_free()
-		_show_controls()
-	)
-
-	# Botón Volver al Menú
-	var close_btn := _ui_button(root, "VOLVER AL MENÚ", Vector2(60, 286), Vector2(520, 40), func():
-		root.queue_free()
-	)
-	close_btn.grab_focus()
-
-
-func _create_key_badge(parent: Node, key_text: String, at: Vector2, size: Vector2) -> Panel:
-	var p := Panel.new()
-	p.position = at
-	p.size = size
-	var b_style := StyleBoxFlat.new()
-	b_style.bg_color = Color(0.18, 0.20, 0.26, 0.98)
-	b_style.border_color = Color("dfba78")
-	b_style.set_border_width_all(2)
-	b_style.set_corner_radius_all(3)
-	p.add_theme_stylebox_override("panel", b_style)
-	parent.add_child(p)
-
-	var lbl := Label.new()
-	lbl.text = key_text
-	lbl.position = Vector2.ZERO
-	lbl.size = size
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lbl.add_theme_font_size_override("font_size", 14)
-	lbl.add_theme_color_override("font_color", Color("ffffff"))
-	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p.add_child(lbl)
-	return p
+	SettingsModal.open_modal(ui, false)
 
 
 func _show_controls() -> void:
-	var existing := ui.get_node_or_null("ControlsFullScreen")
-	if existing:
+	var existing := ui.get_node_or_null("SettingsModal")
+	if is_instance_valid(existing):
 		existing.queue_free()
 		return
-	var op := ui.get_node_or_null("OptionsFullScreen")
-	if is_instance_valid(op): op.queue_free()
 	var ch_pan := ui.get_node_or_null("ChaptersPanel")
 	if is_instance_valid(ch_pan): ch_pan.queue_free()
 	var cr := ui.get_node_or_null("CreditsFullScreen")
 	if is_instance_valid(cr): cr.queue_free()
 
-	var root := Control.new()
-	root.name = "ControlsFullScreen"
-	root.size = Vector2(640, 360)
-	root.position = Vector2.ZERO
-	ui.add_child(root)
-
-	var bg := ColorRect.new()
-	bg.size = Vector2(640, 360)
-	bg.position = Vector2.ZERO
-	bg.color = Color(0.04, 0.05, 0.08, 0.88)
-	bg.mouse_filter = Control.MOUSE_FILTER_STOP
-	root.add_child(bg)
-
-	var frame := ReferenceRect.new()
-	frame.position = Vector2(16, 12)
-	frame.size = Vector2(608, 336)
-	frame.border_color = Color("c7a368")
-	frame.border_width = 2.0
-	frame.editor_only = false
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(frame)
-
-	var title := UIKit.label(root, "CONTROLES DEL JUEGO · TECLADO Y RATÓN", Vector2(20, 16), Vector2(600, 22), 22, UIKit.GOLD)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-
-	var dbar := ColorRect.new()
-	dbar.position = Vector2(30, 42)
-	dbar.size = Vector2(580, 2)
-	dbar.color = Color("8c734b")
-	root.add_child(dbar)
-
-	# --- Tarjeta Izquierda: Movimiento y Acción ---
-	var p_left := Panel.new()
-	p_left.position = Vector2(36, 52)
-	p_left.size = Vector2(276, 228)
-	var sb_left := StyleBoxFlat.new()
-	sb_left.bg_color = Color(0.07, 0.09, 0.13, 0.78)
-	sb_left.border_color = Color("8c734b")
-	sb_left.set_border_width_all(1)
-	sb_left.set_corner_radius_all(4)
-	p_left.add_theme_stylebox_override("panel", sb_left)
-	p_left.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(p_left)
-
-	var h_mov := UIKit.label(root, "MOVIMIENTO Y ACCIÓN", Vector2(46, 58), Vector2(256, 18), 15, UIKit.GOLD_BRIGHT)
-	h_mov.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-
-	var div_l := ColorRect.new()
-	div_l.position = Vector2(46, 78)
-	div_l.size = Vector2(256, 1)
-	div_l.color = Color(0.55, 0.45, 0.30, 0.6)
-	root.add_child(div_l)
-
-	# WASD
-	_create_key_badge(root, "W", Vector2(74, 88), Vector2(24, 22))
-	_create_key_badge(root, "A", Vector2(48, 112), Vector2(24, 22))
-	_create_key_badge(root, "S", Vector2(74, 112), Vector2(24, 22))
-	_create_key_badge(root, "D", Vector2(100, 112), Vector2(24, 22))
-	UIKit.label(root, "Moverse por La Paz", Vector2(132, 100), Vector2(165, 20), 14, UIKit.INK)
-
-	# Shift
-	_create_key_badge(root, "SHIFT", Vector2(48, 146), Vector2(72, 24))
-	UIKit.label(root, "Correr / Acelerar", Vector2(130, 148), Vector2(170, 20), 14, UIKit.INK)
-
-	# Espacio
-	_create_key_badge(root, "ESPACIO", Vector2(48, 182), Vector2(86, 24))
-	UIKit.label(root, "Vocear ruta (L-131)", Vector2(142, 184), Vector2(160, 20), 14, UIKit.INK)
-
-	# Q
-	_create_key_badge(root, "Q", Vector2(48, 218), Vector2(32, 24))
-	UIKit.label(root, "Lanzar señuelo nocturno", Vector2(90, 220), Vector2(210, 20), 14, UIKit.INK)
-
-	# --- Tarjeta Derecha: Interacción y Sistema ---
-	var p_right := Panel.new()
-	p_right.position = Vector2(328, 52)
-	p_right.size = Vector2(276, 228)
-	var sb_right := StyleBoxFlat.new()
-	sb_right.bg_color = Color(0.07, 0.09, 0.13, 0.78)
-	sb_right.border_color = Color("8c734b")
-	sb_right.set_border_width_all(1)
-	sb_right.set_corner_radius_all(4)
-	p_right.add_theme_stylebox_override("panel", sb_right)
-	p_right.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(p_right)
-
-	var h_sys := UIKit.label(root, "INTERACCIÓN Y SISTEMA", Vector2(338, 58), Vector2(256, 18), 15, UIKit.GOLD_BRIGHT)
-	h_sys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-
-	var div_r := ColorRect.new()
-	div_r.position = Vector2(338, 78)
-	div_r.size = Vector2(256, 1)
-	div_r.color = Color(0.55, 0.45, 0.30, 0.6)
-	root.add_child(div_r)
-
-	# E / Enter
-	_create_key_badge(root, "E", Vector2(342, 98), Vector2(26, 24))
-	_create_key_badge(root, "ENTER", Vector2(374, 98), Vector2(58, 24))
-	UIKit.label(root, "Interactuar / Hablar", Vector2(440, 100), Vector2(154, 20), 14, UIKit.INK)
-
-	# Click Izquierdo
-	_create_key_badge(root, "CLIC IZQ", Vector2(342, 134), Vector2(80, 24))
-	UIKit.label(root, "Seleccionar opciones", Vector2(430, 136), Vector2(164, 20), 14, UIKit.INK)
-
-	# Esc
-	_create_key_badge(root, "ESC", Vector2(342, 172), Vector2(52, 24))
-	UIKit.label(root, "Pausa y libreta de notas", Vector2(404, 174), Vector2(190, 20), 14, UIKit.INK)
-
-	# Flechas
-	_create_key_badge(root, "FLECHAS", Vector2(342, 210), Vector2(76, 24))
-	UIKit.label(root, "Navegar menús y listas", Vector2(426, 212), Vector2(168, 20), 14, UIKit.INK)
-
-	var close_btn := _ui_button(root, "VOLVER AL MENÚ", Vector2(40, 292), Vector2(560, 38), func():
-		root.queue_free()
-	)
-	close_btn.grab_focus()
+	SettingsModal.open_modal(ui, true)
 
 
 func _show_interactive_credits() -> void:
@@ -1019,6 +807,8 @@ func _show_interactive_credits() -> void:
 
 
 func _show_chapters() -> void:
+	if not GameManager.is_game_cleared() and not ("--script" in OS.get_cmdline_args() or "-s" in OS.get_cmdline_args()):
+		return
 	# Lista completa de todas las etapas para salto directo
 	var col_left: Array = [
 		[GameManager.Day.LUNES, 0, "Lunes · San Pedro (El Ultimátum)"],
@@ -1290,8 +1080,11 @@ func start_trailer_demo_stage(scene_path: String, day: int, stage_idx: int) -> v
 
 func _start_game() -> void:
 	_stop_title_music()
+	if is_instance_valid(audio) and audio.has_method("stop_music"):
+		audio.stop_music(0.4)
 	_clear()
 	GameManager.new_game()
+	GameManager.save_stage(0)
 	data = JSON.parse_string(FileAccess.get_file_as_string(DIALOGUES_LUNES))
 	stop_index = 0
 	met_torrico = false
@@ -1873,14 +1666,22 @@ func _build_pause() -> void:
 	pause_notes = _label("", Vector2(52, 78), Vector2(536, 192), 16)
 	pause_notes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pause_notes.reparent(pause_panel)
-	_button("Continuar", Vector2(50, 286), Vector2(170, 38), _toggle_pause).reparent(pause_panel)
-	_button("Menú", Vector2(232, 286), Vector2(120, 38), _show_title).reparent(pause_panel)
-	_button("Sonido: activar / silenciar", Vector2(364, 286), Vector2(226, 38), _toggle_sound).reparent(pause_panel)
+	_button("Continuar", Vector2(40, 286), Vector2(125, 38), _toggle_pause).reparent(pause_panel)
+	_button("Ajustes", Vector2(175, 286), Vector2(120, 38), _open_pause_settings).reparent(pause_panel)
+	_button("Sonido", Vector2(305, 286), Vector2(165, 38), _toggle_sound).reparent(pause_panel)
+	_button("Menú", Vector2(480, 286), Vector2(110, 38), _show_title).reparent(pause_panel)
 	pause_panel.hide()
 
 
+func _open_pause_settings() -> void:
+	SettingsModal.open_modal(ui)
+
+
 func _toggle_sound() -> void:
-	audio.enabled = not audio.enabled
+	GameManager.toggle_audio_mute()
+	audio.enabled = not GameManager.audio_muted
+	var s_msg := "🔇 SONIDO: DESACTIVADO" if GameManager.audio_muted else "🔊 SONIDO: ACTIVADO"
+	_show_toast_notification(s_msg, GameManager.audio_muted)
 
 
 func _toggle_pause() -> void:
@@ -1888,6 +1689,10 @@ func _toggle_pause() -> void:
 	if is_instance_valid(audio):
 		audio.play("notebook", 0.06)
 	pause_panel.visible = paused
+	if not paused:
+		var s_modal := ui.get_node_or_null("SettingsModal")
+		if is_instance_valid(s_modal):
+			s_modal.queue_free()
 	var lunes_hud := ui.get_node_or_null("LunesHUD")
 	if lunes_hud:
 		lunes_hud.visible = not paused
@@ -2008,6 +1813,8 @@ func _can_board() -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if is_instance_valid(ui.get_node_or_null("SettingsModal")):
+		return
 	# Cerrar paneles secundarios o volver atrás en menús con Escape
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause") or (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE):
 		var cp := ui.get_node_or_null("ChaptersPanel")
@@ -2032,7 +1839,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 
 	# Atajo para pruebas: al pulsar 2 al ingresar o jugar el Martes va directo a Obelisco
-	if event is InputEventKey and event.pressed and not event.echo:
+	if "--dev-shortcuts" in OS.get_cmdline_user_args() and event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_2 or event.keycode == KEY_KP_2:
 			if stage == Stage.DAY_TRANSITION and GameManager.current_day == GameManager.Day.MARTES:
 				day_stage_index = 1
@@ -2339,6 +2146,24 @@ func _depart() -> void:
 
 # --- Flujo de días de la semana ----------------------------------------------
 
+func _resume_game() -> void:
+	var saved := GameManager.saved_stage()
+	if saved.is_empty():
+		return
+	if int(saved["state"]["day"]) == GameManager.Day.LUNES:
+		_start_game()
+		return
+	var day := int(saved["state"]["day"])
+	var saved_index := int(saved["stage"])
+	if not DAY_STAGES.has(day) or saved_index >= DAY_STAGES[day].size():
+		return
+	_stop_title_music()
+	_clear()
+	GameManager.restore(saved["state"])
+	day_stage_index = saved_index
+	_load_stage()
+
+
 func start_day_from_menu(day: int, initial_stage: int = 0) -> void:
 	if day == GameManager.Day.LUNES:
 		_start_game()
@@ -2347,8 +2172,7 @@ func start_day_from_menu(day: int, initial_stage: int = 0) -> void:
 	if day == GameManager.Day.MARTES and initial_stage == 1:
 		GameManager.money_bs = max(GameManager.money_bs, 7)
 	if day == GameManager.Day.VIERNES and initial_stage == 1:
-		GameManager.grant_key_photo()
-		GameManager.money_bs = max(GameManager.money_bs, 70)
+		GameManager.prepare_linares_checkpoint()
 	if day == GameManager.Day.SABADO:
 		if initial_stage == 1:
 			GameManager.set_item("has_patio_card", true)
@@ -2370,8 +2194,7 @@ func start_day(day: int, initial_stage: int = 0) -> void:
 	if day == GameManager.Day.MARTES and initial_stage == 1:
 		GameManager.money_bs = max(GameManager.money_bs, 7)
 	if day == GameManager.Day.VIERNES and initial_stage == 1:
-		GameManager.grant_key_photo()
-		GameManager.money_bs = max(GameManager.money_bs, 70)
+		GameManager.prepare_linares_checkpoint()
 	if day == GameManager.Day.SABADO:
 		if initial_stage == 1:
 			GameManager.set_item("has_patio_card", true)
@@ -2385,6 +2208,8 @@ func start_day(day: int, initial_stage: int = 0) -> void:
 			GameManager.ending = GameManager.Ending.B_CONTRARUTA
 	_clear()
 	stage = Stage.DAY_TRANSITION
+	if is_instance_valid(audio) and audio.has_method("stop_music"):
+		audio.stop_music(0.5)
 	audio.play("stamp")
 	day_transition = DayTransition.open(ui, day)
 	if day_transition.has_signal("jump_stage_requested"):
@@ -2431,6 +2256,9 @@ func _load_stage() -> void:
 	_clear()
 	stage = Stage.DAY
 	checkpoint = GameManager.snapshot()
+	var save_result := GameManager.save_stage(day_stage_index)
+	if save_result != OK:
+		push_warning("No se pudo guardar el tramo: " + error_string(save_result))
 	GameManager.reset_suspicion()
 	level = load(spec["scene"]).instantiate()
 	level.set("audio", audio)
@@ -2443,6 +2271,12 @@ func _load_stage() -> void:
 	if level.has_signal("checkpoint_requested"):
 		level.connect("checkpoint_requested", func(): checkpoint = GameManager.snapshot())
 	_stage_caption(spec["caption"])
+	if is_instance_valid(audio) and audio.has_method("play_music"):
+		var music_path: String = str(spec.get("music", ""))
+		if not music_path.is_empty():
+			audio.play_music(music_path)
+		else:
+			audio.stop_music(0.8)
 
 
 func _stage_caption(text: String) -> void:
@@ -2511,6 +2345,9 @@ func _show_credits() -> void:
 	if stage == Stage.TITLE:
 		_show_interactive_credits()
 		return
+	GameManager.mark_game_cleared()
+	if is_instance_valid(audio) and audio.has_method("stop_music"):
+		audio.stop_music(0.8)
 	_clear()
 	stage = Stage.CREDITS
 	var final_b := GameManager.ending == GameManager.Ending.B_CONTRARUTA
@@ -2528,14 +2365,12 @@ func _show_credits() -> void:
 	_rect(Vector2(46, 40), Vector2(3, 268), Color("c7a368"))
 	_label("DOMINGO  ·  07:00  ·  NO HUBO REMATE", Vector2(66, 38), Vector2(550, 24), 16, Color("dfba78"))
 	_label("FINAL B  ·  ¡A CONTRA-RUTA!" if final_b else "FINAL A  ·  PONER LA CARA", Vector2(63, 62), Vector2(560, 45), 32)
-	var epilogue := "Las copias de los contratos salieron al aire antes de las siete. El remate cayó por escándalo y Valdivia dejó la ciudad. De Samuel no quedó registro: dicen que todavía vocea, colgado de alguna pisadera, rumbo a las laderas."
+	var epilogue := "Las pruebas salieron al aire antes de las siete. Días después, las familias lograron suspender el remate mientras se investigaba el fraude. Samuel todavía debe responder por haber entrado y huido; en San Pedro su voz sigue acompañando la ruta."
 	if not final_b:
 		epilogue = "La Carpeta Roja frenó el remate por fraude documentario y Valdivia fue intervenido. Samuel declaró por el allanamiento nocturno: cruzó la línea y dio la cara. San Pedro lo esperó con las escrituras en la mano."
-	var body := _label(epilogue, Vector2(66, 114), Vector2(520, 80), 16)
-	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_label(epilogue, Vector2(66, 114), Vector2(520, 80), 16, Color("eee4d1"), true)
 	_label("CONTRA-RUTA", Vector2(66, 202), Vector2(520, 24), 16, Color("ffe1a1"))
-	var credits := _label("Una historia paceña al otro lado de la ley.\nHecho en La Paz para la game jam · Godot 4 · Pixel art y sonido originales.", Vector2(66, 222), Vector2(520, 44), 16, Color("bcb7a8"))
-	credits.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_label("Una historia paceña al otro lado de la ley.\nHecho en La Paz para la game jam · Godot 4 · Pixel art y sonido originales.", Vector2(66, 222), Vector2(520, 44), 16, Color("bcb7a8"), true)
 	_label("¿Y si elegías el otro camino? Vuelve al Domingo desde DÍAS.", Vector2(66, 270), Vector2(540, 22), 16, Color("8fc27a"))
 	if is_instance_valid(audio):
 		audio.play("sleep_chime")

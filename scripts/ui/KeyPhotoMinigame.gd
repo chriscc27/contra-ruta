@@ -25,7 +25,6 @@ var _key_container: Control
 var _key_rect: TextureRect
 var _viewfinder: Control
 var _flash_rect: ColorRect
-var _newspaper_cover: Panel
 
 # HUD & Paneles
 var _title_lbl: Label
@@ -45,7 +44,6 @@ var _target_focus := 0.72
 var _side_a_done := false
 var _side_b_done := false
 var _is_flipped := false
-var _is_covered := false
 var _tension_timer := 22.0
 var _tension_max := 22.0
 var _is_finished := false
@@ -507,10 +505,6 @@ func _update_polaroid_card(card: Panel, text: String, done: bool) -> void:
 	box.set_border_width_all(1)
 	box.set_corner_radius_all(3)
 	card.add_theme_stylebox_override("panel", box)
-
-
-func _toggle_newspaper_cover() -> void:
-	pass
 
 
 func _complete_success() -> void:

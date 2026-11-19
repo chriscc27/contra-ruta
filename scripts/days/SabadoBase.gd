@@ -215,6 +215,10 @@ var _warned_seen := false
 var _status_vis := ""
 
 
+func _init() -> void:
+	music_track = "res://assets/audio/music/Sombras en Linares.mp3"
+
+
 # --- API de rejilla (sobrescribir) --------------------------------------------------
 
 ## Filas ASCII del mapa. Las subclases DEBEN sobrescribirlo.
@@ -637,7 +641,8 @@ func detection_range() -> float:
 ## ¿Samuel está dentro del núcleo de una lámpara encendida?
 func player_is_lit() -> bool:
 	for l in lamps:
-		if l.enabled and l.global_position.distance_to(player.global_position) < float(l.get_meta("radius", 100.0)) * 0.55:
+		var rad: float = float(l.get_meta("radius")) if l.has_meta("radius") else 100.0
+		if l.enabled and l.global_position.distance_to(player.global_position) < rad * 0.55:
 			return true
 	return false
 
@@ -866,6 +871,7 @@ func add_lamp(pos: Vector2, radius := 110.0, color := Color("ffc86e"), energy :=
 	l.position = pos + Vector2(0, -6)
 	l.set_meta("radius", radius)
 	l.set_meta("sector", sector)
+	l.set_meta("glow", null)
 	add_child(l)
 	lamps.append(l)
 	if not sector.is_empty():
@@ -976,11 +982,13 @@ func set_sector_power(sector: String, on: bool) -> void:
 		if s.sector == sector:
 			s.set_powered(on)
 	for l in lamps:
-		if l.get_meta("sector", "") == sector:
+		var sec: String = l.get_meta("sector") if l.has_meta("sector") else ""
+		if sec == sector:
 			l.enabled = on
-			var glow: Variant = l.get_meta("glow", null)
-			if glow is Node2D:
-				glow.visible = on
+			if l.has_meta("glow"):
+				var glow: Variant = l.get_meta("glow")
+				if glow is Node2D and is_instance_valid(glow):
+					glow.visible = on
 	on_sector_power(sector, on)
 
 
@@ -1544,13 +1552,14 @@ class NightDoor extends StaticBody2D:
 			return
 		is_open = true
 		shape.set_deferred("disabled", true)
-		z_index = 0
+		z_index = -1
 		if level != null:
 			level.audio.play(sound)
 		_refresh()
 		opened.emit()
 
 	func _refresh() -> void:
+		z_index = -1 if is_open else 0
 		var tex := open_tex if is_open and open_tex != null else closed_tex
 		sprite.texture = tex
 		sprite.visible = not (is_open and open_tex == null)
