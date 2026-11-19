@@ -131,6 +131,19 @@ func _enter_idle(dur: float = -1.0) -> void:
 	_state_timer = dur if dur > 0.0 else randf_range(2.0, 4.0)
 
 
+func enter_shining(dur: float = -1.0) -> void:
+	_enter_shining(dur)
+
+
+func say(line: String, seconds := 2.5) -> void:
+	if speech_bubble:
+		speech_bubble.text = line
+		speech_bubble.show()
+		var tw := create_tween()
+		tw.tween_interval(seconds)
+		tw.tween_callback(speech_bubble.hide)
+
+
 func _enter_shining(dur: float = -1.0) -> void:
 	state = State.SHINING
 	velocity = Vector2.ZERO

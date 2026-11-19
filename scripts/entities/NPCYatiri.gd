@@ -145,6 +145,19 @@ func _enter_idle(dur: float = -1.0) -> void:
 	_state_timer = dur if dur > 0.0 else randf_range(2.0, 3.5)
 
 
+func say(line: String, seconds := 2.5) -> void:
+	if speech_bubble:
+		speech_bubble.text = line
+		speech_bubble.show()
+		var tw := create_tween()
+		tw.tween_interval(seconds)
+		tw.tween_callback(speech_bubble.hide)
+
+
+func set_coca_reading(dur: float = 8.0) -> void:
+	_enter_reading_coca(dur)
+
+
 func interact_with_player(_player: Node2D) -> void:
 	_is_interacting = true
 	_state_timer = 3.2

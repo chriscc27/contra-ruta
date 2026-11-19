@@ -124,6 +124,19 @@ func _decide_next_action() -> void:
 		_enter_walking(randf_range(2.0, 4.0))
 
 
+func say(line: String, seconds := 2.5) -> void:
+	if speech_bubble:
+		speech_bubble.text = line
+		speech_bubble.show()
+		var tw := create_tween()
+		tw.tween_interval(seconds)
+		tw.tween_callback(speech_bubble.hide)
+
+
+func set_feeding(duration := 8.0) -> void:
+	_enter_feeding(duration)
+
+
 func _enter_feeding(duration: float) -> void:
 	state = State.FEEDING_SEATED
 	_state_timer = duration

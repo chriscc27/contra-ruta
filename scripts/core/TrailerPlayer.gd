@@ -9,7 +9,7 @@ signal exited
 
 const SCRIPT_SEQUENCE: Array[Dictionary] = [
 	# ---------------------------------------------------------
-	# BLOQUE 1: Presentación y Raíces Paceñas (0:00 - 0:34)
+	# BLOQUE 1: El Golpe y la Amenaza (0:00 - 0:34)
 	# ---------------------------------------------------------
 	{
 		"type": "text",
@@ -22,10 +22,10 @@ const SCRIPT_SEQUENCE: Array[Dictionary] = [
 	{
 		"type": "text",
 		"duration": 3.8,
-		"title": "«Hay vidas enteras que se construyen en la ruta...»",
+		"title": "«Trabajaste toda la vida...»",
 		"subtitle": "",
 		"tag": "",
-		"font_size": 28,
+		"font_size": 30,
 	},
 	{
 		"type": "scene",
@@ -33,9 +33,13 @@ const SCRIPT_SEQUENCE: Array[Dictionary] = [
 		"day": GameManager.Day.MARTES,
 		"stg": 0,
 		"duration": 5.5,
-		"cam_start": Vector2(490, 310),
-		"cam_target": Vector2(690, 310),
+		"cam_start": Vector2(400, 360),
+		"cam_target": Vector2(580, 360),
 		"caption": "San Pedro · La Parada del Minibús 131",
+		"actor_name": "torrico",
+		"actor_bubble": "¡Nos quieren rematar la sede, Samuel!",
+		"bubble_delay": 0.8,
+		"bubble_duration": 3.4,
 	},
 	{
 		"type": "scene",
@@ -43,14 +47,18 @@ const SCRIPT_SEQUENCE: Array[Dictionary] = [
 		"day": GameManager.Day.MARTES,
 		"stg": 1,
 		"duration": 5.5,
-		"cam_start": Vector2(1580, 440),
-		"cam_target": Vector2(1820, 440),
+		"cam_start": Vector2(1480, 440),
+		"cam_target": Vector2(1600, 440),
 		"caption": "El Obelisco · Corazón del Tránsito Paceño",
+		"actor_name": "lustrabotas",
+		"actor_bubble": "¡Lustre, jefe! Pomada negra y café.",
+		"bubble_delay": 0.8,
+		"bubble_duration": 3.2,
 	},
 	{
 		"type": "text",
-		"duration": 3.8,
-		"title": "«...madrugada a madrugada,\ncon las manos en el volante.»",
+		"duration": 4.0,
+		"title": "«...y de un día para otro,\nte lo quieren quitar todo.»",
 		"subtitle": "",
 		"tag": "",
 		"font_size": 28,
@@ -61,9 +69,13 @@ const SCRIPT_SEQUENCE: Array[Dictionary] = [
 		"day": GameManager.Day.MIERCOLES,
 		"stg": 0,
 		"duration": 5.5,
-		"cam_start": Vector2(1220, 200),
-		"cam_target": Vector2(1480, 200),
+		"cam_start": Vector2(1280, 200),
+		"cam_target": Vector2(1460, 200),
 		"caption": "Plaza San Francisco · Basílica y Calle Sagárnaga",
+		"actor_name": "yatiri_npc",
+		"actor_bubble": "La coca no miente: la suerte está echada.",
+		"bubble_delay": 0.8,
+		"bubble_duration": 3.4,
 	},
 	{
 		"type": "scene",
@@ -71,18 +83,22 @@ const SCRIPT_SEQUENCE: Array[Dictionary] = [
 		"day": GameManager.Day.JUEVES,
 		"stg": 0,
 		"duration": 5.5,
-		"cam_start": Vector2(1780, 340),
-		"cam_target": Vector2(2020, 340),
-		"caption": "El Prado · Cafetería tradicional de Doña Julia",
+		"cam_start": Vector2(1100, 490),
+		"cam_target": Vector2(1280, 490),
+		"caption": "El Prado · La Alameda y Tradición Paceña",
+		"actor_name": "abuelo",
+		"actor_bubble": "Vengan, palomitas... coman tranquilas.",
+		"bubble_delay": 0.8,
+		"bubble_duration": 3.4,
 	},
 
 	# ---------------------------------------------------------
-	# BLOQUE 2: La Injusticia y la Cuenta Regresiva (0:34 - 0:56)
+	# BLOQUE 2: La Trampa y la Cuenta Regresiva (0:34 - 0:56)
 	# ---------------------------------------------------------
 	{
 		"type": "text",
 		"duration": 4.0,
-		"title": "«Pero una sola firma con trampa...\npuede arrebatarlo todo.»",
+		"title": "«Una trampa legal.\nNadie te va a defender.»",
 		"subtitle": "",
 		"tag": "",
 		"font_size": 28,
@@ -100,11 +116,11 @@ const SCRIPT_SEQUENCE: Array[Dictionary] = [
 	},
 	{
 		"type": "text",
-		"duration": 3.4,
-		"title": "«El remate es en 7 días.»",
+		"duration": 3.5,
+		"title": "«Quedan 7 días.»",
 		"subtitle": "",
 		"tag": "",
-		"font_size": 30,
+		"font_size": 32,
 	},
 	{
 		"type": "scene",
@@ -112,9 +128,13 @@ const SCRIPT_SEQUENCE: Array[Dictionary] = [
 		"day": GameManager.Day.VIERNES,
 		"stg": 0,
 		"duration": 5.0,
-		"cam_start": Vector2(1640, 310),
-		"cam_target": Vector2(1860, 310),
+		"cam_start": Vector2(1600, 260),
+		"cam_target": Vector2(1750, 260),
 		"caption": "El Prado · Inversiones Valdivia S.A.",
+		"actor_name": "escolta_viernes",
+		"actor_bubble": "Propiedad privada. Prohibido acercarse.",
+		"bubble_delay": 0.8,
+		"bubble_duration": 3.2,
 	},
 
 	# ---------------------------------------------------------
@@ -122,16 +142,8 @@ const SCRIPT_SEQUENCE: Array[Dictionary] = [
 	# ---------------------------------------------------------
 	{
 		"type": "text",
-		"duration": 3.5,
-		"title": "«La justicia formal tardará años...»",
-		"subtitle": "",
-		"tag": "",
-		"font_size": 28,
-	},
-	{
-		"type": "text",
-		"duration": 3.5,
-		"title": "«...tiempo que el barrio no tiene.»",
+		"duration": 3.8,
+		"title": "«Si las reglas están hechas\npara que pierdas...»",
 		"subtitle": "",
 		"tag": "",
 		"font_size": 28,
@@ -149,16 +161,8 @@ const SCRIPT_SEQUENCE: Array[Dictionary] = [
 	},
 	{
 		"type": "text",
-		"duration": 3.2,
-		"title": "«Para defender a los tuyos...»",
-		"subtitle": "",
-		"tag": "",
-		"font_size": 28,
-	},
-	{
-		"type": "text",
-		"duration": 3.6,
-		"title": "«...hay que pasar al otro lado.»",
+		"duration": 3.8,
+		"title": "«...es momento de cruzar\nal otro lado.»",
 		"subtitle": "",
 		"tag": "",
 		"font_size": 28,
@@ -172,29 +176,29 @@ const SCRIPT_SEQUENCE: Array[Dictionary] = [
 		"scene": "res://scenes/levels/CalleLinaresNoche.tscn",
 		"day": GameManager.Day.VIERNES,
 		"stg": 1,
-		"duration": 2.8,
-		"cam_start": Vector2(460, 240),
-		"cam_target": Vector2(620, 240),
-		"caption": "Calle Linares · Mercado de las Brujas",
+		"duration": 3.0,
+		"cam_start": Vector2(460, 180),
+		"cam_target": Vector2(640, 180),
+		"caption": "Calle Linares · Lluvia y Sombrillas",
 	},
 	{
 		"type": "scene",
 		"scene": "res://scenes/levels/SabadoPatio.tscn",
 		"day": GameManager.Day.SABADO,
 		"stg": 0,
-		"duration": 2.8,
+		"duration": 3.0,
 		"cam_start": Vector2(380, 280),
 		"cam_target": Vector2(560, 280),
-		"caption": "Pura Pura · Patio de Carga Nocturno",
+		"caption": "Pura Pura · Infiltración y Reflectores",
 	},
 	{
 		"type": "scene",
 		"scene": "res://scenes/levels/SabadoGalpon.tscn",
 		"day": GameManager.Day.SABADO,
 		"stg": 1,
-		"duration": 2.8,
-		"cam_start": Vector2(750, 220),
-		"cam_target": Vector2(880, 220),
+		"duration": 3.0,
+		"cam_start": Vector2(580, 270),
+		"cam_target": Vector2(704, 270),
 		"caption": "Pura Pura · La Bóveda de Caudales",
 	},
 	{
@@ -202,9 +206,9 @@ const SCRIPT_SEQUENCE: Array[Dictionary] = [
 		"scene": "res://scenes/levels/DomingoPorton.tscn",
 		"day": GameManager.Day.DOMINGO,
 		"stg": 0,
-		"duration": 2.8,
-		"cam_start": Vector2(320, 240),
-		"cam_target": Vector2(440, 240),
+		"duration": 3.5,
+		"cam_start": Vector2(320, 180),
+		"cam_target": Vector2(320, 180),
 		"caption": "Pura Pura · El Portón Exterior",
 	},
 
@@ -522,6 +526,9 @@ func _play_scene_shot(step: Dictionary) -> void:
 	scene_container.add_child(current_level)
 
 	# Limpiar UI del nivel para captura totalmente despejada
+	for child in current_level.get_children():
+		if child is CanvasLayer:
+			child.hide()
 	if current_level.get("ui_layer") is CanvasLayer:
 		current_level.get("ui_layer").hide()
 	if current_level.get("hud") is Control:
@@ -532,6 +539,16 @@ func _play_scene_shot(step: Dictionary) -> void:
 		current_level.get("dialogue").set("active", false)
 	if current_level.get("hotspot_indicator") is CanvasItem:
 		current_level.get("hotspot_indicator").hide()
+
+	# Inmovilizar al jugador en la escena del tráiler
+	var pl = current_level.get("player")
+	if pl == null and current_level.get("samuel") is Node2D:
+		pl = current_level.get("samuel")
+	if is_instance_valid(pl) and "can_move" in pl:
+		pl.can_move = false
+
+	# Preparar actores y globos de diálogo temáticos
+	_setup_shot_actors(step)
 
 	# Configuración de luz/atmósfera para el prólogo
 	if step.get("time_mode") == "night" and current_level.has_method("_apply_atmosphere"):
@@ -587,6 +604,66 @@ func _play_scene_shot(step: Dictionary) -> void:
 		step_index += 1
 		_execute_current_step()
 	)
+
+
+func _setup_shot_actors(step: Dictionary) -> void:
+	if not is_instance_valid(current_level):
+		return
+
+	var scene_path: String = step.get("scene", "")
+
+	# 1. San Pedro: Posicionar a Samuel junto a Don Torrico y la 131
+	if scene_path.ends_with("MartesSanPedro.tscn"):
+		var torrico = current_level.get("torrico")
+		if is_instance_valid(torrico):
+			torrico.set_facing(CharacterNPC.Facing.DOWN)
+		var pl = current_level.get("player")
+		if is_instance_valid(pl):
+			pl.position = Vector2(436, 424)
+			pl.face(Vector2.RIGHT)
+			pl.can_move = false
+
+	# 2. El Obelisco: Lustrabotas con su cajón en plena acción
+	elif scene_path.ends_with("MartesObelisco.tscn"):
+		var lb = current_level.get("lustrabotas")
+		if is_instance_valid(lb):
+			lb.position = Vector2(1820, 448)
+			if lb.has_method("enter_shining"):
+				lb.enter_shining(7.0)
+
+	# 3. San Francisco: Yatiri en lectura de coca ceremonial con sahumerio
+	elif scene_path.ends_with("MiercolesPerez.tscn"):
+		var yt = current_level.get("yatiri_npc")
+		if is_instance_valid(yt) and yt.has_method("set_coca_reading"):
+			yt.set_coca_reading(8.0)
+
+	# 4. El Prado: Abuelito y bandadas de palomas en el camellón
+	elif scene_path.ends_with("JuevesPrado.tscn"):
+		var abuelo = current_level.get("abuelo")
+		if is_instance_valid(abuelo) and abuelo.has_method("set_feeding"):
+			abuelo.set_feeding(8.0)
+
+	# 5. Viernes Prado: Escolta armado custodiando la vagoneta de Valdivia
+	elif scene_path.ends_with("ViernesPrado.tscn"):
+		var esc = current_level.get("escolta_viernes")
+		if is_instance_valid(esc):
+			esc.set_facing(CharacterNPC.Facing.DOWN)
+
+	# Disparo de globo de diálogo si está definido
+	var actor_key: String = step.get("actor_name", "")
+	var bubble_text: String = step.get("actor_bubble", "")
+	var delay: float = float(step.get("bubble_delay", 0.8))
+	var duration: float = float(step.get("bubble_duration", 3.0))
+
+	if not actor_key.is_empty() and not bubble_text.is_empty():
+		var actor_node: Node = current_level.get(actor_key)
+		if actor_node == null:
+			actor_node = current_level.find_child(actor_key, true, false)
+		if is_instance_valid(actor_node):
+			get_tree().create_timer(delay).timeout.connect(func():
+				if is_instance_valid(actor_node) and actor_node.has_method("say"):
+					actor_node.say(bubble_text, duration)
+			)
 
 
 func _unhandled_input(event: InputEvent) -> void:

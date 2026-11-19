@@ -32,6 +32,9 @@ func _ready() -> void:
 	if audio == null:
 		audio = AUDIO_SCRIPT.new()
 		add_child(audio)
+	if GameManager.trailer_mode:
+		_build_porton()
+		return
 	if is_instance_valid(audio) and audio.has_method("play_music"):
 		audio.play_music("res://assets/audio/music/Sombras en Linares.mp3")
 	var layer := CanvasLayer.new()

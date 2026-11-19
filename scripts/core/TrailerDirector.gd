@@ -91,13 +91,17 @@ func _setup_camera() -> void:
 	# Establecer límites según el escenario
 	if level.get("world_width") != null:
 		limit_right = float(level.get("world_width"))
-	else:
+	elif camera.limit_right < 900000:
 		limit_right = maxf(camera.limit_right, 640.0)
+	else:
+		limit_right = 640.0
 
 	if level.get("world_height") != null:
 		limit_bottom = float(level.get("world_height"))
-	else:
+	elif camera.limit_bottom < 900000:
 		limit_bottom = maxf(camera.limit_bottom, 360.0)
+	else:
+		limit_bottom = 360.0
 
 	limit_left = float(camera.limit_left)
 	limit_top = float(camera.limit_top)
@@ -113,6 +117,9 @@ func _setup_camera() -> void:
 
 func _clean_ui() -> void:
 	# Ocultar todos los elementos de HUD y guías visuales
+	for child in level.get_children():
+		if child is CanvasLayer:
+			child.hide()
 	if level.get("ui_layer") is CanvasLayer:
 		level.get("ui_layer").hide()
 	if level.get("hud") is Control:
