@@ -32,11 +32,6 @@ func _ready() -> void:
 	if audio == null:
 		audio = AUDIO_SCRIPT.new()
 		add_child(audio)
-	if GameManager.trailer_mode:
-		_build_porton()
-		return
-	if is_instance_valid(audio) and audio.has_method("play_music"):
-		audio.play_music("res://assets/audio/music/Sombras en Linares.mp3")
 	var layer := CanvasLayer.new()
 	layer.layer = 5
 	add_child(layer)
@@ -46,6 +41,11 @@ func _ready() -> void:
 	ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(ui)
 	_build_porton()
+	if GameManager.trailer_mode:
+		layer.hide()
+		return
+	if is_instance_valid(audio) and audio.has_method("play_music"):
+		audio.play_music("res://assets/audio/music/Sombras en Linares.mp3")
 	UIKit.label(ui, "DOMINGO  ·  PURA PURA  ·  06:00", Vector2(16, 8), Vector2(608, 24), 16, UIKit.GOLD)
 	dialogue = DIALOGUE_SCRIPT.new()
 	ui.add_child(dialogue)
@@ -90,7 +90,8 @@ func _build_porton() -> void:
 	for i in 6:
 		_character(["vendedora", "cholita", "obrero", "senora", "estudiante", "abuelito_palomas"][i], Vector2(36 + i * 31, 265 + (i % 2) * 7))
 	samuel = _character("samuel_noche", Vector2(320, 218))
-	_flash = UIKit.rect(ui, Vector2.ZERO, Vector2(640, 360), Color(0.3, 0.4, 0.8, 0.0))
+	if is_instance_valid(ui):
+		_flash = UIKit.rect(ui, Vector2.ZERO, Vector2(640, 360), Color(0.3, 0.4, 0.8, 0.0))
 
 
 func _prop(path: String, at: Vector2) -> Sprite2D:

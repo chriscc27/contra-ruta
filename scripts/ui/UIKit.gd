@@ -33,7 +33,8 @@ static func label(parent: Node, text: String, at: Vector2, bounds: Vector2, size
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(l)
+	if is_instance_valid(parent):
+		parent.add_child(l)
 	return l
 
 
@@ -43,7 +44,8 @@ static func rect(parent: Node, at: Vector2, bounds: Vector2, color: Color) -> Co
 	r.size = bounds
 	r.color = color
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(r)
+	if is_instance_valid(parent):
+		parent.add_child(r)
 	return r
 
 
@@ -75,7 +77,8 @@ static func button(parent: Node, text: String, at: Vector2, bounds: Vector2, cal
 				style.border_color = Color("dfba78")
 		b.add_theme_stylebox_override(state, style)
 	b.pressed.connect(callback)
-	parent.add_child(b)
+	if is_instance_valid(parent):
+		parent.add_child(b)
 	return b
 
 
