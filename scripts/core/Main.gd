@@ -365,7 +365,7 @@ func _show_title() -> void:
 	play_btn.text = "NUEVA" if has_save else "JUGAR"
 	play_btn.position = Vector2(160, 218) if has_save else Vector2(38, 218)
 	play_btn.size = Vector2(88, 44) if has_save else Vector2(148, 44)
-	play_btn.add_theme_font_size_override("font_size", 22 if has_save else 32)
+	play_btn.add_theme_font_size_override("font_size", 16 if has_save else 32)
 	play_btn.add_theme_color_override("font_color", Color("ffffff"))
 	play_btn.add_theme_color_override("font_hover_color", Color("fff2c4"))
 	play_btn.add_theme_color_override("font_focus_color", Color("fff2c4"))
@@ -427,6 +427,12 @@ func _show_title() -> void:
 
 	var cred_btn := _button("CRÉDITOS", Vector2(250, 272), Vector2(80, 32), _show_credits)
 	cred_btn.name = "CreditsButton"
+	var exit_btn := _button("SALIR", Vector2(38, 316), Vector2(100, 32), get_tree().quit)
+	exit_btn.name = "ExitButton"
+	exit_btn.focus_neighbor_top = opt_btn.get_path()
+	opt_btn.focus_neighbor_bottom = exit_btn.get_path()
+	ctrl_btn.focus_neighbor_bottom = exit_btn.get_path()
+	cred_btn.focus_neighbor_bottom = exit_btn.get_path()
 
 	# Conexión de vecinos de foco para navegación perfecta con teclado/gamepad
 	if has_save and is_instance_valid(resume_btn):
@@ -570,7 +576,7 @@ func _show_controls() -> void:
 func _show_interactive_credits() -> void:
 	var existing := ui.get_node_or_null("CreditsFullScreen")
 	if existing:
-		existing.queue_free()
+		_close_credits()
 		return
 	var op := ui.get_node_or_null("OptionsFullScreen")
 	if is_instance_valid(op): op.queue_free()
@@ -588,7 +594,7 @@ func _show_interactive_credits() -> void:
 	var bg := ColorRect.new()
 	bg.size = Vector2(640, 360)
 	bg.position = Vector2.ZERO
-	bg.color = Color(0.04, 0.05, 0.08, 0.88)
+	bg.color = Color(0.04, 0.05, 0.08, 1.0 if stage == Stage.CREDITS else 0.88)
 	bg.mouse_filter = Control.MOUSE_FILTER_STOP
 	root.add_child(bg)
 
@@ -694,12 +700,41 @@ func _show_interactive_credits() -> void:
 					"names": "\"Illimani Horizon\" · Original Soundtrack"
 				},
 				{
+					"role": "Música de la Ciudad",
+					"names": "\"El Ritmo de la Hoyada\""
+				},
+				{
+					"role": "Música de Sigilo y Exploración Nocturna",
+					"names": "\"Sombras en Linares\""
+				},
+				{
+					"role": "Música de la Persecución",
+					"names": "\"CONTRA-RUTA\""
+				},
+				{
 					"role": "Montaje Sonoro, Efectos SFX y Foley Paceño",
 					"names": "Alan Franz Flores Campos   ·   Christian Kevin Coronel Condori"
 				},
 				{
 					"role": "Mezcla e Integración de Audio en Tiempo Real",
 					"names": "Christian Kevin Coronel Condori   ·   Alan Franz Flores Campos"
+				}
+			]
+		},
+		{
+			"category": "HERRAMIENTAS Y PROCESO CREATIVO",
+			"items": [
+				{
+					"role": "Apoyo de inteligencia artificial",
+					"names": "Generación de recursos visuales y sonidos."
+				},
+				{
+					"role": "Asistencia puntual en código y diálogos",
+					"names": "Aportes revisados, ajustados y perfeccionados por el equipo."
+				},
+				{
+					"role": "Criterio y responsabilidad creativa",
+					"names": "Todo el material contó con la dirección y verificación del equipo."
 				}
 			]
 		},
@@ -777,13 +812,20 @@ func _show_interactive_credits() -> void:
 			elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 				roll.position.y = maxf(-credits_max_scroll, roll.position.y - 45.0)
 		elif event is InputEventKey and event.is_pressed() and event.keycode == KEY_ESCAPE:
-			root.queue_free()
+			_close_credits()
 	)
 
-	var close_btn := _ui_button(root, "VOLVER AL MENÚ", Vector2(210, 298), Vector2(220, 38), func():
-		root.queue_free()
-	)
+	var close_btn := _ui_button(root, "VOLVER AL MENÚ", Vector2(210, 298), Vector2(220, 38), _close_credits)
 	close_btn.grab_focus()
+
+
+func _close_credits() -> void:
+	if stage == Stage.CREDITS:
+		_show_title()
+	else:
+		var panel := ui.get_node_or_null("CreditsFullScreen")
+		if is_instance_valid(panel):
+			panel.queue_free()
 
 
 func _show_chapters() -> void:
@@ -799,7 +841,7 @@ func _show_chapters() -> void:
 		[GameManager.Day.VIERNES, 0, "Viernes (1) · El Prado (La Foto)"],
 	]
 	var col_right: Array = [
-		[GameManager.Day.VIERNES, 1, "★ Viernes (2) · Calle Linares (Las Brujas)"],
+		[GameManager.Day.VIERNES, 1, "* Viernes (2) · Calle Linares (Las Brujas)"],
 		[GameManager.Day.SABADO, 0, "Sábado (1) · Pura Pura (Patio)"],
 		[GameManager.Day.SABADO, 1, "Sábado (2) · Pura Pura (Despacho)"],
 		[GameManager.Day.SABADO, 2, "Sábado (3) · Pura Pura (Bóveda)"],
@@ -1486,7 +1528,7 @@ func _open_pause_settings() -> void:
 func _toggle_sound() -> void:
 	GameManager.toggle_audio_mute()
 	audio.enabled = not GameManager.audio_muted
-	var s_msg := "🔇 SONIDO: DESACTIVADO" if GameManager.audio_muted else "🔊 SONIDO: ACTIVADO"
+	var s_msg := "SONIDO: DESACTIVADO" if GameManager.audio_muted else "SONIDO: ACTIVADO"
 	_show_toast_notification(s_msg, GameManager.audio_muted)
 
 
@@ -1589,7 +1631,7 @@ func _process(delta: float) -> void:
 		_start_conversation("radio")
 	if stop_time <= 10.0 and not warned and is_instance_valid(route_bubble):
 		warned = true
-		route_bubble.text = "¡Ya, ya, vamos! — Torrico"
+		route_bubble.text = "¡Ya, ya, vamos! - Torrico"
 		voice_time = 2.4
 	if stop_time <= 0.0:
 		if stop_index < 2:
@@ -1623,6 +1665,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	# Cerrar paneles secundarios o volver atrás en menús con Escape
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause") or (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE):
+		if is_instance_valid(ui.get_node_or_null("CreditsFullScreen")):
+			_close_credits()
+			get_viewport().set_input_as_handled()
+			return
 		var cp := ui.get_node_or_null("ChaptersPanel")
 		if is_instance_valid(cp):
 			cp.queue_free()
@@ -1945,7 +1991,7 @@ func _depart() -> void:
 	ui.add_child(bottle)
 	_label("ACTO 1 COMPLETADO  /  LA BOTELLA", Vector2(66, 57), Vector2(550, 24), 16, Color("dfba78"))
 	_label("El sello de\nlas jardineras", Vector2(63, 94), Vector2(550, 105), 32)
-	_label("«Busca a doña Julia en El Prado.»\nLa botella ya está contigo. ¿Contrabando… o algo más?", Vector2(66, 211), Vector2(540, 55), 16)
+	_label("«Busca a doña Julia en El Prado.»\nLa botella ya está contigo. ¿Contrabando... o algo más?", Vector2(66, 211), Vector2(540, 55), 16)
 	_label("El Acto 2 todavía está en desarrollo.", Vector2(66, 270), Vector2(540, 20), 16, Color("bcb7a8"))
 	_button("Volver al inicio", Vector2(66, 306), Vector2(210, 36), _show_title).grab_focus()
 
@@ -2176,8 +2222,10 @@ func _show_credits() -> void:
 		epilogue = "La Carpeta Roja frenó el remate por fraude documentario y Valdivia fue intervenido. Samuel declaró por el allanamiento nocturno: cruzó la línea y dio la cara. San Pedro lo esperó con las escrituras en la mano."
 	_label(epilogue, Vector2(66, 114), Vector2(520, 80), 16, Color("eee4d1"), true)
 	_label("CONTRA-RUTA", Vector2(66, 202), Vector2(520, 24), 16, Color("ffe1a1"))
-	_label("Una historia paceña al otro lado de la ley.\nHecho en La Paz para la game jam · Godot 4 · Pixel art y sonido originales.", Vector2(66, 222), Vector2(520, 44), 16, Color("bcb7a8"), true)
+	_label("Una historia paceña al otro lado de la ley.\nArte y sonido con apoyo de IA, bajo dirección y revisión del equipo.", Vector2(66, 222), Vector2(520, 44), 16, Color("bcb7a8"), true)
 	_label("¿Y si elegías el otro camino? Vuelve al Domingo desde DÍAS.", Vector2(66, 270), Vector2(540, 22), 16, Color("8fc27a"))
 	if is_instance_valid(audio):
 		audio.play("sleep_chime")
 	_button("Menú principal", Vector2(66, 302), Vector2(180, 38), _show_title).grab_focus()
+	_button("Créditos", Vector2(260, 302), Vector2(140, 38), _show_interactive_credits)
+	_show_interactive_credits()

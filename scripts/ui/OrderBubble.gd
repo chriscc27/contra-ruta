@@ -64,10 +64,10 @@ func show_served_feedback() -> void:
 	for s in _icon_sprites:
 		s.visible = false
 	var lbl := Label.new()
-	lbl.text = "✓"
+	lbl.text = "OK"
 	lbl.add_theme_font_size_override("font_size", 14)
 	lbl.add_theme_color_override("font_color", Color(0.15, 0.95, 0.25))
-	lbl.position = Vector2(-5, -12)
+	lbl.position = Vector2(-6, -12)
 	add_child(lbl)
 	var tw := create_tween()
 	tw.tween_property(self, "scale", Vector2(1.25, 1.25), 0.15)

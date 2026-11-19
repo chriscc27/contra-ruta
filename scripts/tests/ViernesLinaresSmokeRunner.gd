@@ -205,27 +205,27 @@ func _run() -> void:
 	var hits_folk := level.player.test_move(level.player.global_transform, Vector2(0, -16))
 	check(hits_folk, "Samuel colisiona sólidamente contra el estuche/músicos (test_move detecta obstáculo, no los atraviesa)")
 	
-	# 9. Verificación de la aparición del Duende Marvin en Calle Linares
-	print("\n--- Probando aparición y carrera del Duende Marvin en Calle Linares ---")
+	# 9. Verificación de la aparición del Duende Randy en Calle Linares
+	print("\n--- Probando aparición y carrera del Duende Randy en Calle Linares ---")
 	check(ResourceLoader.exists("res://assets/sprites/characters/duende_32x48.png"), "Sprite sheet del duende duende_32x48.png existe en assets")
 	level.player.position = Vector2(530, 225)
 	level.level_process(0.016)
 	check(level._duende_spawned == true, "Duende disparado al avanzar Samuel por Calle Linares (X >= 85)")
-	check(is_instance_valid(level.duende), "Instancia del Duende Marvin creada en el mundo")
+	check(is_instance_valid(level.duende), "Instancia del Duende Randy creada en el mundo")
 	check(level.duende.texture_path.ends_with("duende_32x48.png"), "Duende utiliza la sprite sheet oficial")
 	check(level._duende_running == true, "Duende inicia carrera vertical a través de la calle")
 	# Simular avance del duende verticalmente hasta la puerta
 	for i in range(150):
 		level.level_process(0.033)
-	check(level._duende_peeking == true, "Duende Marvin llegó a la puerta de artesanías y quedó asomado/escondido")
-	check(level.duende.position.x == 126.0, "Duende Marvin se ubicó en la puerta señalada de Casona Sagárnaga (X = 126)")
-	check(level.duende.row_override == 7, "Duende Marvin reproduce animación de asomarse (fila 7)")
-	var marvin_interact := false
+	check(level._duende_peeking == true, "Duende Randy llegó a la puerta de artesanías y quedó asomado/escondido")
+	check(level.duende.position.x == 126.0, "Duende Randy se ubicó en la puerta señalada de Casona Sagárnaga (X = 126)")
+	check(level.duende.row_override == 7, "Duende Randy reproduce animación de asomarse (fila 7)")
+	var randy_interact := false
 	for entry in level.interactables:
 		if entry.get("node") == level.duende:
-			marvin_interact = true
+			randy_interact = true
 			break
-	check(marvin_interact, "Interacción con Duende Marvin registrada en la puerta")
+	check(randy_interact, "Interacción con Duende Randy registrada en la puerta")
 	
 	print("\n==================================================")
 	if failures == 0:

@@ -199,4 +199,14 @@ func _sunday() -> void:
 		check(game.stage == game.Stage.CREDITS, "La rama %s termina en créditos" % ["A" if ending_index == 0 else "B"])
 		var expected: int = gm.Ending.A_PONER_LA_CARA if ending_index == 0 else gm.Ending.B_CONTRARUTA
 		check(gm.ending == expected, "El final elegido se conserva hasta los créditos")
+		var credits: Control = game.ui.get_node_or_null("CreditsFullScreen")
+		check(is_instance_valid(credits) and is_instance_valid(game.credits_roll_node), "Los créditos completos se abren automáticamente tras el final")
 		await screenshot("08_creditos_%d" % ending_index)
+		if is_instance_valid(credits):
+			for child in credits.get_children():
+				if child is Button and child.text == "VOLVER AL MENÚ":
+					child.pressed.emit()
+					break
+			await get_tree().process_frame
+			check(game.stage == game.Stage.TITLE, "Salir de los créditos del final vuelve al menú principal")
+			check(not is_instance_valid(game.credits_roll_node), "El desplazamiento de los créditos se limpia al salir")

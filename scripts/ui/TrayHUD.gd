@@ -23,9 +23,9 @@ const ITEM_NAMES := {
 	"saltena_carne": "Salteña Carne",
 	"saltena_pollo": "Salteña Pollo",
 	"llaucha": "Llaucha Queso",
-	"cafe_negro": "Café Tinto Óptimo ☕♨",
-	"cafe_negro_tibio": "Café Tibio ❄",
-	"cafe_negro_quemado": "Café Pasado/Quemado ♨",
+	"cafe_negro": "Café Tinto Óptimo",
+	"cafe_negro_tibio": "Café Tibio",
+	"cafe_negro_quemado": "Café Pasado/Quemado",
 	"cafe_leche": "Café c/ Leche",
 	"diario": "Diario Presencia",
 	"queque": "Porción de Queque Casero"

@@ -320,14 +320,14 @@ func _show_settings_view() -> void:
 func _toggle_mute() -> void:
 	GameManager.toggle_audio_mute()
 	_update_mute_ui()
-	var msg := "🔇 SONIDO: DESACTIVADO" if GameManager.audio_muted else "🔊 SONIDO: ACTIVADO"
+	var msg := "SONIDO: DESACTIVADO" if GameManager.audio_muted else "SONIDO: ACTIVADO"
 	_show_toast(msg, GameManager.audio_muted)
 
 
 func _toggle_screen() -> void:
 	GameManager.toggle_fullscreen()
 	_update_screen_ui()
-	var msg := "⛶ PANTALLA: COMPLETA" if GameManager.fullscreen_enabled else "🗖 PANTALLA: VENTANA"
+	var msg := "PANTALLA: COMPLETA" if GameManager.fullscreen_enabled else "PANTALLA: VENTANA"
 	_show_toast(msg, false)
 
 

@@ -50,7 +50,7 @@ var _duende_spawned := false
 var _duende_running := false
 var _duende_peeking := false
 var _duende_target_y := 188.0
-var _marvin_talked := false
+var _randy_talked := false
 
 var choco_contacted := false
 var choco_code_known := false
@@ -203,13 +203,13 @@ func level_process(delta: float) -> void:
 			# Fuera del encuadre: mostrar brújula en el borde correspondiente
 			if diff > 0.0:
 				compass_pill.position.x = 476.0
-				if compass_arrow: compass_arrow.text = "➔"
+				if compass_arrow: compass_arrow.text = ">"
 				if compass_arrow: compass_arrow.position.x = 126.0
 				if compass_icon: compass_icon.position.x = 6.0
 				if compass_label: compass_label.position.x = 24.0
 			else:
 				compass_pill.position.x = 14.0
-				if compass_arrow: compass_arrow.text = "⬅"
+				if compass_arrow: compass_arrow.text = "<"
 				if compass_arrow: compass_arrow.position.x = 6.0
 				if compass_icon: compass_icon.position.x = 124.0
 				if compass_label: compass_label.position.x = 26.0
@@ -229,7 +229,7 @@ func level_process(delta: float) -> void:
 		_patrol_triggered = true
 		_trigger_patrol_alert()
 	
-	# Aparición misteriosa del Duende Marvin corriendo verticalmente hacia la puerta de Artesanías Sagárnaga
+	# Aparición misteriosa del Duende Randy corriendo verticalmente hacia la puerta de Artesanías Sagárnaga
 	if not _duende_spawned and is_instance_valid(player) and player.position.x >= 85.0 and not is_busy():
 		_trigger_duende_encounter()
 	
@@ -675,7 +675,7 @@ func _setup_objective_beacon() -> void:
 	# 2. Ícono temático a la izquierda (fuente nativa 16, nítida)
 	var icon := Label.new()
 	icon.name = "Icono"
-	icon.text = "🎯"
+	icon.text = "[!]"
 	icon.add_theme_font_size_override("font_size", 16)
 	icon.position = Vector2(-66, -34)
 	icon.size = Vector2(18, 24)
@@ -697,7 +697,7 @@ func _setup_objective_beacon() -> void:
 	# 4. Flecha animada apuntando hacia abajo (fuente nativa 16)
 	var arrow := Label.new()
 	arrow.name = "Flecha"
-	arrow.text = "▼"
+	arrow.text = "v"
 	arrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	arrow.add_theme_font_size_override("font_size", 16)
 	arrow.add_theme_color_override("font_color", Color(1.0, 0.88, 0.25, 1.0))
@@ -746,7 +746,7 @@ func _setup_compass_hud() -> void:
 	compass_pill.add_child(bot_line)
 	
 	compass_icon = Label.new()
-	compass_icon.text = "🎭"
+	compass_icon.text = "[?]"
 	compass_icon.position = Vector2(6, 1)
 	compass_icon.size = Vector2(18, 24)
 	compass_icon.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -763,7 +763,7 @@ func _setup_compass_hud() -> void:
 	compass_pill.add_child(compass_label)
 	
 	compass_arrow = Label.new()
-	compass_arrow.text = "➔"
+	compass_arrow.text = ">"
 	compass_arrow.position = Vector2(126, 1)
 	compass_arrow.size = Vector2(18, 24)
 	compass_arrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -802,10 +802,10 @@ func _update_objective_hud() -> void:
 			var lbl := objective_beacon.get_node_or_null("Texto") as Label
 			if lbl: lbl.text = "DON SATURNINO"
 			var icon := objective_beacon.get_node_or_null("Icono") as Label
-			if icon: icon.text = "🎭"
+			if icon: icon.text = "[?]"
 		if is_instance_valid(compass_label):
 			compass_label.text = "DON SATURNINO"
-			if is_instance_valid(compass_icon): compass_icon.text = "🎭"
+			if is_instance_valid(compass_icon): compass_icon.text = "[?]"
 	elif not choco_order_placed and not key_duplicated:
 		hud.set_objective("OBJETIVO 2/3: Ve al portón de El Choco y entrega las fotos de la llave")
 		hud.set_status("Portón de El Choco · Usa los toques clandestinos en la mirilla")
@@ -814,10 +814,10 @@ func _update_objective_hud() -> void:
 			var lbl := objective_beacon.get_node_or_null("Texto") as Label
 			if lbl: lbl.text = "EL CHOCO"
 			var icon := objective_beacon.get_node_or_null("Icono") as Label
-			if icon: icon.text = "🎯"
+			if icon: icon.text = "[!]"
 		if is_instance_valid(compass_label):
 			compass_label.text = "EL CHOCO"
-			if is_instance_valid(compass_icon): compass_icon.text = "🎯"
+			if is_instance_valid(compass_icon): compass_icon.text = "[!]"
 	elif not supplies_bought:
 		hud.set_objective("OBJETIVO 2/3: Recoge el equipo en la Ferretería 'La Tuerca de Oro'")
 		hud.set_status("Ferretería 'La Tuerca de Oro' · Don Hilarión: linterna táctica, alicate y pertrechos")
@@ -826,10 +826,10 @@ func _update_objective_hud() -> void:
 			var lbl := objective_beacon.get_node_or_null("Texto") as Label
 			if lbl: lbl.text = "FERRETERÍA"
 			var icon := objective_beacon.get_node_or_null("Icono") as Label
-			if icon: icon.text = "🔧"
+			if icon: icon.text = "[+]"
 		if is_instance_valid(compass_label):
 			compass_label.text = "FERRETERÍA"
-			if is_instance_valid(compass_icon): compass_icon.text = "🔧"
+			if is_instance_valid(compass_icon): compass_icon.text = "[+]"
 	elif not key_duplicated:
 		hud.set_objective("OBJETIVO 3/3: ¡Equipo listo! Vuelve donde El Choco por la Llave Maestra")
 		hud.set_status("Portón de El Choco · El Choco ya terminó de calibrar la llave y ganzúas en el torno")
@@ -838,10 +838,10 @@ func _update_objective_hud() -> void:
 			var lbl := objective_beacon.get_node_or_null("Texto") as Label
 			if lbl: lbl.text = "EL CHOCO"
 			var icon := objective_beacon.get_node_or_null("Icono") as Label
-			if icon: icon.text = "🎯"
+			if icon: icon.text = "[!]"
 		if is_instance_valid(compass_label):
 			compass_label.text = "EL CHOCO"
-			if is_instance_valid(compass_icon): compass_icon.text = "🎯"
+			if is_instance_valid(compass_icon): compass_icon.text = "[!]"
 	else:
 		hud.set_objective("¡Misión cumplida! Sal de Calle Linares hacia San Francisco")
 		hud.set_status("Todo listo para la noche del Sábado en Pura Pura · Dirígete a la salida")
@@ -850,10 +850,10 @@ func _update_objective_hud() -> void:
 			var lbl := objective_beacon.get_node_or_null("Texto") as Label
 			if lbl: lbl.text = "SALIDA"
 			var icon := objective_beacon.get_node_or_null("Icono") as Label
-			if icon: icon.text = "🚪"
+			if icon: icon.text = ">"
 		if is_instance_valid(compass_label):
 			compass_label.text = "SALIDA"
-			if is_instance_valid(compass_icon): compass_icon.text = "🚪"
+			if is_instance_valid(compass_icon): compass_icon.text = ">"
 
 	if is_instance_valid(objective_beacon):
 		var target_label := "Don Saturnino"
@@ -1499,9 +1499,9 @@ func _trigger_duende_encounter() -> void:
 	_duende_running = true
 	
 	duende = CharacterNPC.new()
-	duende.name = "DuendeMarvin"
-	duende.character_id = "duende_marvin"
-	duende.display_name = "Duende Marvin"
+	duende.name = "DuendeRandy"
+	duende.character_id = "duende_randy"
+	duende.display_name = "Duende Randy"
 	duende.texture_path = "res://assets/sprites/characters/duende_32x48.png"
 	duende.walk_fps = 14.0
 	duende.position = Vector2(126, 345)
@@ -1535,8 +1535,8 @@ func _process_duende(delta: float) -> void:
 			mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 			duende.sprite.material = mat
 		
-		# Registrar interacción con Duende Marvin en la entrada de la tienda
-		register(duende, "Hablar con Duende Marvin", _on_duende_marvin_interacted, func(): return true, 42.0)
+		# Registrar interacción con Duende Randy en la entrada de la tienda
+		register(duende, "Hablar con Duende Randy", _on_duende_randy_interacted, func(): return true, 42.0)
 		
 		if is_instance_valid(hud):
 			hud.toast("¡Viste una figura escurrirse en la puerta de Artesanías Sagárnaga!", UIKit.GOLD_BRIGHT)
@@ -1550,14 +1550,14 @@ func _process_duende(delta: float) -> void:
 		duende.set_facing(CharacterNPC.Facing.UP)
 
 
-func _on_duende_marvin_interacted() -> void:
-	if not _marvin_talked:
-		_marvin_talked = true
-		_record_npc_encounter("duende_marvin", "Duende Marvin")
-		say("duende_marvin_dialogo", func():
-			hud.toast("¡Duende Marvin te dio su bendición traviesa para la noche!", UIKit.GOLD_BRIGHT)
+func _on_duende_randy_interacted() -> void:
+	if not _randy_talked:
+		_randy_talked = true
+		_record_npc_encounter("duende_randy", "Duende Randy")
+		say("duende_randy_dialogo", func():
+			hud.toast("¡Duende Randy te dio su bendición traviesa para la noche!", UIKit.GOLD_BRIGHT)
 			if is_instance_valid(audio) and audio.has_method("play"):
 				audio.play("clink")
 		)
 	else:
-		say("duende_marvin_repetir")
+		say("duende_randy_repetir")

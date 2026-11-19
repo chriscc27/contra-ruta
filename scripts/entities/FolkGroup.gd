@@ -27,12 +27,12 @@ const MUSICIANS_INFO: Array[Dictionary] = [
 ]
 
 const COPAL_SONGS: Array[String] = [
-	"♪ Y llorando se fue... la que un día me hizo llorar... ♪",
-	"♪ ¡Viva mi patria Bolivia, una gran nación! ♪",
-	"♪ Cholita de ojos negros, no te olvides de mi amor... ♪",
-	"♪ En las faldas del Illimani retumba mi charango... ♪",
-	"♪ ¡Eso, que llore la quena y reviente el bombo! ♪",
-	"♪ Cuequita paceña para alegrar la noche... ♪"
+	"(Cantando) Y llorando se fue... la que un día me hizo llorar...",
+	"(Cantando) ¡Viva mi patria Bolivia, una gran nación!",
+	"(Cantando) Cholita de ojos negros, no te olvides de mi amor...",
+	"(Cantando) En las faldas del Illimani retumba mi charango...",
+	"(Cantando) ¡Eso, que llore la quena y reviente el bombo!",
+	"(Cantando) Cuequita paceña para alegrar la noche..."
 ]
 
 const CHEER_COMMENTS: Array[String] = [
@@ -234,7 +234,7 @@ func _update_musician_frames() -> void:
 
 func _spawn_floating_note() -> void:
 	var note := Label.new()
-	note.text = ["♪", "♫", "♩"].pick_random()
+	note.text = ["*", "+", "*"].pick_random()
 	note.add_theme_font_size_override("font_size", 10)
 	
 	var note_colors: Array[Color] = [

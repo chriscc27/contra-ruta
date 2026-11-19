@@ -393,9 +393,9 @@
       "text": "Tiene tres dosis de cafeína pura. Cuando sientas que el cuerpo no te da más o te falte el aire al correr, dale un buen trago al termo y vas a recuperar las fuerzas de golpe."
     }
   ],
-  "duende_marvin_dialogo": [
+  "duende_randy_dialogo": [
     {
-      "speaker": "DUENDE MARVIN",
+      "speaker": "DUENDE RANDY",
       "text": "¡Je, je, je! ¿Qué me miras, humano? ¡Casi me pisas en la calle mojada!"
     },
     {
@@ -403,17 +403,17 @@
       "text": "¿Un... duende de verdad? ¿Qué haces escondido en la puerta de esta tienda de artesanías?"
     },
     {
-      "speaker": "DUENDE MARVIN",
-      "text": "¡Me llamo Marvin, pues! Vine por la lluvia, las sombrillas de colores y las monedas brillantes que se les caen a los turistas distraídos."
+      "speaker": "DUENDE RANDY",
+      "text": "¡Me llamo Randy, pues! Vine por la lluvia, las sombrillas de colores y las monedas brillantes que se les caen a los turistas distraídos."
     },
     {
-      "speaker": "DUENDE MARVIN",
+      "speaker": "DUENDE RANDY",
       "text": "¡Shhh! No le digas a la casera que estoy aquí o me espanta con su escoba. ¡Toma esta suerte andina para tu noche, je, je!"
     }
   ],
-  "duende_marvin_repetir": [
+  "duende_randy_repetir": [
     {
-      "speaker": "DUENDE MARVIN",
+      "speaker": "DUENDE RANDY",
       "text": "¡Je, je! Sigue tu camino con cuidado, Samuel. Cuídate de las patrullas y no pises los charcos hondos."
     }
   ]

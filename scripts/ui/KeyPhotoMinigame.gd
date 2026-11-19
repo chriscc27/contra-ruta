@@ -228,7 +228,7 @@ func _build_ui() -> void:
 	top_bar.add_theme_stylebox_override("panel", tb_st)
 	add_child(top_bar)
 
-	_title_lbl = _make_label(top_bar, "📷 REGISTRO 1:1 · CAFETERÍA", Vector2(12, 2), Vector2(230, 16), 16, Color(1.0, 0.86, 0.38))
+	_title_lbl = _make_label(top_bar, "REGISTRO 1:1 · CAFETERÍA", Vector2(12, 2), Vector2(230, 16), 16, Color(1.0, 0.86, 0.38))
 	_instructions_lbl = _make_label(top_bar, "[Espacio / E]: Fotografiar  ·  [F]: Voltear  ·  [Esc]: Salir", Vector2(12, 18), Vector2(340, 14), 16, Color(0.7, 0.7, 0.7))
 
 	_make_label(top_bar, "PASOS EN GALERÍA:", Vector2(370, 4), Vector2(130, 14), 16, Color(0.6, 0.85, 1.0))
@@ -497,7 +497,7 @@ func _update_polaroid_card(card: Panel, text: String, done: bool) -> void:
 		st.text = text
 		st.add_theme_color_override("font_color", Color(0.25, 0.95, 0.45) if done else Color(0.85, 0.4, 0.35))
 	if hint:
-		hint.text = "Escala 1:1 verificada ✓" if done else "Pendiente"
+		hint.text = "Escala 1:1 verificada OK" if done else "Pendiente"
 		hint.add_theme_color_override("font_color", Color(0.9, 0.85, 0.5) if done else Color(0.55, 0.6, 0.65))
 	var box := StyleBoxFlat.new()
 	box.bg_color = Color(0.12, 0.16, 0.14, 0.95) if done else Color(0.10, 0.12, 0.15, 0.9)

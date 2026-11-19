@@ -284,4 +284,4 @@ func tick_martes(delta: float) -> void:
 
 
 func cover_status() -> String:
-	return "FACHADA %0.1f s" % cover_time if has_cover() else "FACHADA —"
+	return "FACHADA %0.1f s" % cover_time if has_cover() else "FACHADA -"

@@ -248,7 +248,7 @@ func _refresh_visuals() -> void:
 		_pastry_btns[i].text = ("> " + base_names[i]) if active else base_names[i]
 		_pastry_btns[i].add_theme_color_override("font_color", UIKit.GOLD_BRIGHT if active else Color("f6ecd5"))
 	_paper_btn.text = "[F] Quitar Queque" if _selected_paper else "[F] Servir Queque"
-	_paper_state_lbl.text = "Queque servido ✓" if _selected_paper else "En la campana"
+	_paper_state_lbl.text = "Queque servido OK" if _selected_paper else "En la campana"
 	_paper_state_lbl.add_theme_color_override("font_color", UIKit.GREEN if _selected_paper else UIKit.MUTED)
 
 

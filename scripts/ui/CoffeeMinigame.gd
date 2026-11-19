@@ -47,7 +47,7 @@ func _ready() -> void:
 	add_child(panel)
 
 	var title := Label.new()
-	title.text = "☕ SERVIR CAFÉ TINTO PASADO"
+	title.text = "SERVIR CAFÉ TINTO PASADO"
 	title.position = Vector2(16, 8)
 	if pixel_font:
 		title.add_theme_font_override("font", pixel_font)
@@ -128,7 +128,7 @@ func _process(delta: float) -> void:
 	if is_pouring:
 		fill_level = minf(fill_level + delta * 0.52, 1.0)
 		_bar_fill.size.x = BAR_WIDTH * fill_level
-		_steam_label.text = "Vertiendo café caliente... ~~~ ♨ ♨"
+		_steam_label.text = "Vertiendo café caliente... ~~~"
 
 		# Si el jugador suelta después de haber vertido
 		if not pressing and fill_level > 0.08:

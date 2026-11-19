@@ -726,7 +726,7 @@ func note(id: StringName, text: String, category := "pista", source := "", relia
 		else:
 			var cut := text.substr(0, 36)
 			var last_space := cut.rfind(" ")
-			label_to_show = (cut.substr(0, last_space) if last_space > 15 else cut) + "…"
+			label_to_show = (cut.substr(0, last_space) if last_space > 15 else cut) + "..."
 	hud.toast("Libreta: " + label_to_show, UIKit.GREEN)
 
 

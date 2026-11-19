@@ -111,7 +111,7 @@ func _build() -> void:
 		tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		tip.set_deferred("size", Vector2(116, 92))
 	UIKit.rect(self, Vector2(0, 334), Vector2(640, 26), Color(0.04, 0.06, 0.08, 0.9))
-	UIKit.label(self, "← → tambor    ↑ ↓ girar    E abrir    Esc salir", Vector2(10, 338), Vector2(620, 20), 16, UIKit.MUTED)
+	UIKit.label(self, "Izq/Der: tambor   Arriba/Abajo: girar   E: abrir   Esc: salir", Vector2(10, 338), Vector2(620, 20), 16, UIKit.MUTED)
 
 
 func _window_pos(i: int) -> Vector2:

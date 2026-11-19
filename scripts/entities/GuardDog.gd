@@ -228,7 +228,7 @@ func _enter(new_state: State, reset_timer := true) -> void:
 				_timer = randf_range(sleep_range.x, sleep_range.y)
 			State.WARNING:
 				_timer = warn_time
-				say("…", warn_time)
+				say("...", warn_time)
 			State.SNIFFING:
 				_timer = sniff_time
 			State.BARKING:
